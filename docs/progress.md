@@ -438,12 +438,12 @@ document that described it as downloading the data was describing an intention.
 | --- | --- |
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
-| Source files | 98 |
-| Source lines | 34,654 |
-| Test files | 266 core + 4 cli |
-| Test lines | 124,720 core + 3,242 cli |
-| Tests | 7,197 core + 187 cli |
-| Tracked files | 693 |
+| Source files | 99 |
+| Source lines | 34,722 |
+| Test files | 267 core + 4 cli |
+| Test lines | 124,878 core + 3,242 cli |
+| Tests | 7,209 core + 187 cli |
+| Tracked files | 695 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
 drifted, when a label is one it cannot derive, and when a row has gone missing. That is
@@ -550,7 +550,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.165: **52** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.166: **52** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -1240,7 +1240,7 @@ and this table.
 | [volume-19.md](progress/volume-19.md) | 13 | v3.121 | v3.133 |
 | [volume-20.md](progress/volume-20.md) | 8 | v3.134 | v3.141 |
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
-| [volume-22.md](progress/volume-22.md) | 15 | v3.151 | v3.165 |
+| [volume-22.md](progress/volume-22.md) | 16 | v3.151 | v3.166 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

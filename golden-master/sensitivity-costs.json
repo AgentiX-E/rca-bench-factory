@@ -385,11 +385,11 @@
       "baselineMs": 8470,
       "mutantMs": 9723,
       "witnesses": {
-        "scripts/derive-fault-golden.mjs:252": "refuses to run without a key, and names the variable",
-        "scripts/derive-fault-golden.mjs:255": "rejects an unknown argument rather than ignoring it",
+        "scripts/derive-fault-golden.mjs:260": "refuses to run without a key, and names the variable",
+        "scripts/derive-fault-golden.mjs:263": "rejects an unknown argument rather than ignoring it",
         "scripts/score-fault-extraction.mjs:202": "exits 2, not 1, when the measurement exists and misses the threshold",
         "scripts/score-fault-extraction.mjs:205": "exits 1 when the prediction count does not match the dataset",
-        "scripts/derive-fault-golden.mjs:77": "rejects an unknown argument rather than ignoring it",
+        "scripts/derive-fault-golden.mjs:78": "rejects an unknown argument rather than ignoring it",
         "scripts/score-fault-extraction.mjs:62": "rejects an unknown argument rather than ignoring it",
         "scripts/score-fault-extraction.mjs:93": "exits 1 on an artefact that is an array rather than an envelope",
         "scripts/score-fault-extraction.mjs:96": "exits 1 on a prediction artefact with the wrong schema"

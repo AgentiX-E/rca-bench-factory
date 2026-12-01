@@ -31,6 +31,8 @@ export interface OpenAiOptions {
   baseUrl?: string;
   /** Completion ceiling in tokens; defaults to the OpenAI-compatible default. */
   maxTokens?: number;
+  /** Patience for one request in milliseconds; unstated means unbounded. */
+  timeoutMs?: number;
   /** Injectable fetch for real-server tests; defaults to the global fetch. */
   fetchImpl?: typeof fetch;
 }
@@ -66,6 +68,7 @@ export function createOpenAiProvider(options: OpenAiOptions): LlmProvider {
     baseUrl,
     name: 'OpenAI',
     ...(options.maxTokens !== undefined ? { maxTokens: options.maxTokens } : {}),
+    ...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
     ...(options.fetchImpl !== undefined ? { fetchImpl: options.fetchImpl } : {}),
   });
 }

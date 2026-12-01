@@ -2148,10 +2148,10 @@ was; the 285 here is the ledger's own sum, and `lane-drift.test.ts` is where eac
 | what reading 66 paid | the run that shipped the table read **188 / 224 / 242 / 283 / 285** under the fixed shape: head **+22**, spread **+91** against the prediction. The v3.164 prose wrote **286** for the last lane from the job's wall clock; this row is the ledger's sum of steps, and the two are named apart |
 | what the run that shipped this instrument paid | reading 68 (run `46018087375`, this round's CI) read **322 / 261 / 312 / 321 / 242**: head **+59**, spread **+80**, and the head moved to lane 0 -- the third head lane in three settlement runs. The shape stayed fixed; the machine did not |
 | why no re-derivation | `shapeSignature` over readings **65 / 66 / 67** returns **3** distinct shapes from the same twenty commands: the placement moves with the seconds, so re-deriving is a new plan each run |
-| `core` test suite | **266 files, 7,197 tests passed** (as of this commit) |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **270 files, 7,384 tests passed** (as of this commit) |
+| `core` test suite | **266 files, 7,197 tests passed** (at v3.165) |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.165) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.165) |
+| repo test suite | **270 files, 7,384 tests passed** (at v3.165) |
 | new tests | **7,179 -> 7,197, +18**: twelve unit cases in `lane-drift.test.ts` (one matcher, fixed-shape observation, ledger drift, shape sensitivity), five shipped cases that read the ledger and pin the drift and the three-shape result, and one settlement case for the run that shipped the instrument |
 | test lines | **124,474 -> 124,720 core** |
 | `Tracked files` | **692 -> 693**: `packages/core/test/lane-drift.test.ts`; no new script or golden file -- the table's existing test is the ledger's guard, the way `battery-lanes.test.ts` has always guarded the plan |
@@ -2164,3 +2164,55 @@ was; the 285 here is the ledger's own sum, and `lane-drift.test.ts` is where eac
   titles, so it neither depends on nor repairs the title-position question. `[open: whether a
   file that uses a formatted title must state its clock on the suite, since a suite's number is
   the only clock a reader without a position can place]`
+
+## v3.166 — a call states its patience, and the number is the caller's
+
+`O-149` had been left open twice. Both times the reason was not a missing constant but a missing
+measurement: no run in this repository has ever recorded a slow-but-valid completion, so any
+timeout baked into the instrument risks firing on the harmless case this log has refused twice.
+This round kept the number the caller's and built the mechanism around it. One `timeoutMs` field in
+the provider-agnostic options shape travels unchanged through the registry to all three adapters
+and the derive script; one `RCA_BENCH_LLM_TIMEOUT_MS` variable names it in the workflow. Stating no
+timeout keeps the behaviour this repository measured before, so nothing changes for a caller that
+has not sized one.
+
+**Finding 686 -- the two meanings of a timeout had no single writer.** An adapter could attach a
+signal with one reading of what a timeout is while the plan check held another. `requestSignal` is
+now the single place that turns a stated number into an `AbortSignal`, the shape finding 684 used
+to give a price one matcher. It refuses zero, a negative number, `NaN` and infinity -- a signal
+that aborts instantly is a false red, not a bound -- and is built per request, so a long-lived
+provider cannot reuse a signal that already fired. This round caught that latter bug in its own
+first implementation and corrected it before the tests went green.
+
+**What it deliberately does not do.** It does not choose a default duration. A request that states
+no timeout carries no signal, which is exactly the behaviour of every run measured so far; the
+number a generation may be given remains the operator's, to be sized against a slow-but-valid
+completion this repository does not yet have.
+
+### Readings
+
+> Ledger for `v3.166`.
+
+| item | value |
+| --- | --- |
+| the patience, once | `requestSignal` returns an `AbortSignal` for a positive finite `timeoutMs`, `undefined` when unstated, and refuses zero / negative / `NaN` / infinity; every adapter and the registry call it (finding 686) |
+| the number, caller-stated | one `timeoutMs` in `LlmProviderOptions`, forwarded by `createLlmProvider` to all three adapters, read from `RCA_BENCH_LLM_TIMEOUT_MS` by `derive-fault-golden.mjs` and named in the workflow beside the model |
+| a hung endpoint, cut off | `llm-timeout.test.ts` opens a local server that accepts the connection and never answers; the call rejects at the stated patience, far under the job's bound, with no mock and no baked-in duration |
+| what stays unchanged | an unstated timeout carries no signal, so every previously measured run keeps its behaviour; no slow-but-valid completion has been measured against which to size a default |
+| `core` test suite | **267 files, 7,209 tests passed** (as of this commit) |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **271 files, 7,396 tests passed** (as of this commit) |
+| new tests | **7,197 -> 7,209, +12**: nine in `llm-timeout.test.ts` (the three refusals, the two wire cases, Anthropic, all providers through the registry, the hung server and the neutral variable) plus three dynamic cases the new `timeout.ts` module and its exported symbol add to the export-surface and classification batteries |
+| test lines | **124,720 -> 124,878 core** |
+| `Tracked files` | **693 -> 695**: `packages/core/src/llm/timeout.ts` and `packages/core/test/llm-timeout.test.ts`; no golden file added -- the shipped tables are re-derived, not grown |
+| what was re-derived, not grown | `gate-sites.json` carried **156 / 156** annotations at the same **156** sites (the derive script's fatal lines moved **252 -> 260**, **255 -> 263**, **77 -> 78**); `sensitivity-costs.json` renamed the three witness keys to match; the tally's continuation pin moved with them |
+| CI | run `46018087375` on `9a6e5d2`: **10 of 10 jobs success** -- the recording this round measures against; the run of the commit that ships the patience is the one that closes this row |
+
+### Left open
+
+- `O-144` · **A title is not an address: a formatted test title has no position, and the reader that needs one guesses the file.**
+  Untouched this round: the patience instrument reads request options, not suite titles, so it neither
+  depends on nor repairs the title-position question. `[open: whether a file that uses a formatted
+  title must state its clock on the suite, since a suite's number is the only clock a reader without
+  a position can place]`

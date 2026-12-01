@@ -207,6 +207,7 @@ jobs:
           RCA_BENCH_LLM_PROVIDER: ${{ steps.provider.outputs.provider }}
           RCA_BENCH_LLM_BASE_URL: ${{ vars.RCA_BENCH_LLM_BASE_URL }}
           RCA_BENCH_LLM_MODEL: ${{ vars.RCA_BENCH_LLM_MODEL }}
+          RCA_BENCH_LLM_TIMEOUT_MS: ${{ vars.RCA_BENCH_LLM_TIMEOUT_MS }}
         run: |
           set -eu
           # The exit status is captured, not propagated. A run where the model

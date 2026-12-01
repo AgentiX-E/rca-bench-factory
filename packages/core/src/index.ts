@@ -711,6 +711,7 @@ export type {
   SampleRecord,
 } from './llm/rulegen.js';
 export type { LlmProvider } from './llm/provider.js';
+export { requestSignal } from './llm/timeout.js';
 
 /**
  * The layout answer set, and the two channels read over it.

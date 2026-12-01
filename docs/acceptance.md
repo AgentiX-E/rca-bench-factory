@@ -3308,10 +3308,12 @@ claim.
   **19,779** characters, one request each, paced at **250 ms**: the worst case is **139,264** completion tokens plus
   the prompts, which is a number a price list can be applied to in advance rather than an invoice read afterwards.
   (`v3.163`, finding 677)
-- **A ceiling on tokens is not a ceiling on waiting.** No adapter sets a timeout; an endpoint that accepts the
-  connection and never answers holds the step until the job's bound. Named rather than half-built, because a timeout
-  short enough to fire on a legitimate slow generation is a gate that fails on the harmless case -- `O-149`.
-  (`v3.163`, finding 677)
+- **A ceiling on tokens is not a ceiling on waiting, and the patience is the caller's.** No timeout is baked in:
+  an endpoint that accepts the connection and never answers would otherwise hold the step until the job's bound.
+  One `timeoutMs` in the provider-agnostic options shape is forwarded to every adapter; `requestSignal` is its
+  single writer, refuses a non-positive or non-finite value, and builds the signal per request. Stating none keeps
+  the measured behaviour, because no slow-but-valid completion has been sized to justify a default.
+  (`v3.166`, finding 686; the ceiling itself is `v3.163`, finding 677)
 - **A percentage is over one population.** `gateDrift`'s `change` divides by `readLines`, the table's side of the
   gates **both** sides counted, and reports `read` and `unread` beside it. Dividing by every row booked a gate the
   tree never counted as a fall of its whole size -- **-6.7%** for one unread gate of three -- which is the arithmetic

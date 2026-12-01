@@ -1,4 +1,5 @@
 import type { LlmProvider } from './provider.js';
+import { requestSignal } from './timeout.js';
 
 /**
  * Anthropic provider adapter.
@@ -29,6 +30,8 @@ export interface AnthropicOptions {
   baseUrl?: string;
   /** Maximum output tokens; defaults to 4096. */
   maxTokens?: number;
+  /** Patience for one request in milliseconds; unstated means unbounded. */
+  timeoutMs?: number;
   /** Injectable fetch for real-server tests; defaults to the global fetch. */
   fetchImpl?: typeof fetch;
 }
@@ -126,6 +129,9 @@ export function createAnthropicProvider(options: AnthropicOptions): LlmProvider 
   return {
     async generate(prompt: string): Promise<string> {
       const body = buildAnthropicRequest(prompt, model, maxTokens);
+      // A fresh clock per request, for the reason stated in openai-compat: a
+      // signal built once at construction would stay aborted after its first fire.
+      const signal = requestSignal(options.timeoutMs);
       const response = await fetchImpl(`${baseUrl}${ANTHROPIC_MESSAGES_PATH}`, {
         method: 'POST',
         headers: {
@@ -134,6 +140,7 @@ export function createAnthropicProvider(options: AnthropicOptions): LlmProvider 
           'anthropic-version': ANTHROPIC_VERSION,
         },
         body: JSON.stringify(body),
+        signal,
       });
       const text = await response.text();
       if (!response.ok) {

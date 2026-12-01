@@ -188,6 +188,7 @@ const ENUMERATED_MODULES = [
   'llm/registry.ts',
   'llm/rulegen.ts',
   'llm/rulegen-agreement.ts',
+  'llm/timeout.ts',
   'pack/archive.ts',
   'pack/example.ts',
   'report/html.ts',
@@ -1268,6 +1269,8 @@ const TESTED = [
   'buildOpenAiRequest',
   'createOpenAiProvider',
   'parseOpenAiResponse',
+  // llm/timeout.ts
+  'requestSignal',
   // llm/rulegen.ts
   'buildRulegenPrompt',
   'parseRulegenResponse',

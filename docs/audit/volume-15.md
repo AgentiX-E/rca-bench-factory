@@ -1767,3 +1767,35 @@ correction of one.
 **What is not claimed.** That the wall-clock 286 was wrong. It stays in the v3.164 ledger as the
 wall clock it was; 285 here is the ledger's sum of steps, and `lane-drift.test.ts` owns each in
 its own assertion. A reading that runs a different tree is skipped, not reported as a short lane.
+
+## Finding 686 — a call stated its ceiling and not its patience
+
+**The claim.** Every LLM adapter sent `max_tokens` -- finding 677 made that ceiling required and
+uniform -- and none sent an `AbortSignal`. An endpoint that accepts the connection and never
+answers therefore holds the step until the workflow's own ceiling, which is a bound on the job and
+not on the call. `O-149` named this twice and was left open both times, because no run in this
+repository has ever measured a slow-but-valid completion: a timeout short enough to fire on a
+harmless slow generation is the gate that fails the case the log has refused twice.
+
+**The repair.** The value is the caller's, not baked into the instrument. `LlmProviderOptions`
+gains one `timeoutMs`, forwarded identically by `createLlmProvider` to Anthropic, the
+OpenAI-compatible core behind DeepSeek and OpenAI, and the thin adapters; `derive-fault-golden.mjs`
+reads it from one neutral variable, `RCA_BENCH_LLM_TIMEOUT_MS`, and the workflow states that
+variable beside the model. `requestSignal` is the single place that turns the stated number into an
+`AbortSignal`, so the plan check and the wire cannot disagree about what a timeout means (the shape
+of finding 684). It refuses zero, a negative number, `NaN` and infinity rather than building a
+signal that aborts instantly and turns a healthy request into a false red, and returns `undefined`
+for an unstated timeout so the measured behaviour is preserved until an operator states a value.
+The signal is built per request, not at construction: a long-lived provider must not reuse a signal
+that has already fired.
+
+**Falsification.** `llm-timeout.test.ts` is real: a local HTTP server that accepts the connection
+and never answers is cut off at the stated patience, and the call fails in well under the job's
+bound. Two more cases read the `RequestInit` on the wire and confirm the signal is present when a
+timeout is stated and absent otherwise, one walks every registered provider through the registry,
+and three cases pin `requestSignal`'s refusals. Nine tests; no mocks and no baked-in duration for a
+slow generation this repository has not measured.
+
+**What is not claimed.** That a default timeout was chosen. It was not: stating no timeout keeps
+today's behaviour exactly, and the number a generation may be given stays the operator's, sized
+against a slow-but-valid completion this repository does not yet have.

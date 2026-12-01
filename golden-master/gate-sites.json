@@ -527,14 +527,14 @@
     },
     {
       "script": "scripts/derive-fault-golden.mjs",
-      "line": 252,
+      "line": 260,
       "verdict": "code",
       "status": "proved",
       "provedBy": "packages/core/test/fault-extraction-scripts.test.ts"
     },
     {
       "script": "scripts/derive-fault-golden.mjs",
-      "line": 255,
+      "line": 263,
       "diagnostic": "fatal: ${error instanceof Error ? error.message : String(error)}",
       "status": "proved",
       "provedBy": "packages/core/test/fault-extraction-scripts.test.ts"
@@ -1369,7 +1369,7 @@
       },
       {
         "script": "scripts/derive-fault-golden.mjs",
-        "line": 77,
+        "line": 78,
         "disposition": "unguarded",
         "message": "unknown argument '${a}'",
         "status": "proved",

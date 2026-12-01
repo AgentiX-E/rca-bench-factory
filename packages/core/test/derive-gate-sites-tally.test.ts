@@ -398,7 +398,7 @@ describe('the two baskets are a partition of the calls, not a remainder', { time
     // Both were filed as `indirect` before v3.44: a real exit whose statement it is
     // not, and the one that carries `main()`'s verdict.
     expect(continuationSites).toEqual([
-      'derive-fault-golden.mjs:252',
+      'derive-fault-golden.mjs:260',
       'score-fault-extraction.mjs:202',
     ]);
   });

@@ -64,6 +64,12 @@ export interface LlmProviderOptions {
    * bounded by the call it makes rather than by the endpoint's own default.
    */
   maxTokens?: number;
+  /**
+   * Patience for one request in milliseconds, stated once by the caller and
+   * forwarded identically to every provider. Unstated means unbounded, which
+   * is the behaviour measured before O-149 rather than an invented number.
+   */
+  timeoutMs?: number;
   fetchImpl?: typeof fetch;
 }
 
@@ -129,6 +135,7 @@ export function createLlmProvider(
     ...(options.model !== undefined ? { model: options.model } : {}),
     ...(options.baseUrl !== undefined ? { baseUrl: options.baseUrl } : {}),
     ...(options.maxTokens !== undefined ? { maxTokens: options.maxTokens } : {}),
+    ...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
     ...(options.fetchImpl !== undefined ? { fetchImpl: options.fetchImpl } : {}),
   };
 
@@ -158,4 +165,6 @@ export const LLM_PROVIDER_ENV_VARS = Object.freeze({
   baseUrl: 'RCA_BENCH_LLM_BASE_URL',
   /** Optional model override. */
   model: 'RCA_BENCH_LLM_MODEL',
+  /** Optional patience per request, in milliseconds. Unset means unbounded. */
+  timeoutMs: 'RCA_BENCH_LLM_TIMEOUT_MS',
 } as const);

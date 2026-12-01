@@ -22,6 +22,7 @@
  *   RCA_BENCH_LLM_API_KEY    required; the key itself
  *   RCA_BENCH_LLM_BASE_URL   optional; per-provider default when unset
  *   RCA_BENCH_LLM_MODEL      optional; per-provider default when unset
+ *   RCA_BENCH_LLM_TIMEOUT_MS optional; patience per request, unbounded when unset
  *
  * Which provider to use is *configuration*, not a code path. This script used to
  * call `createDeepSeekProvider` by name, which made the provider abstraction
@@ -100,7 +101,8 @@ async function main() {
     console.log(
       'usage: node scripts/derive-fault-golden.mjs [--dataset <path>] --out <path>\n' +
         'reads RCA_BENCH_LLM_PROVIDER (optional), RCA_BENCH_LLM_API_KEY,\n' +
-        '      RCA_BENCH_LLM_BASE_URL, RCA_BENCH_LLM_MODEL',
+        '      RCA_BENCH_LLM_BASE_URL, RCA_BENCH_LLM_MODEL,\n' +
+        '      RCA_BENCH_LLM_TIMEOUT_MS (optional; unbounded when unset)',
     );
     return 0;
   }
@@ -144,6 +146,12 @@ async function main() {
       : {}),
     ...(process.env[core.LLM_PROVIDER_ENV_VARS.model]
       ? { model: process.env[core.LLM_PROVIDER_ENV_VARS.model] }
+      : {}),
+    // Patience is a number, not the raw string: a blank value is unstated and
+    // stays unbounded, while a malformed one is refused by the shared matcher
+    // before the first prompt is paid for.
+    ...(process.env[core.LLM_PROVIDER_ENV_VARS.timeoutMs]?.trim()
+      ? { timeoutMs: Number(process.env[core.LLM_PROVIDER_ENV_VARS.timeoutMs]) }
       : {}),
   };
   const built = core.createLlmProvider(providerConfig.provider, options);

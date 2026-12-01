@@ -1,4 +1,5 @@
 import type { LlmProvider } from './provider.js';
+import { requestSignal } from './timeout.js';
 
 /**
  * Shared OpenAI-compatible chat-completions core.
@@ -18,6 +19,11 @@ export interface OpenAiCompatibleOptions {
   name: string;
   /** Completion ceiling in tokens; defaults to `OPENAI_COMPATIBLE_DEFAULT_MAX_TOKENS`. */
   maxTokens?: number;
+  /**
+   * Patience for one request in milliseconds. Caller-stated, never defaulted:
+   * an unstated timeout leaves the request unbounded as it was before O-149.
+   */
+  timeoutMs?: number;
   /** Injectable fetch for real-server tests; defaults to the global fetch. */
   fetchImpl?: typeof fetch;
 }
@@ -128,6 +134,10 @@ export function createOpenAiCompatibleProvider(options: OpenAiCompatibleOptions)
   return {
     async generate(prompt: string): Promise<string> {
       const body = buildOpenAiCompatibleRequest(prompt, model, maxTokens);
+      // One signal per request, never per provider: AbortSignal.timeout starts a
+      // clock at construction and stays aborted after it fires, so a shared one
+      // would make every call after the first patient one abort instantly.
+      const signal = requestSignal(options.timeoutMs);
       const response = await fetchImpl(`${baseUrl}/chat/completions`, {
         method: 'POST',
         headers: {
@@ -135,6 +145,7 @@ export function createOpenAiCompatibleProvider(options: OpenAiCompatibleOptions)
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify(body),
+        signal,
       });
       const text = await response.text();
       if (!response.ok) {
