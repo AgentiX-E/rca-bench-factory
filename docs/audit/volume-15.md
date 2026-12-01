@@ -1897,3 +1897,31 @@ would push the `/git/blobs` count to 2 and turn it red.
 answer. That the endpoint was down -- it answered, with a status this tree deliberately retries. That any product
 behaviour changed -- only a test's source of failure moved inside the tree. The cosmetic extra `)` in
 `verify_expectations` remains recorded and unchanged.
+
+## Finding 690 — a status line's extra `)` was hidden by a substring assertion
+
+**The claim.** `gate-tests-battery.py::verify_expectations` printed its status as a count whose parenthesis was
+already closed, then appended `")"` again in the non-writing branch: the CLI emitted
+`aim OK (65 injection(s) aimed at a recorded test))`. Findings 688 and 689 recorded this cosmetic `)` and left it
+unchanged because no failing test held it down. That was the defect: the test asserted the line with
+`toContain('...recorded test)')`, and a prefix is satisfied by the shorter prefix of a string with one extra
+character. A green assertion was reading less than the line it claimed to own, so the stray character survived
+two rounds that believed the line was pinned.
+
+**The repair.** TDD, red first: the assertion was sharpened to collect every line beginning
+`gate-tests-battery: aim ` and compare the whole array to one exact string. On the shipped script it failed. The
+printer's non-writing branch was changed from `")"` to `""`; the writing branch was left alone because no test
+pins its tail. The assertion passed and the CLI now prints one closing parenthesis. Only the string and the
+assertion moved -- no verdict, count, file or fixture.
+
+**Falsification.** Red observed before the edit (`expected [Array(1)] to deeply equal [Array(1)]`), green after,
+and the raw CLI line read with `cat -A` at both ends: `test)))$` became `test)$`. Reintroducing the `else ")"`
+turns the assertion red, so it is sensitive in the direction that matters. Growing the test made
+`check-repository-table` refuse `Test lines`, cascading into `check-unit-nouns`; re-deriving the table to
+**125,154 core** clears both. The open-list pin moved with the new round: 264 -> 265 rounds, 21 -> 22 wrote none,
+records held at 269.
+
+**What is not claimed.** That any verdict or count changed -- the string only fixes how the status line is
+spelled. That the writing-mode tail was verified -- it was not, and was deliberately left alone. The defect was
+found by reading the assertion against the line it claimed to pin, and the red was manufactured by sharpening the
+assertion first, then repaired.

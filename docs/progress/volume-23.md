@@ -1217,10 +1217,10 @@ table to **125,145 core** clears both. The new assertion is sensitive: restoring
 | the subject | a failed publish exits 1; the failure is produced by a loopback 403, not borrowed from a live endpoint (finding 689) |
 | the stand-in | `serve` answers a real 403 through the real Python HTTP stack; `runAsync` lets the in-process server answer; no mock, no new fixture |
 | the retry bound | a 4xx is the endpoint's considered answer: exactly one `/git/blobs` write, asserted on the recorded calls |
-| `core` test suite | **268 files, 7,218 tests passed** (as of this commit) -- the test was rewritten, not added |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,405 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,218 tests passed** (at v3.169) -- the test was rewritten, not added |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.169) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.169) |
+| repo test suite | **272 files, 7,405 tests passed** (at v3.169) |
 | new tests | **7,218 -> 7,218, +0**: one existing test re-sourced from a live endpoint to the loopback stand-in and given one more assertion |
 | test lines | **125,120 -> 125,145 core**: the rewritten test, its corrected docstring, and the refreshed round counts in `check-open-list.test.ts` |
 | `Tracked files` | **697**, unchanged -- one tracked test file edited, no golden file or new source |
@@ -1231,3 +1231,62 @@ table to **125,145 core** clears both. The new assertion is sensitive: restoring
 The live list is untouched this round: this repair removes an environmental dependency from a test, so no entry
 is closed and no closure record is written. `O-143`'s queue cost and the cosmetic `)` in `verify_expectations`
 remain recorded and unchanged.
+
+## v3.170 — the aim line's extra `)` was hidden by a substring assertion
+
+### The claim
+
+`gate-tests-battery.py::verify_expectations` printed its reconciliation status as
+`f"({len(aims)} injection(s) aimed at a recorded test)" + (", table being written" if writing else ")")`.
+In the ordinary (non-writing) mode the count had already closed its own parenthesis, and the `else ")"` appended
+a second one: the CLI emitted `aim OK (65 injection(s) aimed at a recorded test))`. Two earlier rounds recorded
+this cosmetic `)` and left it unchanged on the stated ground that no failing test held it down. That ground was
+the defect: `gate-test-battery-aim.test.ts` asserted the line with `toContain('...recorded test)')`, and a prefix
+is satisfied by the shorter prefix of a string with one extra character after it. A green assertion was reading
+less than the line it claimed to pin, so a printer's stray character lived in a test that was supposed to own the
+line.
+
+### The repair
+
+TDD, red first. The assertion was changed to collect every line beginning `gate-tests-battery: aim ` and compare
+the whole array to the single exact string -- a substring can no longer pass a line with an extra character. On
+the shipped script that test failed (`expected [Array(1)] to deeply equal [Array(1)]`). The printer was then
+changed to append `""` instead of `")"` in the non-writing branch; the writing branch is untouched because no
+test pins its tail. The test passed, and the CLI now prints one closing parenthesis. Only the string and the
+assertion moved: no verdict, count, file or fixture changed.
+
+### Falsification
+
+The red was observed before the edit (`1 failed` on the exact-line assertion), the green after (`1 passed`), and
+the raw CLI output was read with `cat -A` at both ends: `test)))$` became `test)$`. The assertion is sensitive in
+the direction that matters: reintroducing the `else ")"` turns it red again. Growing the test by eleven lines
+made `check-repository-table` refuse the `Test lines` row, which makes `check-unit-nouns` refuse to census a red
+gate, so the table was re-derived to **125,154 core**. The one open-list pin moves with the new round: a round
+that closes nothing adds one round and one `wrote none`, leaving the 269 records intact.
+
+### Readings
+
+> Ledger for `v3.170`.
+
+| item | value |
+| --- | --- |
+| the subject | a status line owns its whole text; a substring assertion that accepts an extra `)` is not pinning the line (finding 690) |
+| the string | `else ")"` -> `else ""` in `verify_expectations`; the writing branch is untouched -- no test pins its tail, so it is not changed on a whim |
+| the assertion | whole-line equality over the lines beginning `gate-tests-battery: aim `, not `toContain` |
+| `core` test suite | **268 files, 7,218 tests passed** (as of this commit) -- an existing assertion was sharpened, not a test added |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,405 tests passed** (as of this commit) |
+| new tests | **7,218 -> 7,218, +0**: one assertion re-sourced from `toContain` to whole-line equality |
+| test lines | **125,145 -> 125,154 core**: the sharpened assertion and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
+| `Tracked files` | **697**, unchanged -- one tracked test file and one tracked script edited, no golden file or new source |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Test lines` **125,154**); `golden-master/doc-counts.json` unchanged (core 7,218, cli 187, repo 7,405); the four v3.169 current-state rows dated `(at v3.169)` so only v3.170 is "now" |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 690 added under "The publishing channel" |
+
+### What is not claimed
+
+That any verdict or count changed -- the string only affected how the status line is spelled. That the writing-mode
+tail was verified -- it was not, and it was deliberately left alone. That the open list moved -- this round closes
+nothing, and `O-143`'s queue cost remains recorded. The defect was found by reading the assertion against the
+line it claimed to pin, not by a red CI run; the red was manufactured by sharpening the assertion first.

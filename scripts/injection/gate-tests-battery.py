@@ -673,7 +673,7 @@ def verify_expectations(probe: bool = False, writing: bool = False) -> int:
     print(
         f"gate-tests-battery: aim {'FAILED' if aim_faults else 'OK'} "
         f"({len(aims)} injection(s) aimed at a recorded test)"
-        + (", table being written" if writing else ")")
+        + (", table being written" if writing else "")
     )
     return 1 if (status != 0 or aim_faults) else 0
 

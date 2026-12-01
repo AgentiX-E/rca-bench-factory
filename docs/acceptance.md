@@ -1069,6 +1069,14 @@ point, and the boundary between the first two is the whole of what makes the thi
   fourth check that a 4xx means exactly one `/git/blobs` write; the file passes **13/13 in 1.2 s**. The script's
   retry is untouched -- a 502 is a genuine retryable answer. (v3.169, finding 689)
 
+- **A status line owns its whole text; a prefix of it is not a pin.** The aim-reconciliation line in
+  `gate-tests-battery.py` had already closed its count's parenthesis and then appended another `)`, printing
+  `aim OK (65 injection(s) aimed at a recorded test))`. Two rounds recorded the stray character and left it,
+  because the test asserted it with `toContain('...recorded test)')` -- and a prefix is satisfied by a string
+  with one extra character after it. The assertion was sharpened to whole-line equality (red on the shipped
+  script), the non-writing branch changed from `")"` to `""`, and the raw line read back from `test)))$` to
+  `test)$`. The writing-mode tail is deliberately untouched: no test pins it. (v3.170, finding 690)
+
 ## Definition of Done (per change and per release)
 
 - [ ] All layers L0–L3 green locally and in CI.

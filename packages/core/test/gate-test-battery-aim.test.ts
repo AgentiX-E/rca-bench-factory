@@ -434,7 +434,16 @@ describe('scripts · the aim is a flag on the mutant run and nothing else', () =
     });
     const out = `${run.stdout}${run.stderr}`;
     expect(run.status, out).toBe(0);
-    expect(out).toContain('gate-tests-battery: aim OK (65 injection(s) aimed at a recorded test)');
+    // Pin the whole status line, not a substring: `toContain('...test)')` also accepts
+    // `...test))`, which is exactly the extra `)` the shipped printer appended after
+    // the count had already closed its own. One authority for the line means the format
+    // can drift only by a reader deciding to change it, never by a printer's stray char.
+    const statusLines = out
+      .split('\n')
+      .filter((line) => line.startsWith('gate-tests-battery: aim '));
+    expect(statusLines).toEqual([
+      'gate-tests-battery: aim OK (65 injection(s) aimed at a recorded test)',
+    ]);
   });
 
   it('the table is written by the command that measures whole files', () => {

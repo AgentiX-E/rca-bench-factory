@@ -441,7 +441,7 @@ document that described it as downloading the data was describing an intention.
 | Source files | 99 |
 | Source lines | 34,722 |
 | Test files | 268 core + 4 cli |
-| Test lines | 125,145 core + 3,242 cli |
+| Test lines | 125,154 core + 3,242 cli |
 | Tests | 7,218 core + 187 cli |
 | Tracked files | 697 |
 
@@ -550,7 +550,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.169: **51** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.170: **51** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -1230,7 +1230,7 @@ and this table.
 | [volume-20.md](progress/volume-20.md) | 8 | v3.134 | v3.141 |
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
-| [volume-23.md](progress/volume-23.md) | 12 | v3.158 | v3.169 |
+| [volume-23.md](progress/volume-23.md) | 13 | v3.158 | v3.170 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round
