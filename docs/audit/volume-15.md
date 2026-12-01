@@ -1833,3 +1833,36 @@ literal words disagree, or whose spelled chain names a different suite, stays un
 gate still prints its fallback as a guess. No test in this tree states a timeout on a formatted
 `it.each` call, so the own-timeout-by-position arm is proved on a fixture, not reported as a
 corpus reading.
+
+## Finding 688 — a declared survivor that turns red is caught, and the count must say so
+
+`gate-tests-battery.py` printed `redundant` as `len(EXPECTED_SURVIVORS)`, the size of a declaration, beside six
+counts that are tallied while rows are decided. The two agree only while every declared survivor survives. A row in
+`EXPECTED_SURVIVORS` declares no witness, and `attribute` returns CAUGHT for an empty witness whenever the suite goes
+red -- so the day the guard behind a "redundant" injection starts to hold, that row earns CAUGHT, `caught` rises by
+one, and `redundant` stays at the declaration size. The report then claims one more verdict than there are
+injections and counts the same row under two names. Driving the real `_measure` over one declared-survivor row whose
+run goes red reproduced it: the row was CAUGHT, `caught=1`, `redundant=1`, and the seven verdict counts summed to 2
+for one injection.
+
+**Claim.** A verdict count is tallied on the verdict path, not read from a table that happens to have the same length
+on an ordinary day. This is finding 685's "a number whose subject is a different population" one layer out: the
+declaration is a statement about what the tree intends, the count is a statement about what the run observed, and
+putting both in one summary with one unit is what let them disagree in silence.
+
+**Repair.** `redundant` is initialised with the other six counters and incremented only on the REDUNDANT path; the
+summary field and the printed line read that counter. The field now obeys the same invariant as its neighbours -- the
+verdicts partition the injections -- and a declared survivor that turns red is reported once, as CAUGHT.
+
+**Falsification.** `gate-test-battery-redundant.test.ts` drives the shipped `_measure` over a scratch gate whose
+mutation the stub runner answers red (vitest invoking the battery invokes vitest, so only the child is a stand-in).
+Four assertions: the row is judged CAUGHT; `redundant` is 0, not the declaration size 1; the seven verdict counts sum
+to the one row; the printed line says "0 redundant (expected)". On the shipped code three of them were red
+(`redundant=1`, sum=2, line said "1 redundant"); after the repair all four pass. The other seven battery test files
+(81 tests) stayed green.
+
+**What is not claimed.** That every declared survivor will be caught, nor that the count ever disagrees on today's
+tree -- the shipped `EXPECTED_SURVIVORS` holds one row that does survive. The defect was found by reading the summary
+against `attribute`, not by a red CI run; the test exercises the disagreement on a driven row. A cosmetic extra `)`
+in `verify_expectations`'s non-writing line was observed but left unchanged here, because this round repairs only
+what a failing test holds down.

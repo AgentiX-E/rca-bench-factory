@@ -2144,6 +2144,12 @@ def _measure(write_witnesses: bool = False) -> int:
     """
     results: list[tuple[str, str, list[str], float]] = []
     caught = survived = inert = timed_out = unparseable = unattributed = 0
+    # A verdict, not the size of EXPECTED_SURVIVORS. A declared survivor whose guard
+    # starts to hold is judged CAUGHT (an empty witness makes any red a catch), so the
+    # declaration and the verdict part company; printing the declaration beside the
+    # other six counts would claim one more verdict than the battery ran and count that
+    # row twice. Incremented only on the REDUNDANT path below, like every other count.
+    redundant = 0
     aimed_held = aimed_missed = 0
     missed_as: dict[str, int] = {}
     observed: dict[str, list[str]] = {}
@@ -2316,6 +2322,7 @@ def _measure(write_witnesses: bool = False) -> int:
                 print(f"REDUNDANT {name}")
                 print(f"         expecting: {description}")
                 print(f"         -- {EXPECTED_SURVIVORS[name]}  [{elapsed:.1f}s]")
+                redundant += 1
                 results.append((name, "REDUNDANT", [], elapsed, {"tests_run": collected, "tests_run_basis": basis, "exit_status": status, "diagnosis": why, "output_tail": output_tail(output)}))
             else:
                 print(f"SURVIVED {name}")
@@ -2343,7 +2350,7 @@ def _measure(write_witnesses: bool = False) -> int:
         "timed_out": timed_out,
         "unparseable": unparseable,
         "unattributed": unattributed,
-        "redundant": len(EXPECTED_SURVIVORS),
+        "redundant": redundant,
         "total_seconds": round(total_seconds, 1),
         "slowest": {"seconds": round(slowest[0], 1), "injection": slowest[1]},
         "aimed": {"held": aimed_held, "missed": aimed_missed, "missed_as": missed_as},
@@ -2353,7 +2360,7 @@ def _measure(write_witnesses: bool = False) -> int:
     print(
         f"{caught} caught, {survived} survived, {inert} inert, "
         f"{timed_out} timed out, {unparseable} unparseable, {unattributed} unattributed, "
-        f"{len(EXPECTED_SURVIVORS)} redundant (expected)"
+        f"{redundant} redundant (expected)"
     )
     # The aim's own line, because a witness that has stopped existing looks exactly like
     # a battery that got slower -- and the repair for one is a table rebuild while the

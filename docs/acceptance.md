@@ -1306,8 +1306,16 @@ two numbers it is judged by.
   compared, `named_tests` at the write site, the writing run aiming too (2), the missing-row check removed, and
   `aimed_held += 1` removed. Source restored byte-identical after each (`md5sum -c`).
 - **What this does not claim.** That the floor is now the tests: it is the **number of injections**, one process start
-  each. Nor that `verify-gates-are-testable`'s two shards are balanced -- they are still positional and still read
-  **97 s against 232 s**, and a table of per-gate seconds is the artifact that would divide them.
+  each. The two shards of `verify-gates-are-testable` are no longer positional: finding 675 divides them by the
+  per-gate cost table and they read **143.1 s / 144.4 s** against that plan (v3.158's **97 s against 232 s** was the
+  positional reading that closed `O-145`).
+- **A verdict is counted on its path, not read from a declaration.** `redundant` was printed as
+  `len(EXPECTED_SURVIVORS)` beside six tallied verdicts. The two agree only while every declared survivor survives; a
+  row in `EXPECTED_SURVIVORS` declares no witness, so `attribute` calls any red CAUGHT, and a survivor whose guard
+  starts to hold was counted under both `caught` and `redundant` -- one more verdict than injections. It is now
+  initialised with the other six and incremented only on the REDUNDANT path, so the verdicts partition the rows.
+  Driven on a declared-survivor row that goes red (`gate-test-battery-redundant.test.ts`): caught 1, redundant 0,
+  sum 1. (v3.168, finding 688)
 
 ## The two directions of a budget change
 
