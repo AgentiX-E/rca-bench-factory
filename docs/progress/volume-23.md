@@ -1159,10 +1159,10 @@ recorded test))`) was observed but left unchanged, because this round repairs on
 | the count, on its path | `redundant` initialised beside the six tallied verdicts and incremented only on the REDUNDANT branch; summary and printed line read the counter (finding 688) |
 | what a red survivor earns | an empty witness makes any red CAUGHT in `attribute`, so a declared survivor that turns red is counted as CAUGHT once, never also as redundant |
 | the partition | the seven verdict counts sum to the number of injections; `gate-test-battery-redundant.test.ts` pins sum = 1 for one driven row |
-| `core` test suite | **268 files, 7,218 tests passed** (as of this commit) |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,405 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,218 tests passed** (at v3.168) |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.168) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.168) |
+| repo test suite | **272 files, 7,405 tests passed** (at v3.168) |
 | new tests | **7,214 -> 7,218, +4**: one file `gate-test-battery-redundant.test.ts` driving the real `_measure`, four assertions on the verdict |
 | test lines | **124,982 -> 125,120 core** |
 | `Tracked files` | **695 -> 697**: the new test file and the new `volume-23.md` this round opened; no golden file or new source added |
@@ -1172,3 +1172,62 @@ recorded test))`) was observed but left unchanged, because this round repairs on
 
 The live list is untouched this round: this repair fixes a verdict-count defect in the battery, not the queue cost
 `O-143` names. No entry is closed, so this round writes no closure record.
+
+## v3.169 — a failed-publish test aimed at a network this suite does not own
+
+`publish-battery-report.test.ts::a publish that was attempted and failed exits non-zero` passed a fake token to
+the **live** `api.github.com` and asserted a fast 403. That verdict belonged to a network this suite does not
+own. On CI the endpoint answers 403 and the script exits 1; in this sandbox the same endpoint is intercepted and
+answers **502 after 30 s**, and 502 is retryable (`retryable(status) = status >= 500`), so the script took all four
+attempts -- 4 x 30 s plus backoff -- past the child's 60 s budget. The test died as a stall before reaching its
+assertion (`expected null to be 1`), `stall-watch` added a 45 s budget refusal, and vitest reported an unhandled
+`onTaskUpdate` timeout. A clean baseline run failed **1/7,218** on this file; the same single-file failure
+reproduced twice. This is not a flaky test to excuse: it is a verdict about an environment, not about the script.
+
+### The claim
+
+A test that asserts a script's exit on a failed publish must make the failure itself, not borrow one from an
+endpoint outside the tree. The assertion is about the script -- that an attempted-and-failed publish exits 1 and
+reports a broken channel -- and only a failure produced inside the test keeps that subject. The script's behaviour
+is correct and was left alone: retrying 5xx is finding 87's design, and the 502 here is a genuine retryable answer.
+
+### The repair
+
+The test now uses the `serve` loopback stand-in already in the file (the one behind the other seven publish
+scenarios) to answer a real 403 from the real HTTP stack through `RCA_BENCH_PUBLISH_API`, and drives the shipped
+script with the async `runAsync` helper so the in-process server can answer. No mocking library, no new fixture.
+A fourth assertion pins that a 4xx produces exactly one `/git/blobs` write -- a retry of a considered answer is
+itself a defect. The `NETWORK_TIMEOUT_MS` docstring was corrected: it still describes the 60 s spawn budget and
+the throttle inflation it was measured for, but no longer claims two tests call the live endpoint.
+
+### Falsification
+
+On the shipped tree the test failed at 60 s twice (`status=null`); after the repair the whole file passes
+**13/13 in 1.2 s**. The cascade was then chased to its cause: `check-repository-table` refused the `Test lines`
+row (a test file grew by 24 lines), which made `check-unit-nouns` refuse to census a red gate. Re-deriving the
+table to **125,145 core** clears both. The new assertion is sensitive: restoring a retry on 403 would push the
+`/git/blobs` count to 2 and turn it red.
+
+### Readings
+
+> Ledger for `v3.169`.
+
+| item | value |
+| --- | --- |
+| the subject | a failed publish exits 1; the failure is produced by a loopback 403, not borrowed from a live endpoint (finding 689) |
+| the stand-in | `serve` answers a real 403 through the real Python HTTP stack; `runAsync` lets the in-process server answer; no mock, no new fixture |
+| the retry bound | a 4xx is the endpoint's considered answer: exactly one `/git/blobs` write, asserted on the recorded calls |
+| `core` test suite | **268 files, 7,218 tests passed** (as of this commit) -- the test was rewritten, not added |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,405 tests passed** (as of this commit) |
+| new tests | **7,218 -> 7,218, +0**: one existing test re-sourced from a live endpoint to the loopback stand-in and given one more assertion |
+| test lines | **125,120 -> 125,145 core**: the rewritten test, its corrected docstring, and the refreshed round counts in `check-open-list.test.ts` |
+| `Tracked files` | **697**, unchanged -- one tracked test file edited, no golden file or new source |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Test lines` **125,145**); `golden-master/doc-counts.json` unchanged (core 7,218, cli 187, repo 7,405); the four v3.168 current-state rows dated `(at v3.168)` so only v3.169 is "now" |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 689 added under "The publishing channel" |
+
+The live list is untouched this round: this repair removes an environmental dependency from a test, so no entry
+is closed and no closure record is written. `O-143`'s queue cost and the cosmetic `)` in `verify_expectations`
+remain recorded and unchanged.

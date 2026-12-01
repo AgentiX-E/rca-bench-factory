@@ -1368,11 +1368,12 @@ describe('docs · a section that is only entries is a record, whatever its headi
     // v3.165 is the fifth in a row: it closed `O-150` and wrote a record with one residual row
     // (`O-144`), so `wrote none` stayed at nineteen and the record count rose by one again.
     // v3.166 is the sixth (closed `O-149`, one residual `O-144`), v3.167 the seventh (closed `O-144`
-    // naming it), and v3.168 the eighth: it closed nothing, so the records held and `wrote none` rose.
+    // naming it), v3.168 the eighth and v3.169 the ninth: both closed nothing, so the records held and
+    // `wrote none` rose each time.
     const shipped = spawnSync('node', [SCRIPT], { cwd: ROOT, encoding: 'utf8' });
     expect(shipped.status, shipped.stdout + shipped.stderr).toBe(0);
     expect(shipped.stdout).toContain(
-      '269 record(s): 244 under a round and 25 under none; 263 `vX.YY` round(s) + 1 addendum(s), 20 of them wrote none',
+      '269 record(s): 244 under a round and 25 under none; 264 `vX.YY` round(s) + 1 addendum(s), 21 of them wrote none',
     );
     // One corpus, two readers, one number. `check-progress-volumes` counts these same rounds to
     // print the population beside its heading count, and the agreement between the two is the only

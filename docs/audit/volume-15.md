@@ -1866,3 +1866,34 @@ tree -- the shipped `EXPECTED_SURVIVORS` holds one row that does survive. The de
 against `attribute`, not by a red CI run; the test exercises the disagreement on a driven row. A cosmetic extra `)`
 in `verify_expectations`'s non-writing line was observed but left unchanged here, because this round repairs only
 what a failing test holds down.
+
+## Finding 689 — a failed-publish test aimed at a network the suite does not own
+
+**The claim.** `publish-battery-report.test.ts::a publish that was attempted and failed exits non-zero` passed a
+fake token to the live `api.github.com` and asserted a fast 403. The assertion is about the script -- an attempted
+and failed publish exits 1 and reports a broken channel -- but the failure it asserted was borrowed from an endpoint
+outside the tree. On CI that endpoint answers 403; in this sandbox it is intercepted and answers **502 after 30 s**.
+Since `retryable(status) = status >= 500`, a 502 is retryable, so the script consumed all four attempts (4 x 30 s
+plus backoff), outlived the child's 60 s budget, and the test died as a stall (`expected null to be 1`) before its
+assertion. `stall-watch` added a 45 s budget refusal and vitest reported an unhandled `onTaskUpdate` timeout. Two
+independent runs reproduced it: a clean baseline (1 failed / 7,218) and the isolated file. This is a verdict about
+an environment, not about the script, and the discipline refuses to call it flaky and move on.
+
+**The repair.** The test drives the shipped script through the loopback stand-in already used by the other seven
+publish scenarios: `serve` answers a real 403 over the real HTTP stack via `RCA_BENCH_PUBLISH_API`, and `runAsync`
+lets the in-process server answer instead of blocking the event loop. No mocking library, no new fixture, and the
+script is untouched -- retrying 5xx is finding 87's design, and a 502 is a genuine retryable answer. A fourth
+assertion pins that a 4xx produces exactly one `/git/blobs` write, so retrying a considered answer is itself caught.
+The `NETWORK_TIMEOUT_MS` docstring keeps its 60 s spawn budget and throttle measurement but no longer claims two
+live-endpoint tests.
+
+**Falsification.** On the shipped tree the test failed at 60 s twice with `status=null`; after the repair the file
+passes **13/13 in 1.2 s**. The cascade was traced to its cause: editing the test grew it by 24 lines, so
+`check-repository-table` refused the `Test lines` row, which made `check-unit-nouns` refuse to census a red gate.
+Re-deriving the table to **125,145 core** clears both. The new assertion is sensitive: restoring a retry on 403
+would push the `/git/blobs` count to 2 and turn it red.
+
+**What is not claimed.** That the script's retry logic was wrong -- it was not, and 502 is a legitimate retryable
+answer. That the endpoint was down -- it answered, with a status this tree deliberately retries. That any product
+behaviour changed -- only a test's source of failure moved inside the tree. The cosmetic extra `)` in
+`verify_expectations` remains recorded and unchanged.

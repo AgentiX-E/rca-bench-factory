@@ -1060,6 +1060,14 @@ point, and the boundary between the first two is the whole of what makes the thi
   older than the boundary. A creation of a branch at the *current* tip would replay the window
   above the twin, because the remote's name for the tip is not the local one; that path is proved
   by the stand-ins and has not been paid for on the real channel.
+- **A failed-publish test must make the failure, not borrow it from a network it does not own.**
+  `publish-battery-report.test.ts::a publish that was attempted and failed exits non-zero` aimed a fake token at
+  the live `api.github.com`, asserting a fast 403. On CI it got one; here the endpoint is intercepted and answers
+  **502 after 30 s**, which is retryable, so the script spent all four attempts past its 60 s budget and the test
+  died as a stall (`expected null to be 1`) twice -- a verdict about the environment, not the script. It now drives
+  the shipped script through the file's loopback stand-in answering a real 403 over the real HTTP stack, with a
+  fourth check that a 4xx means exactly one `/git/blobs` write; the file passes **13/13 in 1.2 s**. The script's
+  retry is untouched -- a 502 is a genuine retryable answer. (v3.169, finding 689)
 
 ## Definition of Done (per change and per release)
 

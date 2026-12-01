@@ -47,16 +47,15 @@ const SCRIPT = resolve(ROOT, 'scripts', 'publish-battery-report.py');
 const SOURCE = readFileSync(SCRIPT, 'utf8');
 
 /**
- * The budget for a test that spawns the publish script with a token.
+ * The budget for a test that spawns the publish script.
  *
  * ## The measurement this exists for
  *
- * Two tests in this file pass `GITHUB_TOKEN: 'not-a-real-token'`, so the child
- * reads the report, decides to publish, and makes a real HTTPS call to
- * `api.github.com` -- which answers 403, because the token is not real. The
- * spawn itself is allowed 60 s (`run`'s own `timeout`), but the **vitest test**
- * around it was left at the 5000 ms default, and under load the child does not
- * finish inside it:
+ * The tests that exercise the publish path spawn a Python child and, for the
+ * scenarios that need an API, answer it from a loopback stand-in in this process
+ * (see `serve`). The spawn is allowed 60 s, but the **vitest test** around it was
+ * left at the 5000 ms default, and under load the child does not finish inside
+ * it:
  *
  *     FAIL  publish-battery-report.test.ts > a publish that was attempted and
  *           failed exits non-zero
@@ -70,12 +69,18 @@ const SOURCE = readFileSync(SCRIPT, 'utf8');
  * measures that inflation at up to 3.1x and holds the standalone table for the
  * files that need it.
  *
- * ## Why 60 s and not "whatever passes"
+ * ## Why the stand-in, and why 60 s
  *
- * The child's own budget is 60 s, so a test budget below that would report a
- * timeout for a child that was still working -- a verdict about the harness
- * rather than about the script. Matching the two means the failure a reader sees
- * is the script's own exit, which is what the assertion is about.
+ * One earlier form of the failed-publish test aimed a fake token at the live
+ * `api.github.com`, expecting a 403. Where that endpoint is intercepted and
+ * answers 502, 502 is retryable, so the script retried four times and the child
+ * outlived the budget -- a verdict about the environment, not the script. The
+ * stand-in answers from the real HTTP stack inside the test, so the assertion is
+ * about the script on every machine. The child's own budget is 60 s, so a test
+ * budget below that would report a timeout for a child still working -- a verdict
+ * about the harness rather than about the script. Matching the two means the
+ * failure a reader sees is the script's own exit, which is what the assertion is
+ * about.
  */
 const NETWORK_TIMEOUT_MS = 60_000;
 
@@ -252,7 +257,7 @@ describe('scripts · the battery report is published to a channel that carries c
     expect(withToken.output).toContain('nothing to publish');
   }, NETWORK_TIMEOUT_MS);
 
-  it('a publish that was attempted and failed exits non-zero', () => {
+  it('a publish that was attempted and failed exits non-zero', async () => {
     // **This assertion is the correction of a real CI failure, not a preference.**
     //
     // The first version of this test asserted the opposite -- a real report plus a
@@ -269,15 +274,34 @@ describe('scripts · the battery report is published to a channel that carries c
     // Failing here cannot flatter the battery: step 16 has already run and its exit
     // code is already recorded, so this exit code cannot turn a red battery green.
     // It reports a broken channel, which is a different fact and must not look green.
-    const dir = mkdtempSync(join(scratch, 'report-'));
-    writeFileSync(
-      join(dir, 'gate-tests-battery-report.json'),
-      JSON.stringify({ injections: [], caught: 0, survived: 1, restore_status: 0 }),
+    //
+    // The 403 is now served by a loopback stand-in, not by the real `api.github.com`.
+    // The earlier form drove this assertion against the live endpoint with a fake
+    // token, which made the verdict depend on a network this suite does not own:
+    // where the endpoint is intercepted and answers 502 -- a retryable class -- the
+    // script retried four times, the child outlived its 60 s budget, and the test
+    // failed as a stall with `status=null` before reaching any assertion. The
+    // stand-in produces a real 403 through the real HTTP stack, so the same verdict
+    // holds on a runner, in a sandbox and offline; no mocking library is involved.
+    const refusing = await serve((call) =>
+      call.method === 'GET'
+        ? { status: 404, json: { message: 'Not Found' } }
+        : { status: 403, json: { message: 'Forbidden' } },
     );
-    const result = run({ cwd: dir, env: { GITHUB_TOKEN: 'not-a-real-token' } });
-    expect(result.status).toBe(1);
-    expect(result.output).toMatch(/could not publish/);
-    expect(result.output).toMatch(/channel is broken/);
+    try {
+      const result = await runAsync({
+        cwd: withReport({ injections: [], caught: 0, survived: 1, restore_status: 0 }),
+        env: against(refusing.base),
+      });
+      expect(result.status).toBe(1);
+      expect(result.output).toMatch(/could not publish/);
+      expect(result.output).toMatch(/channel is broken/);
+      // A 4xx is the endpoint's considered answer: exactly one object write, no
+      // retry. A script that retried a 403 would hang on a channel that said no.
+      expect(refusing.calls.filter((call) => call.path.endsWith('/git/blobs'))).toHaveLength(1);
+    } finally {
+      await refusing.close();
+    }
   }, NETWORK_TIMEOUT_MS);
 
   it('the write permission the publish needs is granted, and master is not it', () => {
