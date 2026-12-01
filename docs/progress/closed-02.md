@@ -1089,6 +1089,17 @@
   `two readings of one tree timed that step 141 s apart, 44% of the 319 s between its ends` for the tightest
   bound -- so a reader of a green run can see which part of a spread is measurement and which part is a state
   nobody read twice. **Twelve mutations, 54 reds**, no survivor, measured on the green tree.
+- O-144 · ~~**A title is not an address: a formatted test title has no position, and the reader that needs one guesses the file.**~~ **Closed by finding 687.**
+  The entry asked whether to pair the nth `it.each` call with the nth printed name (a guess a filtered
+  table breaks) or to require a suite declaration (which a test's own timeout makes unnecessary). The
+  repair is a third, exact answer: every case an `each` expands is written at the call that holds the
+  template, so `locateTest` matches a printed instance back to that call by its literal words and
+  confirmed ancestor chain, and `budgetInForce` reads the clock by the call's position. A formatted
+  test in a second suite now takes that suite's 10 000 instead of the first suite's 40 000, and a
+  test stating 120 000 on itself keeps it. The fallback arm -- the file's largest number -- is kept
+  only for titles no call matches at all, re-pinned on such a title. Five real tests in
+  `timeout-budget.test.ts`; the live list drops from 52 to 51.
+
 - O-145 · ~~**The two shards of `verify-gates-are-testable` are divided by position, and read 97 s against 232 s.**~~
   The entry named the artifact the missing half needed: a table of **per-gate** seconds, which the audit already
   printed per subject since finding 669. **Closed by finding 675**, which is that table and the division it enables:

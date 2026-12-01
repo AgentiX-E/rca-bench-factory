@@ -777,19 +777,20 @@ describe('the budget in force · the test, its suite, the file, or nothing, in t
     expect(budgetInForce(flat, 'b')).toEqual({ ms: 0, statedBy: 'none' });
   });
 
-  it('takes the largest number a suite-less file states, when the title cannot be placed', () => {
-    // The arm survives for the case the position is unknown -- `it.each` prints a title the
-    // source does not spell -- and there the largest number is the best a reader without a
-    // position can do. Largest rather than first: a reader that answered 20 000 would be
-    // telling a test it has less room than the file ever asked for, the direction that
-    // produces a red for a file that is fine.
+  it('takes the largest number a file states, when no call matches the title at all', () => {
+    // The arm survives for a title no call can be matched to -- not an `it.each` instance
+    // (O-144 locates those), but a name the source spells nowhere. There the largest number
+    // is the best a reader without a position can do. Largest rather than first: a reader
+    // that answered 20 000 would be telling a test it has less room than the file ever
+    // asked for, the direction that produces a red for a file that is fine.
     const flat = [
       'const FILE_TIMEOUT_MS = 30_000;',
-      "describe.each([1])('a suite', () => {",
-      "  it.each([1])('b%s', () => {});",
-      '});',
+      "it('a', () => {});",
     ].join('\n');
-    expect(budgetInForce(flat, 'a suite b1')).toEqual({ ms: 30_000, statedBy: 'largest' });
+    expect(budgetInForce(flat, 'a test that was never written')).toEqual({
+      ms: 30_000,
+      statedBy: 'largest',
+    });
   });
 
   it('answers none rather than zero, because zero is a budget and this is its absence', () => {
@@ -932,16 +933,119 @@ describe('the suite a test is written in, and the suite that merely comes first'
     expect(setConfigBudget('vi.setConfig({ testTimeout: UNDECLARED_MS });')).toBeUndefined();
   });
 
-  it('answers nothing for a title it cannot place, and falls back to the file', () => {
-    // `it.each` prints a title the source does not spell, so there is no position to
-    // resolve. The fallback is the file's first suite number, which is what the gate has
-    // always printed as "the one its suite states" -- a reader's guess, named as one.
+  it('places a printed title that is an instance of the written template', () => {
+    // `rejects %s` in the source prints as `rejects one` in the report. The two are the
+    // same call, so the position is the call's -- not a fallback to the file's first
+    // suite (O-144, finding 687). With one suite the clock is unchanged, but it is now
+    // located rather than guessed.
     const formatted = [
       "describe('a suite', { timeout: 40_000 }, () => {",
-      "  it('rejects %s', () => {});",
+      "  it.each([1])('rejects %s', () => {});",
       '});',
     ].join('\n');
-    expect(testOffset(formatted, 'a suite rejects one')).toBeUndefined();
+    expect(testOffset(formatted, 'a suite rejects one')).toBeTypeOf('number');
     expect(budgetInForce(formatted, 'a suite rejects one')).toEqual({ ms: 40_000, statedBy: 'suite' });
+  });
+});
+
+/**
+ * O-144 · a printed title is an instance of a written template, and its position is
+ * the call that wrote the template.
+ *
+ * `it.each([...])('rejects %s', ...)` writes a template in the source and prints an
+ * instance in the report. Every case the table expands shares one call site, so the
+ * position is deterministic once an instance is matched back to its template. This is
+ * not pairing "the nth each call" with "the nth printed title" -- a filtered table
+ * breaks that -- it is a match on the title's own text. Before the repair a title the
+ * reader could not place fell back to the file's first suite, so a formatted test in a
+ * second suite was measured against a clock it never ran under: 40 000 instead of
+ * 10 000 here, the false-green direction this file refuses everywhere else.
+ *
+ * The conservative rule is the point: a template matches only when its literal parts
+ * match exactly and a printed instance has the right ancestor chain. An instance that
+ * cannot be placed stays unplaced, and the gate still names its fallback as a guess.
+ */
+describe('a formatted title is an instance of its written template, with a real position', () => {
+  /** Two suites with different clocks; the formatted test lives in the second. */
+  const TWO_SUITES = [
+    "describe('a first suite', { timeout: 40_000 }, () => {",
+    "  it('warmup', () => {});",
+    '});',
+    "describe('a second suite', { timeout: 10_000 }, () => {",
+    "  it.each([1, 2])('rejects %s', () => {});",
+    '});',
+  ].join('\n');
+
+  it('locates every case to the suite that holds its call, not the first suite', () => {
+    // Both instances are one call, so both resolve to that call's suite. The failure
+    // this pins is the 40 000 of the first suite being reported for a test under 10 000.
+    expect(testOffset(TWO_SUITES, 'a second suite rejects 1')).toBeTypeOf('number');
+    expect(testOffset(TWO_SUITES, 'a second suite rejects 2')).toBeTypeOf('number');
+    expect(budgetInForce(TWO_SUITES, 'a second suite rejects 1')).toEqual({
+      ms: 10_000,
+      statedBy: 'suite',
+    });
+    expect(budgetInForce(TWO_SUITES, 'a second suite rejects 2')).toEqual({
+      ms: 10_000,
+      statedBy: 'suite',
+    });
+  });
+
+  it('matches several placeholders and an object property inside one template', () => {
+    // vitest formats %s/%d/%i/%f/%j/%o/%O/%# and $property; a reader that knows only
+    // %s fails in the direction of a false red on every other spelling.
+    const positional = [
+      "describe('outer', { timeout: 30_000 }, () => {",
+      "  describe('inner', () => {",
+      "    it.each([[1, 'x']])('case %i: %s', () => {});",
+      '  });',
+      '});',
+    ].join('\n');
+    expect(budgetInForce(positional, 'outer inner case 1: x')).toEqual({
+      ms: 30_000,
+      statedBy: 'suite',
+    });
+    const named = [
+      "describe('x', { timeout: 20_000 }, () => {",
+      "  it.each([{ id: 'a' }])('item $id', () => {});",
+      '});',
+    ].join('\n');
+    expect(budgetInForce(named, 'x item a')).toEqual({ ms: 20_000, statedBy: 'suite' });
+  });
+
+  it('lets a formatted test keep its own timeout over its suite', () => {
+    // The test's own clock outranks the suite's, and locating the title must not skip
+    // that first arm -- it makes the reading stricter, not looser.
+    const source = [
+      "describe('a suite', { timeout: 10_000 }, () => {",
+      "  it.each([1])('rejects %s', () => {}, 120_000);",
+      '});',
+    ].join('\n');
+    expect(budgetInForce(source, 'a suite rejects 1')).toEqual({ ms: 120_000, statedBy: 'test' });
+  });
+
+  it('does not let a template instance confirm a different ancestor chain', () => {
+    // `rejects 1` matches the template's shape, but it was printed in another suite;
+    // a title whose chain disagrees must stay unplaced rather than borrow a clock.
+    const formatted = [
+      "describe('a suite', { timeout: 40_000 }, () => {",
+      "  it.each([1])('rejects %s', () => {});",
+      '});',
+    ].join('\n');
+    expect(testOffset(formatted, 'another suite rejects 1')).toBeUndefined();
+  });
+
+  it('leaves a literal percent on the exact path, since it is not a vitest verb', () => {
+    // `%` followed by a space is not a placeholder; treating it as one would turn a
+    // literal title into a wildcard and let an unrelated report instance match it.
+    const source = [
+      "describe('a first suite', { timeout: 40_000 }, () => {",
+      "  it('100% done', () => {});",
+      '});',
+    ].join('\n');
+    expect(budgetInForce(source, 'a first suite 100% done')).toEqual({
+      ms: 40_000,
+      statedBy: 'suite',
+    });
   });
 });

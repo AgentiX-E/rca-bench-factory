@@ -2199,10 +2199,10 @@ completion this repository does not yet have.
 | the number, caller-stated | one `timeoutMs` in `LlmProviderOptions`, forwarded by `createLlmProvider` to all three adapters, read from `RCA_BENCH_LLM_TIMEOUT_MS` by `derive-fault-golden.mjs` and named in the workflow beside the model |
 | a hung endpoint, cut off | `llm-timeout.test.ts` opens a local server that accepts the connection and never answers; the call rejects at the stated patience, far under the job's bound, with no mock and no baked-in duration |
 | what stays unchanged | an unstated timeout carries no signal, so every previously measured run keeps its behaviour; no slow-but-valid completion has been measured against which to size a default |
-| `core` test suite | **267 files, 7,209 tests passed** (as of this commit) |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **271 files, 7,396 tests passed** (as of this commit) |
+| `core` test suite | **267 files, 7,209 tests passed** (at v3.166) |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.166) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.166) |
+| repo test suite | **271 files, 7,396 tests passed** (at v3.166) |
 | new tests | **7,197 -> 7,209, +12**: nine in `llm-timeout.test.ts` (the three refusals, the two wire cases, Anthropic, all providers through the registry, the hung server and the neutral variable) plus three dynamic cases the new `timeout.ts` module and its exported symbol add to the export-surface and classification batteries |
 | test lines | **124,720 -> 124,878 core** |
 | `Tracked files` | **693 -> 695**: `packages/core/src/llm/timeout.ts` and `packages/core/test/llm-timeout.test.ts`; no golden file added -- the shipped tables are re-derived, not grown |
@@ -2216,3 +2216,78 @@ completion this repository does not yet have.
   depends on nor repairs the title-position question. `[open: whether a file that uses a formatted
   title must state its clock on the suite, since a suite's number is the only clock a reader without
   a position can place]`
+
+## v3.167 — a formatted title is the call that wrote it, and its clock is that call's
+
+### The claim
+
+`testOffset` resolves a test's position by matching the printed title to a literal call.
+`it.each([...])('rejects %s', ...)` prints an instance (`rejects 1`) the source never spells, so
+the call could not be found, and `budgetInForce` fell back to the file's first suite and then to
+its largest number. On a file whose first suite states 40 000 and whose formatted test lives in a
+second suite stating 10 000, the reader reported 40 000 -- four times the clock that decides the
+verdict, the false-green direction this corpus refuses. `O-144` named this twice and was left open
+both times; the second left open asked whether a file using a formatted title must declare on its
+suite, because a suite's number is the only clock a reader without a position can place.
+
+### The repair
+
+A `each` table expands to many cases, but every case is written at the one call that holds the
+template. Matching a printed instance back to that call is therefore exact, and it is the third
+answer the two left-open questions did not name: neither pairing the nth call with the nth printed
+name (a filtered table breaks that) nor requiring a suite declaration (a file can state its clock
+on the test itself). `formattedTitlePattern` turns a template's verbs -- `%s`, `%d`, `%i`, `%f`,
+`%j`, `%o`, `%O`, `%#` and `$property`, with `%%` literal -- into a suffix matcher whose literal
+parts must agree byte for byte; a `%` that is not a verb stays literal, so `100% done` is not a
+wildcard. `locateTest` returns the matched call's position *and* the span it matched; the ancestor
+chain is cut by that span, not by the template's length, which is why an instance with spaces
+(`rejects one`) resolves. A spelled chain that disagrees vetoes the unique-candidate fallback
+rather than handing the title to the wrong suite. `budgetInForce` then reads the own timeout,
+the innermost suite, and the file default **by the located call's position** (`testBudgetAt`), so
+a formatted test stating 120 000 on itself keeps it instead of inheriting its suite's 10 000.
+
+### Falsification
+
+`timeout-budget.test.ts` gains real cases over source strings: two instances of one `each` call
+both resolve to that call's second suite (10 000, not the first suite's 40 000); several verbs and
+a `$property` in one template; a formatted test's own timeout over its suite; an instance with a
+spelled-but-different ancestor chain refused; and a literal `100%` left exact. The old arm that
+published "the largest number a file states" is kept and re-pinned against a title no call spells
+at all, so closing this entry does not delete the fallback -- it narrows it to titles with no
+position. No mock, no fixture file added; the suite is red on the first implementation (the
+instance was cut by the template's length) and green after the span-based repair.
+
+### What is not claimed
+
+That every formatted title is located. An instance whose template's literal words disagree, or
+whose spelled ancestor chain names a different suite, is left unplaced and the gate still prints
+its fallback as a guess. No test in this tree states a timeout on a formatted `it.each` call, so
+the "own timeout by position" arm is proved on a fixture and not reported as a corpus reading.
+
+### Readings
+
+> Ledger for `v3.167`.
+
+| item | value |
+| --- | --- |
+| the position, once | `locateTest` returns `{ open, matched }`; `testOffset` returns the open position, and the cut for the ancestor check uses `matched` so a template and its differently-long instance agree on the chain (finding 687) |
+| a formatted title | `formattedTitlePattern` matches `%s/%d/%i/%f/%j/%o/%O/%#` and `$property`, `%%` literal, a stray `%` literal; no pairing by nth call, no new declaration required |
+| the clock, by position | `budgetInForce` reads `testBudgetAt(located.open)`, then `suiteBudgetOf`, then `setConfigBudget`, so a formatted test keeps its own 120 000 over its suite's 10 000 |
+| a veto, not a guess | a spelled ancestor chain that disagrees vetoes the unique-candidate fallback (finding 687) |
+| the fallback, kept | a title no call matches still takes the file's largest number, re-pinned on a title the source spells nowhere |
+| `core` test suite | **267 files, 7,214 tests passed** (as of this commit) |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **271 files, 7,401 tests passed** (as of this commit) |
+| new tests | **7,209 -> 7,214, +5**: one reworked case that now locates a formatted instance, plus four cases in the new describe (both instances, verbs and `$property`, own timeout, vetoed chain, literal `%`) |
+| test lines | **124,878 -> 124,982 core** |
+| `Tracked files` | **695**, unchanged -- two tracked files edited, no golden file or new source added |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Test lines` **124,982**, `Tests` **7,214**); `golden-master/doc-counts.json` re-measured from the coverage reports (core 7,214, cli 187, repo 7,401); the four v3.166 current-state rows dated `(at v3.166)` so only v3.167 is "now" |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+
+### Left open
+
+- `O-144` · ~~**A title is not an address: a formatted test title has no position, and the reader that
+  needs one guesses the file.**~~ **Closed by finding 687**: a formatted title has the position of the
+  call that wrote its template, and the reader no longer guesses the first suite or the largest number
+  for it. The other live entries are untouched.

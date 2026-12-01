@@ -316,11 +316,15 @@ export function setConfigBudget(source) {
  * and the fixture in `timeout-budget.test.ts` is the smallest file that exhibits it.
  */
 export function budgetInForce(source, testName) {
-  const own = ownBudget(source, testName);
-  if (own !== undefined) return { ms: own, statedBy: 'test' };
-  const placed = testOffset(source, testName);
-  if (placed !== undefined) {
-    const enclosing = suiteBudgetOf(source, placed);
+  const located = locateTest(source, testName);
+  if (located !== undefined) {
+    // By position: the call the report named gives up its own clock, then its suite's,
+    // then the file's. Reading by the located call rather than by title is what lets a
+    // formatted `it.each` case keep a timeout it states on itself (O-144).
+    const masked = stripCommentsAndStrings(source);
+    const own = testBudgetAt(located.open, source, masked);
+    if (own !== undefined) return { ms: own, statedBy: 'test' };
+    const enclosing = suiteBudgetOf(source, located.open);
     if (enclosing !== undefined) return { ms: enclosing, statedBy: 'suite' };
     const file = setConfigBudget(source);
     if (file !== undefined) return { ms: file, statedBy: 'file' };
@@ -342,25 +346,6 @@ export const STATED_BY = {
   file: 'the suite-wide default the file sets through `vi.setConfig`',
   largest: 'the largest number the file states',
 };
-
-/** The budget one test states for itself, found by the title the report prints. */
-function ownBudget(source, testName) {
-  if (typeof testName !== 'string' || testName === '') return undefined;
-  const budgets = testBudgets(source);
-  if (budgets.size === 0) return undefined;
-  const exact = budgets.get(testName);
-  if (exact !== undefined) return exact;
-  // The report prints a test as its ancestors and its title joined by spaces (`a
-  // suite a test`), so the title is a suffix of it rather than a segment of its own.
-  // The longest matching title wins, and a title that appears twice in a file is
-  // already the smaller of its two numbers.
-  let best;
-  for (const [title, ms] of budgets) {
-    if (!testName.endsWith(` ${title}`) && !testName.endsWith(` > ${title}`)) continue;
-    if (best === undefined || title.length > best.title.length) best = { title, ms };
-  }
-  return best?.ms;
-}
 
 /** The characters that open and close a nested group inside an argument list. */
 const OPENERS = '([{';
@@ -440,6 +425,54 @@ function literalText(raw) {
     spelled += text[i];
   }
   return null;
+}
+
+/**
+ * The regular expression a formatted test title matches, or `null` if it has no verb.
+ *
+ * `it.each([...])('rejects %s', ...)` spells a template in the source, but the report
+ * prints an instance -- `rejects 1`. The title is still a position: every case the table
+ * expands is written at the one call that holds the template. Matching the instance back
+ * to that call is therefore exact in a way pairing the nth call with the nth printed name
+ * is not (a filtered table breaks the nth pairing, O-144).
+ *
+ * vitest formats `%s`, `%d`, `%i`, `%f`, `%j`, `%o`, `%O`, `%#` and `$property`; `%%` is a
+ * literal percent. A `%` followed by anything else is literal text, not a verb, so
+ * `100% done` stays the exact title it is. Each verb becomes a non-empty run of the
+ * printed instance, and every literal character between verbs must match byte for byte:
+ * a template confirms a title only when its own words agree, never on the verb alone.
+ */
+function formattedTitlePattern(template) {
+  let source = '';
+  let hasVerb = false;
+  for (let i = 0; i < template.length; i += 1) {
+    const ch = template[i];
+    if (ch === '%') {
+      const next = template[i + 1];
+      if (next === '%') {
+        source += '%';
+        i += 1;
+        continue;
+      }
+      if (next !== undefined && 'sdifjoO#'.includes(next)) {
+        source += '[\\s\\S]+?';
+        hasVerb = true;
+        i += 1;
+        continue;
+      }
+      // A `%` that is not a verb is literal text.
+      source += '%';
+      continue;
+    }
+    if (ch === '$' && /[A-Za-z_$]/.test(template[i + 1] ?? '')) {
+      source += '[\\s\\S]+?';
+      hasVerb = true;
+      while (i + 1 < template.length && /[A-Za-z_$\w.]/.test(template[i + 1])) i += 1;
+      continue;
+    }
+    source += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  return hasVerb ? new RegExp(`^${source}$`) : null;
 }
 
 /**
@@ -532,11 +565,34 @@ function ancestorTitles(source, masked, offset) {
  * candidate is taken when it is the **only** one. That is the honest limit: one call with
  * that title is unambiguous whatever its ancestors are called, and two are not.
  *
- * `undefined` means the position is unknown, which is the case for a title the report
- * formats (`it.each([...])('rejects %s', ...)`): the caller then falls back to the file's
- * own numbers rather than guessing a suite.
+ * `undefined` means the position is unknown: no call's title matches, and no formatted
+ * template's instance matches either. The caller then falls back to the file's own
+ * numbers rather than guessing a suite.
+ *
+ * ## A formatted title is matched back to the call, not to its nth case
+ *
+ * Since O-144 a title the report formats (`it.each([...])('rejects %s', ...)` printing
+ * `rejects 1`) is resolved by matching the printed instance to the template the source
+ * spells. That is exact because all cases of one `each` call are written at that call:
+ * `rejects 1` and `rejects 2` both resolve to the single `it.each` position, hence to its
+ * one suite. The rejected alternative -- pairing the nth `it.each` call with the nth
+ * printed name -- is a guess that breaks the moment a table's rows are filtered.
  */
 export function testOffset(source, testName) {
+  return locateTest(source, testName)?.open;
+}
+
+/**
+ * Locate the test call a report name refers to, and the text it matched.
+ *
+ * Returns `{ open, matched }` where `matched` is the span of `testName` that is this
+ * call's title: the literal title itself, or the instance a formatted template rendered.
+ * Carrying `matched` rather than recomputing from the title's length is what makes the
+ * ancestor check work for `it.each` -- the template `rejects %s` and its instance
+ * `rejects 1` have different lengths, so slicing by the template's length cut into the
+ * ancestor chain and lost the position.
+ */
+function locateTest(source, testName) {
   if (typeof testName !== 'string' || testName === '') return undefined;
   const masked = stripCommentsAndStrings(source);
   const candidates = [];
@@ -545,25 +601,65 @@ export function testOffset(source, testName) {
     if (args.length < 2) continue;
     const title = literalText(source.slice(args[0][0], args[0][1]));
     if (title === null) continue;
-    const holds =
-      title === testName || testName.endsWith(` ${title}`) || testName.endsWith(` > ${title}`);
-    if (!holds) continue;
-    candidates.push({ title, open });
+    // The report prints ancestors and title joined by spaces or ` > `. A literal title
+    // is a suffix of that, and a formatted template matches the trailing segment.
+    if (title === testName) {
+      candidates.push({ open, matched: title });
+      continue;
+    }
+    const literalSuffix = testName.endsWith(` ${title}`) || testName.endsWith(` > ${title}`);
+    if (literalSuffix) {
+      candidates.push({ open, matched: title });
+      continue;
+    }
+    const pattern = formattedTitlePattern(title);
+    if (pattern === null) continue;
+    // Match the template against a *suffix* of the whole printed name. The ancestors
+    // and the title are joined by the same spaces, so the title's own words (`rejects
+    // one`) cannot be found by slicing at the last space. Searching every suffix lets
+    // a template with spaces in it match, and the ancestor chain is confirmed below.
+    const suffixes = [testName];
+    for (let i = 1; i < testName.length; i += 1) {
+      if (testName[i - 1] === ' ' || testName.slice(i - 2, i) === ' > ') {
+        suffixes.push(testName.slice(i));
+      }
+    }
+    let matched;
+    for (const suffix of suffixes) {
+      if (pattern.test(suffix)) {
+        matched = suffix;
+        break;
+      }
+    }
+    if (matched !== undefined) candidates.push({ open, matched });
   }
   if (candidates.length === 0) return undefined;
   let best;
+  let unspellable;
+  let contradiction = false;
   for (const candidate of candidates) {
     const chain = ancestorTitles(source, masked, candidate.open);
-    if (chain === null) continue;
+    if (chain === null) {
+      unspellable = candidate;
+      continue;
+    }
+    // Cut by what the report actually printed for this call, not by the template.
     const printed = testName
-      .slice(0, testName.length - candidate.title.length)
+      .slice(0, testName.length - candidate.matched.length)
       .replace(/[\s>]+$/, '');
     const spelled = chain.replace(/ /g, ' > ');
-    if (printed !== chain && printed !== spelled) continue;
-    if (best === undefined || candidate.title.length > best.title.length) best = candidate;
+    if (printed !== chain && printed !== spelled) {
+      // The ancestors are spelled and they disagree: a positive counter-example, not
+      // absence of evidence. It vetoes the unspellable fallback rather than leaving a
+      // title with the wrong suite's clock (the false-green direction O-144 refuses).
+      contradiction = true;
+      continue;
+    }
+    if (best === undefined || candidate.matched.length > best.matched.length) best = candidate;
   }
-  if (best !== undefined) return best.open;
-  return candidates.length === 1 ? candidates[0].open : undefined;
+  if (best !== undefined) return best;
+  if (candidates.length === 1 && unspellable !== undefined && !contradiction) return unspellable;
+  return undefined;
 }
 
 /** The number an argument resolves to: a literal, or a name the file declares. */
@@ -593,12 +689,42 @@ function argumentNumber(masked, raw) {
  * would hand a 180-second budget to a test that never asked for one, which is the
  * flattering direction this file refuses everywhere else.
  *
- * A title the report formats (`it.each([...])('rejects %s', ...)`) is not matched,
- * because the printed title is not the written one; such a test falls back to its
- * suite's budget. No file in the tree does both today, and the fallback is the strict
- * direction -- a suite number smaller than the test's own would be a false red, which
- * is loud, rather than a false green, which is what this whole file is against.
+ * A title the report formats (`it.each([...])('rejects %s', ...)` printing `rejects 1`)
+ * is matched by `locateTest` from the printed instance back to the call; `budgetInForce`
+ * then reads this call's own clock by its position (O-144). A test that states 120 000
+ * on such a call keeps it instead of silently inheriting its suite's smaller number,
+ * which was the false-red direction this module refuses.
  */
+/**
+ * The timeout the test call whose `(` sits at `open` states for itself, if any.
+ *
+ * Read by position rather than by title: O-144 showed that a formatted title
+ * (`it.each([...])('rejects %s')`) has no literal string to look up, so a call once
+ * located by its printed instance must give up its own clock by where it is, not by
+ * what it is called. The parsing is the same as `testBudgets` -- options object first,
+ * positional last argument second, a child's `timeout:` inside the body never read.
+ */
+function testBudgetAt(open, source, masked) {
+  const { args } = callArguments(masked, open);
+  if (args.length < 2) return undefined;
+  let stated;
+  for (let a = 1; a < args.length; a += 1) {
+    const raw = source.slice(args[a][0], args[a][1]);
+    const option = /^\s*\{[\s\S]*\btimeout\s*:\s*([A-Za-z_$][\w$]*|[0-9][0-9_]*)/.exec(
+      masked.slice(args[a][0], args[a][1]),
+    );
+    const value =
+      option !== null
+        ? argumentNumber(masked, option[1])
+        : a === args.length - 1
+          ? argumentNumber(masked, raw)
+          : undefined;
+    if (value === undefined) continue;
+    stated = stated === undefined ? value : Math.min(stated, value);
+  }
+  return stated;
+}
+
 function testBudgets(source, masked = stripCommentsAndStrings(source)) {
   const budgets = new Map();
   for (const open of testCallOpeners(masked)) {
@@ -606,21 +732,7 @@ function testBudgets(source, masked = stripCommentsAndStrings(source)) {
     if (args.length < 2) continue;
     const title = literalText(source.slice(args[0][0], args[0][1]));
     if (title === null) continue;
-    let stated;
-    for (let a = 1; a < args.length; a += 1) {
-      const raw = source.slice(args[a][0], args[a][1]);
-      const option = /^\s*\{[\s\S]*\btimeout\s*:\s*([A-Za-z_$][\w$]*|[0-9][0-9_]*)/.exec(
-        masked.slice(args[a][0], args[a][1]),
-      );
-      const value =
-        option !== null
-          ? argumentNumber(masked, option[1])
-          : a === args.length - 1
-            ? argumentNumber(masked, raw)
-            : undefined;
-      if (value === undefined) continue;
-      stated = stated === undefined ? value : Math.min(stated, value);
-    }
+    const stated = testBudgetAt(open, source, masked);
     if (stated === undefined) continue;
     const seen = budgets.get(title);
     budgets.set(title, seen === undefined ? stated : Math.min(seen, stated));

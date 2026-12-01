@@ -1244,9 +1244,28 @@ which is all but two in this tree.
   finding 670's, one kind over: a position without its document is not a position. The key now carries the file, and the
   falsification is the shipped corpus -- restoring the line-only filter reproduces both messages. (v3.159, finding 672)
 - **What this does not claim.** That a file was mis-verdicted: no test in the guilty shape sits near the floor, so
-  this is a hole found by reading a function against its own comment rather than by a red run. Nor that resolution by
-  title is complete: a formatted title (`it.each`) still has no position, and the fallbacks it lands on are named as
-  fallbacks in the sentence the gate prints.
+  this is a hole found by reading a function against its own comment rather than by a red run. Resolution by title is
+  complete as of v3.167: a formatted title (`it.each`) is located by the call that wrote its template (finding 687),
+  and only a title no call matches at all lands on a fallback, named as one in the sentence the gate prints.
+- **A formatted title is the call that wrote it.** `it.each([...])('rejects %s', ...)` prints `rejects 1`, a title the
+  source never spells. Every case an `each` expands is written at the one call holding the template, so a printed
+  instance is matched back to that call by its literal words and confirmed ancestor chain -- not by pairing the nth
+  call with the nth printed name (a filtered table breaks that) and not by demanding a suite declaration (a test
+  stating its own timeout makes that needless). `formattedTitlePattern` matches `%s/%d/%i/%f/%j/%o/%O/%#` and
+  `$property`, keeps `%%` and a stray `%` literal, and requires the literal parts to agree byte for byte. On a file
+  whose first suite states 40 000 and whose formatted test lives in a second suite stating 10 000, the reader reports
+  **10 000, not 40 000** -- the clock that decides the verdict, in the strict direction. (v3.167, finding 687)
+- **The clock is read by the located call, not by a title lookup.** `budgetInForce` reads the own timeout, the innermost
+  suite and the file default from the call `locateTest` located (`testBudgetAt(open, ...)`), so a formatted test stating
+  120 000 on itself keeps it over its suite's 10 000. `locateTest` carries the matched span, and the ancestor chain is
+  cut by that span rather than the template's length, which is why an instance with spaces (`rejects one`) resolves;
+  a spelled chain that disagrees vetoes the unique-candidate fallback instead of borrowing a wrong suite's clock.
+  (v3.167, finding 687)
+- **The fallback is narrowed, not deleted.** The largest-number arm stays for a title no call matches at all, re-pinned
+  on such a title. An instance whose template's literal words disagree, or whose spelled chain names another suite,
+  stays unplaced and the gate still prints its fallback as a guess. No test in this tree states a timeout on a
+  formatted `it.each` call, so the own-timeout-by-position arm is proved on a fixture, not reported as a corpus reading.
+  (v3.167, finding 687)
 
 ## An injection is aimed at the test that noticed it
 

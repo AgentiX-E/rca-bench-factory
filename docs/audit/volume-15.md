@@ -1799,3 +1799,37 @@ slow generation this repository has not measured.
 **What is not claimed.** That a default timeout was chosen. It was not: stating no timeout keeps
 today's behaviour exactly, and the number a generation may be given stays the operator's, sized
 against a slow-but-valid completion this repository does not yet have.
+
+## Finding 687 — a formatted title is the call that wrote it, and its clock is that call's
+
+**The claim.** `testOffset` resolved a test's position by matching the printed title to a literal
+call. `it.each([...])('rejects %s', ...)` prints an instance the source never spells, so the call
+could not be found and `budgetInForce` fell back to the file's first suite and then its largest
+number. On a file whose first suite states 40 000 and whose formatted test lives in a second
+suite stating 10 000, the reader reported 40 000 -- four times the clock deciding the verdict,
+the false-green direction this corpus refuses. `O-144` was left open twice over this: the two
+named answers were pairing the nth call with the nth printed name (a guess a filtered table
+breaks) and requiring a suite declaration (which a test stating its own timeout makes needless).
+
+**The repair.** Every case an `each` expands is written at the one call holding the template, so
+matching an instance back to that call is exact. `formattedTitlePattern` turns the template's verbs
+(`%s`, `%d`, `%i`, `%f`, `%j`, `%o`, `%O`, `%#`, `$property`; `%%` literal; a stray `%` literal) into
+a suffix matcher whose literal parts must agree byte for byte. `locateTest` returns the matched
+call's position together with the span it matched, and the ancestor chain is cut by that span --
+not by the template's length, which is why an instance with spaces resolves. A spelled chain that
+disagrees vetoes the unique-candidate fallback. `budgetInForce` then reads the own timeout, the
+innermost suite and the file default by the located call's position (`testBudgetAt`), so a
+formatted test stating 120 000 on itself keeps it over its suite's 10 000.
+
+**Falsification.** Five real cases in `timeout-budget.test.ts`: both instances of one `each` call
+resolve to the second suite's 10 000 rather than the first suite's 40 000; several verbs and a
+`$property` inside one template; a formatted test's own timeout over its suite; an instance with a
+spelled-but-different ancestor chain refused; and a literal `100%` left exact. The largest-number
+arm is not deleted: it is re-pinned against a title no call spells at all. No mock, no new fixture
+file; the suite was red on the first implementation and green after the span-based repair.
+
+**What is not claimed.** That every formatted title is located. An instance whose template's
+literal words disagree, or whose spelled chain names a different suite, stays unplaced and the
+gate still prints its fallback as a guess. No test in this tree states a timeout on a formatted
+`it.each` call, so the own-timeout-by-position arm is proved on a fixture, not reported as a
+corpus reading.

@@ -1367,16 +1367,16 @@ describe('docs · a section that is only entries is a record, whatever its headi
     // nothing here.
     // v3.165 is the fifth in a row: it closed `O-150` and wrote a record with one residual row
     // (`O-144`), so `wrote none` stayed at nineteen and the record count rose by one again.
-    // v3.166 is the sixth: it closed `O-149` and wrote a record with the same one residual row
-    // (`O-144`), so the left two rose by one again and `wrote none` stayed at nineteen.
+    // v3.166 is the sixth (closed `O-149`, one residual `O-144`), v3.167 the seventh (closed `O-144`
+    // naming that closure): the left two rose by one each time and `wrote none` stayed at nineteen.
     const shipped = spawnSync('node', [SCRIPT], { cwd: ROOT, encoding: 'utf8' });
     expect(shipped.status, shipped.stdout + shipped.stderr).toBe(0);
     expect(shipped.stdout).toContain(
-      '268 record(s): 243 under a round and 25 under none; 261 `vX.YY` round(s) + 1 addendum(s), 19 of them wrote none',
+      '269 record(s): 244 under a round and 25 under none; 262 `vX.YY` round(s) + 1 addendum(s), 19 of them wrote none',
     );
     // One corpus, two readers, one number. `check-progress-volumes` counts these same rounds to
     // print the population beside its heading count, and the agreement between the two is the only
-    // reason the 215 can be reconciled with the 268 (finding 600). Derived rather than pinned: a
+    // reason the 215 can be reconciled with the 269 (finding 600). Derived rather than pinned: a
     // second literal would let one reader move while the other stayed green, which is exactly the
     // shape the defect had -- two sentences, each true of its own subject, and nothing comparing them.
     const { order } = readVolumes();

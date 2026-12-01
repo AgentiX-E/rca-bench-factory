@@ -441,8 +441,8 @@ document that described it as downloading the data was describing an intention.
 | Source files | 99 |
 | Source lines | 34,722 |
 | Test files | 267 core + 4 cli |
-| Test lines | 124,878 core + 3,242 cli |
-| Tests | 7,209 core + 187 cli |
+| Test lines | 124,982 core + 3,242 cli |
+| Tests | 7,214 core + 187 cli |
 | Tracked files | 695 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -550,7 +550,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.166: **52** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.167: **51** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -1190,17 +1190,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   runs, so the next cut inside the battery is fewer injections or a runner that can be aimed at several files at
   once, which this battery cannot be while every injection needs the tree to itself]`
 
-- O-144 · **A title is not an address: a formatted test title has no position, and the reader that needs one guesses the file.**
-  v3.159 resolves the suite a test is written in by finding the call that holds it, and the only handle a report gives a
-  reader is the printed title. A title the source does not spell -- `it.each([...])('rejects %s', ...)`, which prints
-  `rejects 1` -- is therefore a position the reader cannot resolve, and `budgetInForce` falls back to the file's first suite
-  budget and then to its largest stated number: the two guesses finding 670 removed for every other test are kept for the
-  shape a formatted title makes. Measured: no file in this tree both states a budget and holds a formatted test at or above
-  the 1 000 ms floor, so the fallback is unused today, and the gate prints it as a fallback ("the largest number the file
-  states") rather than as a suite's clock.
-  `[open: whether the reader should pair the nth `it.each` call with the nth printed name, which the report's order allows
-  until a table's rows are filtered and that pairing becomes a guess, or whether a file that uses a formatted title must
-  state its clock on the suite, since a suite's number is the only clock a reader without a position can place]`
 
 ## Pass log
 
@@ -1240,7 +1229,7 @@ and this table.
 | [volume-19.md](progress/volume-19.md) | 13 | v3.121 | v3.133 |
 | [volume-20.md](progress/volume-20.md) | 8 | v3.134 | v3.141 |
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
-| [volume-22.md](progress/volume-22.md) | 16 | v3.151 | v3.166 |
+| [volume-22.md](progress/volume-22.md) | 17 | v3.151 | v3.167 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round
