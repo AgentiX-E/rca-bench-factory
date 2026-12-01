@@ -3337,6 +3337,15 @@ claim.
   often a test that spawns processes rather than a long one. Not that a re-measure is cheap: it is **282.9 s** of this
   box's afternoon, which is why the reading, and not a verdict, is what the round bought.
 
+- **A quoted sentence is trimmed by the separator that actually ended the last one.** `audit-citations.mjs::sentenceAt`
+  cut the context at the last of `'. '`, `'; '` and `' -- '` with a fixed `start + 1` advance. The two-character
+  separators hid the short cut after `.trim()`; the four-character `' -- '` left a `-- ` prefix, so a citation in
+  `A lead-in -- finding 170 names the guard.` quoted `-- finding 170 names the guard` -- prose the line never had,
+  in the diagnostic a reader opens to repair the citation. A new test drove all three widths and went red on `' -- '`
+  alone; the trim now advances by the winning separator's own length (2 or 4). No citation or heading rule changed.
+  First round since v3.164 to add a test: core **7,218 -> 7,219**, repo **7,405 -> 7,406**, `Test lines`
+  **125,165 core**. (v3.171, finding 691)
+
 ## A request states what it can be charged for
 
 - **The ceiling is part of the request, not of the endpoint's manners.** Every body carries `max_tokens`, defaulting

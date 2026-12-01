@@ -86,8 +86,16 @@ export function citationsIn(file) {
  */
 function sentenceAt(line, offset) {
   const before = line.slice(0, offset);
-  const start = Math.max(before.lastIndexOf('. '), before.lastIndexOf(' -- '), before.lastIndexOf('; '));
-  const rest = line.slice(start === -1 ? 0 : start + 1);
+  // Advance past the whole separator, not one character of it: '. ' and '; ' are two
+  // characters but ' -- ' is four, and slicing start + 1 left a '-- ' prefix on the
+  // context -- prose the line never had. Record which separator won by its length.
+  const separators = [
+    { at: before.lastIndexOf('. '), len: 2 },
+    { at: before.lastIndexOf('; '), len: 2 },
+    { at: before.lastIndexOf(' -- '), len: 4 },
+  ];
+  const winner = separators.reduce((a, b) => (b.at > a.at ? b : a));
+  const rest = line.slice(winner.at === -1 ? 0 : winner.at + winner.len);
   const end = rest.search(/[.;]\s/);
   return rest.slice(0, end === -1 ? 160 : end).trim().slice(0, 160);
 }

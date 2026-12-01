@@ -1925,3 +1925,29 @@ records held at 269.
 spelled. That the writing-mode tail was verified -- it was not, and was deliberately left alone. The defect was
 found by reading the assertion against the line it claimed to pin, and the red was manufactured by sharpening the
 assertion first, then repaired.
+
+## Finding 691 — a four-character separator trimmed as if it were two
+
+**The claim.** `audit-citations.mjs::sentenceAt` cuts the context at the last of `'. '`, `'; '` and `' -- '` with
+`line.slice(start + 1)` -- an advance of one character that fits none of them. For the two-character separators the
+trailing space hid the short cut after `.trim()`; for the four-character `' -- '` it left a `-- ` prefix, so a
+citation in `A lead-in -- finding 170 names the guard. A tail.` quoted `-- finding 170 names the guard`: prose the
+line never had, pasted into the diagnostic a reader opens to repair the citation. The docstring promises a trimmed
+sentence; the shipped code kept the mark that ended the previous one. The context test drove only `'. '`, so the
+fourth-character arm was reached by neither the shipped corpus nor a fixture.
+
+**The repair.** TDD, red first: a new test drives all three separators through `citationsIn` and asserts the same
+clean context; on the shipped module it failed on `' -- '` alone. The repair records each separator with its own
+length, reduces for the last position, and advances by that winner's length -- two for `'. '`/`'; '`, four for
+`' -- '`. No citation rule, heading rule or verdict changed; only the trim cursor.
+
+**Falsification.** Red before the edit, green after, and all three separators read back to an identical context
+`finding 170 names the guard`. The two-character cases were green before too -- the defect lived in the untested
+arm. Growing the test made `check-repository-table` refuse `Test lines`, cascading into `check-unit-nouns`;
+re-deriving the table to **125,165 core** clears both. The open-list pin moved with the new round: one more round
+that closed nothing, 265 -> 266 rounds and 22 -> 23 wrote none.
+
+**What is not claimed.** That the citation or heading rules changed -- neither did. That the shipped corpus
+currently emits a dirty context -- the `' -- '` form lives in source comments this module reads only when citation
+prose uses it, and the defect was latent in the untested arm. This is the first round since v3.164 to add a test
+rather than sharpen one: core 7,218 -> 7,219, repo 7,405 -> 7,406.

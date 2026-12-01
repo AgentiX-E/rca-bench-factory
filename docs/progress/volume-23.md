@@ -1273,10 +1273,10 @@ that closes nothing adds one round and one `wrote none`, leaving the 269 records
 | the subject | a status line owns its whole text; a substring assertion that accepts an extra `)` is not pinning the line (finding 690) |
 | the string | `else ")"` -> `else ""` in `verify_expectations`; the writing branch is untouched -- no test pins its tail, so it is not changed on a whim |
 | the assertion | whole-line equality over the lines beginning `gate-tests-battery: aim `, not `toContain` |
-| `core` test suite | **268 files, 7,218 tests passed** (as of this commit) -- an existing assertion was sharpened, not a test added |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,405 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,218 tests passed** (at v3.170) -- an existing assertion was sharpened, not a test added |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.170) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.170) |
+| repo test suite | **272 files, 7,405 tests passed** (at v3.170) |
 | new tests | **7,218 -> 7,218, +0**: one assertion re-sourced from `toContain` to whole-line equality |
 | test lines | **125,145 -> 125,154 core**: the sharpened assertion and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
 | `Tracked files` | **697**, unchanged -- one tracked test file and one tracked script edited, no golden file or new source |
@@ -1290,3 +1290,61 @@ That any verdict or count changed -- the string only affected how the status lin
 tail was verified -- it was not, and it was deliberately left alone. That the open list moved -- this round closes
 nothing, and `O-143`'s queue cost remains recorded. The defect was found by reading the assertion against the
 line it claimed to pin, not by a red CI run; the red was manufactured by sharpening the assertion first.
+
+## v3.171 — a four-character separator trimmed as if it were two
+
+### The claim
+
+`audit-citations.mjs::sentenceAt` picks the last of three sentence separators -- `'. '`, `'; '` and `' -- '` -- and
+cuts the context with `line.slice(start + 1)`. That advance assumes a one-character separator: it is right for
+nothing the function actually matches. For `'. '` and `'; '` the trailing space made the over-short cut look clean
+after `.trim()`; for the four-character `' -- '` it left a `-- ` prefix on the quoted sentence. A citation in
+`A lead-in -- finding 170 names the guard. A tail.` produced the context `-- finding 170 names the guard` -- prose
+the line never had, pasted into the very diagnostic a reader opens to repair the citation. The docstring promises
+"the sentence ... trimmed"; the shipped code kept a fragment of the mark that ended the previous one. The test
+`audit-citations.test.ts::keeps the sentence, not the paragraph` drove only `'. '`, so the fourth-character arm
+was exercised by neither the shipped corpus nor a fixture.
+
+### The repair
+
+TDD, red first: a new test drives all three separators through `citationsIn` and asserts the same clean context
+for each. On the shipped module it failed on `' -- '` alone (`expected '-- finding 170 names the guard' to be
+'finding 170 names the guard'`). The repair records each separator with its own length, reduces for the last
+position, and advances by that winner's length -- `'. '`/`'; '` by two, `' -- '` by four. No citation rule, heading
+rule or verdict changed; only the cursor that trims the context.
+
+### Falsification
+
+Red observed before the edit, green after, and all three separators read back to the identical context
+`finding 170 names the guard` via a direct `citationsIn` call. The `'. '` and `'; '` cases were green before the
+repair too, which is the point: the defect lived in the arm no test reached. Growing the test made
+`check-repository-table` refuse `Test lines`, cascading into `check-unit-nouns`; re-deriving the table to
+**125,165 core** clears both. The open-list pin moves with the new round: one more round that closes nothing.
+
+### Readings
+
+> Ledger for `v3.171`.
+
+| item | value |
+| --- | --- |
+| the subject | a context sentence is trimmed by the width of the separator that actually preceded it, not a fixed one character (finding 691) |
+| the string | `sentenceAt` records each separator's length and advances by the winning one: 2 for `'. '`/`'; '`, 4 for `' -- '` |
+| the assertion | all three separators driven through `citationsIn`, each expected to yield the same clean context |
+| `core` test suite | **268 files, 7,219 tests passed** (as of this commit) -- a new test added to an existing file |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,406 tests passed** (as of this commit) |
+| new tests | **7,218 -> 7,219, +1**: one case covering the three separator widths of `sentenceAt` |
+| test lines | **125,154 -> 125,165 core**: the new test and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
+| `Tracked files` | **697**, unchanged -- one tracked test file and one tracked script edited, no golden file or new source |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Test lines` **125,165**); `golden-master/doc-counts.json` refreshed (core 7,219, cli 187, repo 7,406); the four v3.170 current-state rows dated `(at v3.170)` so only v3.171 is "now" |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 691 added under "The halves of the gate audit are divided by what the gates cost" |
+
+### What is not claimed
+
+That the citation or heading rules changed -- neither did. That the shipped corpus currently produces a dirty
+context -- the `' -- '` form lives in source comments that this module reads only when citation prose uses it,
+and the defect was latent in the untested arm. That the open list moved -- this round closes nothing, and
+`O-143`'s queue cost remains recorded. The new test raises the core count by one, the first round since v3.164 to
+add a test rather than sharpen one.

@@ -50,6 +50,17 @@ describe('a citation of a finding resolves to a heading, or it does not', () => 
     expect(found[0]?.sentence).toBe('Then closed by finding 170');
   });
 
+  it('trims every sentence separator, not just the two-character ones', () => {
+    // `sentenceAt` cuts at the last of '. ', '; ' and ' -- ', but a four-character
+    // separator advanced the cursor by only one, leaving a '-- ' prefix on the context.
+    // The diagnostic then quoted a sentence that began with the mark that ended the last
+    // one -- a reader chasing the citation sees prose the line never had.
+    for (const separator of ['. ', '; ', ' -- ']) {
+      const found = citationsIn(file('a', `A lead-in${separator}finding 170 names the guard. A tail.`));
+      expect(found[0]?.sentence, JSON.stringify(separator)).toBe('finding 170 names the guard');
+    }
+  });
+
   it('refuses a citation that names no heading, and says where it is', () => {
     const headings = headingsOf([file('a', '## Finding 1 — one\n## Finding 3 — three\n')]);
     const citations = citationsIn(file('b', 'see finding 2 and finding 3\n'));
