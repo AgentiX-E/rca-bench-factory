@@ -1951,3 +1951,36 @@ that closed nothing, 265 -> 266 rounds and 22 -> 23 wrote none.
 currently emits a dirty context -- the `' -- '` form lives in source comments this module reads only when citation
 prose uses it, and the defect was latent in the untested arm. This is the first round since v3.164 to add a test
 rather than sharpen one: core 7,218 -> 7,219, repo 7,405 -> 7,406.
+
+## Finding 692 — one function held two definitions of a sentence boundary
+
+**The claim.** `audit-citations.mjs::sentenceAt` cut the *start* of a citation's context at the last of three
+separators (`. `, `; `, ` -- `, each advanced by its own width since finding 691), but cut the *end* with
+`/[.;]\s/` -- a rule that knows only two of the three. A citation followed by ` -- ` therefore kept the clause
+after the dash in its diagnostic context: `finding 170 names the guard -- a trailing clause. A tail.` quoted
+`finding 170 names the guard -- a trailing clause`, a span the module itself treats as two sentences. With two
+citations on one line the first one's context absorbed the second one's claim. The defect was latent in the
+shipped corpus rather than absent from it: **114** contexts across the published docs carried a trailing
+` -- ` clause, and none of them failed a rule because the context field is diagnostic prose, not a verdict.
+
+**The repair.** TDD, red first: a new test drives one citation followed by an em-dash and two citations on one
+line, asserting each context ends at the dash; on the shipped module it failed
+(`expected '...guard -- a trai…' to be '...guard'`). The three separators were lifted into one `SEPARATORS` table
+carrying their widths, and both cursor ends now read it -> the start advances by the winner's width, the end cuts
+before the earliest following separator. No citation rule, heading rule or verdict changed; only the context
+cursor, and the two previously duplicated separator spellings became one.
+
+**Falsification.** Red before the edit, green after (10/10 in the file). Re-deriving the whole corpus by the old
+and new algorithms changed exactly **114** contexts, every one explained by an em-dash; zero lines carry a `.`
+or `;` followed by a tab, so the two-character separators' behavior is byte-identical, and zero end-cut changes
+are unexplained by an em-dash. The new test's second case pins the direction that matters -- without the fix the
+first citation quotes the second's claim. Growing the test moved `Test lines` to **125,182 core**, cascading into
+`check-unit-nouns`; re-deriving the table clears both. The open-list pin moved with the new round: one more round
+that closed nothing, 266 -> 267 rounds and 23 -> 24 wrote none.
+
+**What is not claimed.** That a citation's number, location or dangling verdict changed -- none did, and
+`check-citations` stayed green on the shipped corpus before and after. That the em-dash is a true sentence
+boundary in prose -- this module defined it as one on the start side since finding 691, and the repair makes the
+end side agree with that definition rather than deciding the grammar. That any shipped diagnostic was wrong in a
+way a reader acted on -- the leaked clause was prose the reader could still understand; the defect is that the
+field quoted a span the module's own rule calls a different sentence.

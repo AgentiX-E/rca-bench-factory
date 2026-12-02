@@ -1330,10 +1330,10 @@ repair too, which is the point: the defect lived in the arm no test reached. Gro
 | the subject | a context sentence is trimmed by the width of the separator that actually preceded it, not a fixed one character (finding 691) |
 | the string | `sentenceAt` records each separator's length and advances by the winning one: 2 for `'. '`/`'; '`, 4 for `' -- '` |
 | the assertion | all three separators driven through `citationsIn`, each expected to yield the same clean context |
-| `core` test suite | **268 files, 7,219 tests passed** (as of this commit) -- a new test added to an existing file |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,406 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,219 tests passed** (at v3.171) -- a new test added to an existing file |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.171) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.171) |
+| repo test suite | **272 files, 7,406 tests passed** (at v3.171) |
 | new tests | **7,218 -> 7,219, +1**: one case covering the three separator widths of `sentenceAt` |
 | test lines | **125,154 -> 125,165 core**: the new test and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
 | `Tracked files` | **697**, unchanged -- one tracked test file and one tracked script edited, no golden file or new source |
@@ -1348,3 +1348,62 @@ context -- the `' -- '` form lives in source comments that this module reads onl
 and the defect was latent in the untested arm. That the open list moved -- this round closes nothing, and
 `O-143`'s queue cost remains recorded. The new test raises the core count by one, the first round since v3.164 to
 add a test rather than sharpen one.
+
+## v3.172 — one function held two definitions of a sentence boundary
+
+### The claim
+
+`audit-citations.mjs::sentenceAt` ended a citation's context at the last of three separators (`. `, `; `,
+` -- `, each advanced by its own width since finding 691) but began it at the first match of `/[.;]\s/`, which
+knows only two. A citation followed by ` -- ` therefore kept the clause after the dash in its diagnostic:
+`finding 170 names the guard -- a trailing clause. A tail.` quoted
+`finding 170 names the guard -- a trailing clause`, a span the module itself treats as two sentences. With two
+citations on one line the first quoted the second's claim. **114** shipped contexts carried the leaked clause;
+none failed a rule, because the context is diagnostic prose rather than a verdict.
+
+### The repair
+
+TDD, red first: a new test drives one citation followed by an em-dash and two citations on one line, asserting
+each context ends at the dash; on the shipped module it failed
+(`expected '...guard -- a trai…' to be '...guard'`). The three separators and their widths were lifted into one
+`SEPARATORS` table that both cursor ends read -- the start advances by the winner's width, the end cuts before
+the earliest following separator. No citation rule, heading rule or verdict changed; only the context cursor,
+and the two duplicated separator spellings became one.
+
+### Falsification
+
+Red before the edit, green after (10/10 in the file). Re-deriving the whole corpus by the old and new algorithms
+changed exactly **114** contexts, every one explained by an em-dash; no line carries a `.` or `;` followed by a
+tab, so the two-character separators are byte-identical, and no end-cut change is unexplained by an em-dash. The
+test's second case pins the direction that matters -- without the fix the first citation quotes the second's
+claim. Growing the test made `check-repository-table` refuse `Test lines`, cascading into `check-unit-nouns`;
+re-deriving the table to **125,182 core** clears both. The open-list pin moves with the new round: one more round
+that closes nothing, 266 -> 267 rounds and 23 -> 24 wrote none.
+
+### Readings
+
+> Ledger for `v3.172`.
+
+| item | value |
+| --- | --- |
+| the subject | one function held two definitions of a sentence boundary; one table is the only writer both ends read (finding 692) |
+| the string | `SEPARATORS` unifies the three separators and their widths (2/2/4); the start advances by the winner's width, the end cuts at the earliest following one |
+| the assertion | one citation followed by ` -- ` and two citations on one line, each expected to yield a clean context |
+| `core` test suite | **268 files, 7,220 tests passed** (as of this commit) -- a new test added to an existing file |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,407 tests passed** (as of this commit) |
+| new tests | **7,219 -> 7,220, +1**: one case covering the end separator and two citations on one line |
+| test lines | **125,165 -> 125,182 core**: the new test and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
+| `Tracked files` | **697**, unchanged -- one tracked test file and one tracked script edited, no golden file or new source |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Test lines` **125,182**); `golden-master/doc-counts.json` refreshed (core 7,220, cli 187, repo 7,407); the four v3.171 current-state rows dated `(at v3.171)` so only v3.172 is "now" |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 692 added under "A boundary is defined once, and both ends of a cursor read it" |
+
+### What is not claimed
+
+That a citation's number, location or dangling verdict changed, or that `check-citations` was ever red on the
+corpus -- neither. That the em-dash is a sentence boundary in prose: this module defined it as one on the start
+side since finding 691, and the repair makes the end side agree with that definition rather than ruling on
+grammar. That any reader acted wrongly on the leaked clause -- the context was still intelligible; the defect is
+that the field quoted a span the module's own rule calls a different sentence.

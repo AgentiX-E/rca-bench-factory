@@ -61,6 +61,23 @@ describe('a citation of a finding resolves to a heading, or it does not', () => 
     }
   });
 
+  it('closes a context at a trailing em-dash, the same mark that opens one', () => {
+    // A sentence boundary is one fact with two ends. v3.171 taught the start cursor
+    // three separators, but the end cursor still used only /[.;]\s/: a citation followed
+    // by ` -- ` kept the clause after it, so the diagnostic quoted a span the module
+    // itself treats as a different sentence. Two citations on one line made the first
+    // one's context absorb the second one's claim.
+    const single = citationsIn(file('a', 'finding 170 names the guard -- a trailing clause. A tail.'));
+    expect(single[0]?.sentence).toBe('finding 170 names the guard');
+    const pair = citationsIn(
+      file('a', 'finding 170 names the guard -- finding 171 names the other. A tail.'),
+    );
+    expect(pair.map((one) => one.sentence)).toEqual([
+      'finding 170 names the guard',
+      'finding 171 names the other',
+    ]);
+  });
+
   it('refuses a citation that names no heading, and says where it is', () => {
     const headings = headingsOf([file('a', '## Finding 1 — one\n## Finding 3 — three\n')]);
     const citations = citationsIn(file('b', 'see finding 2 and finding 3\n'));

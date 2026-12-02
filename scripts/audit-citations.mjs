@@ -39,6 +39,18 @@ const HEADING = /^## Finding (\d+)\b/gm;
 const CITATION = /\b[Ff]indings?\s+(\d+)\b/g;
 
 /**
+ * The sentence separators, and the width of each when advancing past one. One table
+ * serves both ends of `sentenceAt`: a ` -- ` that ends a context is the same mark that
+ * starts one. Keeping a second spelling for the end cursor let a trailing em-dash leak
+ * the next clause into the diagnostic -- one fact held twice, free to disagree.
+ */
+const SEPARATORS = [
+  { mark: '. ', len: 2 },
+  { mark: '; ', len: 2 },
+  { mark: ' -- ', len: 4 },
+];
+
+/**
  * Every finding number that has a heading, across the files given.
  *
  * The subject is the whole corpus rather than one file, because a finding is cited from
@@ -86,17 +98,17 @@ export function citationsIn(file) {
  */
 function sentenceAt(line, offset) {
   const before = line.slice(0, offset);
-  // Advance past the whole separator, not one character of it: '. ' and '; ' are two
-  // characters but ' -- ' is four, and slicing start + 1 left a '-- ' prefix on the
-  // context -- prose the line never had. Record which separator won by its length.
-  const separators = [
-    { at: before.lastIndexOf('. '), len: 2 },
-    { at: before.lastIndexOf('; '), len: 2 },
-    { at: before.lastIndexOf(' -- '), len: 4 },
-  ];
-  const winner = separators.reduce((a, b) => (b.at > a.at ? b : a));
+  // Start after the last separator before the citation. Advance by the winner's own
+  // width: '. ' and '; ' are two characters but ' -- ' is four, and a fixed +1 left a
+  // '-- ' prefix on the context -- prose the line never had.
+  const starts = SEPARATORS.map((s) => ({ at: before.lastIndexOf(s.mark), len: s.len }));
+  const winner = starts.reduce((a, b) => (b.at > a.at ? b : a));
   const rest = line.slice(winner.at === -1 ? 0 : winner.at + winner.len);
-  const end = rest.search(/[.;]\s/);
+  // End before the first separator after the citation, using the same table. The old
+  // /[.;]\s/ knew only two of the three, so a trailing ' -- ' carried the next clause
+  // into the context -- and with two citations on a line, the second's claim with it.
+  const ends = SEPARATORS.map((s) => ({ at: rest.indexOf(s.mark) })).filter((s) => s.at !== -1);
+  const end = ends.length === 0 ? -1 : ends.reduce((a, b) => (a.at <= b.at ? a : b)).at;
   return rest.slice(0, end === -1 ? 160 : end).trim().slice(0, 160);
 }
 

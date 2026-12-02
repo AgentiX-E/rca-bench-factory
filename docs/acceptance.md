@@ -3450,3 +3450,23 @@ claim.
 - **What it does not claim.** That a static table's prices stay put. They do not -- that is the finding. What it
   claims is that the shape is a rule, so it can be held, and the drift is a number, so it can be printed and checked
   rather than remembered in a sentence.
+
+## A boundary is defined once, and both ends of a cursor read it
+
+- **One function held two definitions of one fact.** `audit-citations.mjs::sentenceAt` ended a citation's context
+  after the last of three separators (`. `, `; `, ` -- `, each advanced by its own width) but began it at the
+  first match of `/[.;]\s/`, which knows only two. A citation followed by an em-dash kept the clause after it,
+  quoting a span the module's own rule treats as a different sentence; with two citations on one line the first
+  quoted the second's claim. **114** shipped contexts carried the leaked clause. (`v3.172`, finding 692)
+- **The repair makes one table the only writer.** The three separators and their widths now live in one
+  `SEPARATORS` constant; both cursor ends read it, so adding a separator cannot reach one end and miss the other.
+  No citation rule, heading rule or verdict changed -- only the context cursor. (`v3.172`, finding 692)
+- **The test pins the direction that fails.** Driven red first on a single citation followed by ` -- ` and on two
+  citations on one line (`expected '...guard -- a trai…' to be '...guard'`), green after the table was shared;
+  re-deriving the whole corpus by old and new algorithms changed exactly **114** contexts, all explained by an
+  em-dash, with zero lines carrying `.` or `;` followed by a tab and zero unexplained end-cut changes. This is
+  the falsification: the two-character separators are byte-identical. (`v3.172`, finding 692)
+- **What it does not claim.** That a citation's number, location or dangling verdict changed, or that
+  `check-citations` was ever red on the corpus -- neither. That the em-dash is a sentence boundary in prose:
+  this module defined it as one on the start side since finding 691, and the repair makes the end side agree with
+  that definition rather than ruling on grammar. (`v3.172`, finding 692)
