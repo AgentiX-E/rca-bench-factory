@@ -3470,3 +3470,27 @@ claim.
   `check-citations` was ever red on the corpus -- neither. That the em-dash is a sentence boundary in prose:
   this module defined it as one on the start side since finding 691, and the repair makes the end side agree with
   that definition rather than ruling on grammar. (`v3.172`, finding 692)
+
+## A refusal that is promised must have a writer, and a window must know its own edge
+
+- **The promise and the receiver both existed; the connection did not.** `check-aggregate-tables.mjs::firstRecord`
+  documented that a header longer than its 64 KiB read window is *"a refusal rather than a truncation"*,
+  and its caller passed a `headerProblems` array to receive that refusal. The function never checked the
+  window boundary and never wrote to the array. `iterateCsvRows` treats an unterminated tail as a row, so a
+  70 KiB final column name was returned as a fabricated header whose last cell was a 65 474-character
+  fragment, and the gate reported a column disagreement about a header it had only half seen. (`v3.173`,
+  finding 693)
+- **The repair wires the two ends without touching a rule.** `firstRecord` now checks whether the window
+  filled with no line break and, when it did, writes a `header-too-long` reason into `problems` and returns
+  no row; the caller turns that into a refusal before any column check. The second call site, which passes
+  no `problems`, still refuses via `unreadable-logts-header`. No reduction, column or verdict rule changed.
+  (`v3.173`, finding 693)
+- **The test pins the direction that was wrong.** Driven red first on a case whose required columns sit
+  inside the window and whose third column name runs past it, asserting `refused --` and the window name and
+  forbidding the column-rule sentence; on the shipped module it failed with the column-disagreement verdict,
+  green after the writer was connected (30/30 in the file). The defect was also demonstrated directly before
+  the test: the 70 KiB header yielded a 65 474-character fragment cell. (`v3.173`, finding 693)
+- **What it does not claim.** That the window is new (it has been there since finding 533), that any
+  shipped corpus case carries so long a header (the 271 directories have ordinary ones -- this is a latent
+  guard), that the reduction or column rules changed (they did not), or that the second call site's reason
+  changed (it still refuses as `unreadable-logts-header`). (`v3.173`, finding 693)

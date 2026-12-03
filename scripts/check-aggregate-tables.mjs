@@ -101,7 +101,7 @@ function casesWithLogts(root) {
  * wrong set of columns and the sentence that followed would be about the wrong
  * file.
  */
-function firstRecord(path, problems) {
+function firstRecord(path, problems = []) {
   const window = Buffer.alloc(64 * 1024);
   let read = 0;
   const fd = openSync(path, 'r');
@@ -111,6 +111,22 @@ function firstRecord(path, problems) {
     closeSync(fd);
   }
   const text = window.subarray(0, read).toString('utf8');
+  // A window that filled up with no line break is a header longer than the
+  // window. `iterateCsvRows` treats an unterminated tail as a row, so returning
+  // the parsed fragment here would hand back a fabricated column set whose last
+  // name is a truncated slice -- and let the caller report a column disagreement
+  // about a header it only half saw. That is the truncation the docstring refuses.
+  // The caller passes `problems` to receive exactly this; write to it rather than
+  // returning a row the reader cannot vouch for.
+  if (read === window.length && !text.includes('\n')) {
+    problems.push({
+      reason: 'header-too-long',
+      why:
+        `${path}: its header does not fit in the ${String(window.length)}-byte read window; ` +
+        'reading it would truncate the column names, so this case is refused rather than reduced',
+    });
+    return [];
+  }
   for (const cells of iterateCsvRows(text)) return cells;
   return [];
 }
@@ -510,6 +526,7 @@ function checkCase(dir, label) {
 
   const headerProblems = [];
   const columns = firstRecord(logs, headerProblems);
+  if (headerProblems.length > 0) return { outcome: 'refused', ...headerProblems[0] };
   const missingPosition = ['timestamp', 'container_name'].filter((name) => !columns.includes(name));
   if (missingPosition.length > 0) {
     return {

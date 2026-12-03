@@ -1389,10 +1389,10 @@ that closes nothing, 266 -> 267 rounds and 23 -> 24 wrote none.
 | the subject | one function held two definitions of a sentence boundary; one table is the only writer both ends read (finding 692) |
 | the string | `SEPARATORS` unifies the three separators and their widths (2/2/4); the start advances by the winner's width, the end cuts at the earliest following one |
 | the assertion | one citation followed by ` -- ` and two citations on one line, each expected to yield a clean context |
-| `core` test suite | **268 files, 7,220 tests passed** (as of this commit) -- a new test added to an existing file |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,407 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,220 tests passed** (at v3.172) -- a new test added to an existing file |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.172) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.172) |
+| repo test suite | **272 files, 7,407 tests passed** (at v3.172) |
 | new tests | **7,219 -> 7,220, +1**: one case covering the end separator and two citations on one line |
 | test lines | **125,165 -> 125,182 core**: the new test and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
 | `Tracked files` | **697**, unchanged -- one tracked test file and one tracked script edited, no golden file or new source |
@@ -1407,3 +1407,66 @@ corpus -- neither. That the em-dash is a sentence boundary in prose: this module
 side since finding 691, and the repair makes the end side agree with that definition rather than ruling on
 grammar. That any reader acted wrongly on the leaked clause -- the context was still intelligible; the defect is
 that the field quoted a span the module's own rule calls a different sentence.
+## v3.173 — a promised refusal had no writer, so a too-long header was truncated
+
+### The claim
+
+`check-aggregate-tables.mjs::firstRecord(path, problems)` reads one 64 KiB window of a case's `logs.csv`
+and parses the first row out of it. Its docstring promises that a header longer than the window is *"a
+refusal rather than a truncation, because a truncated header would report the wrong set of columns and
+the sentence that followed would be about the wrong file"*. The caller passed a `headerProblems` array
+to receive that refusal. Neither side was wired: `firstRecord` never inspected the window boundary and
+never wrote to `problems`, and the caller read `headerProblems` nowhere. `iterateCsvRows` treats an
+unterminated tail as a row, so a header whose first line exceeds 64 KiB was returned as a fabricated
+column set whose last name was a truncated slice. On a probe with a 70 KiB final column name the window
+yielded one row of seven cells, the last 65 474 characters long -- a fragment -- and the gate reported
+a column disagreement about a header it had only half seen, instead of refusing it.
+
+### The repair
+
+TDD, red first: a new test builds a case whose `logs.csv` header puts the two required position columns
+inside the window and then runs one column name past 64 KiB, asserting the gate says `refused --`, names
+the window, and never reaches the column-rule sentence. On the shipped module it failed with the
+column-disagreement verdict. `firstRecord` now checks whether the window filled with no line break and,
+when it did, writes a `{ reason: 'header-too-long', why }` into `problems` and returns no row; the caller
+turns that into a refusal before any column check. The second call site, which reads the published
+`logts.csv` header and passes no `problems`, keeps its own refusal: the default array absorbs the reason
+and the empty column list still trips `unreadable-logts-header`. No reduction rule, column rule or
+verdict changed -- only whether a header the reader could not fully see is allowed to reach them.
+
+### Falsification
+
+Red before the edit, green after (30/30 in the file). The defect was demonstrated directly before the
+test: the 70 KiB header produced a 65 474-character fragment cell, and the gate's actual output named a
+column rule it should never have reached. A line-number shift of +17 moved two entries in
+`golden-master/gate-sites.json` (781 -> 798, 793 -> 810); re-deriving the inventory changed only those
+two coordinates. Growing the test moved `Test lines` from 125,182 to 125,207 core, cascading into
+`check-unit-nouns`; re-deriving the table clears both. The open-list pin moved with the new round: one
+more round that closed nothing, 267 -> 268 rounds and 24 -> 25 wrote none.
+
+### Readings
+
+> Ledger for `v3.173`.
+
+| item | value |
+| --- | --- |
+| the subject | a promised refusal had no writer, so a too-long header was truncated into a fabricated column set (finding 693) |
+| the string | `firstRecord` writes `header-too-long` into `problems` only when a full window has no line break; the caller refuses before any column check |
+| the assertion | a case with required columns inside the window and one name past it, expected to refuse and never reach the column-rule sentence |
+| `core` test suite | **268 files, 7,221 tests passed** (as of this commit) -- a new test added to an existing file |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,408 tests passed** (as of this commit) |
+| new tests | **7,220 -> 7,221, +1**: one case covering the overlong-header refusal |
+| test lines | **125,182 -> 125,207 core**: the new test and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
+| `Tracked files` | **697**, unchanged -- one tracked test file, one tracked script and two golden inventories edited, no new source |
+| what was re-derived, not grown | `golden-master/gate-sites.json` re-derived (two line coordinates, 781 -> 798 and 793 -> 810), with the matching two witnesses in `golden-master/sensitivity-costs.json` re-keyed to the same lines (claim text and measured timings untouched); `docs/progress.md` repository table re-derived (`Test lines` **125,207**); `golden-master/doc-counts.json` refreshed (core 7,221, cli 187, repo 7,408); the four v3.172 current-state rows dated `(at v3.172)` so only v3.173 is "now" |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 693 added under "A refusal that is promised must have a writer, and a window must know its own edge" |
+
+### What is not claimed
+
+That the 64 KiB window is new (it has been there since finding 533), that any shipped corpus case carries
+so long a header (the 271 directories have ordinary ones -- this is a latent guard), that the reduction or
+column rules changed (they did not), or that the second call site's reason changed (it still refuses as
+`unreadable-logts-header`).

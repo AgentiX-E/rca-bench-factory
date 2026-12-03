@@ -714,6 +714,31 @@ describe('check-aggregate-tables · the gate', { timeout: SUITE_BUDGET_MS }, () 
   });
 
   /**
+   * A header longer than the read window is a refusal, not a truncated header.
+   *
+   * `firstRecord` reads 64 KiB once and parses the first row out of that window. If
+   * the header line itself is longer than the window, `iterateCsvRows` yields the
+   * unterminated fragment as a row, so the gate used to proceed on a fabricated
+   * column set whose last name was a truncated fragment -- and report a column
+   * disagreement about a header it had only half seen. The function's own docstring
+   * promises "a refusal rather than a truncation", and the caller passes a
+   * `headerProblems` array to capture exactly that refusal; neither was wired.
+   */
+  it('refuses a log header longer than the read window instead of truncating it', () => {
+    const header = `time,timestamp,container_name,log_template,cluster_id,${'x'.repeat(70 * 1024)}`;
+    const dir = makeCase({
+      'cluster_info.json': JSON.stringify(CLUSTERS),
+      'logs.csv': `${header}\n00:00,${at(0)},frontend,request started,2,value\n`,
+      'logts.csv': ['time,frontend_2', '0,1'].join('\n'),
+    });
+    const { status, out } = run('--case', dir);
+    expect(out).toContain('refused --');
+    expect(out).toContain('header does not fit in the 65536-byte read window');
+    expect(out).not.toContain('the column rule is');
+    expect(status).toBe(1);
+  });
+
+  /**
    * A quarter of a million rows is a count, not a table.
    *
    * The reduction is a fold: `reduceLogts` keeps one entry per (bucket, column) that

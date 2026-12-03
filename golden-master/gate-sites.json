@@ -67,7 +67,7 @@
     },
     {
       "script": "scripts/check-aggregate-tables.mjs",
-      "line": 781,
+      "line": 798,
       "condition": "problems.length > 0",
       "diagnostic": "check-aggregate-tables: FAILED (${causes === '' ? '' :",
       "status": "proved",
@@ -75,7 +75,7 @@
     },
     {
       "script": "scripts/check-aggregate-tables.mjs",
-      "line": 793,
+      "line": 810,
       "condition": "reproduced === 0 && bounded === 0",
       "diagnostic": "check-aggregate-tables: FAILED (0 of ${dirs.length} case(s) could be reproduced or bounded, which is",
       "status": "proved",

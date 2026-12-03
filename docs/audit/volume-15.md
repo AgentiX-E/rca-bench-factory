@@ -1984,3 +1984,46 @@ boundary in prose -- this module defined it as one on the start side since findi
 end side agree with that definition rather than deciding the grammar. That any shipped diagnostic was wrong in a
 way a reader acted on -- the leaked clause was prose the reader could still understand; the defect is that the
 field quoted a span the module's own rule calls a different sentence.
+
+## Finding 693 — a promised refusal had no writer, so a too-long header was truncated
+
+**The claim.** `check-aggregate-tables.mjs::firstRecord(path, problems)` reads one 64 KiB window of a
+case's `logs.csv` and parses the first row out of it. Its own docstring promises that a header longer
+than the window is *"a refusal rather than a truncation, because a truncated header would report the
+wrong set of columns and the sentence that followed would be about the wrong file"* (finding 533's
+reason for the window in the first place). The caller passed a `headerProblems` array to receive that
+refusal. Neither side was wired: `firstRecord` never inspected the window boundary and never wrote to
+`problems`, and the caller read `headerProblems` nowhere. `iterateCsvRows` treats an unterminated tail
+as a row, so a header whose first line exceeds 64 KiB was returned as a fabricated column set whose
+last name was a truncated slice. On a probe with a 70 KiB final column name the window yielded one row
+of seven cells, the last 65 474 characters long -- a fragment of the real name -- and the gate then
+reported a column disagreement about a header it had only half seen, instead of refusing it.
+
+**The repair.** TDD, red first: a new test builds a case whose `logs.csv` header puts the two required
+position columns inside the window and then runs one column name past 64 KiB, and asserts the gate
+says `refused --` and names the window, and never reaches the column-rule sentence. On the shipped
+module it failed with the column-disagreement verdict. `firstRecord` now checks whether the window
+filled with no line break and, when it did, writes a `{ reason: 'header-too-long', why }` into
+`problems` and returns no row; the caller turns that into a refusal before any column check. The
+second call site, which reads the published `logts.csv` header and passes no `problems`, keeps its
+own refusal: the default array absorbs the reason and the empty column list still trips
+`unreadable-logts-header`. No reduction rule, column rule or verdict changed -- only whether a header
+the reader could not fully see is allowed to reach them.
+
+**Falsification.** Red before the edit, green after (30/30 in the file). The defect was demonstrated
+directly before the test was written: the 70 KiB header produced a 65 474-character fragment cell,
+and the gate's actual output named a column rule it should never have reached. Adding a line-number
+shift of +17 to the script moved two entries in `golden-master/gate-sites.json` (781 -> 798, 793 ->
+810); re-deriving the inventory changed only those two coordinates. The same shift moved the two
+witness keys in `golden-master/sensitivity-costs.json`, which are keyed by site line; re-keying them
+to 798 and 810 left the claim text and the measured timings untouched. Growing the test moved `Test
+lines` from 125,182 to 125,207 core, cascading into `check-unit-nouns`; re-deriving the table clears
+both. The open-list pin moved with the new round: one more round that closed nothing, 267 -> 268
+rounds and 24 -> 25 wrote none.
+
+**What is not claimed.** That the 64 KiB window is new -- it has been there since finding 533 and is
+unchanged. That any corpus case shipped a header this long: the 271 directory corpus has ordinary
+headers and this is a latent guard on a hand-built case. That the reduction or column rules changed:
+they did not, and `check-aggregate-tables` was green on the corpus before and after. That the second
+`firstRecord` call site now reports a different reason: it still refuses with
+`unreadable-logts-header`, only via the empty-list path rather than a named reason.

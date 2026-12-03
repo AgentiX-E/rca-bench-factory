@@ -69,8 +69,8 @@
       "mutantMs": 2763,
       "witnesses": {
         "scripts/check-aggregate-tables.mjs:57": "refuses a corpus root that holds no logts.csv at all",
-        "scripts/check-aggregate-tables.mjs:781": "names the cell when the published table disagrees with the reduction",
-        "scripts/check-aggregate-tables.mjs:793": "refuses a case whose logts.csv has no cluster table beside it"
+        "scripts/check-aggregate-tables.mjs:798": "names the cell when the published table disagrees with the reduction",
+        "scripts/check-aggregate-tables.mjs:810": "refuses a case whose logts.csv has no cluster table beside it"
       }
     },
     "packages/core/test/check-backend-support.test.ts": {
