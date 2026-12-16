@@ -2027,3 +2027,36 @@ headers and this is a latent guard on a hand-built case. That the reduction or c
 they did not, and `check-aggregate-tables` was green on the corpus before and after. That the second
 `firstRecord` call site now reports a different reason: it still refuses with
 `unreadable-logts-header`, only via the empty-list path rather than a named reason.
+
+## Finding 694 — the gate that decides the order emits the opposite of its own sentence
+
+**The claim.** `check-acceptance-shape.mjs`'s docstring says *"This file only decides the order: a
+clause with no address is reported before one with no round, because the address is the half that makes
+a judgement checkable"*, and `scripts/acceptance-shape.mjs` lists "a clause that names no address" as
+rule 1 and "a clause whose heading names no round" as rule 2. But `acceptance-shape.mjs::clauseErrors`
+pushed the `names no round` error first and the `names no address` error second for each clause. A clause
+that owes both and has neither therefore emitted the date complaint before the checkability complaint --
+the reverse of the order both files document. Driving `clauseErrors` on a clause titled "A rule with no
+date and no case" and a body with no address returned `names no round` at index 0 and `names no address`
+at index 1. Each error was individually correct and covered by a separate test; only the pair, in one
+clause, exposed the inversion.
+
+**The repair.** TDD, red first: a new test drives one clause naming neither an address nor a round and
+asserts the address error is element 0 and the round error element 1. On the shipped module it failed with
+the round error in position 0. `clauseErrors` now checks the address first and the round second, with each
+error's text byte-for-byte unchanged; a comment records why the address heads the list. No rule, threshold
+or error text changed -- only the sequence in which two existing errors are emitted for a clause that owes
+both.
+
+**Falsification.** Red before the edit, green after (23/23 in the file). The inversion was demonstrated
+directly before the test was written. `acceptance-shape.mjs` is a data module, not a spawns-bearing gate,
+so `derive-gate-sites.mjs --check` still reports the same 156 sites across 69 scripts and no coordinate in
+`golden-master/gate-sites.json` moved. Growing the test moved `Test lines` from 125,207 to 125,220 core
+and `Tests` from 7,221 to 7,222, cascading into `check-unit-nouns` and `check-repository-table`;
+re-deriving the table and the counts clears both. The open-list pin moved with the new round: one more
+round that closed nothing, 268 -> 269 rounds and 25 -> 26 wrote none.
+
+**What is not claimed.** That either error's text changed -- neither did. That the address or round rules
+changed -- they did not, and `check-acceptance-shape` was green on the shipped file before and after.
+That a shipped clause owes both -- none does; this is a latent order defect on a hand-built case. That any
+throw site or gate site moved -- the data module is imported, not spawned, and the inventory is unchanged.

@@ -1453,10 +1453,10 @@ more round that closed nothing, 267 -> 268 rounds and 24 -> 25 wrote none.
 | the subject | a promised refusal had no writer, so a too-long header was truncated into a fabricated column set (finding 693) |
 | the string | `firstRecord` writes `header-too-long` into `problems` only when a full window has no line break; the caller refuses before any column check |
 | the assertion | a case with required columns inside the window and one name past it, expected to refuse and never reach the column-rule sentence |
-| `core` test suite | **268 files, 7,221 tests passed** (as of this commit) -- a new test added to an existing file |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,408 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,221 tests passed** (at v3.173) -- a new test added to an existing file |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.173) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.173) |
+| repo test suite | **272 files, 7,408 tests passed** (at v3.173) |
 | new tests | **7,220 -> 7,221, +1**: one case covering the overlong-header refusal |
 | test lines | **125,182 -> 125,207 core**: the new test and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
 | `Tracked files` | **697**, unchanged -- one tracked test file, one tracked script and two golden inventories edited, no new source |
@@ -1470,3 +1470,60 @@ That the 64 KiB window is new (it has been there since finding 533), that any sh
 so long a header (the 271 directories have ordinary ones -- this is a latent guard), that the reduction or
 column rules changed (they did not), or that the second call site's reason changed (it still refuses as
 `unreadable-logts-header`).
+
+## v3.174 — the gate that decides the order emits the opposite of its own sentence
+
+### The claim
+
+`check-acceptance-shape.mjs`'s docstring says *"This file only decides the order: a clause with no
+address is reported before one with no round, because the address is the half that makes a judgement
+checkable"*. Its data module `acceptance-shape.mjs::clauseErrors` is what the gate calls, and it pushed
+the `names no round` error before the `names no address` error for each clause. A clause that owes both
+and has neither therefore produced the date complaint first and the checkability complaint second --
+the exact reverse of the order both files document. The two errors were individually correct and were
+covered by individual tests; only the pair, in one clause, exposed the inversion.
+
+### The repair
+
+TDD, red first: a new test drives a single clause that names neither an address nor a round and asserts
+the address error is element 0 and the round error element 1. On the shipped module it failed with the
+round error in position 0. `clauseErrors` now checks the address first and the round second, with each
+error's text byte-for-byte unchanged; the comment records why the address is the head of the list. No
+rule, no threshold and no error text changed -- only the order in which the two existing errors are
+emitted for a clause that owes both.
+
+### Falsification
+
+Red before the edit, green after (23/23 in the file). The inversion was demonstrated directly before the
+test: `clauseErrors` on a clause with neither an address nor a round returned `names no round` first.
+`acceptance-shape.mjs` is a data module, not a spawns-bearing gate, so no `gate-sites` coordinate moved;
+`derive-gate-sites.mjs --check` reports the same 156 sites. Growing the test moved `Test lines` from
+125,207 to 125,220 core and `Tests` from 7,221 to 7,222, cascading into `check-unit-nouns` and
+`check-repository-table`; re-deriving the table and the counts clears both. The open-list pin moved with
+the new round: one more round that closed nothing, 268 -> 269 rounds and 25 -> 26 wrote none.
+
+### Readings
+
+> Ledger for `v3.174`.
+
+| item | value |
+| --- | --- |
+| the subject | the gate that promises an order emits its reverse when one clause owes both errors (finding 694) |
+| the string | `clauseErrors` pushes `names no address` before `names no round`, matching the docstring's stated order |
+| the assertion | a clause naming neither an address nor a round, with address error at index 0 and round error at index 1 |
+| `core` test suite | **268 files, 7,222 tests passed** (as of this commit) -- a new test added to an existing file |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,409 tests passed** (as of this commit) |
+| new tests | **7,221 -> 7,222, +1**: one case pinning the order of the two errors |
+| test lines | **125,207 -> 125,220 core**: the new test and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
+| `Tracked files` | **697**, unchanged -- one tracked test file, one tracked data module and two golden inventories edited, no new source |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Test lines` **125,220**, `Tests` **7,222**); `golden-master/doc-counts.json` refreshed (core 7,222, cli 187, repo 7,409); the four v3.173 current-state rows dated `(at v3.173)` so only v3.174 is "now" |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 694 added under "A reported order must be the order the reporter emits" |
+
+### What is not claimed
+
+That either error's text changed (neither did), that the rules for an address or a round changed (they
+did not), that a shipped clause owes both (none does -- this is a latent order defect), or that any gate
+site moved (the data module is not a spawns-bearing gate).

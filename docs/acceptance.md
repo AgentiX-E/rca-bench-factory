@@ -3494,3 +3494,23 @@ claim.
   shipped corpus case carries so long a header (the 271 directories have ordinary ones -- this is a latent
   guard), that the reduction or column rules changed (they did not), or that the second call site's reason
   changed (it still refuses as `unreadable-logts-header`). (`v3.173`, finding 693)
+
+## A reported order must be the order the reporter emits
+
+- **The gate promised an order its reporter inverted.** `check-acceptance-shape.mjs`'s docstring says a
+  clause with no address is reported before one with no round, because the address is the half that makes
+  a judgement checkable. Its data module `acceptance-shape.mjs::clauseErrors` pushed the `names no round`
+  error first. A clause owing both and having neither produced the date complaint before the
+  checkability complaint -- the reverse of what both files document. Each error was individually tested;
+  only the pair, in one clause, exposed the inversion. (`v3.174`, finding 694)
+- **The repair swaps the order without touching a rule or a word of either error.** `clauseErrors` now
+  checks the address first and the round second, with each error's text byte-for-byte unchanged; a comment
+  records why the address heads the list. No rule, threshold or error text changed -- only the sequence in
+  which two existing errors are emitted for a clause that owes both. (`v3.174`, finding 694)
+- **The test pins the pair, driven red first.** A new test drives one clause naming neither an address nor
+  a round and asserts the address error is element 0 and the round error element 1; on the shipped module
+  it failed with the round error in position 0, green after the swap (23/23 in the file). The inversion was
+  also demonstrated directly before the test. (`v3.174`, finding 694)
+- **What it does not claim.** That either error's text changed (neither did), that the address or round
+  rules changed (they did not), that a shipped clause owes both (none does -- this is a latent order
+  defect), or that any gate site moved (the data module is not a spawns-bearing gate). (`v3.174`, finding 694)

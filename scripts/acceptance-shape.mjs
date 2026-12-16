@@ -171,17 +171,21 @@ export function withIndex(text, table = indexTable(text)) {
 export function clauseErrors(text) {
   const errors = [];
   for (const one of clausesOf(text)) {
-    if (one.round === null) {
-      errors.push(
-        `\`${one.heading}\` names no round: the heading is where a reader asks what changed here, ` +
-          'and a clause with no round is a clause with no date -- add `(vX.YY)`',
-      );
-    }
+    // The address is reported first: it is the half that makes a judgement checkable, so a
+    // reader who fixes the head of the list is handed that half before the date. This is the
+    // order `check-acceptance-shape.mjs` promises in its docstring; a clause that owes both and
+    // has neither emits the address error here before the round error below.
     if (!ADDRESS.some((pattern) => pattern.test(one.body))) {
       errors.push(
         `\`${one.heading}\` names no address a reader can open -- no finding, no table of ` +
           'falsifications, no run, no test file: a judgement with no case is a preference, and ' +
           'the case is the half that can be checked',
+      );
+    }
+    if (one.round === null) {
+      errors.push(
+        `\`${one.heading}\` names no round: the heading is where a reader asks what changed here, ` +
+          'and a clause with no round is a clause with no date -- add `(vX.YY)`',
       );
     }
   }

@@ -79,6 +79,18 @@ describe('what a clause owes a reader', () => {
     expect(errors).toContain('a judgement with no case is a preference');
   });
 
+  it('reports a clause with no address before one with no round, as the gate docstring promises', () => {
+    // One clause owes both an address and a round and has neither. The gate's own docstring says
+    // "a clause with no address is reported before one with no round, because the address is the
+    // half that makes a judgement checkable". Both errors must be present, in that order -- a
+    // reader who fixes the first problem in the list must be handed the checkability half first.
+    const text = documentOf([...clause('A rule with no date and no case', ['A sentence with nothing checkable.'])]);
+    const errors = clauseErrors(text);
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toContain('names no address a reader can open');
+    expect(errors[1]).toContain('names no round');
+  });
+
   it('counts each of the four addresses on its own, so none of them is decoration', () => {
     const addresses = [
       '**A** (finding 7).',
