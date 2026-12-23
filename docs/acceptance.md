@@ -3605,3 +3605,18 @@ claim.
   the new data module; `derive-gate-sites` moved to 157 sites, and the sensitivity table to 263 witnesses. (`v3.178`, finding 699)
 - **What it does not claim.** That the default budgets changed (they did not -- 30 s and 10 s), that the heap
   refusal threshold changed (0.9), or that a valid budget or timeout behaves differently. (`v3.178`, finding 699)
+
+## A new recorded day moves the bound and the ceiling with it
+
+- **A newer green run was recorded without re-reading the bounds it prices.** Recording run
+  `51257098759` added a 69th reading; `R10` refused `Fetch-official retry battery (no survivors)` at 4 min
+  against a **135 s** day (half of 240 s), and raising it to 5 min made `R13` refuse the 53-minute
+  `sensitivity` ceiling (50 min of bounds plus the 3-minute allowance). (`v3.179`, finding 700)
+- **The repair moves all three numbers together.** The recording holds run `51257098759`; the step bound is
+  5 min and the ceiling is 54 min, with the reason stated in the workflow; the two `gate-steps` assertions
+  follow the plan's own number (`sensitivity 54m across 7 step(s)`). (`v3.179`, finding 700)
+- **Red first and green after.** With the new recording and the old workflow `check-ci-budget` refused the
+  step and 2 of 251 in `ci-budget.test.ts` failed; with 5 min alone it refused the ceiling; with both moved
+  the gate printed `check-ci-budget: OK` and the two files passed 251 and 178 tests. (`v3.179`, finding 700)
+- **What it does not claim.** That any other bound moved, that `R10` or `R13` changed, or that the recorded
+  commit's workflow already carried the wider bound. (`v3.179`, finding 700)

@@ -1956,7 +1956,7 @@ describe('scripts/verify-local.mjs as a command', { timeout: SUITE_BUDGET_MS }, 
     // The clause it was asserted through is empty in this workflow as of v3.132 (finding
     // 622), so what is asserted is the pool line the same four steps are counted on. The
     // ceiling reads 43 from v3.150 for the reason the comment below gives.
-    expect(result.stdout).toContain('sensitivity 53m across 7 step(s)');
+    expect(result.stdout).toContain('sensitivity 54m across 7 step(s)');
     expect(result.stdout).not.toContain('sensitivity bounds all');
     // 18 -> 19 in v3.50: the fresh recording measured the site-proofs step at 542 s,
     // and twice that is 1084 s, which is 4 s past 18 minutes. The bound follows the
@@ -1970,7 +1970,7 @@ describe('scripts/verify-local.mjs as a command', { timeout: SUITE_BUDGET_MS }, 
     // v3.132, where the four setup steps' bounds became one allowance (finding 622). 43 in
     // v3.150: the sites bound moved 22 -> 30 minutes on a measurement of 880 s taken twice, and
     // the ceiling is the bounds it holds plus the prefix allowance (finding 653).
-    expect(result.stdout).toContain('sensitivity 53m across 7 step(s)');
+    expect(result.stdout).toContain('sensitivity 54m across 7 step(s)');
     expect(result.stdout).not.toContain("largest 22m of the job");
     // `batteries` had every one of its fourteen steps bounded at the floor until v3.132; the
     // pool line is where its minutes and its steps are counted now (finding 622).

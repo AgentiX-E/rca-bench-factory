@@ -1781,10 +1781,10 @@ witness (262 to 263) and the affected keys were re-pointed.
 | the subject | `--heap-budget`, `--timeout` and `--gone-timeout` were read by `Number(...)` and trusted, so a count that was not a count silently became a default, a negative share or a `NaN` deadline (finding 699) |
 | the string | `countRefusal(flag, raw, unit)` in `scripts/count-flag.mjs` is the one reader; digits only, a positive safe integer; `argValue` refuses a missing or unreadable value in both scripts |
 | the assertion | `--heap-budget` `abc`, `0`, `-5`, `1.5`, `1e3`, `Infinity`, empty and `9007199254740992` exit 1 before a case is scored and leave no report; a declared budget equal to the limit prints `(declared by --heap-budget)`; `--timeout`/`--gone-timeout` refuse the same spellings before a server starts; `--prometheus` with no value exits 1 with `requires a value`; `9007199254740991` accepted |
-| `core` test suite | **268 files, 7,244 tests passed** (as of this commit) -- six new tests |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,431 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,244 tests passed** (at v3.178) -- six new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.178) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.178) |
+| repo test suite | **272 files, 7,431 tests passed** (at v3.178) |
 | new tests | **7,238 -> 7,244, +6**: four in `check-official-roundtrip.test.ts` (two spawn cases, two on the reader) and two in `reader-against-backend.test.ts` |
 | test lines | **125,455 -> 125,604 core** |
 | `Tracked files` | **698 -> 699** -- one new tracked source module (`scripts/count-flag.mjs`), two tracked scripts and five tracked test files edited |
@@ -1796,3 +1796,64 @@ witness (262 to 263) and the affected keys were re-pointed.
 
 That the default budgets changed (they did not -- 30 s and 10 s), that the heap refusal
 threshold changed (0.9), or that a valid budget or timeout behaves differently.
+
+## v3.179 — a recorded day moves the bound and the ceiling together
+
+### The claim
+
+The CI recording was taken from run `46018087375`; a newer green run had landed, and
+the bounds it prices had not been re-read against it.
+
+### The observation
+
+Recording run `51257098759` (the green run of `b7bfebb`, 10 of 10 jobs) added a
+**69th** reading and made `check-ci-budget` refuse: `Fetch-official retry battery (no
+survivors)` was bounded at 4 min, and the new day measured **135 s** -- more than half
+of 240 s, so a day in the state it was read in was refused for being slow rather than
+for hanging. Raising the step to 5 min then refused the ceiling: `sensitivity` bounded
+at 53 min could not hold bounds summing to 50 min in 7 steps plus the 3-minute prefix
+allowance. `ci-budget.test.ts` failed 2 of 251 and `gate-steps.test.ts` still expected
+`sensitivity 53m across 7 step(s)`. The added reading was also the twentieth eligible
+for the lane drift, so `lane-drift.test.ts` failed `expected 20 to be 19`.
+
+### The repair
+
+The recording now holds run `51257098759` (history 69 readings, newest run
+51257098759). The step bound moved 4 -> 5 min and the job ceiling 53 -> 54 min, with
+the reason stated beside the step; the two `gate-steps` assertions follow the plan's
+own number. The recorded day's workflow is the old one, so the wider bound governs
+the next run rather than being read back into the day that exposed it.
+
+### Falsification
+
+With the new recording and the old workflow, `check-ci-budget` refused the 4-minute
+step and 2 of 251 in `ci-budget.test.ts` failed; with the step at 5 min it refused the
+53-minute ceiling; with both moved, the gate printed `check-ci-budget: OK` and
+`ci-budget.test.ts` (251), `gate-steps.test.ts` (178) and `lane-drift.test.ts` (with
+its eligible count moved 19 -> 20) passed. `docs:check` is green with the recording,
+and the ledger gained a row naming the recorded run.
+
+### Readings
+
+> Ledger for `v3.179`.
+
+| item | value |
+| --- | --- |
+| the subject | a newer green run recorded without re-reading the bounds it prices made `R10` and `R13` refuse the shipped workflow (finding 700) |
+| the string | the recording holds run `51257098759`; the step bound is 5 min and the `sensitivity` ceiling 54 min; `gate-steps.test.ts` reads `sensitivity 54m across 7 step(s)` |
+| the assertion | with the new recording and the old workflow the 4-minute step is refused by `R10`; at 5 min the 53-minute ceiling is refused by `R13`; with both moved `check-ci-budget` prints `OK` and the two files pass 251 and 178 tests |
+| `core` test suite | **268 files, 7,244 tests passed** (as of this commit) -- no new tests; the budget rule was already under test |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,431 tests passed** (as of this commit) |
+| new tests | **7,244 -> 7,244, +0** -- the existing `R10`/`R13` rules are the falsifiers |
+| test lines | **125,604 core** -- unchanged |
+| `Tracked files` | **699** -- unchanged |
+| what was re-derived, not grown | `golden-master/ci-baseline.json` recorded from run `51257098759`; `golden-master/ci-readings.json` gained its 69th reading; `docs/progress.md` `Checked at v3.179` and volume index 21 -> 22; open-list pin moved with the new round (274 rounds, 31 wrote none) |
+| CI | run `51257098759` on `b7bfebb`: **10 of 10 jobs success** -- the run this round records, and the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 700 added under "A new recorded day moves the bound and the ceiling with it" |
+
+### What is not claimed
+
+That any other bound moved (none did), that `R10` or `R13` changed, or that the
+recorded commit's workflow already had the wider bound (it did not).

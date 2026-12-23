@@ -2261,3 +2261,37 @@ limit are accepted.
 **What is not claimed.** That the default budgets changed (they did not -- 30 s and
 10 s), that the heap refusal threshold changed (none did -- 0.9), or that a valid
 budget or timeout behaves differently (it does not).
+
+## Finding 700 — a recorded day moves the bound and the ceiling together
+
+**The claim.** The CI recording was taken from run `46018087375` and not re-read when a
+newer green run landed. `R10` divides a step bound by the slowest day the recording
+holds, and `R13` holds a ceiling to the bounds it contains plus its prefix allowance.
+
+**The observation.** Recording run `51257098759` (the green run of `b7bfebb`, 10 of 10
+jobs) added a **69th** reading and made `check-ci-budget` refuse:
+`Fetch-official retry battery (no survivors)` was bounded at 4 min, and the new day
+measured **135 s**, which is more than half of 240 s, so a day in the state it was read
+in was refused for being slow rather than for hanging. Raising the step to 5 min then
+refused the ceiling: `sensitivity` bounded at 53 min could not hold bounds summing to
+50 min in 7 steps plus the 3-minute prefix allowance -- a day spending them reaches the
+ceiling with every step still inside its own bound, so the verdict would name the job
+rather than the step. At the same time `ci-budget.test.ts` failed 2 of 251 and
+`gate-steps.test.ts` still expected `sensitivity 53m across 7 step(s)`. The added
+reading also became the twentieth that prices every command the lane table divides,
+so `lane-drift.test.ts` failed `expected 20 to be 19`.
+
+**The repair.** The recording now holds run `51257098759` (history 69 readings, newest
+run 51257098759). The step bound moved 4 -> 5 min, the job ceiling moved 53 -> 54 min,
+and the workflow states both movements beside the step. The two `gate-steps` assertions
+follow the plan's own number.
+
+**Falsification.** With the new recording and the old workflow, `check-ci-budget`
+refused the 4-minute step and 2 of 251 in `ci-budget.test.ts` failed; with the step at
+5 min it refused the 53-minute ceiling; with both moved, the gate printed
+`check-ci-budget: OK` and both files passed (**251** and **178** tests). `docs:check`
+is green with the recording, and the ledger gained a row naming the recorded run.
+
+**What is not claimed.** That any other bound moved (none did), that the rule changed
+(no -- `R10` and `R13` are the rules that refused), or that the workflow on the recorded
+commit already had the wider bound (it did not; the new bound governs the next run).

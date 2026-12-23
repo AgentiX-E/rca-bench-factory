@@ -410,7 +410,7 @@ jobs:
   sensitivity:
     name: battery lane 5 of 5 (the queue's steps, placed by golden-master/battery-lanes.json)
     runs-on: ubuntu-latest
-    timeout-minutes: 53
+    timeout-minutes: 54
     steps:
 
       # Full history: see the note above `jobs:` (findings 612 and 614). This is the job the
@@ -522,8 +522,11 @@ jobs:
         timeout-minutes: 1
         run: node scripts/verify-claims-are-sensitive.mjs
 
+      # Five minutes, not four: run `51257098759` measured this command at **135 s**, and
+      # twice that is 270 s, past the 240 s this step held (`R10`). The job's ceiling rose with
+      # it, because a bound the ceiling cannot hold is a bound that never fires (`R13`).
       - name: Fetch-official retry battery (no survivors)
-        timeout-minutes: 4
+        timeout-minutes: 5
         run: python3 scripts/injection/fetch-official-retry.py
 
       - name: Fault-extraction workflow battery (no survivors, negative control)
