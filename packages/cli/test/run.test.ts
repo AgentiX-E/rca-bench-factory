@@ -1824,3 +1824,82 @@ describe('run - export refuses a self-contradictory bundle', () => {
     expect((await readdirRecursive(join(dir, 'out'))).length).toBeGreaterThan(0);
   });
 });
+
+describe('run - dashboard renders a recorded gate history', () => {
+  const history = [
+    {
+      caseId: 'case-1',
+      irVersion: '2.0',
+      gateRunId: 'run-1',
+      runAt: '2026-01-01T00:00:00.000Z',
+      results: [
+        { gateId: 'G1', status: 'passed', violations: [] },
+        {
+          gateId: 'G3',
+          status: 'quarantined',
+          violations: [
+            { code: 'UNIT', message: 'unit missing', fieldPath: 'case-1.unit' },
+            { code: 'ROOT', message: 'root missing', fieldPath: 'case-1.root' },
+          ],
+        },
+      ],
+      finalStatus: 'quarantined',
+    },
+    {
+      caseId: 'case-2',
+      irVersion: '2.0',
+      gateRunId: 'run-1',
+      runAt: '2026-01-01T00:00:00.000Z',
+      results: [{ gateId: 'G1', status: 'passed', violations: [] }],
+      finalStatus: 'admitted',
+    },
+  ];
+
+  it('prints the dashboard for a recorded history', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'history.json'), JSON.stringify(history));
+    const out: string[] = [];
+
+    const code = await run(['dashboard', '--input', 'history.json'], { cwd: dir, stdout: (s) => out.push(s) });
+
+    expect(code).toBe(0);
+    const html = out.join('');
+    expect(html).toContain('<h1>rca-bench dashboard</h1>');
+    expect(html).toContain('2 report(s) across 1 run(s): 1 admitted, 1 quarantined, 0 rejected.');
+    expect(html).toContain('50.0%');
+    expect(html).toContain('case-1.unit');
+  });
+
+  it('writes the page to --output and honours --title and --top', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'history.json'), JSON.stringify(history));
+    const out: string[] = [];
+
+    const code = await run(
+      ['dashboard', '--input', 'history.json', '--title', 'Nightly', '--top', '1', '--output', 'out.html'],
+      { cwd: dir, stdout: (s) => out.push(s) },
+    );
+
+    expect(code).toBe(0);
+    expect(out.join('')).toBe('');
+    const html = await readFile(join(dir, 'out.html'), 'utf8');
+    expect(html).toContain('<h1>Nightly</h1>');
+    expect(html).toContain('Showing 1 of 2 distinct reason(s)');
+    expect(html).toContain('1 further reason(s) are recorded beyond the top 1.');
+  });
+
+  it('refuses a history whose shape is wrong and writes nothing', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'history.json'), JSON.stringify({ reports: history }));
+    const err: string[] = [];
+
+    const code = await run(
+      ['dashboard', '--input', 'history.json', '--output', 'out.html'],
+      { cwd: dir, stderr: (s) => err.push(s) },
+    );
+
+    expect(code).toBe(1);
+    expect(err.join('')).toMatch(/invalid gate history at \(root\)/);
+    await expect(readFile(join(dir, 'out.html'), 'utf8')).rejects.toThrow();
+  });
+});

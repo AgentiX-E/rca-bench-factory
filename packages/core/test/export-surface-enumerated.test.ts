@@ -191,6 +191,7 @@ const ENUMERATED_MODULES = [
   'llm/timeout.ts',
   'pack/archive.ts',
   'pack/example.ts',
+  'report/dashboard.ts',
   'report/html.ts',
   'transform/engine.ts',
   'transform/strategies.ts',
@@ -461,6 +462,7 @@ function nonTestSources(): Array<{ file: string; text: string }> {
  * the checks below verify. It is not a claim about call sites.
  */
 const TESTED = [
+  'DEFAULT_TOP_REASONS',
   // ingest/backends.ts -- the T2 registry. Named here because `index.ts` re-exports it,
   // which is what "some module outside test/ mentions this identifier" means.
   'T2_BACKEND_IDS',
@@ -1086,6 +1088,7 @@ const TESTED = [
   'normalizeFaultType',
   'normalizePackEntries',
   'parseAnthropicResponse',
+  'parseGateHistory',
   'parseCliArgs',
   'parseCsvObjects',
   'parseCsvRows',
@@ -1108,6 +1111,7 @@ const TESTED = [
   'renderEntityGraph',
   'renderExampleReadme',
   'renderExampleRunScript',
+  'renderGateDashboard',
   'renderGates',
   'renderJson',
   'renderPackManifest',
@@ -1116,6 +1120,7 @@ const TESTED = [
   'resolveEntityRef',
   'resolveLlmProviderConfig',
   'rulegenLayoutFields',
+  'summarizeGateReports',
   'safeJson',
   'sha256Bytes',
   'transformBatch',

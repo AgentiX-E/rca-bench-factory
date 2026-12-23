@@ -3638,3 +3638,25 @@ claim.
   (`v3.180`, finding 701)
 - **What it does not claim.** That a valid timeout changed, that defaults moved, or that the CLI and
   core use the same refusal sentence. (`v3.180`, finding 701)
+
+## A gate history is read as a dashboard, and every blocked case names its field
+
+- **The gate's own report is the unit, and nothing joined reports across runs.** `rca-bench gate`
+  emitted one `QualityGateReport` per bundle and `report` rendered that one bundle; V3's pass rate,
+  ranked quarantine causes and drill-down to the rejected field had no reader at all. (`v3.181`, finding 702)
+- **One pure summary and one escaped page.** `summarizeGateReports` groups by `gateRunId`, orders
+  runs by `runAt` (ties by run id), counts admitted / quarantined / rejected, ranks distinct
+  gate+code causes by affected reports, and flattens every non-admitted report with its gate, code,
+  optional field path and message; `renderGateDashboard` renders pass rate, top-N causes with the
+  number hidden beyond the cap, and blocked cases; `parseGateHistory` refuses a malformed history
+  with the path of the first offending field. (`v3.181`, finding 702)
+- **The CLI exposes it without a second reader for the count.** `rca-bench dashboard --input
+  <history.json> [--title] [--top] [--output]`; `--top` is read through the decimal-integer parser
+  and held to 1..100, and a refused history writes nothing. (`v3.181`, finding 702)
+- **Red first and green after.** The new tests start from a missing module and a failing expected
+  pass rate, then hold the empty history, run ordering and tie-breaking, cause deduplication within
+  one report, top-N truncation, each empty state, HTML escaping of every report-supplied string,
+  parsing, the `--top` range and the end-to-end page. (`v3.181`, finding 702)
+- **What it does not claim.** That V1 or V2 exist, that a trend is wider than the history a caller
+  recorded, that a pass rate is per case unless per-case reports are supplied, or that anything
+  collects reports on a schedule. (`v3.181`, finding 702)

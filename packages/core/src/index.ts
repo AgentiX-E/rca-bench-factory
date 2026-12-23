@@ -1214,3 +1214,17 @@ export {
   renderScore,
 } from './report/html.js';
 export type { HtmlReportInput } from './report/html.js';
+
+export {
+  DEFAULT_TOP_REASONS,
+  parseGateHistory,
+  renderGateDashboard,
+  summarizeGateReports,
+} from './report/dashboard.js';
+export type {
+  GateBlockedRow,
+  GateDashboard,
+  GateDashboardInput,
+  GateReasonRow,
+  GateRunRow,
+} from './report/dashboard.js';

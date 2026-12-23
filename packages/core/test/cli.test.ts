@@ -68,6 +68,7 @@ describe('parseCliArgs - per-command help', () => {
       'score',
       'official',
       'report',
+      'dashboard',
       'pack',
       'evolve',
     ]) {
@@ -1078,10 +1079,48 @@ describe('parseCliArgs - official', () => {
   });
 });
 
+describe('parseCliArgs - dashboard', () => {
+  it('parses a minimal dashboard command', () => {
+    expect(parseCliArgs(['dashboard', '--input', 'history.json'])).toEqual({
+      ok: true,
+      command: { command: 'dashboard', input: 'history.json' },
+    });
+  });
+
+  it('parses a dashboard command with a title, top and output', () => {
+    expect(
+      parseCliArgs(['dashboard', '--input', 'history.json', '--title', 'Nightly', '--top', '5', '--output', 'd.html']),
+    ).toEqual({
+      ok: true,
+      command: { command: 'dashboard', input: 'history.json', title: 'Nightly', top: 5, output: 'd.html' },
+    });
+  });
+
+  it('requires an input file', () => {
+    expect(parseCliArgs(['dashboard'])).toEqual({
+      ok: false,
+      error: 'dashboard requires --input <history.json>',
+    });
+  });
+
+  it('refuses an unusable top count before reading anything', () => {
+    for (const bad of ['0', '101', '1.5', '5x']) {
+      const result = parseCliArgs(['dashboard', '--input', 'history.json', '--top', bad]);
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error).toContain('--top');
+    }
+  });
+
+  it('refuses an unknown flag', () => {
+    const result = parseCliArgs(['dashboard', '--input', 'history.json', '--bogus', 'z']);
+    expect(result.ok).toBe(false);
+  });
+});
+
 describe('formatHelp and formatVersion', () => {
   it('lists every command in the help text', () => {
     const help = formatHelp();
-    for (const cmd of ['source', 'transform', 'case', 'gate', 'export', 'score', 'official', 'report', 'pack', 'evolve', 'help', 'version']) {
+    for (const cmd of ['source', 'transform', 'case', 'gate', 'export', 'score', 'official', 'report', 'dashboard', 'pack', 'evolve', 'help', 'version']) {
       expect(help).toContain(cmd);
     }
   });
@@ -1212,6 +1251,7 @@ describe('help and parser cannot drift', () => {
       ['case', ['--input', 'i.json', '--output', 'o.json']],
       ['gate', ['--input', 'i.json', '--target', 'rca100', '--gate-run-id', 'g1']],
       ['report', ['--input', 'i.json', '--title', 't', '--target', 'rca100', '--output', 'o.html']],
+      ['dashboard', ['--input', 'i.json', '--title', 't', '--top', '5', '--output', 'o.html']],
       ['pack', ['--input', 'd', '--output', 'a.tar.gz', '--prefix', 'p']],
     ];
     for (const [topic, flags] of cases) {

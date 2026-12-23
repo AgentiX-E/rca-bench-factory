@@ -2337,3 +2337,49 @@ are green; the new test file is the 269th core test file.
 the defaults changed (they did not), or that the CLI and core use one spelling of
 the refusal sentence (they do not: the parser states its flag range, the puller
 states the runtime bound).
+
+## Finding 702 — the gate history had no reader across runs, so M4's dashboard was zero
+
+The gate surface answered two questions and neither was "how is the dataset
+doing over time". `rca-bench gate` printed one `QualityGateReport` per bundle and
+`rca-bench report` rendered that one report; nothing aggregated reports across
+runs, ranked the causes that held cases back, or let a reader drill from a pass
+rate to the rejected field. The V3 workbench (`M4`, M28 `ui/dashboard`) had no
+implementation at all, which is what the milestone table reported as 0%.
+
+The defect is not a wrong number -- there was no number. It is the same shape
+the open list already names for other instruments: the data existed, the
+population existed, and no reader joined them.
+
+**The repair.** `packages/core/src/report/dashboard.ts` adds a pure summary and
+renderer. `summarizeGateReports(reports, topN)` groups records by `gateRunId`,
+orders runs by `runAt` (ties by run id), counts admitted / quarantined /
+rejected, computes each run's admitted share, aggregates distinct
+`gateId`+`code` causes ranked by affected reports, and flattens every
+non-admitted report into a drill-down with gate, code, optional field path and
+message. `parseGateHistory` validates a decoded history file as an array of the
+report shape `gate` already emits, refusing a malformed one with the path of the
+first offending field. `renderGateDashboard` returns a self-contained HTML page
+with the pass-rate table, the top-N reasons (and the number hidden beyond the
+cap), and the blocked cases; every report-supplied string is escaped. The CLI
+gains `rca-bench dashboard --input <history.json> [--title] [--top] [--output]`
+with `--top` bounded to `1..100` through the same decimal-integer reader as the
+other count flags.
+
+**Falsification.** Red first: the new `gate-dashboard.test.ts` could not import
+the module before it existed, then 1 of 16 failed on a wrong expected pass rate
+(1 of 2 reports admitted is 50.0%, not 33.3%). After the repair the summary
+tests hold the empty history, run ordering, tie-breaking, cause ranking with
+deduplication within one report, the top-N cut and the hidden count, the blocked
+row with no violation, and three refusals (`topN` 0 or fractional, one run with
+two clocks, a non-ISO `runAt`). The render tests hold all three explicit empty
+states, the escape of title / run / case / code / path / message, and the
+truncation sentence. The CLI tests hold parsing, the `--top` refusal range, the
+end-to-end stdout page, `--output` with `--title` and `--top`, and a refused
+history that writes nothing. `docs:check` and coverage are green; the new test
+file is the 270th core test file.
+
+**What is not claimed.** This is V3 only, not V1 or V2; the dashboard reads
+reports a caller recorded, so its trend is only as wide as that history; a
+report is the unit of a pass rate, so per-case rates require per-case reports;
+and the renderer is a static page, with no server or scheduled collection.

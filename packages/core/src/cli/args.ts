@@ -147,6 +147,7 @@ export type CliCommand =
   | { command: 'gate'; input: string; target: ScoreTargetId; gateRunId?: string }
   | { command: 'case'; input: string; output?: string }
   | { command: 'report'; input: string; title?: string; target?: ScoreTargetId; output?: string }
+  | { command: 'dashboard'; input: string; title?: string; top?: number; output?: string }
   | { command: 'pack'; input: string; output: string; prefix?: string }
   | { command: 'evolve'; action: 'propose'; input: string; output?: string }
   | { command: 'evolve'; action: 'approve'; input: string; note?: string; output?: string }
@@ -540,6 +541,16 @@ const COMMAND_SPECS = {
       input: { placeholder: '<file>', type: 'string', required: true, help: 'JSON file holding the report input' },
       title: { placeholder: '<text>', type: 'string', help: 'Report title' },
       target: { placeholder: `<${SCORE_TARGETS.join('|')}>`, type: 'string', help: 'Target contract to include in the report' },
+      output: { placeholder: '<file>', type: 'string', help: 'Write the HTML to a file instead of stdout' },
+    },
+  },
+  dashboard: {
+    usage: 'rca-bench dashboard --input <file> [options]',
+    description: 'Render a quality-gate dashboard from recorded gate reports.',
+    flags: {
+      input: { placeholder: '<file>', type: 'string', required: true, help: 'JSON array of gate reports recorded by `rca-bench gate`' },
+      title: { placeholder: '<text>', type: 'string', help: 'Dashboard title' },
+      top: { placeholder: '<n>', type: 'string', help: 'How many quarantine causes to show (1..100, default 10)' },
       output: { placeholder: '<file>', type: 'string', help: 'Write the HTML to a file instead of stdout' },
     },
   },
@@ -970,6 +981,30 @@ function parseReport(args: string[]): CliParseResult {
   };
 }
 
+function parseDashboard(args: string[]): CliParseResult {
+  const parsed = parseFlags(args, flagOptions('dashboard'));
+  if ('error' in parsed) return { ok: false, error: parsed.error };
+  const v = parsed.values;
+
+  const input = asNonBlank(v.input);
+  if (input === undefined || input === null) {
+    return { ok: false, error: 'dashboard requires --input <history.json>' };
+  }
+  const top = parseInteger('top', v.top, 1, 100);
+  if (typeof top === 'object') return { ok: false, error: top.error };
+
+  return {
+    ok: true,
+    command: {
+      command: 'dashboard',
+      input,
+      ...(v.title !== undefined ? { title: String(v.title) } : {}),
+      ...(top !== undefined ? { top } : {}),
+      ...(v.output !== undefined ? { output: String(v.output) } : {}),
+    },
+  };
+}
+
 function parseEvolvePropose(args: string[]): CliParseResult {
   const parsed = parseFlags(args, evolveFlagOptions('propose'));
   if ('error' in parsed) return { ok: false, error: parsed.error };
@@ -1165,6 +1200,8 @@ export function parseCliArgs(argv: string[]): CliParseResult {
       return parseCase(rest);
     case 'report':
       return parseReport(rest);
+    case 'dashboard':
+      return parseDashboard(rest);
     case 'pack':
       return parsePack(rest);
     case 'evolve':
@@ -1762,6 +1799,7 @@ export function formatHelp(): string {
     '  score      Verify an exported dataset against a target contract',
     '  official   Run the official-metric oracle and mutation regression',
     '  report     Render coverage, gates and score into an HTML report',
+    '  dashboard  Render a quality-gate dashboard from recorded gate reports',
     '  pack       Pack a directory into a reproducible tar.gz with a manifest',
     '  evolve     Propose, approve, reject or roll back an evolution',
     '  help       Show this help text',

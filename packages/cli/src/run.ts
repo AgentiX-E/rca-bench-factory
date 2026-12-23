@@ -22,6 +22,7 @@ import {
   normalizePackEntries,
   parseCliArgs,
   parseDelimited,
+  parseGateHistory,
   parseJsonArray,
   parseJsonl,
   pullClickHouseLogs,
@@ -31,6 +32,7 @@ import {
   pullLokiLogs,
   pullPrometheusMetrics,
   rejectProposal,
+  renderGateDashboard,
   renderPackManifest,
   renderPage,
   runAllGates,
@@ -443,6 +445,24 @@ async function runReport(cmd: Extract<CliCommand, { command: 'report' }>, ctx: C
     entityGraph: bundle.graph,
     gates: [report],
     scores: [{ ...score, scope: { total: bundle.cases.length, skipped: outcome.skipped } }],
+  });
+
+  const output = html + '\n';
+  if (cmd.output !== undefined) {
+    await writeFile(resolve(ctx.cwd, cmd.output), output);
+  } else {
+    ctx.stdout(output);
+  }
+  return 0;
+}
+
+async function runDashboard(cmd: Extract<CliCommand, { command: 'dashboard' }>, ctx: Ctx): Promise<number> {
+  const raw = await readFile(resolve(ctx.cwd, cmd.input), 'utf8');
+  const history = parseGateHistory(JSON.parse(raw));
+  const html = renderGateDashboard({
+    title: cmd.title ?? 'rca-bench dashboard',
+    reports: history,
+    ...(cmd.top === undefined ? {} : { topN: cmd.top }),
   });
 
   const output = html + '\n';
@@ -911,6 +931,8 @@ export async function run(argv: string[], options: RunOptions = {}): Promise<num
         return await runCase(parsed.command, ctx);
       case 'report':
         return await runReport(parsed.command, ctx);
+      case 'dashboard':
+        return await runDashboard(parsed.command, ctx);
       case 'pack':
         return await runPack(parsed.command, ctx);
       case 'evolve':

@@ -21,6 +21,7 @@ and score an exported dataset.
 | `score` | Score an exported directory against a target field contract |
 | `official` | Run the published metric of a target against an export: oracle + mutation grid |
 | `report` | Render coverage, gates and score into a self-contained HTML report |
+| `dashboard` | Render a quality-gate dashboard across recorded gate reports |
 | `pack` | Pack a directory into a byte-reproducible `tar.gz` with a SHA-256 manifest |
 | `evolve` | Propose, approve, reject or roll back a self-evolution (HITL + red lines) |
 
@@ -433,6 +434,30 @@ rca-bench report --input bundle.json [--title "Report"] [--target openrca-1.0] [
 - The same loss is written to **stderr**, because `--output` makes the page the
   artefact while the terminal is where the operator is looking, and reporting in
   one and not the other is a fix at one of two call sites.
+
+### `rca-bench dashboard`
+
+```text
+rca-bench dashboard --input history.json [--title "Dashboard"] [--top 10] [--output dashboard.html]
+```
+
+- Renders the V3 quality-gate dashboard from a **recorded gate history**: a JSON
+  array of the reports `rca-bench gate` prints, one entry per evaluated bundle.
+- Three sections, all computed from the same history:
+  - **Pass rate by run** — one row per `gateRunId`, in time order (ties broken by
+    run id), with admitted / quarantined / rejected counts and the admitted share;
+  - **Quarantine reasons** — distinct `gateId` + `code` causes ranked by how many
+    reports they affected, with the affected case ids and the offending field
+    paths;
+  - **Blocked cases** — every non-admitted report with its gate, code, optional
+    field path and message, so a reader can drill down to the rejected field.
+- `--top` limits the reason table (1..100, default 10); when more causes exist the
+  page says how many are hidden rather than truncating silently.
+- `--title` defaults to `rca-bench dashboard`; `--output` defaults to stdout.
+- A history that is not an array of gate reports is refused with the path of the
+  first offending field, and nothing is written.
+- All report-supplied strings (run ids, case ids, codes, field paths, messages,
+  title) are HTML-escaped before interpolation.
 
 ### `rca-bench pack`
 

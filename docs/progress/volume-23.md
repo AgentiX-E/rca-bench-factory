@@ -1905,10 +1905,10 @@ both refusals, and the CLI refuses the boundary on every backend. `docs:check` a
 | the subject | six ingest pullers passed a stated timeout to a timer without checking it fits, and the CLI accepted `--timeout-ms` above a timer's range (finding 701) |
 | the string | `timerRefusal(subject, timeoutMs)` and `MAX_TIMER_MS` in `packages/core/src/util/time.ts`; all six pullers call it before any request; `patienceRefusal` delegates; CLI `optionalTimeout` bounds the flag |
 | the assertion | `0`, `-5`, `NaN`, `Infinity`, `2 ** 31` refused by every backend with the subject named and no request sent; shared rule accepts `1`/`MAX_TIMER_MS`; CLI refuses `--timeout-ms 2147483648` on all six |
-| `core` test suite | **269 files, 7,252 tests passed** (as of this commit) -- eight new tests |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **273 files, 7,439 tests passed** (as of this commit) |
+| `core` test suite | **269 files, 7,252 tests passed** (at v3.180) -- eight new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.180) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.180) |
+| repo test suite | **273 files, 7,439 tests passed** (at v3.180) |
 | new tests | **7,244 -> 7,252, +8**: seven in the new `ingest-timeout.test.ts` (six backends plus the shared rule) and one in `pull-cli.test.ts` |
 | test lines | **125,604 -> 125,762 core** |
 | `Tracked files` | **699 -> 700** -- one new test file; ten source/test files edited |
@@ -1922,3 +1922,80 @@ That a valid timeout behaves differently (`MAX_TIMER_MS` is accepted and smaller
 valid values still bound the fetch), that the defaults changed, or that the CLI
 and core use one spelling of the refusal sentence (the parser states its flag
 range, the puller states the runtime bound).
+
+## v3.181 — the gate history had no reader across runs
+
+### The claim
+
+The quality gates answered one bundle at a time. `rca-bench gate` emitted a
+`QualityGateReport` and `rca-bench report` rendered that one report; nothing read
+the history those reports form. M4's V3 (a gate dashboard with a pass rate,
+ranked quarantine causes and a drill-down to the rejected field) therefore had no
+implementation, which the milestone table recorded as zero.
+
+### The observation
+
+The data already carried every field a dashboard needs -- `caseId`, `gateRunId`,
+`runAt`, `finalStatus`, and per-gate `violations` with an optional `fieldPath` --
+but no reader joined two reports. A caller with a directory of gate outputs could
+count admitted bundles by hand and still could not say which cause held the most
+back or which field refused a case, because that information lived only inside
+separate JSON files.
+
+### The repair
+
+`packages/core/src/report/dashboard.ts` adds a pure summary and renderer.
+`summarizeGateReports(reports, topN)` groups by `gateRunId`, orders runs by
+`runAt` with ties broken by run id, counts admitted / quarantined / rejected,
+computes each run's admitted share, ranks distinct `gateId`+`code` causes by the
+number of reports they affected, and flattens every non-admitted report into a
+drill-down carrying the gate, code, optional field path and message.
+`parseGateHistory` validates a decoded history file as an array of the report
+shape `gate` already emits. `renderGateDashboard` renders pass rate by run, the
+top-N cause table with the count hidden beyond the cap, and the blocked cases;
+every report-supplied string is escaped.
+
+The CLI gains `rca-bench dashboard --input <history.json> [--title] [--top]
+[--output]`. `--top` is read through the decimal-integer parser and bounded to
+`1..100`; `--output` writes the page and a refused history writes nothing.
+
+### Falsification
+
+Red first: `gate-dashboard.test.ts` could not import the module before it
+existed; after the first draft one of 16 assertions failed on a wrong expected
+pass rate (1 of 2 reports admitted is 50.0%, not 33.3%). The repaired suite holds
+the empty history, run ordering and tie-breaking, cause deduplication within one
+report, top-N truncation and its hidden-count sentence, each explicit empty
+state, HTML escaping of title / run / case / code / path / message, three
+refusals (`topN` 0 or fractional, one run with two clocks, a non-ISO `runAt`) and
+the parser's refusal path. The CLI tests hold parsing, the `--top` range, the
+end-to-end page, `--title` and `--output`, and a refused history that leaves no
+file behind. `docs:check` and coverage are green; the new test file is the 270th
+core test file.
+
+### Readings
+
+> Ledger for `v3.181`.
+
+| item | value |
+| --- | --- |
+| the subject | the gate history had no reader across runs: M4/V3 had no pass rate, ranked cause list or drill-down (finding 702) |
+| the string | `summarizeGateReports`, `renderGateDashboard`, `parseGateHistory` and `DEFAULT_TOP_REASONS` in `packages/core/src/report/dashboard.ts`; CLI `dashboard` with `--top` bounded 1..100 |
+| the assertion | run ordering by `runAt` then run id; causes ranked by affected reports with one count per report; top-N cut and hidden count; blocked rows carry gate, code, field path and message; every report-supplied string escaped; malformed history refused with its field path; refused history writes nothing |
+| `core` test suite | **270 files, 7,277 tests passed** (as of this commit) -- 16 in the new `gate-dashboard.test.ts` and 5 in `cli.test.ts` plus 4 from parameterised topic lists |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 190 tests passed** (as of this commit) |
+| repo test suite | **274 files, 7,467 tests passed** (as of this commit) |
+| new tests | **7,252 -> 7,277 core (+25)**, **187 -> 190 cli (+3)** |
+| test lines | **125,762 -> 126,104 core**, **3,242 -> 3,321 cli** |
+| `Tracked files` | **700 -> 702** -- one new source file and one new test file |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **100**, `Source lines` **35,241**, `Test files` **270 core + 4 cli**, `Test lines` **126,104 core + 3,321 cli**, `Tests` **7,277 core + 190 cli**, `Tracked files` **702**); `golden-master/doc-counts.json` refreshed (core 270/7,277, cli 4/190, repo 274/7,467); the open-list pin moved to v3.181 with the count unchanged at 51 |
+| CI | run `51266862047` on `dce0036`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 702 added under "A gate history is read as a dashboard, and every blocked case names its field" |
+
+### What is not claimed
+
+That V1 or V2 exist, that the trend is wider than the history a caller recorded,
+that a pass rate is per case unless per-case reports are supplied, or that
+anything collects reports on a schedule. The dashboard is a static page; no
+server, no polling and no new dependency.
