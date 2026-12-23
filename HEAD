@@ -1,1 +1,1 @@
-gate-test battery, run 51289733096 on c5a710dff: 65 caught, 0 survived, 0 inert, 0 timed out, 1 redundant (expected); 95.5s; restore_status=0
+gate-test battery, run 51293893211 on f9332be39: 65 caught, 0 survived, 0 inert, 0 timed out, 1 redundant (expected); 94.7s; restore_status=0
