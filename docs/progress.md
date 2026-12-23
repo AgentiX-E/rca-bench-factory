@@ -77,11 +77,11 @@ function -- which is why the sentence names the instrument instead of saying "co
 | Dimension | Result | Gate |
 | --- | --- | --- |
 | Statements | 99.96% | ≥ 95% |
-| Branches | 99.42% | ≥ 95% |
+| Branches | 99.43% | ≥ 95% |
 | Functions | 100% | ≥ 95% |
 | Lines | 99.97% | ≥ 95% |
 
-The residual is three statements and 35 branch positions as of v3.185: the
+The residual is three statements and 35 branch positions as of v3.186: the
 branch count rose from three when vitest 4 replaced v8-to-istanbul with
 ast-v8-to-istanbul (finding 706), which counts each conditional and logical arm
 individually. The positions are enumerated by the position the tool counts and
