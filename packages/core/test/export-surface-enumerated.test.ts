@@ -191,6 +191,7 @@ const ENUMERATED_MODULES = [
   'llm/timeout.ts',
   'pack/archive.ts',
   'pack/example.ts',
+  'report/annotation.ts',
   'report/dashboard.ts',
   'report/mapping.ts',
   'report/html.ts',
@@ -463,7 +464,11 @@ function nonTestSources(): Array<{ file: string; text: string }> {
  * the checks below verify. It is not a claim about call sites.
  */
 const TESTED = [
+  'alignTimeline',
   'batchApproveProposals',
+  'CHECKPOINT_COMPARATORS',
+  'checkAnnotationDraft',
+  'cohenKappa',
   'diffRuleSets',
   'DEFAULT_TOP_REASONS',
   // ingest/backends.ts -- the T2 registry. Named here because `index.ts` re-exports it,
@@ -1091,6 +1096,7 @@ const TESTED = [
   'normalizeFaultType',
   'normalizePackEntries',
   'parseAnthropicResponse',
+  'parseAnnotationDocument',
   'parseGateHistory',
   'parseProposals',
   'parseRuleSet',
@@ -1117,6 +1123,7 @@ const TESTED = [
   'renderEntityGraph',
   'renderExampleReadme',
   'renderExampleRunScript',
+  'renderAnnotationWorkbench',
   'renderGateDashboard',
   'renderMappingWorkbench',
   'renderGates',

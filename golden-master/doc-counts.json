@@ -1,14 +1,14 @@
 {
   "core": {
-    "files": 271,
-    "tests": 7310
+    "files": 272,
+    "tests": 7350
   },
   "cli": {
     "files": 4,
-    "tests": 193
+    "tests": 196
   },
   "repo": {
-    "files": 275,
-    "tests": 7503
+    "files": 276,
+    "tests": 7546
   }
 }

@@ -70,6 +70,7 @@ describe('parseCliArgs - per-command help', () => {
       'report',
       'dashboard',
       'mapping',
+      'annotation',
       'pack',
       'evolve',
     ]) {
@@ -1185,10 +1186,46 @@ describe('parseCliArgs - mapping', () => {
   });
 });
 
+describe('parseCliArgs - annotation', () => {
+  it('parses a minimal annotation command', () => {
+    expect(parseCliArgs(['annotation', '--input', 'doc.json'])).toEqual({
+      ok: true,
+      command: { command: 'annotation', input: 'doc.json' },
+    });
+  });
+
+  it('parses a title and output path', () => {
+    expect(parseCliArgs(['annotation', '--input', 'doc.json', '--title', 'Review', '--output', 'a.html'])).toEqual({
+      ok: true,
+      command: { command: 'annotation', input: 'doc.json', title: 'Review', output: 'a.html' },
+    });
+  });
+
+  it('requires a non-blank input file and refuses an unknown flag', () => {
+    expect(parseCliArgs(['annotation'])).toEqual({
+      ok: false,
+      error: 'annotation requires --input <document.json>',
+    });
+    expect(parseCliArgs(['annotation', '--input', ' '])).toEqual({
+      ok: false,
+      error: 'annotation requires --input <document.json>',
+    });
+    expect(parseCliArgs(['annotation', '--input', 'doc.json', '--bogus', 'z']).ok).toBe(false);
+  });
+});
+
+describe('parseCliArgs - unknown commands', () => {
+  it('names the known commands when refusing an unknown one', () => {
+    const result = parseCliArgs(['bogus']);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('annotation');
+  });
+});
+
 describe('formatHelp and formatVersion', () => {
   it('lists every command in the help text', () => {
     const help = formatHelp();
-    for (const cmd of ['source', 'transform', 'case', 'gate', 'export', 'score', 'official', 'report', 'dashboard', 'mapping', 'pack', 'evolve', 'help', 'version']) {
+    for (const cmd of ['source', 'transform', 'case', 'gate', 'export', 'score', 'official', 'report', 'dashboard', 'mapping', 'annotation', 'pack', 'evolve', 'help', 'version']) {
       expect(help).toContain(cmd);
     }
   });
@@ -1321,6 +1358,7 @@ describe('help and parser cannot drift', () => {
       ['report', ['--input', 'i.json', '--title', 't', '--target', 'rca100', '--output', 'o.html']],
       ['dashboard', ['--input', 'i.json', '--title', 't', '--top', '5', '--output', 'o.html']],
       ['mapping', ['--before', 'b.json', '--after', 'a.json', '--samples', 's.json', '--id-field', 'id', '--proposals', 'p.json', '--title', 't', '--output', 'o.html']],
+      ['annotation', ['--input', 'i.json', '--title', 't', '--output', 'o.html']],
       ['pack', ['--input', 'd', '--output', 'a.tar.gz', '--prefix', 'p']],
     ];
     for (const [topic, flags] of cases) {

@@ -2433,3 +2433,54 @@ proposals, and a malformed rule file that writes nothing.
 anything or talks to a model; that a preview approves; or that an approval
 written by this round changes a stored proposal. The renderer is static and the
 round adds no LLM call.
+
+## Finding 704 — the V2 annotation workbench existed only as three lines in the design
+
+M4/V2 asks for a GT annotation workbench (H3): a multimodal timeline on one aligned
+axis, a causal chain editor, an evidence checkpoint editor and a two-annotator
+agreement check. None had a reader. `four-layer.ts` could say whether a finished
+case's four layers were filled, but nothing placed metrics, logs, spans, events and
+alerts on one window, nothing validated an in-progress chain edit against the case's
+entities, and no module computed Cohen's kappa over two annotators' labels.
+
+**The repair.** `packages/core/src/report/annotation.ts` adds `alignTimeline`,
+`checkAnnotationDraft`, `cohenKappa`, `parseAnnotationDocument` and
+`renderAnnotationWorkbench`.
+
+- `alignTimeline` parses every timestamp through `parseTimestamp` and places each
+  reading as a ratio of the case's window. The window must satisfy
+  `start < inject < end`; a point outside it is refused with its field instead of
+  being clamped. Metrics carry min/max; log counts must be non-negative and finite;
+  a span ending before it starts is refused.
+- `checkAnnotationDraft` validates the editable layers against the case's own entity
+  list: step numbering, connected consecutive steps, endpoint and checkpoint entity
+  resolution, non-empty mechanism, every step citing at least one declared checkpoint,
+  every checkpoint cited, and the root cause appearing somewhere on the chain. Every
+  finding carries the field path it is about.
+- `cohenKappa` computes observed agreement, expected agreement and kappa over paired
+  categorical labels, excludes an abstention on either side from every count, and
+  refuses duplicate case ids. When no item is paired or expected agreement is 1, kappa
+  is reported as undefined with the reason rather than as zero.
+- `parseAnnotationDocument` is a strict zod reader that refuses a malformed document
+  with the path of the first offending field; case ids must be unique.
+- The page renders all five modalities on one SVG axis with an inject line, the chain
+  and checkpoint tables with the steps citing each checkpoint, the validation findings,
+  and the agreement summary, per-label counts and disagreements. Every value is
+  escaped.
+- The CLI gains `rca-bench annotation --input <document.json> [--title] [--output]`.
+
+**Falsification.** Red first: the new `annotation-workbench.test.ts` could not import
+the module. After the first implementation the file was green; the only coverage gap
+was the renderer's empty-evidence cell and uncited-checkpoint branch, repaired by a
+test that renders a step citing no checkpoint and a checkpoint no step cites. The 32
+tests hold window ratios, min/max, empty modalities, every timestamp and geometry
+refusal, every draft finding, all kappa cases including both undefined reasons and
+duplicate ids, parser acceptance and path-named refusals, all empty states and
+escaping of every user-controlled value. The CLI holds parsing, the missing input,
+the end-to-end page, `--title` with `--output` and agreement, and a malformed document
+that writes nothing.
+
+**What is not claimed.** That the page edits or persists a document, that kappa covers
+ordinal labels or more than two annotators, that the timeline computes anything beyond
+window ratios, or that the page calls a model. The renderer is static and the round
+adds no LLM call.

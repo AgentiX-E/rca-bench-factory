@@ -23,6 +23,7 @@ and score an exported dataset.
 | `report` | Render coverage, gates and score into a self-contained HTML report |
 | `dashboard` | Render a quality-gate dashboard across recorded gate reports |
 | `mapping` | Render the mapping workbench: rule diff, sample preview and batch approval |
+| `annotation` | Render the annotation workbench: timeline, causal chain, checkpoints and agreement |
 | `pack` | Pack a directory into a byte-reproducible `tar.gz` with a SHA-256 manifest |
 | `evolve` | Propose, approve, reject or roll back a self-evolution (HITL + red lines) |
 
@@ -487,6 +488,32 @@ rca-bench mapping --before old.json --after new.json --samples samples.json \
 - A malformed rule, sample or proposal file is refused with the path of the first
   offending field, and nothing is written.
 - All values that came from a rule, a sample or a proposal are HTML-escaped.
+
+### `rca-bench annotation`
+
+```text
+rca-bench annotation --input document.json [--title "Annotate"] [--output workbench.html]
+```
+
+- Renders the V2 GT annotation workbench (H3): a multimodal **timeline** on one shared
+  window, the editable **causal chain** and **evidence checkpoints**, their validation
+  findings, and **two-annotator agreement** (Cohen's kappa).
+- `--input` is a workbench document: `cases[]` with `caseId`, the case's `entities`,
+  its `timeline`, and a `draft` holding `rootCauseEntityId`, `chain[]` and
+  `checkpoints[]`; an optional `agreement` names two annotators and their per-case
+  labels (`null` for an abstention).
+- The timeline draws metrics (min/max curve), log density bars, spans, events and alerts
+  against one window with an inject marker. A point outside the window, a span ending
+  before it starts, a negative log count or a window without `start < inject < end` is
+  refused with the field it came from instead of being clamped.
+- The draft check reports every finding with its field path: empty chain, step numbering,
+  disconnected steps, unresolved endpoints or checkpoint entities, empty mechanism, a
+  step citing no checkpoint, an evidence ref naming no checkpoint, an uncited checkpoint,
+  and a root cause the chain never visits.
+- Agreement excludes abstentions from every count, refuses duplicate case ids, and reports
+  kappa as not defined (with the reason) when no item is paired or expected agreement is 1.
+- A malformed document is refused with the path of the first offending field, case ids
+  must be unique, and nothing is written. All values are HTML-escaped.
 
 ### `rca-bench pack`
 

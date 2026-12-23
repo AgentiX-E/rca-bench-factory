@@ -865,7 +865,7 @@ its batteries left, and the claim it guards -- every command there names a scrip
    lesson is the one the sites table already taught -- a table a reader can re-derive is a table
    whose author cannot quietly prefer a lane.
 4. **The doc counts had to be split from the round that took them.** The ledger that measured
-   **7,143** was still marked `(as of this commit)` when this round measured **7,179**, so two
+   **7,143** was still marked `(at v3.182)` when this round measured **7,179**, so two
    rounds claimed to be now. `check-doc-counts` had said so for a while; what it could not say is
    which of the two to date. Both are dated now, and only the newest round is "now".
 
@@ -2050,10 +2050,10 @@ rule file that writes nothing.
 | the subject | the V1 mapping workbench had no reader for a rule diff, a sample preview or a batch approval (finding 703) |
 | the string | `diffRuleSets`, `previewSamples`, `batchApproveProposals`, `renderMappingWorkbench`, `parseRuleSet`, `parseSamples`, `parseProposals` in `packages/core/src/report/mapping.ts`; CLI `mapping` |
 | the assertion | diff statuses and field-level JSON values; key order is not a change; absent field is `null`; duplicate/empty rule id refused; preview uses the production engine and reports misses/duplicates; batch skips failing/decided with reason and refuses duplicate ids; malformed files refused with field path and write nothing; every value escaped |
-| `core` test suite | **271 files, 7,310 tests passed** (as of this commit) -- 25 in the new `mapping-workbench.test.ts` and 8 in `cli.test.ts` |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 193 tests passed** (as of this commit) |
-| repo test suite | **275 files, 7,503 tests passed** (as of this commit) |
+| `core` test suite | **271 files, 7,310 tests passed** (at v3.182) -- 25 in the new `mapping-workbench.test.ts` and 8 in `cli.test.ts` |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.182) |
+| `cli` test suite | **4 files, 193 tests passed** (at v3.182) |
+| repo test suite | **275 files, 7,503 tests passed** (at v3.182) |
 | new tests | **7,277 -> 7,310 core (+33)**, **190 -> 193 cli (+3)** |
 | test lines | **126,104 -> 126,531 core**, **3,321 -> 3,417 cli** |
 | `Tracked files` | **702 -> 704** -- one new source file and one new test file |
@@ -2066,3 +2066,68 @@ rule file that writes nothing.
 That V2 or the V3 trend exists; that the page collects anything or calls a model;
 that a preview approves; or that an approval written by this round changes a
 stored proposal. The renderer is static and the round adds no LLM call.
+
+## v3.183 — the V2 annotation workbench reads a timeline, a chain and two annotators
+
+M4/V2 (`M27 ui/annotation`) had no reader. The H3 gate asks for a multimodal
+timeline, a causal chain editor, an evidence checkpoint editor and a two-annotator
+agreement check; `four-layer.ts` could say whether a finished case's layers were
+filled, but nothing aligned modalities on one window, validated an in-progress draft
+against the case's entities, or measured agreement. Finding 704.
+
+**What changed.** `packages/core/src/report/annotation.ts` adds a pure timeline
+normalizer, a draft validator, Cohen's kappa, a strict document reader and an escaped
+page; the CLI gains `annotation`.
+
+- `alignTimeline` places metrics, log density, spans, events and alerts as ratios of
+  the case window, requires `start < inject < end`, keeps metric min/max, and refuses
+  an out-of-window point, a non-finite metric value, a negative or non-finite log
+  count and a span ending before it starts, naming the field each came from.
+- `checkAnnotationDraft` reports step numbering, connectivity, unresolved endpoints or
+  checkpoint entities, an empty mechanism, a step with no evidence, an evidence ref
+  naming no checkpoint, an uncited checkpoint and a root cause off the chain.
+- `cohenKappa` computes observed agreement, expected agreement and kappa over paired
+  labels, excludes abstentions on either side, refuses duplicate case ids, and returns
+  `null` with `no-paired-items` or `expected-agreement-one` when kappa has no value.
+- `parseAnnotationDocument` refuses a malformed document with the path of the first
+  offending field and duplicate case ids; `renderAnnotationWorkbench` draws all five
+  modalities on one SVG axis with an inject line, the chain and checkpoint tables with
+  cited-by steps, the findings, and the agreement summary, label counts and
+  disagreements; every value is escaped.
+- `rca-bench annotation --input <document.json> [--title] [--output]` renders or writes
+  the page; a malformed document writes nothing.
+
+**Falsification.** Red first: the new test file could not import the module. After the
+first implementation it was green, and the only coverage gap was two renderer branches
+(no-evidence step cell and uncited checkpoint cell), repaired by one test that renders
+both. Demonstrations held include the three out-of-window timestamps, negative and
+non-finite log counts, a span ending before it starts, every draft finding, a kappa of
+0.6 on the 10-item table, kappa 0 on perfect one-label agreement reported as undefined
+rather than zero, abstention exclusion, both parser path refusals and escaping of every
+heading, label, mark and table cell.
+
+### Readings
+
+> Ledger for `v3.183`.
+
+| item | value |
+| --- | --- |
+| the subject | the V2 annotation workbench had no reader for a timeline, a chain or checkpoint draft, or two annotators' agreement (finding 704) |
+| the string | `alignTimeline`, `checkAnnotationDraft`, `cohenKappa`, `parseAnnotationDocument`, `renderAnnotationWorkbench` in `packages/core/src/report/annotation.ts`; CLI `annotation` |
+| the assertion | window ratios and min/max; out-of-window and malformed readings refused by field; each draft finding carries its field path; kappa excludes abstentions and both undefined reasons return null; duplicate case ids refused; malformed documents refused by path and write nothing; every value escaped |
+| `core` test suite | **272 files, 7,350 tests passed** (as of this commit) -- 32 in the new `annotation-workbench.test.ts`, 4 in `cli.test.ts`, the rest in parametrized module gates |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
+| repo test suite | **276 files, 7,546 tests passed** (as of this commit) |
+| new tests | **7,310 -> 7,350 core (+40)**, **193 -> 196 cli (+3)** |
+| test lines | **126,531 -> 127,374 core**, **3,417 -> 3,540 cli** |
+| `Tracked files` | **704 -> 706** -- one new source file and one new test file |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **102**, `Source lines` **37,079**, `Test files` **272 core + 4 cli**, `Test lines` **127,374 core + 3,540 cli**, `Tests` **7,350 core + 196 cli**, `Tracked files` **706**); `golden-master/doc-counts.json` refreshed (core 272/7,350, cli 4/196, repo 276/7,546); the open-list pin moved to v3.183 |
+| CI | run `51280584266` on `a0eaef0`: **10 of 10 jobs success** -- recorded as the 73rd reading; the run of this commit closes the row |
+| acceptance | finding 704 added under "A timeline, a causal chain and two annotators are checked before GT is accepted" |
+
+### What is not claimed
+
+That the page edits or persists a document; that kappa covers ordinal labels or more
+than two annotators; that the timeline computes anything beyond window ratios; or that
+the page calls a model. The renderer is static and the round adds no LLM call.

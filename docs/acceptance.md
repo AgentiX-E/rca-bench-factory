@@ -3689,3 +3689,39 @@ claim.
   the batch outcomes and the escaping of every rule, sample and proposal value. (`v3.182`, finding 703)
 - **What it does not claim.** That V2 or the V3 trend exists, that the page collects anything
   or calls a model, that a preview approves, or that a stored proposal is changed. (`v3.182`, finding 703)
+
+## A timeline, a causal chain and two annotators are checked before GT is accepted
+
+- **The V2 annotation workbench had no reader.** The design puts the H3 gate on a
+  multimodal timeline, a causal chain editor, an evidence checkpoint editor and an
+  agreement check; only the first had a definition in `four-layer.ts`, and none had a
+  reader. (`v3.183`, finding 704)
+- **One aligned window, with refusals instead of clamping.** `alignTimeline` places
+  metrics, log density, spans, events and alerts as ratios of the case window, requires
+  `start < inject < end`, carries metric min/max, and refuses a point outside the
+  window, a non-finite metric value, a negative or non-finite log count and a span that
+  ends before it starts, each naming its field. (`v3.183`, finding 704)
+- **Chain and checkpoint findings name their field.** `checkAnnotationDraft` checks
+  step numbering, connectivity, endpoint and checkpoint entity resolution, non-empty
+  mechanism, a step without evidence, an evidence ref naming no checkpoint, an uncited
+  checkpoint, and a root cause off the chain. (`v3.183`, finding 704)
+- **Kappa says when it has no value.** `cohenKappa` computes observed agreement,
+  expected agreement and kappa over paired labels, excludes abstentions from every
+  count, refuses duplicate case ids, and returns `null` with either `no-paired-items` or
+  `expected-agreement-one` rather than a numeric zero. (`v3.183`, finding 704)
+- **The document is parsed, then rendered pure.** `parseAnnotationDocument` refuses a
+  malformed document with the path of the first offending field and duplicate case ids;
+  `renderAnnotationWorkbench` renders all five modalities on one SVG axis with an inject
+  line, the chain and checkpoint tables with cited-by steps, the findings, and the
+  agreement summary, label counts and disagreements, escaping every value. (`v3.183`,
+  finding 704)
+- **The CLI exposes it.** `rca-bench annotation --input <document.json> [--title]
+  [--output]` writes the escaped static page or stdout; a malformed document writes
+  nothing. (`v3.183`, finding 704)
+- **Red first and green after.** The new suite started from a missing module and the
+  remaining coverage gap was closed by a test with a step citing no checkpoint and a
+  checkpoint nobody cites; it now holds every geometry refusal, every draft finding,
+  all kappa cases, parser refusals, empty states and escaping. (`v3.183`, finding 704)
+- **What it does not claim.** That the page edits or persists a document, that kappa
+  covers ordinal labels or more than two annotators, or that the page calls a model.
+  (`v3.183`, finding 704)

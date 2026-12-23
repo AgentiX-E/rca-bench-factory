@@ -1999,3 +1999,126 @@ describe('run - mapping renders the mapping workbench', () => {
     await expect(readFile(join(dir, 'out.html'), 'utf8')).rejects.toThrow();
   });
 });
+
+describe('run - annotation renders the annotation workbench', () => {
+  const document = {
+    cases: [
+      {
+        caseId: 'case-1',
+        entities: ['checkout-api-0', 'checkout-api'],
+        timeline: {
+          window: {
+            start: '2026-01-01T00:00:00.000Z',
+            inject: '2026-01-01T00:05:00.000Z',
+            end: '2026-01-01T00:10:00.000Z',
+          },
+          metrics: [
+            {
+              id: 'latency-ms',
+              entityRef: 'checkout-api',
+              unit: 'ms',
+              points: [
+                { at: '2026-01-01T00:00:00.000Z', value: 180 },
+                { at: '2026-01-01T00:05:00.000Z', value: 4300 },
+              ],
+            },
+          ],
+          logs: [{ at: '2026-01-01T00:05:00.000Z', count: 4 }],
+          spans: [
+            {
+              id: 'span-1',
+              entityRef: 'checkout-api',
+              name: 'POST /checkout',
+              start: '2026-01-01T00:04:00.000Z',
+              end: '2026-01-01T00:06:00.000Z',
+            },
+          ],
+          events: [{ at: '2026-01-01T00:05:00.000Z', entityRef: 'checkout-api-0', label: 'throttled' }],
+          alerts: [{ at: '2026-01-01T00:06:00.000Z', entityRef: 'checkout-api', label: 'p99 alert' }],
+        },
+        draft: {
+          rootCauseEntityId: 'checkout-api-0',
+          chain: [
+            {
+              step: 1,
+              fromEntityId: 'checkout-api-0',
+              toEntityId: 'checkout-api',
+              mechanism: 'throttled pod slows requests',
+              evidenceRefs: ['cp-latency'],
+            },
+          ],
+          checkpoints: [
+            {
+              id: 'cp-latency',
+              entityRef: 'checkout-api',
+              expression: 'request_duration_ms.p95',
+              comparator: '>=',
+              value: 500,
+              unit: 'ms',
+              description: 'p95 crosses half a second',
+            },
+          ],
+        },
+      },
+    ],
+  };
+
+  it('prints the annotation workbench for a recorded document', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'doc.json'), JSON.stringify(document));
+    const out: string[] = [];
+
+    const code = await run(['annotation', '--input', 'doc.json'], {
+      cwd: dir,
+      stdout: (s) => out.push(s),
+    });
+
+    expect(code).toBe(0);
+    const html = out.join('');
+    expect(html).toContain('<h1>rca-bench annotation</h1>');
+    expect(html).toContain('<h2>case-1</h2>');
+    expect(html).toContain('latency-ms (checkout-api, ms)');
+    expect(html).toContain('No dual annotation recorded.');
+  });
+
+  it('writes the page to --output with --title and agreement', async () => {
+    const dir = await makeDir();
+    await writeFile(
+      join(dir, 'doc.json'),
+      JSON.stringify({
+        ...document,
+        agreement: {
+          annotators: ['alice', 'bob'],
+          items: [{ caseId: 'case-1', first: 'checkout-api', second: 'checkout-api' }],
+        },
+      }),
+    );
+    const out: string[] = [];
+
+    const code = await run(['annotation', '--input', 'doc.json', '--title', 'Annotate', '--output', 'out.html'], {
+      cwd: dir,
+      stdout: (s) => out.push(s),
+    });
+
+    expect(code).toBe(0);
+    expect(out.join('')).toBe('');
+    const html = await readFile(join(dir, 'out.html'), 'utf8');
+    expect(html).toContain('<h1>Annotate</h1>');
+    expect(html).toContain("Cohen's κ not defined (expected agreement is 1)");
+  });
+
+  it('refuses a malformed document and writes nothing', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'doc.json'), JSON.stringify({ cases: {} }));
+    const err: string[] = [];
+
+    const code = await run(['annotation', '--input', 'doc.json', '--output', 'out.html'], {
+      cwd: dir,
+      stderr: (s) => err.push(s),
+    });
+
+    expect(code).toBe(1);
+    expect(err.join('')).toMatch(/invalid annotation document at cases/);
+    await expect(readFile(join(dir, 'out.html'), 'utf8')).rejects.toThrow();
+  });
+});

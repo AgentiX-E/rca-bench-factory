@@ -22,6 +22,7 @@ import {
   normalizePackEntries,
   parseCliArgs,
   parseDelimited,
+  parseAnnotationDocument,
   parseGateHistory,
   parseProposals,
   parseRuleSet,
@@ -35,6 +36,7 @@ import {
   pullLokiLogs,
   pullPrometheusMetrics,
   rejectProposal,
+  renderAnnotationWorkbench,
   renderGateDashboard,
   renderMappingWorkbench,
   renderPackManifest,
@@ -492,6 +494,24 @@ async function runMapping(cmd: Extract<CliCommand, { command: 'mapping' }>, ctx:
     samples,
     ...(cmd.idField === undefined ? {} : { idField: cmd.idField }),
     ...(proposals === undefined ? {} : { proposals }),
+  });
+
+  const output = html + '\n';
+  if (cmd.output !== undefined) {
+    await writeFile(resolve(ctx.cwd, cmd.output), output);
+  } else {
+    ctx.stdout(output);
+  }
+  return 0;
+}
+
+async function runAnnotation(cmd: Extract<CliCommand, { command: 'annotation' }>, ctx: Ctx): Promise<number> {
+  const raw = await readFile(resolve(ctx.cwd, cmd.input), 'utf8');
+  const document = parseAnnotationDocument(JSON.parse(raw));
+  const html = renderAnnotationWorkbench({
+    title: cmd.title ?? 'rca-bench annotation',
+    cases: document.cases,
+    ...(document.agreement === undefined ? {} : { agreement: document.agreement }),
   });
 
   const output = html + '\n';
@@ -964,6 +984,8 @@ export async function run(argv: string[], options: RunOptions = {}): Promise<num
         return await runDashboard(parsed.command, ctx);
       case 'mapping':
         return await runMapping(parsed.command, ctx);
+      case 'annotation':
+        return await runAnnotation(parsed.command, ctx);
       case 'pack':
         return await runPack(parsed.command, ctx);
       case 'evolve':

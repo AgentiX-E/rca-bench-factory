@@ -149,6 +149,7 @@ export type CliCommand =
   | { command: 'report'; input: string; title?: string; target?: ScoreTargetId; output?: string }
   | { command: 'dashboard'; input: string; title?: string; top?: number; output?: string }
   | { command: 'mapping'; before: string; after: string; samples: string; idField?: string; proposals?: string; title?: string; output?: string }
+  | { command: 'annotation'; input: string; title?: string; output?: string }
   | { command: 'pack'; input: string; output: string; prefix?: string }
   | { command: 'evolve'; action: 'propose'; input: string; output?: string }
   | { command: 'evolve'; action: 'approve'; input: string; note?: string; output?: string }
@@ -564,6 +565,15 @@ const COMMAND_SPECS = {
       samples: { placeholder: '<file>', type: 'string', required: true, help: 'JSON array of source records to preview' },
       'id-field': { placeholder: '<field>', type: 'string', help: 'Field used to identify a sample record' },
       proposals: { placeholder: '<file>', type: 'string', help: 'JSON array of evolution proposals to show' },
+      title: { placeholder: '<text>', type: 'string', help: 'Workbench title' },
+      output: { placeholder: '<file>', type: 'string', help: 'Write the HTML to a file instead of stdout' },
+    },
+  },
+  annotation: {
+    usage: 'rca-bench annotation --input <document.json> [options]',
+    description: 'Render the annotation workbench: timeline, causal chain, checkpoints and agreement.',
+    flags: {
+      input: { placeholder: '<file>', type: 'string', required: true, help: 'Annotation workbench document as JSON' },
       title: { placeholder: '<text>', type: 'string', help: 'Workbench title' },
       output: { placeholder: '<file>', type: 'string', help: 'Write the HTML to a file instead of stdout' },
     },
@@ -1052,6 +1062,27 @@ function parseMapping(args: string[]): CliParseResult {
   };
 }
 
+function parseAnnotation(args: string[]): CliParseResult {
+  const parsed = parseFlags(args, flagOptions('annotation'));
+  if ('error' in parsed) return { ok: false, error: parsed.error };
+  const v = parsed.values;
+
+  const input = asNonBlank(v.input);
+  if (input === undefined || input === null) {
+    return { ok: false, error: 'annotation requires --input <document.json>' };
+  }
+
+  return {
+    ok: true,
+    command: {
+      command: 'annotation',
+      input,
+      ...(v.title !== undefined ? { title: String(v.title) } : {}),
+      ...(v.output !== undefined ? { output: String(v.output) } : {}),
+    },
+  };
+}
+
 function parseEvolvePropose(args: string[]): CliParseResult {
   const parsed = parseFlags(args, evolveFlagOptions('propose'));
   if ('error' in parsed) return { ok: false, error: parsed.error };
@@ -1251,6 +1282,8 @@ export function parseCliArgs(argv: string[]): CliParseResult {
       return parseDashboard(rest);
     case 'mapping':
       return parseMapping(rest);
+    case 'annotation':
+      return parseAnnotation(rest);
     case 'pack':
       return parsePack(rest);
     case 'evolve':
@@ -1850,6 +1883,7 @@ export function formatHelp(): string {
     '  report     Render coverage, gates and score into an HTML report',
     '  dashboard  Render a quality-gate dashboard from recorded gate reports',
     '  mapping    Render the mapping workbench: rule diff, sample preview and batch approval',
+    '  annotation  Render the annotation workbench: timeline, causal chain, checkpoints and agreement',
     '  pack       Pack a directory into a reproducible tar.gz with a manifest',
     '  evolve     Propose, approve, reject or roll back an evolution',
     '  help       Show this help text',
