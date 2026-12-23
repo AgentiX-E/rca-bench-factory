@@ -1884,10 +1884,10 @@ does not make a test faster. No LLM call is added and the cost of this round is 
 | the subject | a spawning test file with no stated budget, read at 1 008 ms by CI (finding 713) |
 | the string | `SUITE_BUDGET_MS = 4_000` on `derive-openrca-archive.test.ts`'s suite |
 | the assertion | the slowest test of the file is at most half the stated budget; 383 ms alone and 1 008 ms in the CI run are both recorded |
-| `core` test suite | **275 files, 7,458 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **279 files, 7,678 tests passed** (as of this commit) |
+| `core` test suite | **275 files, 7,458 tests passed** (at v3.191) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.191) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.191) |
+| repo test suite | **279 files, 7,678 tests passed** (at v3.191) |
 | new tests | **7,458 core (+0)**, **220 cli (+0)** |
 | test lines | **128,530 -> 128,542 core**, **4,089 cli** |
 | `Source lines` | **37,832**; `Source files` **104**; `Tracked files` **712** (no new file) |
@@ -1898,3 +1898,58 @@ does not make a test faster. No LLM call is added and the cost of this round is 
 
 That the declaration changes the reading. The gate's report against the shipped file is the
 verification. No LLM call is added.
+
+## v3.192 — the Chaos Mesh mapping is held to the CRDs' own schema
+
+`injector.test.ts` pinned the five-kind mapping to a literal table written in this tree, so
+a field renamed upstream would leave both sides agreeing with each other while the controller
+refused the document. That is O-004, and the entry said no test could hold the mapping to the
+CRD without a cluster. It can be held without one: Chaos Mesh publishes the three CRDs the
+planner writes for in `config/crd/bases/`, as OpenAPI v3 schemas.
+
+**What changed.** `golden-master/chaos-mesh-crds.json` pins `StressChaos`, `NetworkChaos` and
+`IOChaos` from `chaos-mesh/chaos-mesh` `v2.8.10` (commit
+`d10e98adab414f9a26dbb628390a949a3f023753`): each file's bytes and sha256 (16,957 / 23,571 /
+17,262), and each `openAPIV3Schema` under a digest of its canonical JSON.
+`injector-crd.test.ts` (29 tests) walks every manifest `planInjection` emits against the
+schema of its kind -- with defaults and with supplied parameters -- and reports an undeclared
+property rather than ignoring it, because the API server prunes an unknown field silently.
+The walker is falsified on a mutated manifest and on a synthetic schema, and the record is
+held to the field inventory the mapping reads. Reading the schema found six values the
+planner had emitted that the CRD refuses: a fractional `workers`, `load` or `percent` (the
+schema types all three as `integer`), `workers` above 8,192, `load` outside 0..100, a
+`latency` or `jitter` without a duration unit (the schema's Go-duration pattern), and an
+empty `volumePath` (`minLength: 1`). `planInjection` now returns a structured refusal naming
+the parameter and its value; a non-numeric parameter keeps the builders' fallback, because it
+never reaches the document. `O-004` leaves the live list -- **47** open where it read 48 --
+and its closure is recorded in `docs/progress/closed.md`.
+
+**What is not claimed.** That a live `kubectl apply --dry-run=server` was run: no cluster was
+started. The schema is the contract the server enforces, pinned by digest; a change upstream
+is seen when the record is re-fetched, not before. No LLM call is added and the cost of this
+round is zero.
+
+### Readings
+
+> Ledger for `v3.192`.
+
+| item | value |
+| --- | --- |
+| the subject | the Chaos Mesh manifest mapping held to the CRDs' OpenAPI schema, and the six parameter values the planner emitted that the schema refuses (finding 714) |
+| the string | `golden-master/chaos-mesh-crds.json`; `planInjection` refusing a fractional integer, an out-of-range `workers` or `load`, a unitless `latency` or `jitter`, and an empty `volumePath` |
+| the assertion | every manifest the planner emits validates against the schema of its kind, a renamed field is reported, and each refused parameter names its key and value |
+| `core` test suite | **276 files, 7,487 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **280 files, 7,707 tests passed** (as of this commit) |
+| new tests | **7,458 -> 7,487 core (+29)**, **220 cli (+0)** |
+| test lines | **128,542 -> 128,968 core**, **4,089 cli** |
+| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **714** (`golden-master/chaos-mesh-crds.json`, `packages/core/test/injector-crd.test.ts`) |
+| CI | run `51391322545`: **10 of 10 jobs success** -- recorded as the 80th reading; `lane-drift` eligible 30 -> **31**; the run of the commit that ships this round is recorded next |
+| acceptance | finding 714 added under "The Chaos Mesh manifest is held to the CRDs' OpenAPI schema, pinned by digest" |
+
+### What is not claimed
+
+That a cluster applied any document: no cluster was started, and the schema is the
+controller's published contract rather than a live admission answer. No LLM call is added
+and the cost of this round is zero.

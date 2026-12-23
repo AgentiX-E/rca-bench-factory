@@ -2787,3 +2787,51 @@ the test that is slowest, 17 have a test at or above 1000 ms`.
 **What is not claimed.** That the reading changed: the declaration states a budget the test
 was already decided against by vitest's default, and makes the decision a stated one. No
 LLM call is added.
+
+## Finding 714 — the Chaos Mesh mapping was pinned to this tree's own table, not to the CRD
+
+`injector.test.ts` kept the five-kind mapping to `StressChaos`, `NetworkChaos` and `IOChaos`
+in a literal table written in this repository and asserted the module against it, so a
+field renamed upstream would have left both sides agreeing with each other while the
+controller refused the document. O-004 recorded the gap and said what would close it: a
+live `kubectl apply --dry-run=server`. A cluster is not needed for the part that matters --
+Chaos Mesh publishes the three CRDs in `config/crd/bases/` as OpenAPI v3 schemas, and the
+schema is what the server validates against.
+
+**The record.** `golden-master/chaos-mesh-crds.json` pins `StressChaos`, `NetworkChaos` and
+`IOChaos` from `chaos-mesh/chaos-mesh` `v2.8.10` at commit
+`d10e98adab414f9a26dbb628390a949a3f023753`, retrieved 2026-12-24: each file's path, bytes
+and sha256 (**16,957** / **23,571** / **17,262** bytes), its `group`, `version` and
+`scope`, and its `openAPIV3Schema` verbatim under `schemaSha256`, the digest of the
+canonical JSON.
+
+**The test.** `injector-crd.test.ts` holds the record to its digests and to the field
+inventory the mapping reads, then walks every manifest `planInjection` emits -- the five
+kinds with defaults and with supplied parameters -- against the schema of its kind. The
+walker implements the keywords the CRDs use (type, enum, pattern, minLength, minimum,
+maximum, required, items, additionalProperties) and reports an undeclared property as a
+violation rather than ignoring it, because the API server prunes an unknown field silently:
+that is the exact shape of a renamed field. It is falsified on a synthetic schema and on
+manifests mutated in the test (a renamed key, an action outside the enum, a latency
+without a unit), which the walker reports and the shipped documents do not.
+
+**What the schema refused.** Six values the planner had emitted: a fractional `workers`,
+`load` or `percent` (the CRD types all three as `integer`); `workers` above **8,192**;
+`load` outside **0..100**; a `latency` or `jitter` not matching
+`^[0-9]+(\.[0-9]+)?(ns|us|ms|s|m|h)$`; and an empty `volumePath` (the CRD states
+`minLength: 1`).
+
+**The repair.** `planInjection` returns a structured refusal naming the parameter and its
+value for each of those, and keeps the builders' existing fallback for a non-numeric value
+that never reaches the document. O-004 is closed and the live list reads **47**.
+
+**Falsification.** The red-first order was the record's absence (the suite could not load),
+then four refusal cases failing with `expected ... to be refused: expected true to be
+false` until the refusal existed; the record and walker cases and the manifest cases failed
+against nothing after the record landed. Reading the CRD also raised `Source lines` to
+37,907, `Test lines` to 128,968 core and `Tracked files` to 714.
+
+**What is not claimed.** That a cluster applied a document or ran `kubectl apply
+--dry-run=server`: no cluster was started. The schema is the contract the controller
+enforces, pinned by digest, and an upstream change is seen when the record is re-fetched.
+No LLM call is added and the cost of this round is zero.

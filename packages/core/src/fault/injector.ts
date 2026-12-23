@@ -84,6 +84,77 @@ const CHAOS_MESH_SHAPES: Record<ChaosMeshFaultType, ChaosMeshShape> = {
 };
 
 /**
+ * What the Chaos Mesh CRD schema refuses in the parameters it would emit.
+ *
+ * `golden-master/chaos-mesh-crds.json` pins the three CRDs the planner writes
+ * for (v2.8.10, commit d10e98ad). The schema types `workers`, `load` and
+ * `percent` as integers, bounds `workers` at 8192 and `load` at 0..100, limits
+ * `latency` and `jitter` to the Go duration pattern, and requires a non-empty
+ * `volumePath`. A plan emitting a value outside those is a document the server
+ * would refuse or prune, so the refusal happens here, where it can name the
+ * parameter and its value. Non-numbers keep the builders' existing fallback:
+ * they are never emitted, so there is nothing for the schema to refuse.
+ */
+const DURATION_PATTERN = /^[0-9]+(\.[0-9]+)?(ns|us|ms|s|m|h)$/;
+
+interface IntegerConstraint {
+  min?: number;
+  max?: number;
+}
+
+function integerRefusal(key: string, value: unknown, constraint: IntegerConstraint): string | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  if (!Number.isInteger(value)) return `'${key}' must be an integer, got ${value}`;
+  if (constraint.min !== undefined && value < constraint.min) {
+    return `'${key}' must be at least ${constraint.min}, got ${value}`;
+  }
+  if (constraint.max !== undefined && value > constraint.max) {
+    return `'${key}' must be at most ${constraint.max}, got ${value}`;
+  }
+  return null;
+}
+
+function durationRefusal(key: string, value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  return DURATION_PATTERN.test(value)
+    ? null
+    : `'${key}' must match the CRD duration pattern, got '${value}'`;
+}
+
+function nonEmptyStringRefusal(key: string, value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  return value === '' ? `'${key}' must be a non-empty string` : null;
+}
+
+/** The refusal for the parameters this kind actually emits, or `null`. */
+function parameterRefusal(
+  faultType: ChaosMeshFaultType,
+  parameters: Record<string, unknown>,
+): string | null {
+  switch (faultType) {
+    case 'cpu':
+      return (
+        integerRefusal('workers', parameters['workers'], { max: 8192 }) ??
+        integerRefusal('load', parameters['load'], { min: 0, max: 100 })
+      );
+    case 'memory':
+      return integerRefusal('workers', parameters['workers'], { max: 8192 });
+    case 'disk':
+      return (
+        nonEmptyStringRefusal('volumePath', parameters['volumePath']) ??
+        integerRefusal('percent', parameters['percent'], {})
+      );
+    case 'delay':
+      return (
+        durationRefusal('latency', parameters['latency']) ??
+        durationRefusal('jitter', parameters['jitter'])
+      );
+    case 'loss':
+      return null;
+  }
+}
+
+/**
  * The project fault category each Chaos Mesh kind belongs to.
  *
  * This is the same classification `inferFaultCategory` produces from the fault
@@ -217,6 +288,10 @@ export function planInjection(input: InjectionPlanInput): InjectionPlanResult {
   }
 
   const shape = CHAOS_MESH_SHAPES[faultType];
+  const parameterError = parameterRefusal(faultType, input.parameters ?? {});
+  if (parameterError !== null) {
+    return { ok: false, error: parameterError };
+  }
   // The category is stated explicitly rather than left to inference: this module
   // knows the kind, and `inferFaultCategory` would be re-deriving a fact it was
   // handed. A test asserts the two agree for all five kinds, so the pair cannot

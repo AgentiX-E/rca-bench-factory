@@ -3925,3 +3925,22 @@ claim.
   128,530 -> 128,542 core. (`v3.191`, finding 713)
 - **What it does not claim.** That the file got faster, or that the declaration changes a
   verdict: it makes the default the decision took explicit. (`v3.191`, finding 713)
+
+## The Chaos Mesh manifest is held to the CRDs' OpenAPI schema, pinned by digest
+
+- **The contract is the controller's schema, not this tree's table.** `golden-master/chaos-mesh-crds.json`
+  pins `StressChaos`, `NetworkChaos` and `IOChaos` from `chaos-mesh/chaos-mesh` `v2.8.10`
+  (commit `d10e98adab414f9a26dbb628390a949a3f023753`) by file bytes, sha256 and a digest of
+  canonical schema JSON; each schema is the `openAPIV3Schema` verbatim. (`v3.192`, finding 714)
+- **Every document the planner emits validates against it.** `injector-crd.test.ts` walks the
+  five kinds with defaults and with supplied parameters; an undeclared property is a violation
+  (the server would prune it), and the walker is falsified on a synthetic schema and on mutated
+  manifests -- a renamed key, an action outside the enum, a unitless latency. (`v3.192`, finding 714)
+- **The planner refuses the six values the schema refuses.** A fractional `workers`, `load` or
+  `percent`, `workers` above 8,192, `load` outside 0..100, a `latency` or `jitter` that does not
+  match the CRD's duration pattern, and an empty `volumePath` each return a structured refusal
+  naming the parameter and its value; `O-004` leaves the live list, which reads **47**. (`v3.192`,
+  finding 714)
+- **What it does not claim.** That a cluster was started or a document applied: the schema is the
+  CRD's published contract, pinned by digest, and an upstream rename is seen when the record is
+  re-fetched. (`v3.192`, finding 714)

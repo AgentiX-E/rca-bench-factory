@@ -39,6 +39,22 @@ the numbers inside it were not monotone -- which contradicted the paragraph abov
 below it, and the rule v3.113 had written in the same round that wrote the sentence: the file ascends, and
 `check-open-list.mjs` refuses the first number that does not.
 
+- O-004 · ~~**The Chaos Mesh mapping is asserted against a hand-written table, not against the
+  CRD.**~~ The contract was a literal table in `injector.test.ts` plus the sentence that no test
+  validated the mapping with a live `kubectl apply --dry-run=server`, so a field renamed upstream
+  would not be caught here. **Closed by finding 714**, which pins the three CRDs the planner emits
+  (`StressChaos`, `NetworkChaos`, `IOChaos`) from `chaos-mesh/chaos-mesh` `v2.8.10`
+  (commit `d10e98adab414f9a26dbb628390a949a3f023753`) in `golden-master/chaos-mesh-crds.json`:
+  each file's byte count and sha256, and its `openAPIV3Schema` under a digest of canonical JSON.
+  `injector-crd.test.ts` walks every manifest `planInjection` emits against that schema, reporting
+  an undeclared property (the server prunes it silently) and checking types, enums, bounds,
+  patterns, lengths and required fields; the walk is falsified on mutated manifests and on a
+  synthetic schema, and the record is held to the field inventory the mapping reads. The CRD
+  refuses six values the planner had emitted -- fractional `workers`, `load` or `percent`,
+  `workers` above 8192, `load` outside 0..100, a `latency` or `jitter` without a duration unit,
+  and an empty `volumePath` -- and `planInjection` now returns a structured refusal naming the
+  parameter and its value.
+
 - O-011 · ~~**The sensitivity shards are cut by file count, not by cost.**~~ Both held 25 claimant files, and
   the step that does the work measured **439 s** in shard 1 against **199 s** in shard 2 on run
   `466` -- and **248 s** against **387 s**, the other way round, on the run that split them
