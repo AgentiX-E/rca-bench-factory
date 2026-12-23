@@ -2153,9 +2153,9 @@ in `scripts/budget-readings.mjs`, and one `js/unvalidated-dynamic-method-call` i
   lookbehind, so a run of local-part characters has one possible match start.
 - `transformBatch`'s `setPath` refuses a path segment named `__proto__`,
   `constructor` or `prototype` before any property is assigned, with a message naming
-  the path and the key.
-- `site/assets/app.js` dispatches routes with
-  `Object.prototype.hasOwnProperty.call(ROUTES, route.name)`.
+  the path and the key, and writes every other segment through `Object.defineProperty`.
+- `site/assets/app.js` dispatches routes through an explicit `switch`
+  (`rendererFor`) instead of indexing the route table with the hash name.
 - `scripts/gen-examples.mjs` escapes `\` in `mdCell` first; `scripts/check-l4-status.mjs`
   escapes all regular-expression metacharacters before building a target pattern;
   `scripts/budget-readings.mjs` writes `[\w$.]` instead of the overlapping range.
@@ -2180,14 +2180,14 @@ the module-enumeration gates each add a case.
 | the subject | 17 open CodeQL alerts across regex edges, a transform target path, two script escapes, a character class and the site's route table (finding 705) |
 | the string | `trimEdges`, `trimEndChars`, `trimStartChars` in `packages/core/src/util/trim.ts`; `setPath` in `transform/engine.ts`; `applyRoute` in `site/assets/app.js`; `mdCell`, regex escaping and character class in three scripts |
 | the assertion | edge trims are single-pass; the email pattern matches after punctuation; a reserved path segment throws and leaves `Object.prototype` clean; inherited route names render the overview; the inventory carries all 120 throw annotations |
-| `core` test suite | **274 files, 7,371 tests passed** (as of this commit) -- 9 in `trim.test.ts`, 5 in `site-navigation.test.ts`, 3 in `transform.test.ts`, 1 in `gates.test.ts`, 3 added by the module enumeration |
+| `core` test suite | **274 files, 7,373 tests passed** (as of this commit) -- 9 in `trim.test.ts`, 5 in `site-navigation.test.ts`, 5 in `transform.test.ts`, 1 in `gates.test.ts`, 3 added by the module enumeration |
 | coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
 | `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
-| repo test suite | **278 files, 7,567 tests passed** (as of this commit) |
-| new tests | **7,350 -> 7,371 core (+21)**, **196 -> 196 cli** |
-| test lines | **127,374 -> 127,563 core**, **3,540 -> 3,540 cli** |
+| repo test suite | **278 files, 7,569 tests passed** (as of this commit) |
+| new tests | **7,350 -> 7,373 core (+23)**, **196 -> 196 cli** |
+| test lines | **127,374 -> 127,581 core**, **3,540 -> 3,540 cli** |
 | `Tracked files` | **706 -> 709** -- one new source module, two new test files |
-| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **103**, `Source lines` **37,131**, `Test files` **274 core + 4 cli**, `Test lines` **127,563 core + 3,540 cli**, `Tests` **7,371 core + 196 cli**, `Tracked files` **709**); `golden-master/doc-counts.json` refreshed (core 274/7,371, cli 4/196, repo 278/7,567); `golden-master/gate-sites.json` re-derived for the shifted throw; the open-list pin moved to v3.184 (279 rounds, 36 wrote none) |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **103**, `Source lines` **37,136**, `Test files` **274 core + 4 cli**, `Test lines` **127,581 core + 3,540 cli**, `Tests` **7,373 core + 196 cli**, `Tracked files` **709**); `golden-master/doc-counts.json` refreshed (core 274/7,373, cli 4/196, repo 278/7,569); `golden-master/gate-sites.json` re-derived for the shifted throw; the open-list pin moved to v3.184 (279 rounds, 36 wrote none) |
 | CI | run `51280584266` on `a0eaef0`: **10 of 10 jobs success** -- recorded as the 73rd reading; the run of the commit that ships this round is the one that closes this row |
 | acceptance | finding 705 added under "A rule target, a route name and an edge scan stay inside the string they own" |
 

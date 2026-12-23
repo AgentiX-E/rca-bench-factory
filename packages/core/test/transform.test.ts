@@ -416,6 +416,24 @@ describe('transformTraceBatch', () => {
 });
 
 
+describe('nested target paths', () => {
+  it('writes a later segment into the object the first created', () => {
+    const rules: TransformRule[] = [
+      { id: 'a', kind: 'map', from: 'x', to: 'meta.a', mapping: { one: '1' } },
+      { id: 'b', kind: 'map', from: 'x', to: 'meta.b', mapping: { one: '2' } },
+    ];
+    const res = transformBatch([{ x: 'one' }], rules);
+    expect(res.outputs[0]?.record).toEqual({ x: 'one', meta: { a: '1', b: '2' } });
+    expect(Object.keys(res.outputs[0]?.record['meta'] as object)).toEqual(['a', 'b']);
+  });
+
+  it('keeps an existing nested object rather than replacing it', () => {
+    const rule: TransformRule = { id: 'a', kind: 'map', from: 'x', to: 'meta.a', mapping: { one: '1' } };
+    const res = transformBatch([{ x: 'one', meta: { z: 0 } }], [rule]);
+    expect(res.outputs[0]?.record['meta']).toEqual({ z: 0, a: '1' });
+  });
+});
+
 describe('reserved target paths', () => {
   it.each(['__proto__.polluted', 'constructor.prototype.polluted', 'prototype.polluted'])(
     'refuses a rule whose target path crosses %s',

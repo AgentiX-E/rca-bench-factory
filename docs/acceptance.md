@@ -3738,11 +3738,12 @@ claim.
   can start a match only at its first position, while still finding an address that
   follows punctuation. (`v3.184`, finding 705)
 - **A reserved path segment is refused.** `transformBatch` refuses a rule target path
-  naming `__proto__`, `constructor` or `prototype` before assigning, so no rule can
-  write through the prototype chain. (`v3.184`, finding 705)
-- **A route name is an own key or nothing.** The site's renderer lookup asks
-  `Object.prototype.hasOwnProperty` before calling a renderer, so `#/__proto__`,
-  `#/constructor` and `#/toString` fall back to the overview. (`v3.184`, finding 705)
+  naming `__proto__`, `constructor` or `prototype` before assigning, and defines every
+  other segment with `Object.defineProperty`, so no rule can write through the
+  prototype chain. (`v3.184`, finding 705)
+- **A route name is a switch arm or nothing.** The site dispatches a route through an
+  explicit `switch` over the known names, so `#/__proto__`, `#/constructor` and
+  `#/toString` fall back to the overview. (`v3.184`, finding 705)
 - **Scripts escape what they interpolate.** `gen-examples.mjs` escapes backslashes
   before a Markdown cell separator, `check-l4-status.mjs` escapes every regular
   expression metacharacter when building a target pattern, and `budget-readings.mjs`

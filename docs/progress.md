@@ -439,10 +439,10 @@ document that described it as downloading the data was describing an intention.
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 103 |
-| Source lines | 37,131 |
+| Source lines | 37,136 |
 | Test files | 274 core + 4 cli |
-| Test lines | 127,563 core + 3,540 cli |
-| Tests | 7,371 core + 196 cli |
+| Test lines | 127,581 core + 3,540 cli |
+| Tests | 7,373 core + 196 cli |
 | Tracked files | 709 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has

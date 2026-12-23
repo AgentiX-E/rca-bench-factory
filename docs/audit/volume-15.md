@@ -2503,9 +2503,9 @@ ingest pullers (`clickhouse`, `elasticsearch`, `jaeger`, `kubernetes`, `loki`,
 a negative lookbehind so a run of local-part characters can only start a match at
 its first position; the pattern still finds an address after punctuation. The
 transform engine refuses a target path that names `__proto__`, `constructor` or
-`prototype` before any assignment, instead of walking the prototype chain. The
-site's route lookup asks `Object.prototype.hasOwnProperty` before calling a
-renderer. `scripts/gen-examples.mjs` escapes backslashes before table separators,
+`prototype` before any assignment and writes other segments with `Object.defineProperty`,
+instead of walking the prototype chain. The site's route dispatch is an explicit
+`switch` over the known route names rather than a lookup in the route table. `scripts/gen-examples.mjs` escapes backslashes before table separators,
 `scripts/check-l4-status.mjs` escapes every regular-expression metacharacter when it
 builds a target pattern from the registry, and `scripts/budget-readings.mjs` states
 its character class without the overlapping `A-Za-z_` range. The new module moves the

@@ -951,15 +951,26 @@
   }
 
   // ── router ──────────────────────────────────────────────────────────
-  var ROUTES = {
-    '': renderOverview,
-    overview: renderOverview,
-    formats: renderFormats,
-    gates: renderGates,
-    tutorial: renderTutorial,
-    score: renderScore,
-    faq: renderFaq,
-  };
+  // A switch rather than a table lookup: the route name comes from the hash,
+  // and looking it up on an object can reach an inherited member (`__proto__`,
+  // `constructor`) whose invocation is not a renderer.
+  function rendererFor(name) {
+    switch (name) {
+      case 'formats':
+        return renderFormats;
+      case 'gates':
+        return renderGates;
+      case 'tutorial':
+        return renderTutorial;
+      case 'score':
+        return renderScore;
+      case 'faq':
+        return renderFaq;
+      case 'overview':
+      default:
+        return renderOverview;
+    }
+  }
 
   function currentRoute() {
     var hash = location.hash.replace(/^#\/?/, '');
@@ -969,9 +980,7 @@
 
   function applyRoute() {
     var route = currentRoute();
-    // Own keys only: a hash such as `#/__proto__` or `#/toString` names an
-    // inherited member, not a renderer, and calling it would throw.
-    var render = Object.prototype.hasOwnProperty.call(ROUTES, route.name) ? ROUTES[route.name] : renderOverview;
+    var render = rendererFor(route.name);
     if (route.name === 'formats' && route.param) {
       var match = FORMATS.filter(function (f) {
         return f.id === route.param;

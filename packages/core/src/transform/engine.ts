@@ -79,26 +79,31 @@ function recordIdOf(record: SourceRecord, index: number, idField?: string): Reso
 
 function setPath(target: SourceRecord, path: string, value: unknown): void {
   const keys = path.split('.');
-  // A rule's target path can name any key. `__proto__`, `constructor` and
-  // `prototype` reach the prototype chain rather than the record: descending
-  // through them writes onto `Object.prototype` and pollutes every object in
-  // the process (CodeQL `js/prototype-pollution-utility`). A rule is config, so
-  // this is refused loudly instead of being written to a detached copy.
-  for (const key of keys) {
+  let cursor: Record<string, unknown> = target;
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i] as string;
+    // A rule's target path can name any key. `__proto__`, `constructor` and
+    // `prototype` reach the prototype chain rather than the record: descending
+    // through them writes onto `Object.prototype` and pollutes every object in
+    // the process (CodeQL `js/prototype-pollution-utility`). A rule is config, so
+    // this is refused loudly, and every write goes through `defineProperty` so a
+    // key that is not refused still becomes an own data property.
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
       throw new Error(`transform target path '${path}' names reserved property '${key}'`);
     }
-  }
-  let cursor: Record<string, unknown> = target;
-  for (let i = 0; i < keys.length - 1; i += 1) {
-    const key = keys[i] as string;
-    const next = cursor[key];
-    if (next === null || typeof next !== 'object') {
-      cursor[key] = {};
+    if (i === keys.length - 1) {
+      Object.defineProperty(cursor, key, { value, writable: true, enumerable: true, configurable: true });
+    } else {
+      const next = cursor[key];
+      if (next === null || typeof next !== 'object') {
+        const created: Record<string, unknown> = {};
+        Object.defineProperty(cursor, key, { value: created, writable: true, enumerable: true, configurable: true });
+        cursor = created;
+      } else {
+        cursor = next as Record<string, unknown>;
+      }
     }
-    cursor = cursor[key] as Record<string, unknown>;
   }
-  cursor[keys[keys.length - 1] as string] = value;
 }
 
 /**
