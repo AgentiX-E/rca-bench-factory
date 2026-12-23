@@ -245,3 +245,32 @@ export function isWithinWindow(ts: string, start: string, end: string): boolean 
   const t = isoUtcToEpochMs(ts);
   return t >= isoUtcToEpochMs(start) && t <= isoUtcToEpochMs(end);
 }
+
+/**
+ * The largest delay a JavaScript timer holds: 2^31 - 1 ms, about 24 days.
+ *
+ * `AbortSignal.timeout` and `setTimeout` are both timers underneath, and Node
+ * does not refuse a larger value: it prints
+ * `TimeoutOverflowWarning: ... does not fit into a 32-bit signed integer.
+ * Timeout duration was set to 1.` and fires within the millisecond. A stated
+ * timeout of 3 000 000 000 ms would therefore end every request at once, which
+ * is a configuration error wearing the report of a slow server.
+ */
+export const MAX_TIMER_MS = 2 ** 31 - 1;
+
+/**
+ * Why `timeoutMs` cannot be a timer, or `null` when it can.
+ *
+ * One reader of the rule for LLM patience and the six ingest pullers. A value
+ * that the runtime would turn into a one-millisecond abort is refused before a
+ * request is built, rather than reported later as a server that did not answer.
+ */
+export function timerRefusal(subject: string, timeoutMs: number): string | null {
+  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
+    return `${subject} timeout must be a positive finite number of milliseconds; got ${String(timeoutMs)}`;
+  }
+  if (timeoutMs > MAX_TIMER_MS) {
+    return `${subject} timeout must fit a timer: at most ${MAX_TIMER_MS} ms; got ${String(timeoutMs)}`;
+  }
+  return null;
+}

@@ -55,6 +55,7 @@
 
 import { IR_VERSION, type LogPayload, type TelemetrySignal } from '../ir/types.js';
 import { telemetrySignalSchema } from '../ir/schema.js';
+import { timerRefusal } from '../util/time.js';
 
 /** The search endpoint this module speaks, appended to `/{index}`. */
 export const ELASTICSEARCH_SEARCH_PATH = '/_search';
@@ -293,6 +294,8 @@ export async function pullElasticsearchLogs(
     fields,
     timeoutMs = ELASTICSEARCH_DEFAULT_TIMEOUT_MS,
   } = options;
+  const refusal = timerRefusal('Elasticsearch', timeoutMs);
+  if (refusal !== null) return { ok: false, error: refusal };
 
   for (const field of ['timestamp', 'message', 'service'] as const) {
     const name = fields[field];

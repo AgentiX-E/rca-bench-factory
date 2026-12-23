@@ -18,35 +18,22 @@
  * request into a false red.
  */
 
-/**
- * The largest delay a JavaScript timer holds: 2^31 - 1 ms, about 24 days.
- *
- * `AbortSignal.timeout` is a timer underneath, and Node does not refuse a
- * larger value: it prints `TimeoutOverflowWarning: ... does not fit into a
- * 32-bit signed integer. Timeout duration was set to 1.` and the signal fires
- * within the millisecond. A stated patience of 3 000 000 000 ms would therefore
- * abort every request at once -- the false red this module refuses to build --
- * so the bound is checked here rather than left to a warning on stderr.
- */
-export const MAX_TIMER_MS = 2 ** 31 - 1;
+import { MAX_TIMER_MS, timerRefusal } from '../util/time.js';
+
+export { MAX_TIMER_MS };
 
 /**
  * Why `timeoutMs` cannot be a patience, or `null` when it can.
  *
- * One reader of the rule for both callers that need it: `requestSignal` throws
+ * Delegates to the shared `timerRefusal`, so the rule has one home for LLM calls and
+ * the ingest pullers. `requestSignal` throws
  * this sentence and the registry returns it from provider construction. A value
  * the wire would refuse must not be acceptable at construction -- otherwise a
  * configuration error is paid for as a transport failure on every sample of the
  * run (finding 697).
  */
 export function patienceRefusal(timeoutMs: number): string | null {
-  if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) {
-    return `LLM timeout must be a positive finite number of milliseconds; got ${String(timeoutMs)}`;
-  }
-  if (timeoutMs > MAX_TIMER_MS) {
-    return `LLM timeout must fit a timer: at most ${MAX_TIMER_MS} ms; got ${String(timeoutMs)}`;
-  }
-  return null;
+  return timerRefusal('LLM', timeoutMs);
 }
 
 /**

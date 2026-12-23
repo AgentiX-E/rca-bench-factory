@@ -3620,3 +3620,21 @@ claim.
   the gate printed `check-ci-budget: OK` and the two files passed 251 and 178 tests. (`v3.179`, finding 700)
 - **What it does not claim.** That any other bound moved, that `R10` or `R13` changed, or that the recorded
   commit's workflow already carried the wider bound. (`v3.179`, finding 700)
+
+## An ingest timeout is refused before it can become a one-millisecond abort
+
+- **A timeout the runtime cannot hold reached the wire.** The six pullers passed `timeoutMs` to
+  `AbortSignal.timeout` or `setTimeout` without checking it; `3_000_000_000` became a one-millisecond
+  abort reported as `did not answer within 3000000000ms`, and `0`, negatives, `NaN`, `Infinity` and
+  `2 ** 31` were refused by the runtime or aborted at once. The CLI accepted `--timeout-ms 2147483648`.
+  (`v3.180`, finding 701)
+- **One shared rule is called before any request or timer exists.** `timerRefusal(subject, timeoutMs)`
+  and `MAX_TIMER_MS` in `packages/core/src/util/time.ts`; all six pullers refuse before building a
+  URL or request, `patienceRefusal` delegates to the same rule, and the CLI bounds `--timeout-ms` at
+  `MAX_TIMER_MS`. (`v3.180`, finding 701)
+- **Red first and green after.** 7 failed of 67 before the repair (six backends plus the CLI boundary);
+  after it, all six backends refuse five invalid values with zero requests reaching the server, the
+  shared helper accepts `1` and `MAX_TIMER_MS`, and the CLI refuses `2147483648` on every backend.
+  (`v3.180`, finding 701)
+- **What it does not claim.** That a valid timeout changed, that defaults moved, or that the CLI and
+  core use the same refusal sentence. (`v3.180`, finding 701)

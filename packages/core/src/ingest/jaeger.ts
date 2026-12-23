@@ -35,6 +35,7 @@
 
 import { IR_VERSION, type SpanStatus, type TelemetrySignal, type TracePayload } from '../ir/types.js';
 import { telemetrySignalSchema } from '../ir/schema.js';
+import { timerRefusal } from '../util/time.js';
 
 /** The Jaeger query endpoint this module speaks. */
 export const JAEGER_TRACES_PATH = '/api/traces';
@@ -199,6 +200,8 @@ function attributesOf(tags: Record<string, unknown>): Record<string, string> {
  */
 export async function pullJaegerTraces(options: JaegerPullOptions): Promise<JaegerPullResult> {
   const { baseUrl, service, limit, timeoutMs = JAEGER_DEFAULT_TIMEOUT_MS } = options;
+  const refusal = timerRefusal('Jaeger', timeoutMs);
+  if (refusal !== null) return { ok: false, error: refusal };
 
   if (service === '') return { ok: false, error: 'no service was named, and Jaeger requires one' };
   if (!Number.isInteger(limit) || limit <= 0) {

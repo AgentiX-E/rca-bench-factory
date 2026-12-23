@@ -34,6 +34,7 @@
 
 import { IR_VERSION, type MetricPayload, type TelemetrySignal } from '../ir/types.js';
 import { telemetrySignalSchema } from '../ir/schema.js';
+import { timerRefusal } from '../util/time.js';
 
 /** The Prometheus range-query endpoint this module speaks. */
 export const PROMETHEUS_QUERY_PATH = '/api/v1/query_range';
@@ -151,6 +152,8 @@ export async function pullPrometheusMetrics(
     serviceLabel = PROMETHEUS_DEFAULT_SERVICE_LABEL,
     timeoutMs = PROMETHEUS_DEFAULT_TIMEOUT_MS,
   } = options;
+  const refusal = timerRefusal('Prometheus', timeoutMs);
+  if (refusal !== null) return { ok: false, error: refusal };
 
   let start: number;
   let end: number;

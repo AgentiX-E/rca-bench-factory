@@ -1842,10 +1842,10 @@ and the ledger gained a row naming the recorded run.
 | the subject | a newer green run recorded without re-reading the bounds it prices made `R10` and `R13` refuse the shipped workflow (finding 700) |
 | the string | the recording holds run `51257098759`; the step bound is 5 min and the `sensitivity` ceiling 54 min; `gate-steps.test.ts` reads `sensitivity 54m across 7 step(s)` |
 | the assertion | with the new recording and the old workflow the 4-minute step is refused by `R10`; at 5 min the 53-minute ceiling is refused by `R13`; with both moved `check-ci-budget` prints `OK` and the two files pass 251 and 178 tests |
-| `core` test suite | **268 files, 7,244 tests passed** (as of this commit) -- no new tests; the budget rule was already under test |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,431 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,244 tests passed** (at v3.179) -- no new tests; the budget rule was already under test |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.179) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.179) |
+| repo test suite | **272 files, 7,431 tests passed** (at v3.179) |
 | new tests | **7,244 -> 7,244, +0** -- the existing `R10`/`R13` rules are the falsifiers |
 | test lines | **125,604 core** -- unchanged |
 | `Tracked files` | **699** -- unchanged |
@@ -1857,3 +1857,68 @@ and the ledger gained a row naming the recorded run.
 
 That any other bound moved (none did), that `R10` or `R13` changed, or that the
 recorded commit's workflow already had the wider bound (it did not).
+
+## v3.180 — an ingest timeout is a timer before it is a wait
+
+### The claim
+
+The six ingest pullers passed `options.timeoutMs` straight to
+`AbortSignal.timeout` (Prometheus, Loki, Jaeger, Elasticsearch, Kubernetes) or
+`setTimeout` (ClickHouse), and the CLI read `--timeout-ms` as any positive safe
+integer. No layer asked whether the number could be a timer.
+
+### The observation
+
+Node does not refuse a timer above `2^31 - 1`: it prints
+`TimeoutOverflowWarning ... Timeout duration was set to 1` and fires within the
+millisecond. `pullPrometheusMetrics({ timeoutMs: 3_000_000_000 })` aborted at once
+and reported a hanging server as one that did not answer within 3 000 000 000 ms;
+`0`, `-5`, `NaN`, `Infinity` and `2 ** 31` behaved as the same class of lie.
+`rca ingest pull --backend prometheus --timeout-ms 3000000000` parsed, reached the
+fetch, and failed with that sentence. All six backends held the shape, ClickHouse
+through `setTimeout`, and a direct caller had no CLI in front of it at all.
+
+### The repair
+
+`packages/core/src/util/time.ts` states the rule once: `MAX_TIMER_MS = 2 ** 31 - 1`
+and `timerRefusal(subject, timeoutMs)`, refusing non-finite/non-positive values as
+a positive finite number and values above the bound as *must fit a timer*. Every
+puller calls it before building a URL, request or timer; `patienceRefusal`
+delegates to it so LLM patience and ingest waits share one rule; the CLI reads
+`--timeout-ms` through `optionalTimeout`, bounded at `MAX_TIMER_MS`.
+
+### Falsification
+
+Red first: 7 failed of 67 -- six backends returned the old timeout or range error
+for the five invalid values, and the CLI accepted `--timeout-ms 2147483648`. After
+the repair: all six backends refuse every value with zero requests reaching the
+server, the shared helper accepts `1` and `MAX_TIMER_MS` and names the subject in
+both refusals, and the CLI refuses the boundary on every backend. `docs:check` and
+`test:coverage` are green; the new test file is the 269th core test file.
+
+### Readings
+
+> Ledger for `v3.180`.
+
+| item | value |
+| --- | --- |
+| the subject | six ingest pullers passed a stated timeout to a timer without checking it fits, and the CLI accepted `--timeout-ms` above a timer's range (finding 701) |
+| the string | `timerRefusal(subject, timeoutMs)` and `MAX_TIMER_MS` in `packages/core/src/util/time.ts`; all six pullers call it before any request; `patienceRefusal` delegates; CLI `optionalTimeout` bounds the flag |
+| the assertion | `0`, `-5`, `NaN`, `Infinity`, `2 ** 31` refused by every backend with the subject named and no request sent; shared rule accepts `1`/`MAX_TIMER_MS`; CLI refuses `--timeout-ms 2147483648` on all six |
+| `core` test suite | **269 files, 7,252 tests passed** (as of this commit) -- eight new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **273 files, 7,439 tests passed** (as of this commit) |
+| new tests | **7,244 -> 7,252, +8**: seven in the new `ingest-timeout.test.ts` (six backends plus the shared rule) and one in `pull-cli.test.ts` |
+| test lines | **125,604 -> 125,762 core** |
+| `Tracked files` | **699 -> 700** -- one new test file; ten source/test files edited |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source lines` **34,796**, `Test files` **269**, `Test lines` **125,762**, `Tests` **7,252**, `Tracked files` **700**); `golden-master/doc-counts.json` refreshed (core 269/7,252, cli 4/187, repo 273/7,439); the open-list pin moved with the new round (275 rounds, 32 wrote none); `golden-master/ci-baseline.json` recorded from run `51261315555` and the history gained its 70th reading, moving `lane-drift.test.ts` eligible 20 -> 21 |
+| CI | run `51261315555` on `3c9c991`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 701 added under "An ingest timeout is refused before it can become a one-millisecond abort" |
+
+### What is not claimed
+
+That a valid timeout behaves differently (`MAX_TIMER_MS` is accepted and smaller
+valid values still bound the fetch), that the defaults changed, or that the CLI
+and core use one spelling of the refusal sentence (the parser states its flag
+range, the puller states the runtime bound).

@@ -55,6 +55,7 @@
  */
 
 import { telemetrySignalSchema } from '../ir/schema.js';
+import { timerRefusal } from '../util/time.js';
 import { IR_VERSION, type LogPayload, type TelemetrySignal } from '../ir/types.js';
 
 /** Default bound on a single request, in milliseconds. */
@@ -411,6 +412,8 @@ export async function pullClickHouseLogs(
 ): Promise<ClickHousePullResult> {
   const { baseUrl, query, columns, timestampUnit, limit, user, password, database } = options;
   const timeoutMs = options.timeoutMs ?? CLICKHOUSE_DEFAULT_TIMEOUT_MS;
+  const refusal = timerRefusal('ClickHouse', timeoutMs);
+  if (refusal !== null) return { ok: false, error: refusal };
 
   if (baseUrl.trim() === '') return { ok: false, error: 'baseUrl is required' };
   if (query.trim() === '') return { ok: false, error: 'query is required' };

@@ -15,7 +15,7 @@ import type { PrometheusPullOptions } from '../ingest/prometheus.js';
 import { SIGNAL_KINDS as IR_SIGNAL_KINDS } from '../ir/types.js';
 import { z } from 'zod';
 import type { Entity, EntityEdge, SignalKind } from '../ir/types.js';
-import { TIME_LAYOUTS, type TimeLayout } from '../util/time.js';
+import { MAX_TIMER_MS, TIME_LAYOUTS, type TimeLayout } from '../util/time.js';
 import { RCAEVAL_SUITES, type RcaEvalSuite } from '../export/rcaeval.js';
 import { SCORE_TARGET_IDS } from '../score/score.js';
 import type { ScoreTargetId } from '../score/score.js';
@@ -1330,9 +1330,9 @@ function optionalText(v: ParsedValues, flag: string): { value?: string } | { err
   return value === undefined ? {} : { value: String(value) };
 }
 
-/** Read an optional positive-integer flag. */
-function optionalCount(flag: string, raw: ParsedValues[string]): { value?: number } | { error: string } {
-  const value = parseInteger(flag, raw, 1, Number.MAX_SAFE_INTEGER);
+/** Read an optional timeout that the runtime can actually place on a timer. */
+function optionalTimeout(flag: string, raw: ParsedValues[string]): { value?: number } | { error: string } {
+  const value = parseInteger(flag, raw, 1, MAX_TIMER_MS);
   if (typeof value === 'object') return { error: value.error };
   return value === undefined ? {} : { value };
 }
@@ -1340,7 +1340,7 @@ function optionalCount(flag: string, raw: ParsedValues[string]): { value?: numbe
 /**
  * Read a required count, from the non-blank text `readRequiredFlags` produced.
  *
- * Separate from `optionalCount` because the text is known present. Routing it
+ * Separate from the optional readers because the text is known present. Routing it
  * through the absent-handling signature would make `parseInteger`'s `undefined`
  * arm unreachable here while coverage still counted it, which is the shape this
  * project keeps removing rather than tolerating.
@@ -1464,7 +1464,7 @@ function parsePull(args: string[]): CliParseResult {
       if ('error' in window) return { ok: false, error: window.error };
       const serviceLabel = optionalText(v, 'service-label');
       if ('error' in serviceLabel) return { ok: false, error: serviceLabel.error };
-      const timeoutMs = optionalCount('timeout-ms', v['timeout-ms']);
+      const timeoutMs = optionalTimeout('timeout-ms', v['timeout-ms']);
       if ('error' in timeoutMs) return { ok: false, error: timeoutMs.error };
       return {
         ok: true,
@@ -1489,7 +1489,7 @@ function parsePull(args: string[]): CliParseResult {
       if ('error' in window) return { ok: false, error: window.error };
       const limit = requiredCount('limit', r['limit']!);
       if ('error' in limit) return { ok: false, error: limit.error };
-      const timeoutMs = optionalCount('timeout-ms', v['timeout-ms']);
+      const timeoutMs = optionalTimeout('timeout-ms', v['timeout-ms']);
       if ('error' in timeoutMs) return { ok: false, error: timeoutMs.error };
       return {
         ok: true,
@@ -1515,7 +1515,7 @@ function parsePull(args: string[]): CliParseResult {
       if ('error' in limit) return { ok: false, error: limit.error };
       const direction = requiredEnum('direction', r['direction']!, LOKI_DIRECTIONS);
       if ('error' in direction) return { ok: false, error: direction.error };
-      const timeoutMs = optionalCount('timeout-ms', v['timeout-ms']);
+      const timeoutMs = optionalTimeout('timeout-ms', v['timeout-ms']);
       if ('error' in timeoutMs) return { ok: false, error: timeoutMs.error };
       return {
         ok: true,
@@ -1553,7 +1553,7 @@ function parsePull(args: string[]): CliParseResult {
       if ('error' in fields) return { ok: false, error: fields.error };
       const query = pullObject('query', v['query']);
       if ('error' in query) return { ok: false, error: query.error };
-      const timeoutMs = optionalCount('timeout-ms', v['timeout-ms']);
+      const timeoutMs = optionalTimeout('timeout-ms', v['timeout-ms']);
       if ('error' in timeoutMs) return { ok: false, error: timeoutMs.error };
       const mapping = fields.value!;
       return {
@@ -1590,7 +1590,7 @@ function parsePull(args: string[]): CliParseResult {
       if ('error' in timestampUnit) return { ok: false, error: timestampUnit.error };
       const database = optionalText(v, 'database');
       if ('error' in database) return { ok: false, error: database.error };
-      const timeoutMs = optionalCount('timeout-ms', v['timeout-ms']);
+      const timeoutMs = optionalTimeout('timeout-ms', v['timeout-ms']);
       if ('error' in timeoutMs) return { ok: false, error: timeoutMs.error };
       const mapping = columns.value!;
       return {
@@ -1636,7 +1636,7 @@ function parsePull(args: string[]): CliParseResult {
       if ('error' in start) return { ok: false, error: start.error };
       const end = optionalInstant('end', v['end']);
       if ('error' in end) return { ok: false, error: end.error };
-      const timeoutMs = optionalCount('timeout-ms', v['timeout-ms']);
+      const timeoutMs = optionalTimeout('timeout-ms', v['timeout-ms']);
       if ('error' in timeoutMs) return { ok: false, error: timeoutMs.error };
       return {
         ok: true,

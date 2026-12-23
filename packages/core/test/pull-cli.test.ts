@@ -576,6 +576,14 @@ describe('pull - each backend refuses its own broken values', () => {
     }
   });
 
+  it('refuses a --timeout-ms beyond what a timer holds at every backend', () => {
+    for (const id of PULL_BACKEND_IDS) {
+      const result = parseCliArgs([...requiredArgsFor(id), '--timeout-ms', '2147483648']);
+      expect(result.ok, `${id} should refuse --timeout-ms above a timer`).toBe(false);
+      if (!result.ok) expect(result.error).toMatch(/--timeout-ms/);
+    }
+  });
+
   it('refuses a zero --size at elasticsearch', () => {
     const result = parseCliArgs([...requiredArgsFor('elasticsearch'), '--size', '0']);
     expect(result.ok).toBe(false);

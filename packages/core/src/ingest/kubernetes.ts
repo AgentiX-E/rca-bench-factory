@@ -57,6 +57,7 @@
 
 import { IR_VERSION, type EventPayload, type TelemetrySignal } from '../ir/types.js';
 import { telemetrySignalSchema } from '../ir/schema.js';
+import { timerRefusal } from '../util/time.js';
 
 /** The list endpoint this module speaks, appended to the namespace path when there is one. */
 export const KUBERNETES_EVENTS_PATH = '/api/v1/events';
@@ -207,6 +208,8 @@ export async function pullKubernetesEvents(options: KubernetesPullOptions): Prom
     fieldSelector,
     timeoutMs = KUBERNETES_DEFAULT_TIMEOUT_MS,
   } = options;
+  const refusal = timerRefusal('Kubernetes', timeoutMs);
+  if (refusal !== null) return { ok: false, error: refusal };
 
   if (service === '') {
     return {

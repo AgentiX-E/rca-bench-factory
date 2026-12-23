@@ -2295,3 +2295,45 @@ is green with the recording, and the ledger gained a row naming the recorded run
 **What is not claimed.** That any other bound moved (none did), that the rule changed
 (no -- `R10` and `R13` are the rules that refused), or that the workflow on the recorded
 commit already had the wider bound (it did not; the new bound governs the next run).
+
+## Finding 701 — an ingest timeout is a timer before it is a wait
+
+**The claim.** The six ingest pullers passed `options.timeoutMs` straight to
+`AbortSignal.timeout` (Prometheus, Loki, Jaeger, Elasticsearch, Kubernetes) or
+`setTimeout` (ClickHouse), and the CLI read `--timeout-ms` as any positive safe
+integer. No layer asked whether the number could be a timer.
+
+**The observation.** Node does not refuse a delay above `2^31 - 1`: it prints
+`TimeoutOverflowWarning ... Timeout duration was set to 1` and fires within the
+millisecond. `pullPrometheusMetrics({ timeoutMs: 3_000_000_000 })` therefore aborted
+at once and reported a hanging server as one that did not answer within
+3 000 000 000 ms -- the stated wait turned into an instant failure reported as if
+honoured. `0`, a negative number, `NaN`, `Infinity` and `2 ** 31` behaved as the
+same class: some were refused by the runtime with a range error, some aborted
+immediately. `rca ingest pull --backend prometheus --timeout-ms 3000000000` parsed
+successfully, reached the fetch, and failed with the misleading sentence. The same
+shape held in every one of the six backends, including ClickHouse's `setTimeout`;
+a direct caller had no CLI in front of it at all.
+
+**The repair.** `packages/core/src/util/time.ts` now states the rule once:
+`MAX_TIMER_MS = 2 ** 31 - 1` and `timerRefusal(subject, timeoutMs)`, which refuses a
+non-finite or non-positive number as *a positive finite number of milliseconds* and
+a number above the bound as *must fit a timer: at most 2147483647 ms*, naming the
+subject in both. Every puller calls it before building a URL, request or timer;
+the LLM's `patienceRefusal` delegates to it so LLM patience and ingest waits share
+one rule. The CLI's `--timeout-ms` is read with the same upper bound, so the flag
+is refused at parse rather than after a command has begun.
+
+**Falsification.** Red first: 7 failed of 67 -- six backends returned the old
+timeout or range error for `0`, `-5`, `NaN`, `Infinity` and `2 ** 31`, and the CLI
+accepted `--timeout-ms 2147483648`. After the repair: 6 of 6 backends refuse every
+value in the table with no request reaching the server, the shared helper accepts
+`1` and `MAX_TIMER_MS` and names the subject in both refusals, and the CLI refuses
+the boundary above the timer on all six backends. `docs:check` and `test:coverage`
+are green; the new test file is the 269th core test file.
+
+**What is not claimed.** That a valid timeout behaves differently (it does not --
+`MAX_TIMER_MS` is accepted and smaller valid values still bound the fetch), that
+the defaults changed (they did not), or that the CLI and core use one spelling of
+the refusal sentence (they do not: the parser states its flag range, the puller
+states the runtime bound).

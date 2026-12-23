@@ -1340,6 +1340,7 @@ const TESTED = [
   'isoUtcToEpochMs',
   'isoUtcToOffsetIso',
   'parseTimestamp',
+  'timerRefusal',
   // util/unit.ts
   'UnitError',
   'admitsFraction',
