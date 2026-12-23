@@ -1579,10 +1579,10 @@ moved away from a quantity only the machine owns. Green 43 of 43 on its own, bef
 | the subject | the coverage-row rule counted four-number groups instead of reading the package labels (finding 695); the refusal fixtures measured their margin in bytes above a free space the suite moves (finding 696) |
 | the string | `coverageComplete(cell)` requires one labelled `core` quad and one labelled `cli` quad in a cell with exactly two quads; `SUPPLY_MULTIPLE = 2` states the refusal fixture's requirement as a multiple of the supply it measured |
 | the assertion | rows with two `core` groups, or with a `core` group holding eight numbers, are refused; the shipped bare-label row is accepted; the refusal, summing and pre-transfer fixtures refuse at twice (and three quarters per entry) the free space they measured, and still name both numbers |
-| `core` test suite | **268 files, 7,225 tests passed** (as of this commit) -- three new tests |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,412 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,225 tests passed** (at v3.175) -- three new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.175) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.175) |
+| repo test suite | **272 files, 7,412 tests passed** (at v3.175) |
 | new tests | **7,222 -> 7,225, +3**: two refusals and the bare-label acceptance |
 | test lines | **125,220 -> 125,284 core** |
 | `Tracked files` | **697**, unchanged -- one tracked data module and one tracked test file edited, no new source |
@@ -1595,3 +1595,66 @@ moved away from a quantity only the machine owns. Green 43 of 43 on its own, bef
 That the row's numeric thresholds changed (none do: the four dimensions are compared the same way),
 that historical rounds were rewritten (none were -- the rule still judges only the round that can
 still be written), or that any gate site moved (the data module is imported, not spawned).
+
+## v3.176 — a patience a timer cannot hold is an abort at once
+
+### The claim
+
+`requestSignal` promised to refuse a value that *cannot be a patience* -- "rather than building a signal
+that aborts instantly and turns a healthy request into a false red" -- and checked it with
+`Number.isFinite` and `> 0`. `AbortSignal.timeout` is a timer, and Node does not refuse a delay
+above 2^31 - 1 ms: measured here, `AbortSignal.timeout(3_000_000_000)` printed
+`TimeoutOverflowWarning: 3000000000 does not fit into a 32-bit signed integer. Timeout duration
+was set to 1.` and the signal was aborted on the next check. A stated patience of 3e9 was
+therefore an abort on every request, recorded as a timeout -- the false red the docstring names.
+
+The registry forwarded `timeoutMs` without reading it, so the malformed value was not refused
+where the run could stop. `scripts/derive-fault-golden.mjs` with `RCA_BENCH_LLM_TIMEOUT_MS=abc`
+(`Number -> NaN`) resolved the provider, read the dataset, built the provider, ran all 34 samples,
+caught the throw before any request left, recorded a `transportError` on each, wrote a
+predictions artefact and exited **2** -- *the model answered badly* -- where its contract puts
+*the run could not start* at **1**.
+
+### The repair
+
+One reader states the rule. `patienceRefusal(timeoutMs)` returns the sentence or `null`;
+`requestSignal` throws it and `createLlmProvider` returns it as `{ok: false, error}` before
+building an adapter. `MAX_TIMER_MS` (2^31 - 1) names the bound and the platform fact behind it.
+The signal for a value that fits is unchanged, and no default patience is introduced.
+
+### Falsification
+
+Red first at both levels: `requestSignal(2 ** 31)`, `(3e9)` and `(Number.MAX_SAFE_INTEGER)`
+returned a signal (2 failed of 13); the registry built every provider for NaN, 0, -5, infinity
+and `2 ** 31`; the script returned **2** and wrote the file where the new tests assert 1 and
+no file. Green after: 13 of 13 in `llm-timeout.test.ts`, 38 of 38 in
+`fault-extraction-scripts.test.ts`; the largest delay a timer holds is accepted and does not
+fire at once. `derive-gate-sites --check` moves nothing: no new gate site, no new export on the
+package's index (the new names are module-level).
+
+### Readings
+
+> Ledger for `v3.176`.
+
+| item | value |
+| --- | --- |
+| the subject | a patience above a timer's range became an instant abort, and a malformed one was paid for per sample as a transport failure (finding 697) |
+| the string | `patienceRefusal(timeoutMs)` is the one reader: `requestSignal` throws its sentence, `createLlmProvider` returns it; the bound is `MAX_TIMER_MS = 2 ** 31 - 1` |
+| the assertion | `requestSignal` refuses `2 ** 31`, `3e9` and `MAX_SAFE_INTEGER`; the registry refuses NaN, 0, -5, infinity and `2 ** 31` for every provider; the script exits 1 with the sentence and writes no artefact |
+| `core` test suite | **268 files, 7,231 tests passed** (as of this commit) -- six new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,418 tests passed** (as of this commit) |
+| new tests | **7,225 -> 7,231, +6**: four in `llm-timeout.test.ts` (two signal, two registry) and two script cases in `fault-extraction-scripts.test.ts` |
+| test lines | **125,284 -> 125,354 core** |
+| `Tracked files` | **697**, unchanged -- two tracked source modules and three tracked test files edited, no new source |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source lines` **34,762**, `Test lines` **125,354**, `Tests` **7,231**); `golden-master/doc-counts.json` refreshed (core 7,231, cli 187, repo 7,418); the open-list pin moved with the new round (271 rounds, 28 wrote none) |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 697 added under "A patience a timer cannot hold is an abort at once" |
+
+### What is not claimed
+
+That a default patience exists (none does -- no slow-but-valid completion has been measured for
+one, `O-149`), that a request is sent for a refused value (it is not -- the throw is before the
+fetch), or that the timer's range is this repository's number (it is the platform's, and the test
+states it as the platform's).

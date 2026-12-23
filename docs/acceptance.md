@@ -3546,3 +3546,23 @@ claim.
   child's own sentence; the file passes 43 of 43 on its own. (`v3.175`, finding 696)
 - **What it does not claim.** That free space was frozen for the test (it was not), or that the script's comparison
   changed (it did not): the fixture was moved away from a quantity only the machine owns. (`v3.175`, finding 696)
+
+## A patience a timer cannot hold is an abort at once
+
+- **A stated patience above 2^31 - 1 ms became an instant abort.** `requestSignal` refused zero, negative,
+  NaN and infinity, and accepted 3 000 000 000: Node prints `TimeoutOverflowWarning: ... Timeout duration was
+  set to 1` and the signal fires within the millisecond, so every request through that provider failed and
+  said it was a timeout -- the false red the function promised to refuse. (`v3.176`, finding 697)
+- **A configuration error was paid per sample.** The registry built a provider without reading the timeout, so
+  `RCA_BENCH_LLM_TIMEOUT_MS=abc` ran all 34 golden samples, recorded a transport failure on each, wrote a
+  predictions file and exited **2** -- *the model answered badly* -- where the script's contract says **1**,
+  *the run could not start*, and no request had left. (`v3.176`, finding 697)
+- **One reader states the rule and both callers use it.** `patienceRefusal(timeoutMs)` returns the sentence or
+  `null`; `requestSignal` throws it and `createLlmProvider` returns it as `{ok: false, error}` before building
+  any adapter. `MAX_TIMER_MS` names the bound and the platform fact behind it. (`v3.176`, finding 697)
+- **The tests pin the refusal at both levels, driven red first.** `requestSignal` for `2 ** 31`, `3e9` and
+  `Number.MAX_SAFE_INTEGER` returned a signal; the registry built every provider for NaN, 0, -5, infinity and
+  `2 ** 31`; the script returned 2 and wrote the artefact. Green after: 13 of 13 and 38 of 38, with the
+  largest delay a timer holds accepted and not aborted. (`v3.176`, finding 697)
+- **What it does not claim.** That a default patience exists (none does), that a request is sent for a refused
+  value (it is not), or that the timer's range is this repository's number (it is the platform's). (`v3.176`, finding 697)

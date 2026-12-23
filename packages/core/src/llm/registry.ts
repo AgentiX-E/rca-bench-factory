@@ -2,6 +2,7 @@ import type { LlmProvider } from './provider.js';
 import { createDeepSeekProvider } from './deepseek.js';
 import { createOpenAiProvider } from './openai.js';
 import { createAnthropicProvider } from './anthropic.js';
+import { patienceRefusal } from './timeout.js';
 
 /**
  * The registry that makes "provider-agnostic" true at the entry point.
@@ -128,6 +129,14 @@ export function createLlmProvider(
       ok: false,
       error: `unknown LLM provider '${String(id)}'. Known providers: ${LLM_PROVIDER_IDS.join(', ')}.`,
     };
+  }
+
+  // A patience the wire refuses is refused here, by the same reader, so a
+  // malformed or unholdable value cannot be built into a provider and then paid
+  // for once per sample as a transport failure (finding 697).
+  if (options.timeoutMs !== undefined) {
+    const refusal = patienceRefusal(options.timeoutMs);
+    if (refusal !== null) return { ok: false, error: refusal };
   }
 
   const forwarded = {

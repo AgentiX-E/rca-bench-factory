@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -251,6 +251,33 @@ describe('scripts/derive-fault-golden.mjs · the provider is configuration, not 
   it('advertises the provider variable in its own help', () => {
     const result = runWithoutKey(DERIVE, ['--help']);
     expect(result.stdout).toMatch(/RCA_BENCH_LLM_PROVIDER/);
+  });
+
+  it('refuses a patience that is not a number before the loop, and writes no artefact', () => {
+    // A configuration error is "we never asked", not "the model answered badly":
+    // it belongs to exit 1 with no predictions file. Paid as a transport failure
+    // it would run every sample, write an artefact of timeouts and exit 2.
+    const out = join(workdir, 'bad-patience-artefact.json');
+    const result = run(DERIVE, ['--out', out], {
+      RCA_BENCH_LLM_API_KEY: 'k',
+      RCA_BENCH_LLM_TIMEOUT_MS: 'abc',
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/LLM timeout must be a positive finite number of milliseconds/);
+    expect(existsSync(out)).toBe(false);
+  });
+
+  it('refuses a patience larger than a timer holds before the loop, and writes no artefact', () => {
+    // 3_000_000_000 ms is a timer overflow: Node would set it to 1 ms and abort
+    // every request at once. It is refused by name, with the bound it crossed.
+    const out = join(workdir, 'overflow-patience-artefact.json');
+    const result = run(DERIVE, ['--out', out], {
+      RCA_BENCH_LLM_API_KEY: 'k',
+      RCA_BENCH_LLM_TIMEOUT_MS: '3000000000',
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/at most 2147483647 ms/);
+    expect(existsSync(out)).toBe(false);
   });
 });
 

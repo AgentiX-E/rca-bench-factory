@@ -1271,6 +1271,8 @@ const TESTED = [
   'parseOpenAiResponse',
   // llm/timeout.ts
   'requestSignal',
+  'MAX_TIMER_MS',
+  'patienceRefusal',
   // llm/rulegen.ts
   'buildRulegenPrompt',
   'parseRulegenResponse',

@@ -2125,3 +2125,43 @@ the summed requirement in the child's own words.
 **What is not claimed.** That the script's comparison changed (it did not -- `needBytes <= freeBytes`
 is still the rule), or that free space was frozen for the test (it was not, and cannot be): the
 fixture was moved away from a quantity only the machine owns.
+
+## Finding 697 — a patience a timer cannot hold is an abort at once
+
+**The claim.** `requestSignal` refuses a value that *"cannot be a patience -- zero, negative, NaN or
+infinity -- rather than building a signal that aborts instantly and turns a healthy request into a
+false red"*, and the registry forwards a caller's `timeoutMs` to every adapter unchanged.
+`AbortSignal.timeout` is a timer underneath, and Node does not refuse a delay above 2^31 - 1 ms:
+it prints `TimeoutOverflowWarning: ... does not fit into a 32-bit signed integer. Timeout duration
+was set to 1.` and the signal fires within the millisecond. A stated 3 000 000 000 ms -- a value an
+operator can write, and one the function accepted -- became a 1 ms abort: every request through
+that provider failed instantly and said it was a timeout.
+
+**The second half.** Because the registry built a provider without asking, the same defect was paid
+per sample. `scripts/derive-fault-golden.mjs` with `RCA_BENCH_LLM_TIMEOUT_MS=abc` (Number -> NaN)
+resolved the provider, read the dataset, built the provider with the value, ran all 34 samples,
+caught the throw from `requestSignal` before any request left, recorded a `transportError` on each,
+wrote a predictions artefact and exited **2** -- *the model answered badly* -- where its own
+exit-code contract says **1**, *the run could not start*. Nothing was asked and the artefact said
+34 answers were unusable.
+
+**The repair.** One reader states the rule: `patienceRefusal(timeoutMs)` returns the sentence why a
+value is not a patience, or `null`. `requestSignal` throws that sentence and the registry returns it
+from `createLlmProvider` as `{ok: false, error}`, so a value the wire would refuse cannot be
+accepted at construction. `MAX_TIMER_MS` (2^31 - 1) names the bound and its reason. The adapter
+signal is unchanged for a value that fits.
+
+**Falsification.** Red first, at both levels. `requestSignal(2 ** 31)`, `requestSignal(3e9)` and
+`requestSignal(Number.MAX_SAFE_INTEGER)` returned a signal; the registry built every provider for
+`NaN`, `0`, `-5`, infinity and `2 ** 31`; the script returned status **2** and wrote the artefact.
+After the repair: 13 of 13 in `llm-timeout.test.ts` (two new cases there and two in a registry
+section), 38 of 38 in `fault-extraction-scripts.test.ts` (two new script cases, the invalid value
+exiting 1 with the sentence and writing no file), and the largest delay a timer holds is accepted
+and does not fire at once. The two new names are module-level exports rather than additions to the
+package's index, and `export-surface-enumerated` required both in its `TESTED` list -- which moved
+`Test lines` by two more, to 125,354.
+
+**What is not claimed.** That a default patience exists (none does -- no slow-but-valid completion
+has been measured for one, `O-149`), that a request is sent for a refused value (it is not), or
+that the timer's range is this repository's number (it is the platform's, and the test states it as
+such rather than through an export of ours).
