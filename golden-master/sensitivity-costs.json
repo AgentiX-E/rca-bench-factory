@@ -522,12 +522,12 @@
       "baselineMs": 1013,
       "mutantMs": 8169,
       "witnesses": {
-        "scripts/doc-counts-rows.mjs:267": "says the format may have changed only when there is no summary at all",
-        "scripts/doc-counts-rows.mjs:282": "refuses a red summary instead of calling it an unreadable format",
-        "scripts/doc-counts-rows.mjs:293": "refuses a run where nothing passed, instead of blaming the format",
-        "scripts/doc-counts-rows.mjs:512": "refuses a report of a red run instead of counting the half that passed",
-        "scripts/doc-counts-rows.mjs:533": "refuses the same fact from a report, in the same words",
-        "scripts/doc-counts-rows.mjs:559": "names a test file that belongs to no workspace package"
+        "scripts/doc-counts-rows.mjs:279": "says the format may have changed only when there is no summary at all",
+        "scripts/doc-counts-rows.mjs:294": "refuses a red summary instead of calling it an unreadable format",
+        "scripts/doc-counts-rows.mjs:305": "refuses a run where nothing passed, instead of blaming the format",
+        "scripts/doc-counts-rows.mjs:524": "refuses a report of a red run instead of counting the half that passed",
+        "scripts/doc-counts-rows.mjs:545": "refuses the same fact from a report, in the same words",
+        "scripts/doc-counts-rows.mjs:571": "names a test file that belongs to no workspace package"
       }
     },
     "packages/core/test/measure-doc-counts-red-run.test.ts": {

@@ -1734,10 +1734,10 @@ the per-append alert filter.
 | the subject | rollback staleness written onto the exported case tree, and a threshold alert on the gate pass-rate trend (finding 709) |
 | the string | `staleMarkerFiles` / `STALE_MARKER_FILE`; `export --written <file>`; `evolve stale --written <file> --out-dir <dir>`; `detectPassRateDrift` / `DRIFT_ALERT_THRESHOLD_PP = 10`; `alert:` on `gate --history` stderr |
 | the assertion | a rejected or failed proposal marks each exported stale case with `STALE.json`; unexported cases are reported and escaping directories refused; a fall of exactly ten points alerts and custom thresholds are honoured; `gate` warns only about the run it just appended and still exits 0 |
-| `core` test suite | **275 files, 7,451 tests passed** (as of this commit) -- 7 marker tests, 4 drift tests, 6 parser tests |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **279 files, 7,671 tests passed** (as of this commit) |
+| `core` test suite | **275 files, 7,451 tests passed** (at v3.188) -- 7 marker tests, 4 drift tests, 6 parser tests |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.188) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.188) |
+| repo test suite | **279 files, 7,671 tests passed** (at v3.188) |
 | new tests | **7,434 -> 7,451 core (+17)**, **210 -> 220 cli (+10)** |
 | test lines | **128,200 -> 128,427 core**, **3,898 -> 4,089 cli** |
 | `Source lines` | **37,611 -> 37,832**; `Source files` **104**; `Tracked files` **712** (no new file: both features live in existing modules) |
@@ -1749,3 +1749,48 @@ the per-append alert filter.
 That an export harness reads or skips a marked case, that the alert fails a build or
 reaches a notification service, or that a rerun clears a marker. No LLM call is added and
 the cost of this round is zero.
+
+## v3.189 — the count writer reads thousands separators the way the checker does
+
+The document publishes five-digit counts with separators -- `**275 files, 7,451 tests
+passed**` -- and `check-doc-counts` has accepted them since it was taught to read `7,091`.
+`rewritePublishedRows`, the writer that republishes those rows from a run's reports, still
+matched `(\d+)`, so the shipped ledger row was refused with `'core' row is not in the 'N
+files, M tests passed' shape` and the round had to edit the numbers by hand (finding 710).
+
+**What changed.** `scripts/doc-counts-rows.mjs` reads a count as `\d[\d,]*` and preserves
+the row's own grouping: a cell that carried a separator is written back with separators, a
+cell without one keeps plain digits. The rewrite stays idempotent over both shapes and the
+dated rows are still untouched. The 78th CI reading (run `51371331498`, 10 of 10) moved
+`lane-drift` eligible 28 -> **29**. `gate-sites.json` was re-derived and the six
+`doc-counts-rows.mjs` witness line numbers in `sensitivity-costs.json` moved with it, because
+an edited measured script is a re-derivation and not a hand edit to the inventory.
+
+**Falsification.** The two new writer cases failed before the change: the comma row was
+refused with the same sentence the round had hit, and its idempotence check failed for the
+same reason. After the change both pass; the ungrouped case still writes plain digits, and
+every earlier refusal (unknown scope, duplicate row, wrong shape) is unchanged.
+
+### Readings
+
+> Ledger for `v3.189`.
+
+| item | value |
+| --- | --- |
+| the subject | the count writer refusing the document's own thousands separators (finding 710) |
+| the string | `rewritePublishedRows`' `N files, M tests passed` shape reads `\d[\d,]*`; grouping follows the row |
+| the assertion | a grouped row is read, rewritten and leaves its grouping intact; an ungrouped row stays ungrouped; a second rewrite changes nothing |
+| `core` test suite | **275 files, 7,453 tests passed** (as of this commit) -- 2 writer tests |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **279 files, 7,673 tests passed** (as of this commit) |
+| new tests | **7,451 -> 7,453 core (+2)**, **220 cli (+0)** |
+| test lines | **128,427 -> 128,455 core**, **4,089 cli** |
+| `Source lines` | **37,832**; `Source files` **104**; `Tracked files` **712** (no new file) |
+| CI | run `51371331498`: **10 of 10 jobs success** -- recorded as the 78th reading; `lane-drift` eligible 28 -> **29** |
+| acceptance | finding 710 added under "The published-count writer reads grouped counts the way the checker does" |
+
+### What is not claimed
+
+That the writer reformats numbers no row asked to group, or that it becomes an indentation
+reader for other shapes. No LLM call is added and the cost of this round is zero.

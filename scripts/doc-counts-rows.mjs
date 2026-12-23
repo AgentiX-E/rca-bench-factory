@@ -168,8 +168,16 @@ export function rewritePublishedRows(text, counts, { requireAllScopes = true } =
   const rewritten = [];
   const seen = new Set();
 
-  // The shape `check-doc-counts.mjs` reads: `N files, M tests passed`.
-  const shape = /(\d+)(\s*files?[,\s]+)(\d+)(\s*(?:tests?\s*)?passed)/;
+  // The shape `check-doc-counts.mjs` reads: `N files, M tests passed`, with a
+  // count optionally carrying thousands separators the way the document writes
+  // five-digit numbers (`7,451`). The checker has accepted the separator since it
+  // was taught to read `7,091`; this writer still demanded bare digits and refused
+  // the shipped row with "not in the shape" (finding 710). The separator is read,
+  // not imposed: a row already grouped stays grouped, and a row written without
+  // separators keeps its ungrouped digits.
+  const shape = /(\d[\d,]*)(\s*files?[,\s]+)(\d[\d,]*)(\s*(?:tests?\s*)?passed)/;
+  const grouped = (value, previous) =>
+    previous.includes(',') ? String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ',') : String(value);
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
@@ -207,7 +215,11 @@ export function rewritePublishedRows(text, counts, { requireAllScopes = true } =
       errors.push(`line ${i + 1}: '${scope}' row is not in the 'N files, M tests passed' shape: ${line.trim()}`);
       continue;
     }
-    const next = line.replace(shape, `${counts[scope].files}$2${counts[scope].tests}$4`);
+    const next = line.replace(
+      shape,
+      (_match, files, between, tests, tail) =>
+        `${grouped(counts[scope].files, files)}${between}${grouped(counts[scope].tests, tests)}${tail}`,
+    );
     if (next !== line) rewritten.push({ scope, line: i + 1 });
     lines[i] = next;
   }

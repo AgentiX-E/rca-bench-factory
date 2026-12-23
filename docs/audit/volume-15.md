@@ -2672,3 +2672,28 @@ path arms, the exact-threshold arithmetic (90 admitted of 100 falls 10.0 points;
 **What is not claimed.** That an export harness reads or skips a marked case,
 that the alert blocks a run or reaches a notification service, or that a rerun
 clears the marker. No LLM call is added.
+
+## Finding 710 — the writer that publishes test counts refused the document's own separators
+
+`docs/progress/volume-24.md`'s newest ledger wrote `**275 files, 7,451 tests passed**
+(as of this commit)`, and `check-doc-counts` read it as true. `rewritePublishedRows` in
+`scripts/doc-counts-rows.mjs` -- the function `measure-doc-counts --write-doc` uses to
+rewrite those rows from a run's reports -- matched the shape with `(\d+)`, so the same row
+was refused with `'core' row is not in the 'N files, M tests passed' shape`. A writer that
+cannot read a true row pushes every round back to editing counts by hand, which is the
+half-state v3.187's write-doc flag was added to remove.
+
+**The repair.** The shape reads a count as `\d[\d,]*`. The rewrite preserves the row's own
+grouping: a cell that carried a separator is written back with separators, and a cell with
+plain digits stays ungrouped. Dated rows and every existing refusal are unchanged, and a
+second rewrite is a no-op in both shapes.
+
+**Falsification.** Both new cases failed before the change -- the grouped row with the same
+refusal the round hit, and its idempotence check for the same reason -- and passed after.
+The edited script shifted six throw sites in `golden-master/gate-sites.json`; the inventory
+was re-derived and those six witness keys in `golden-master/sensitivity-costs.json` moved
+with their lines. `lane-drift` eligible moved 28 -> 29 with the 78th reading (run
+`51371331498`).
+
+**What is not claimed.** That the writer groups a count it was never given grouped, or that
+it reads shapes beyond the one the checker reads. No LLM call is added.

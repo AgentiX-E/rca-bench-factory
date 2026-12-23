@@ -3861,3 +3861,16 @@ claim.
 - **What it does not claim.** That the export harness skips a marked case, that
   the alert fails a build or reaches a notification service, or that a stale
   marker is removed when the case is re-run. (`v3.188`, finding 709)
+
+## The published-count writer reads grouped counts the way the checker does
+
+- **A true row is not refused.** `rewritePublishedRows` reads
+  `**275 files, 7,451 tests passed**`, rewrites it from the run's counts, and keeps the
+  row's own grouping; a row written without separators stays ungrouped. (`v3.189`,
+  finding 710)
+- **Red first and green after.** The grouped-row case and its idempotence check failed
+  before the shape was widened and passed after; `gate-sites.json` was re-derived with the
+  six witness lines in `sensitivity-costs.json`, and `lane-drift` eligible moved 28 -> 29
+  with the 78th reading. (`v3.189`, finding 710)
+- **What it does not claim.** That the writer reformats a count no row grouped, or that it
+  reads any shape the checker does not read. (`v3.189`, finding 710)

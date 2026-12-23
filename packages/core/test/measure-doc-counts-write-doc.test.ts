@@ -137,6 +137,34 @@ describe('rewritePublishedRows', () => {
     expect(result.text).toContain('| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |');
   });
 
+  it('reads a row whose counts carry thousands separators, and keeps its grouping', () => {
+    const doc = DOC.replace(
+      '| `core` test suite | **160 files, 3947 tests passed** (as of this commit) |',
+      '| `core` test suite | **1,234 files, 7,451 tests passed** (as of this commit) |',
+    );
+    const result = rewritePublishedRows(doc, {
+      ...COUNTS,
+      core: { files: 1234, tests: 7452 },
+      repo: { files: 165, tests: 7669 },
+    });
+    expect(result.errors).toEqual([]);
+    expect(result.text).toContain('| `core` test suite | **1,234 files, 7,452 tests passed** (as of this commit) |');
+    // A row that wrote no separator keeps none: the writer follows the row it is
+    // editing rather than imposing a formatting rule of its own.
+    expect(result.text).toContain('| repo test suite | **165 files, 7669 tests passed** (as of this commit) |');
+  });
+
+  it('is idempotent over a row whose counts carry thousands separators', () => {
+    const doc = DOC.replace(
+      '| `core` test suite | **160 files, 3947 tests passed** (as of this commit) |',
+      '| `core` test suite | **1,234 files, 7,451 tests passed** (as of this commit) |',
+    );
+    const first = rewritePublishedRows(doc, { ...COUNTS, core: { files: 1234, tests: 7452 }, repo: { files: 165, tests: 7669 } });
+    const second = rewritePublishedRows(first.text, { ...COUNTS, core: { files: 1234, tests: 7452 }, repo: { files: 165, tests: 7669 } });
+    expect(second.errors).toEqual([]);
+    expect(second.rewritten).toEqual([]);
+  });
+
   it('refuses a current-state row that names no scope', () => {
     const doc = DOC.replace(
       '| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |',

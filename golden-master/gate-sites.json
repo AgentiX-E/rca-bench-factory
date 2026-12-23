@@ -1417,7 +1417,7 @@
       },
       {
         "script": "scripts/doc-counts-rows.mjs",
-        "line": 267,
+        "line": 279,
         "disposition": "unguarded",
         "message": "the ${scope} summary cannot be read",
         "status": "proved",
@@ -1425,7 +1425,7 @@
       },
       {
         "script": "scripts/doc-counts-rows.mjs",
-        "line": 282,
+        "line": 294,
         "disposition": "unguarded",
         "message": "new TranscriptRecordsFailures(scope, [ `the ${scope} transcript records a failing run, so it is not a measurement:`, ` $",
         "status": "proved",
@@ -1433,7 +1433,7 @@
       },
       {
         "script": "scripts/doc-counts-rows.mjs",
-        "line": 293,
+        "line": 305,
         "disposition": "unguarded",
         "message": "measuredNothing(scope, skipped)",
         "status": "proved",
@@ -1441,7 +1441,7 @@
       },
       {
         "script": "scripts/doc-counts-rows.mjs",
-        "line": 512,
+        "line": 524,
         "disposition": "unguarded",
         "message": "new ReportRecordsFailures(path, [ `the report at ${path} records a failure, so it is not a measurement:`, ...shown.map((",
         "status": "proved",
@@ -1449,7 +1449,7 @@
       },
       {
         "script": "scripts/doc-counts-rows.mjs",
-        "line": 533,
+        "line": 545,
         "disposition": "unguarded",
         "message": "new ReportMeasuredNothing(scope.name, measuredNothingLines(scope.name, measured.skipped, 'record'))",
         "status": "proved",
@@ -1457,7 +1457,7 @@
       },
       {
         "script": "scripts/doc-counts-rows.mjs",
-        "line": 559,
+        "line": 571,
         "disposition": "unguarded",
         "message": "new MeasurementUnavailable(lines[0] ?? 'the measurement is unavailable', lines)",
         "status": "proved",
