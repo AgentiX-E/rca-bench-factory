@@ -83,6 +83,15 @@ interface Entry {
 
 const REGISTER: Record<string, Entry> = {
   // --- Data: imported by other scripts, never run directly ---
+  'machine-state.mjs': {
+    class: 'data',
+    why:
+      'The machine line a measured step prints beside its own output and the parser the recorder reads ' +
+      'it back with: `machineLine`, `parseMachineLine`, `MACHINE_PREFIX` and `MACHINE_FIELDS`. No main ' +
+      'and no exit -- `verify-sites-are-sensitive.mjs` prints the line and `measure-ci-baseline.mjs` ' +
+      'attaches it to the reading -- and the two share one spelling of the format so the printer and the ' +
+      'parser cannot disagree (O-141).',
+  },
   'retry-wait.mjs': {
     class: 'data',
     why:

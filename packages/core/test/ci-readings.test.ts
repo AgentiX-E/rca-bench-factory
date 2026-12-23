@@ -705,6 +705,14 @@ interface ApiOver {
   /** What the API reports, if not the one job of that fixture. */
   jobs?: unknown;
   /**
+   * The job logs the API serves, by job id: what the recorder reads a machine line out of.
+   *
+   * A job without an entry gets 404, which is the shape of a log GitHub no longer keeps
+   * and of a job that does not exist in that run: both are *not measured* rather than a
+   * quiet machine.
+   */
+  logs?: Record<string, string>;
+  /**
    * How many times the run has been executed, if more than once.
    *
    * A re-run keeps the run id and increments `run_attempt`, so this is the field that makes one run
@@ -805,6 +813,12 @@ async function withApi<T>(
       );
       return;
     }
+    const logAt = /^\/repos\/AgentiX-E\/rca-bench-factory\/actions\/jobs\/(\d+)\/logs$/.exec(url);
+    if (logAt !== null && over.logs !== undefined && over.logs[logAt[1]] !== undefined) {
+      res.writeHead(200, { 'content-type': 'text/plain' });
+      res.end(over.logs[logAt[1]]);
+      return;
+    }
     res.writeHead(404).end();
   });
   const port = await new Promise<number>((done) => {
@@ -860,6 +874,58 @@ describe('the recorder appends what it measured', () => {
       seconds: 109,
       command: commandOfStep('Slow battery'),
     });
+  });
+
+  it('attaches the machine state the job log printed, and stores a job without one as not measured', async () => {
+    // O-141: a reading records seconds and nothing about the box they were spent on, so a
+    // series' movement can only be attributed to the tree. The measured step prints one
+    // `RCA-MACHINE` line beside its own output; the recorder reads it out of the job log and
+    // stores it beside the seconds. A job whose log carries no line is stored as `null` --
+    // not measured -- because a zero would read as a quiet machine.
+    const machine =
+      '2026-11-06T10:21:00.0000000Z RCA-MACHINE cpus=4 load1=0.52 load5=0.48 load15=0.42 memTotalKb=8388608 ' +
+      'memAvailableKb=5242880 cpuQuota=400000 cpuPeriod=100000 nrPeriods=1234 nrThrottled=5 throttledUsec=67890';
+    const parsed = {
+      cpus: 4,
+      load1: 0.52,
+      load5: 0.48,
+      load15: 0.42,
+      memTotalKb: 8388608,
+      memAvailableKb: 5242880,
+      cpuQuota: 400000,
+      cpuPeriod: 100000,
+      nrPeriods: 1234,
+      nrThrottled: 5,
+      throttledUsec: 67890,
+    };
+    const withLine = await withApi(
+      async (env) => {
+        const out = await runRecorder(env);
+        return {
+          out,
+          baseline: JSON.parse(readFileSync(env['RCA_CI_OUT'] as string, 'utf8')),
+          history: JSON.parse(readFileSync(env['RCA_CI_READINGS'] as string, 'utf8')),
+        };
+      },
+      undefined,
+      { jobs: { jobs: [{ ...API_JOBS.jobs[0], id: 501 }] }, logs: { '501': machine } },
+    );
+    expect(withLine.out.status).toBe(0);
+    expect(withLine.out.stdout).toContain('1 of 1 job(s) printed a machine line');
+    expect(withLine.baseline.machine.batteries).toEqual(parsed);
+    expect(withLine.history.readings[0].machine.batteries).toEqual(parsed);
+
+    const withoutLine = await withApi(
+      async (env) => {
+        const out = await runRecorder(env);
+        return { out, baseline: JSON.parse(readFileSync(env['RCA_CI_OUT'] as string, 'utf8')) };
+      },
+      undefined,
+      { jobs: { jobs: [{ ...API_JOBS.jobs[0], id: 501 }] } },
+    );
+    expect(withoutLine.out.status).toBe(0);
+    expect(withoutLine.out.stdout).toContain('0 of 1 job(s) printed a machine line');
+    expect(withoutLine.baseline.machine.batteries).toBeNull();
   });
 
   it('replaces the entry for a run it has already recorded rather than adding a second', async () => {

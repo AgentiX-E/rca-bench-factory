@@ -285,32 +285,32 @@
         "scripts/check-ci-budget.mjs:91": "exits non-zero when the recording it is told to read is not there",
         "scripts/check-ci-budget.mjs:128": "refuses through the gate, with the declarations file named, rather than only inside a function",
         "scripts/check-ci-budget.mjs:136": "refuses a prefix step through the gate, not only inside a function",
-        "scripts/measure-ci-baseline.mjs:291": "records nothing when it is given no token or no run, and says how to call it",
-        "scripts/measure-ci-baseline.mjs:300": "refuses to be given a measurement, because it measures nothing",
-        "scripts/measure-ci-baseline.mjs:321": "refuses a run that holds no job of that name, and a run the API will not answer",
-        "scripts/measure-ci-baseline.mjs:413": "refuses a seed whose day’s workflow does not parse, for the same reason a missing one is refused",
-        "scripts/measure-ci-baseline.mjs:588": "refuses a history it cannot parse, and one with no reading in it",
-        "scripts/measure-ci-baseline.mjs:596": "refuses a history it cannot parse, and one with no reading in it",
-        "scripts/measure-ci-baseline.mjs:613": "refuses a commit whose workflow cannot be read, naming the run that records it",
-        "scripts/measure-ci-baseline.mjs:634": "refuses a row in a job the commit cannot read, and says which line stopped the reader",
-        "scripts/measure-ci-baseline.mjs:643": "refuses a row that carries a command its own commit does not state",
-        "scripts/measure-ci-baseline.mjs:666": "refuses a workflow it cannot read, rather than recording nothing and saying it did",
-        "scripts/measure-ci-baseline.mjs:676": "refuses an attempt the run has never reached, because no machine spent it",
-        "scripts/measure-ci-baseline.mjs:698": "refuses a recording from a run that did not succeed, and names the seed that keeps what it did measure",
-        "scripts/measure-ci-baseline.mjs:753": "refuses to record when the file it would replace cannot say which day is the newest",
-        "scripts/measure-ci-baseline.mjs:756": "refuses to record when the file it would replace cannot say which day is the newest",
-        "scripts/measure-ci-baseline.mjs:775": "refuses an attempt older than the recording, whose tree `R10` would then refuse",
-        "scripts/measure-ci-baseline.mjs:793": "refuses an attempt the API returns no job for, rather than recording an empty measurement",
-        "scripts/measure-ci-baseline.mjs:814": "refuses a seed whose day cannot be read, because a number has to be placed on the command that spent it",
-        "scripts/measure-ci-baseline.mjs:834": "refuses a recording whose tree on disk is not the tree the run used",
-        "scripts/measure-ci-baseline.mjs:851": "refuses to borrow a declared job, because a borrow is not a run",
-        "scripts/measure-ci-baseline.mjs:862": "refuses a borrow that names no job of the workflow",
-        "scripts/measure-ci-baseline.mjs:873": "refuses to borrow across a budget, because the seconds are the same commands and the ceiling is not",
-        "scripts/measure-ci-baseline.mjs:895": "refuses a run that holds no job of that name, and a run the API will not answer",
-        "scripts/measure-ci-baseline.mjs:912": "refuses to record a step the job it borrowed from never ran",
-        "scripts/measure-ci-baseline.mjs:926": "refuses a step the run reports as skipped, and says it did not run rather than that the job lacks it",
-        "scripts/measure-ci-baseline.mjs:1015": "refuses a step whose seconds are exactly its own bound, which is the bound read back",
-        "scripts/measure-ci-baseline.mjs:1043": "refuses a run that reports no span for a job, because the overhead would then be a guess"
+        "scripts/measure-ci-baseline.mjs:292": "records nothing when it is given no token or no run, and says how to call it",
+        "scripts/measure-ci-baseline.mjs:301": "refuses to be given a measurement, because it measures nothing",
+        "scripts/measure-ci-baseline.mjs:322": "refuses a run that holds no job of that name, and a run the API will not answer",
+        "scripts/measure-ci-baseline.mjs:414": "refuses a seed whose day’s workflow does not parse, for the same reason a missing one is refused",
+        "scripts/measure-ci-baseline.mjs:589": "refuses a history it cannot parse, and one with no reading in it",
+        "scripts/measure-ci-baseline.mjs:597": "refuses a history it cannot parse, and one with no reading in it",
+        "scripts/measure-ci-baseline.mjs:614": "refuses a commit whose workflow cannot be read, naming the run that records it",
+        "scripts/measure-ci-baseline.mjs:635": "refuses a row in a job the commit cannot read, and says which line stopped the reader",
+        "scripts/measure-ci-baseline.mjs:644": "refuses a row that carries a command its own commit does not state",
+        "scripts/measure-ci-baseline.mjs:667": "refuses a workflow it cannot read, rather than recording nothing and saying it did",
+        "scripts/measure-ci-baseline.mjs:677": "refuses an attempt the run has never reached, because no machine spent it",
+        "scripts/measure-ci-baseline.mjs:699": "refuses a recording from a run that did not succeed, and names the seed that keeps what it did measure",
+        "scripts/measure-ci-baseline.mjs:754": "refuses to record when the file it would replace cannot say which day is the newest",
+        "scripts/measure-ci-baseline.mjs:757": "refuses to record when the file it would replace cannot say which day is the newest",
+        "scripts/measure-ci-baseline.mjs:776": "refuses an attempt older than the recording, whose tree `R10` would then refuse",
+        "scripts/measure-ci-baseline.mjs:794": "refuses an attempt the API returns no job for, rather than recording an empty measurement",
+        "scripts/measure-ci-baseline.mjs:816": "refuses a seed whose day cannot be read, because a number has to be placed on the command that spent it",
+        "scripts/measure-ci-baseline.mjs:836": "refuses a recording whose tree on disk is not the tree the run used",
+        "scripts/measure-ci-baseline.mjs:853": "refuses to borrow a declared job, because a borrow is not a run",
+        "scripts/measure-ci-baseline.mjs:864": "refuses a borrow that names no job of the workflow",
+        "scripts/measure-ci-baseline.mjs:875": "refuses to borrow across a budget, because the seconds are the same commands and the ceiling is not",
+        "scripts/measure-ci-baseline.mjs:897": "refuses a run that holds no job of that name, and a run the API will not answer",
+        "scripts/measure-ci-baseline.mjs:914": "refuses to record a step the job it borrowed from never ran",
+        "scripts/measure-ci-baseline.mjs:928": "refuses a step the run reports as skipped, and says it did not run rather than that the job lacks it",
+        "scripts/measure-ci-baseline.mjs:1017": "refuses a step whose seconds are exactly its own bound, which is the bound read back",
+        "scripts/measure-ci-baseline.mjs:1045": "refuses a run that reports no span for a job, because the overhead would then be a guess"
       }
     },
     "packages/core/test/ci-readings.test.ts": {
@@ -320,10 +320,10 @@
       "mutantMs": 8016,
       "witnesses": {
         "scripts/check-ci-budget.mjs:110": "refuses when the history it needs is not there, and names the file it looked for",
-        "scripts/measure-ci-baseline.mjs:310": "refuses --seed with --borrow, because a borrowed seed measured nothing",
-        "scripts/measure-ci-baseline.mjs:761": "refuses a run newer than the recording, which is a recording that was not taken",
-        "scripts/measure-ci-baseline.mjs:768": "refuses a seed that is the recording, because one measurement entered twice is one overweighted",
-        "scripts/measure-ci-baseline.mjs:1083": "refuses a run that shares no command with this workflow"
+        "scripts/measure-ci-baseline.mjs:311": "refuses --seed with --borrow, because a borrowed seed measured nothing",
+        "scripts/measure-ci-baseline.mjs:762": "refuses a run newer than the recording, which is a recording that was not taken",
+        "scripts/measure-ci-baseline.mjs:769": "refuses a seed that is the recording, because one measurement entered twice is one overweighted",
+        "scripts/measure-ci-baseline.mjs:1134": "refuses a run that shares no command with this workflow"
       }
     },
     "packages/core/test/claims-are-sensitive.test.ts": {
@@ -748,12 +748,12 @@
       "baselineMs": 913,
       "mutantMs": 6866,
       "witnesses": {
-        "scripts/verify-sites-are-sensitive.mjs:225": "refuses a malformed --shard before any claimant could be spawned",
-        "scripts/verify-sites-are-sensitive.mjs:343": "refuses a shard it cannot derive, rather than falling back to a second split",
-        "scripts/verify-sites-are-sensitive.mjs:355": "refuses a table that has gone stale, before a claimant is spawned",
-        "scripts/verify-sites-are-sensitive.mjs:386": "refuses a shard that would run no claimant, rather than passing on an empty measurement",
         "scripts/site-proofs.mjs:849": "refuses a split into no shards, which would be a plan that runs nowhere",
-        "scripts/site-proofs.mjs:857": "refuses to place a claimant the table has not measured"
+        "scripts/site-proofs.mjs:857": "refuses to place a claimant the table has not measured",
+        "scripts/verify-sites-are-sensitive.mjs:226": "refuses a malformed --shard before any claimant could be spawned",
+        "scripts/verify-sites-are-sensitive.mjs:344": "refuses a shard it cannot derive, rather than falling back to a second split",
+        "scripts/verify-sites-are-sensitive.mjs:356": "refuses a table that has gone stale, before a claimant is spawned",
+        "scripts/verify-sites-are-sensitive.mjs:387": "refuses a shard that would run no claimant, rather than passing on an empty measurement"
       }
     },
     "packages/core/test/site-proofs.test.ts": {
@@ -812,10 +812,10 @@
       "baselineMs": 5114,
       "mutantMs": 3596,
       "witnesses": {
-        "scripts/verify-sites-are-sensitive.mjs:241": "refuses to write a cost table from a shard, which measured half an inventory",
-        "scripts/verify-sites-are-sensitive.mjs:250": "refuses a pool size that would measure nothing",
-        "scripts/verify-sites-are-sensitive.mjs:260": "refuses an inventory it cannot read instead of reporting no survivors",
-        "scripts/verify-sites-are-sensitive.mjs:1235": "fails when the claimant reaches the exit and passes whatever it does"
+        "scripts/verify-sites-are-sensitive.mjs:242": "refuses to write a cost table from a shard, which measured half an inventory",
+        "scripts/verify-sites-are-sensitive.mjs:251": "refuses a pool size that would measure nothing",
+        "scripts/verify-sites-are-sensitive.mjs:261": "refuses an inventory it cannot read instead of reporting no survivors",
+        "scripts/verify-sites-are-sensitive.mjs:1242": "fails when the claimant reaches the exit and passes whatever it does"
       }
     }
   }

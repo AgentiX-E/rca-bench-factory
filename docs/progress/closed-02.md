@@ -1089,6 +1089,17 @@
   `two readings of one tree timed that step 141 s apart, 44% of the 319 s between its ends` for the tightest
   bound -- so a reader of a green run can see which part of a spread is measurement and which part is a state
   nobody read twice. **Twelve mutations, 54 reds**, no survivor, measured on the green tree.
+- O-141 · ~~**A reading records no evidence of the machine's state, so the state is inferred from the
+  series.**~~ The entry said what was missing: a step that prints a machine line beside its own
+  output, so the recorder can attach the box's state to the reading, and an absence that reads as
+  *not measured* rather than as a quiet machine. **Closed by finding 716**: `scripts/machine-state.mjs`
+  prints one `RCA-MACHINE` line naming the CPU count, the three load averages, memory, the cgroup's
+  CPU quota and its throttling counters, with `unknown` where a file is absent;
+  `verify-sites-are-sensitive.mjs` prints it when it measures, so the job log carries it; and
+  `measure-ci-baseline.mjs` reads it out of each job's log and stores it beside the seconds, with
+  `null` for a job whose log carried no line. The parser and the printer share one spelling, and a
+  reading recorded before this round carries `null` for every job.
+
 - O-144 · ~~**A title is not an address: a formatted test title has no position, and the reader that needs one guesses the file.**~~ **Closed by finding 687.**
   The entry asked whether to pair the nth `it.each` call with the nth printed name (a guess a filtered
   table breaks) or to require a suite declaration (which a test's own timeout makes unnecessary). The

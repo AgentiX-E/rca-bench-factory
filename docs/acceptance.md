@@ -3959,3 +3959,19 @@ claim.
   2 400 ms on its baseline and 6 000 ms on its mutant, expecting 8% and 20% -- so a denominator taken
   from the battery would fail the assertion. `O-023` leaves the live list, which reads **46**.
   (`v3.193`, finding 715)
+
+## A reading carries the machine state, and an absent line reads as not measured
+
+- **One line, fixed fields, `unknown` where a file is absent.** `scripts/machine-state.mjs` prints
+  `RCA-MACHINE cpus=... load1=...` and the rest of `MACHINE_FIELDS` from `/proc/loadavg`,
+  `/proc/meminfo`, the cgroup's `cpu.max` and `cpu.stat`; a field whose file does not exist prints
+  `unknown`, and the parser returns `null` for it. (`v3.194`, finding 716)
+- **A measured step prints it.** `verify-sites-are-sensitive.mjs` prints the line when it measures
+  and not with `--list`; the job log carries it. (`v3.194`, finding 716)
+- **The recorder attaches it to the reading.** `measure-ci-baseline.mjs` reads each job log through
+  `GET /actions/jobs/<id>/logs` and stores `machine` beside the seconds in both files; a job whose
+  log carries no line is stored as `null`, which reads as not measured rather than as a quiet
+  machine. (`v3.194`, finding 716)
+- **What it does not claim.** That the line explains a difference between two readings, or that
+  every measured step prints it: only the sites battery does, and every other job is `null`.
+  `O-141` leaves the live list, which reads **45**. (`v3.194`, finding 716)

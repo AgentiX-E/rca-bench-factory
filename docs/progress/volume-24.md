@@ -1996,10 +1996,10 @@ says it was not measured.
 | the subject | the margin read from the runs whose verdict is an exit code, not only from the baseline runs (finding 715; O-023) |
 | the string | `verify-sites-are-sensitive: the longest single test of any mutant run is ... ms of the ... ms it is given (...%)` |
 | the assertion | both sentences divide by the budget that governs the file, and a run without a report prints *unmeasured* rather than zero |
-| `core` test suite | **276 files, 7,489 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **280 files, 7,709 tests passed** (as of this commit) |
+| `core` test suite | **276 files, 7,489 tests passed** (at v3.193) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.193) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.193) |
+| repo test suite | **280 files, 7,709 tests passed** (at v3.193) |
 | new tests | **7,487 -> 7,489 core (+2)**, **220 cli (+0)** |
 | test lines | **128,968 -> 129,027 core**, **4,089 cli** |
 | `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **714** |
@@ -2011,3 +2011,59 @@ says it was not measured.
 That a failing run was rerun to obtain this reading: the sentence is printed from the
 reports the battery already writes, and a run without one says it was not measured. No
 LLM call is added and the cost of this round is zero.
+
+## v3.194 — the reading carries the machine's state, and an absent line reads as not measured
+
+O-141 said a reading records how long a step took and nothing about the box it took it on, so
+the sites battery's 600 s and 900 s readings could only be attributed to the tree. The counters
+that would say otherwise were on the runner already; what was missing was a line printed beside
+a measured step's own output and a recorder that reads it. Both now exist.
+
+**What changed.** `scripts/machine-state.mjs` prints one `RCA-MACHINE` line with a fixed field
+list -- `cpus`, `load1`, `load5`, `load15`, `memTotalKb`, `memAvailableKb`, `cpuQuota`,
+`cpuPeriod`, `nrPeriods`, `nrThrottled`, `throttledUsec` -- reading `/proc/loadavg`,
+`/proc/meminfo`, `/sys/fs/cgroup/cpu.max` and `cpu.stat`. A field whose file is absent prints
+`unknown`, and the parser returns `null` for it: a missing counter is not measured, and a zero
+would read as a quiet machine. `verify-sites-are-sensitive.mjs` prints the line when it measures
+(not with `--list`, which names no machine any work ran on), so the job log carries it.
+`measure-ci-baseline.mjs` reads each job's log through `GET /actions/jobs/<id>/logs`, parses the
+line, and stores `machine` beside the seconds in both files. A job whose log carries no line is
+stored as `null`.
+
+**The tests.** `machine-state.test.ts` (5 tests) holds the line to its exact fields and order,
+holds an absent file to `unknown`/`null`, round-trips the printer through the parser, reads
+the line out of a timestamped log line, and refuses text with no marker.
+`ci-readings.test.ts` seeds a job log through the fake API and asserts the parsed state lands
+on the recording and on the history entry, and that a job without a line stores `null`.
+`verify-sites-are-sensitive.test.ts` asserts the measured run prints the line and `--list` does
+not. `scripts-are-classified.test.ts` registers the module as `data`.
+
+**The reading.** `O-141` closes -- **45** open. `Test lines` 129,027 -> 129,205 core;
+`Test files` 277 core + 4 cli; `Tracked files` 716. The 82nd reading (run 51461381351) is
+recorded and `lane-drift` eligible 32 -> 33.
+
+### Readings
+
+> Ledger for `v3.194`.
+
+| item | value |
+| --- | --- |
+| the subject | a reading records the box its steps ran on, and a missing line reads as not measured (finding 716; O-141) |
+| the string | the `RCA-MACHINE` line the sites battery prints, parsed into `machine` beside the seconds |
+| the assertion | printer and parser share one field list; a missing file is `unknown`/`null`, never zero; a job without a line stores `null` |
+| `core` test suite | **277 files, 7,496 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,716 tests passed** (as of this commit) |
+| new tests | **7,489 -> 7,496 core (+7)**, **220 cli (+0)** |
+| test lines | **129,027 -> 129,205 core**, **4,089 cli** |
+| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** (`scripts/machine-state.mjs`, `packages/core/test/machine-state.test.ts`) |
+| CI | run `51461381351`: **10 of 10 jobs success** -- recorded as the 82nd reading; `lane-drift` eligible 32 -> **33**; the run of the commit that ships this round is recorded next |
+| acceptance | finding 716 added under "A reading carries the machine state, and an absent line reads as not measured" |
+
+### What is not claimed
+
+That the machine state explains a difference between two readings: the line records what the box
+said when the step started, and the series inference stays an inference. Nor that every measured
+step prints it: only the sites battery does today, and every other job is recorded as `null`,
+which is not measured rather than a quiet machine. No LLM call is added and the cost is zero.

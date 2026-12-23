@@ -130,6 +130,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { arch, cpus, platform, tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { machineLine } from './machine-state.mjs';
 import {
   assignShards,
   checkShardCosts,
@@ -458,6 +459,12 @@ if (listOnly) {
   writeFileSync(1, plan);
   process.exit(0);
 }
+
+// The machine this run is measuring on, printed beside the battery's own output so the
+// job log carries it and the recorder can attach it to the reading (O-141). It is printed
+// here and not before the `--list` exit above: a plan names no machine any work ran on,
+// and a line about this box on a plan would be a fact about the wrong run.
+process.stdout.write(`${machineLine()}\n`);
 
 /** The interpreter entry `npx vitest` would run, resolved rather than guessed. */
 function vitestEntry() {

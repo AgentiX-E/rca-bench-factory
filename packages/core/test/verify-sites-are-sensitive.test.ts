@@ -931,6 +931,25 @@ describe('scripts/verify-sites-are-sensitive.mjs · the mutant, end to end', { t
     }
   });
 
+  it('prints the machine line beside its own output, so a reading can say what the box was doing', () => {
+    // O-141: a reading records seconds and nothing about the machine they were spent on,
+    // so a series' movement can only be attributed to the tree. The gate prints the line
+    // itself when it measures -- the job log carries it, and the recorder attaches it to
+    // the reading -- and prints none when it only lists the plan, because a plan names
+    // no machine any work ran on.
+    const tree = fixture([{ line: 1, file: 'packages/core/test/one.test.ts' }], { assert: true });
+    try {
+      const result = runGate(tree);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toMatch(/RCA-MACHINE cpus=\d+ load1=\S+ load5=\S+ load15=\S+ /);
+      const listed = runGate(tree, ['--list']);
+      expect(listed.status).toBe(0);
+      expect(listed.stdout).not.toContain('RCA-MACHINE');
+    } finally {
+      rmSync(tree, { recursive: true, force: true });
+    }
+  });
+
   it('gives each claimant run one worker, because a one-file run has nothing to share', () => {
     // Four claimants at a time, each a vitest of its own: left to the default every
     // child sizes its pool from the machine, so four claimants on a four-vCPU runner

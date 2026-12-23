@@ -447,10 +447,10 @@ document that described it as downloading the data was describing an intention.
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
 | Source lines | 37,907 |
-| Test files | 276 core + 4 cli |
-| Test lines | 129,027 core + 4,089 cli |
-| Tests | 7,489 core + 220 cli |
-| Tracked files | 714 |
+| Test files | 277 core + 4 cli |
+| Test lines | 129,205 core + 4,089 cli |
+| Tests | 7,496 core + 220 cli |
+| Tracked files | 716 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
 drifted, when a label is one it cannot derive, and when a row has gone missing. That is
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.193: **46** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.194: **45** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -1104,19 +1104,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   denominator, with the widest one named -- a share of the bound rather than of the range -- or whether the
   share printed for the tightest step is the whole of what a reader needs]`
 
-- O-141 · **A reading records no evidence of the machine's state, so the state is inferred from the series.**
-  The sites battery's 600 s and 900 s readings are 146 identical sites apart, and the only statement the file
-  can make about them is that one tree repeated itself to a second. The instrument that would say what the box
-  was doing -- `/proc/loadavg`, the cgroup's throttling counters, the runner's own timestamps -- is printed by
-  the job and reachable through the job log; this entry was filed saying the log could not be fetched from this
-  box, and `v3.155` found that it can -- `GET /actions/jobs/<id>/logs` answers 200 with the transcript and
-  `GET /actions/runs/<id>/logs` with a zip -- so what is missing is the step that would print the line, not the
-  access that would read it.
-  `[open: whether a measured step should print a machine line beside its own output, so the recorder can attach
-  the box's state to the reading -- a step that measures the runner rather than the program, and one whose
-  absence has to read as *not measured* rather than as a quiet machine -- or whether the pair and the site count
-  are the whole of what a reader can be given from a file this repository can read]`
-
 - O-142 · **A round can run the whole gate on a tree the commit will not contain, and nothing says otherwise.**
   `check-repository-table` now refuses a path that is not in the index, in both of its modes, because one row is
   cut from `git ls-files` and five are read off the filesystem. The general case is untouched: a tracked file
@@ -1201,7 +1188,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 30 | v3.164 | v3.193 |
+| [volume-24.md](progress/volume-24.md) | 31 | v3.164 | v3.194 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

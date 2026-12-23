@@ -1,6 +1,6 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 106,
+  "scanned": 107,
   "excluded": {
     "zero": 20
   },
@@ -673,7 +673,7 @@
     },
     {
       "script": "scripts/measure-ci-baseline.mjs",
-      "line": 291,
+      "line": 292,
       "condition": "TOKEN === '' || (!RELABEL && (!/^\\d+$/.test(RUN) || Number.isNaN(ATTEMPT)))",
       "diagnostic": "usage: GITHUB_TOKEN=… node scripts/measure-ci-baseline.mjs <run-id> [--attempt <n>]",
       "status": "proved",
@@ -1166,7 +1166,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 225,
+      "line": 226,
       "condition": "unknown.length > 0 || (shard !== null && !shard.ok)",
       "diagnostic": "usage: node scripts/verify-sites-are-sensitive.mjs [--list] [--shard <i>/<n>] [--costs <path>]\\n",
       "status": "proved",
@@ -1174,7 +1174,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 241,
+      "line": 242,
       "condition": "costsText !== null && (shard !== null || listOnly)",
       "diagnostic": "verify-sites-are-sensitive: --costs writes the table an unsharded run measured -- ${why}\\n",
       "status": "proved",
@@ -1182,7 +1182,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 250,
+      "line": 251,
       "condition": "!Number.isInteger(CONCURRENCY) || CONCURRENCY < 1",
       "diagnostic": "verify-sites-are-sensitive: RCA_SENSITIVE_CONCURRENCY must be a positive integer,",
       "status": "proved",
@@ -1190,7 +1190,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 260,
+      "line": 261,
       "condition": "catch",
       "diagnostic": "verify-sites-are-sensitive: cannot read ${relative(ROOT, INVENTORY) || INVENTORY} -- ${String(error)}\\n",
       "status": "proved",
@@ -1198,7 +1198,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 343,
+      "line": 344,
       "condition": "catch",
       "diagnostic": "a shard is divided by that table and by nothing else; regenerate it with\\n",
       "status": "proved",
@@ -1206,7 +1206,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 355,
+      "line": 356,
       "condition": "wrong.length > 0",
       "diagnostic": "regenerate it with: node scripts/verify-sites-are-sensitive.mjs --costs golden-master/sensitivity-costs.json\\n",
       "status": "proved",
@@ -1214,7 +1214,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 386,
+      "line": 387,
       "condition": "everything.length === 0 || byFile.length === 0",
       "diagnostic": "verify-sites-are-sensitive: ${what}, so this run would pass while measuring nothing\\n",
       "status": "proved",
@@ -1222,7 +1222,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 1235,
+      "line": 1242,
       "condition": "failures > 0",
       "diagnostic": "verify-sites-are-sensitive: FAILED -- ${String(failures)} problem(s)\\n",
       "status": "proved",
@@ -1537,7 +1537,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 300,
+        "line": 301,
         "disposition": "fatal",
         "message": "new Error( '--relabel-actions rewrites the rows already in the history and measures nothing, so it takes no ' + 'run id,",
         "status": "proved",
@@ -1545,7 +1545,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 310,
+        "line": 311,
         "disposition": "fatal",
         "message": "new Error( '--seed and --borrow say different things: a seed is a day this run really measured, and a borrow is ' + 'sec",
         "status": "proved",
@@ -1553,7 +1553,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 321,
+        "line": 322,
         "disposition": "unguarded",
         "message": "${path}: HTTP ${String(response.status)}",
         "status": "proved",
@@ -1561,7 +1561,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 413,
+        "line": 414,
         "disposition": "unguarded",
         "message": "new Error(String(fatal.message))",
         "status": "proved",
@@ -1569,7 +1569,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 588,
+        "line": 589,
         "disposition": "unguarded",
         "message": "new Error( `the readings at ${READINGS} cannot be parsed (${String(error)}), so no row can be given the action ` + 'it s",
         "status": "proved",
@@ -1577,7 +1577,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 596,
+        "line": 597,
         "disposition": "unguarded",
         "message": "new Error( `the readings at ${READINGS} hold no reading, so there is no row to relabel: this mode rewrites the ` + 'rows",
         "status": "proved",
@@ -1585,7 +1585,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 613,
+        "line": 614,
         "disposition": "unguarded",
         "message": "new Error( `run ${String(reading?.run)} records the tree at ${commit.slice(0, 7)}, and the workflow there ` + `cannot be",
         "status": "proved",
@@ -1593,7 +1593,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 634,
+        "line": 635,
         "disposition": "unguarded",
         "message": "new Error( `\\`${jobId} / ${name}\\` of run ${String(reading?.run)} names no step of the workflow at ${at}, ` + `which is ",
         "status": "proved",
@@ -1601,7 +1601,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 643,
+        "line": 644,
         "disposition": "unguarded",
         "message": "new Error( `\\`${jobId} / ${name}\\` of run ${String(reading?.run)} carries \\`${String(row.command)}\\` and the ` + `workfl",
         "status": "proved",
@@ -1609,7 +1609,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 666,
+        "line": 667,
         "disposition": "fatal",
         "message": "the workflow does not parse, so there is nothing to measure:\\n${workflow.errors.join('\\n')}",
         "status": "proved",
@@ -1617,7 +1617,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 676,
+        "line": 677,
         "disposition": "fatal",
         "message": "new Error( `run ${RUN} has been executed ${String(run.run_attempt ?? 1)} time(s) and --attempt names ` + `${String(runAt",
         "status": "proved",
@@ -1625,7 +1625,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 698,
+        "line": 699,
         "disposition": "fatal",
         "message": "new Error( `run ${RUN} concluded ${concluded}, and a recording is only taken from a run that succeeded: a red run may ` ",
         "status": "proved",
@@ -1633,7 +1633,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 753,
+        "line": 754,
         "disposition": "fatal",
         "message": "new Error(why(`cannot be parsed (${String(error)})`))",
         "status": "proved",
@@ -1641,7 +1641,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 756,
+        "line": 757,
         "disposition": "fatal",
         "message": "new Error(why('names no run'))",
         "status": "proved",
@@ -1649,7 +1649,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 761,
+        "line": 762,
         "disposition": "fatal",
         "message": "new Error( `--seed names ${coordinateOf(at)}, which is newer than the recording ` + `(${coordinateOf(held)}): a day that",
         "status": "proved",
@@ -1657,7 +1657,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 768,
+        "line": 769,
         "disposition": "fatal",
         "message": "new Error( `--seed names ${coordinateOf(at)}, which is the recording: it is already in the history, and a ` + 'second en",
         "status": "proved",
@@ -1665,7 +1665,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 775,
+        "line": 776,
         "disposition": "fatal",
         "message": "new Error( `${coordinateOf(at)} is older than the recording (${coordinateOf(held)}), and \\`R10\\` holds the ` + 'recordin",
         "status": "proved",
@@ -1673,7 +1673,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 793,
+        "line": 794,
         "disposition": "fatal",
         "message": "new Error( `run ${RUN} reports no job for attempt ${String(runAttempt)}: a measurement of an attempt with no ` + 'job in",
         "status": "proved",
@@ -1681,7 +1681,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 814,
+        "line": 816,
         "disposition": "fatal",
         "message": "new Error( SEED ? `run ${RUN} is a day whose numbers have to be placed on the commands that spent them, and the ` + 'wor",
         "status": "proved",
@@ -1689,7 +1689,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 834,
+        "line": 836,
         "disposition": "fatal",
         "message": "new Error(drift)",
         "status": "proved",
@@ -1697,7 +1697,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 851,
+        "line": 853,
         "disposition": "fatal",
         "message": "new Error( `--borrow ${job.id}=${borrowedFrom} names a declared job: a job promise waits for its ` + 'first run, and a b",
         "status": "proved",
@@ -1705,7 +1705,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 862,
+        "line": 864,
         "disposition": "fatal",
         "message": "--borrow names \\`${borrowedFrom}\\`, which is not a job of this workflow",
         "status": "proved",
@@ -1713,7 +1713,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 873,
+        "line": 875,
         "disposition": "fatal",
         "message": "new Error( `--borrow ${job.id}=${borrowedFrom} crosses a budget: \\`${job.id}\\` declares ` + `${job.timeoutMinutes === nu",
         "status": "proved",
@@ -1721,7 +1721,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 895,
+        "line": 897,
         "disposition": "fatal",
         "message": "run ${RUN} holds no job named \"${apiNameOf(job)}\", so \\`${job.id}\\` has no reading",
         "status": "proved",
@@ -1729,7 +1729,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 912,
+        "line": 914,
         "disposition": "fatal",
         "message": "new Error( `\\`${job.id} / ${step.name}\\` is not a step of \"${source.name}\" in run ${RUN}: a bound cannot be ` + 'sized f",
         "status": "proved",
@@ -1737,7 +1737,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 926,
+        "line": 928,
         "disposition": "fatal",
         "message": "new Error( `\\`${job.id} / ${step.name}\\` did not run in \"${source.name}\" of run ${RUN} (` + `${found.conclusion === null",
         "status": "proved",
@@ -1745,7 +1745,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 1015,
+        "line": 1017,
         "disposition": "fatal",
         "message": "new Error( `\\`${job.id} / ${step.name}\\` spent ${String(found.seconds)} s against a bound of exactly ` + `${String(step.",
         "status": "proved",
@@ -1753,7 +1753,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 1043,
+        "line": 1045,
         "disposition": "fatal",
         "message": "new Error( `run ${RUN} reports no start and end for \"${source.name}\", so the seconds its steps do not ` + 'account for c",
         "status": "proved",
@@ -1761,7 +1761,7 @@
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",
-        "line": 1083,
+        "line": 1134,
         "disposition": "fatal",
         "message": "new Error( `run ${RUN} measured no step this workflow has, so it is not a day any bound of this tree could be ` + 'argue",
         "status": "proved",

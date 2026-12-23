@@ -153,6 +153,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { commandOf, coordinateOf, jobsOf, mergeReading, orderOf, readReadings, stepsOf } from './ci-budget.mjs';
 import { readWorkflow, workflowPath } from './gate-steps.mjs';
+import { parseMachineLine } from './machine-state.mjs';
 
 const TOKEN = process.env.GITHUB_TOKEN ?? '';
 const RUN = process.argv[2] ?? '';
@@ -799,6 +800,7 @@ const byName = new Map(atAttempt.map((one) => [one.name, one]));
 const byId = new Map(jobsOf(workflow).map((one) => [one.id, one]));
 
 const recorded = {};
+const apiJobIds = {};
 const derived = {};
 // One request, two questions. A seed's numbers have to be placed on the commands that spent them, and
 // those commands are the ones the workflow of **that day** states -- a name is not a command, and the
@@ -1048,12 +1050,58 @@ for (const job of jobsOf(workflow)) {
   }
   recorded[job.id] = { name: job.name, timeoutMinutes: job.timeoutMinutes, total, steps };
   history[job.id] = commands;
+  // Which API job the seconds came from, so its log is the one played back for the machine
+  // line. A borrowed job's seconds came from another job of this run, and that job's log is
+  // where the box that spent them said what it was doing.
+  apiJobIds[job.id] = source.id ?? null;
   if (borrowedFrom !== undefined) {
     derived[job.id] =
       `its steps ran inside \`${borrowedFrom}\` in run ${RUN}, so these seconds are that job's measurement ` +
       'of the same commands rather than a second measurement of them';
   }
 }
+
+/**
+ * What each job's log says the machine was doing while it ran (O-141).
+ *
+ * The measured step prints one `RCA-MACHINE` line beside its own output (`machine-state.mjs`),
+ * and the job log is where the runner keeps it. The line is read from the log rather than
+ * asked of the runner: the runner offers no endpoint for its own load, and the log is the
+ * transcript of what actually ran. A job whose log cannot be read -- no job id, an expired
+ * log, a step that prints nothing -- is stored as `null`, which reads as **not measured**
+ * rather than as a quiet machine: recorded without one, the only statement a series makes
+ * about its movement is still a statement about the tree.
+ */
+async function machineOfJob(apiJobId) {
+  if (apiJobId === null || apiJobId === undefined) return null;
+  let response;
+  try {
+    response = await fetch(`${API}/repos/${OWNER}/${REPO}/actions/jobs/${String(apiJobId)}/logs`, {
+      headers: { authorization: `Bearer ${TOKEN}`, accept: 'application/vnd.github+json' },
+      redirect: 'follow',
+    });
+  } catch {
+    return null;
+  }
+  if (!response.ok) return null;
+  let text;
+  try {
+    text = await response.text();
+  } catch {
+    return null;
+  }
+  return parseMachineLine(text);
+}
+
+const machine = {};
+for (const jobId of Object.keys(recorded)) {
+  machine[jobId] = await machineOfJob(apiJobIds[jobId]);
+}
+const withMachine = Object.values(machine).filter((one) => one !== null).length;
+process.stdout.write(
+  `ci-baseline: ${String(withMachine)} of ${String(Object.keys(recorded).length)} job(s) printed a machine line` +
+    `; the rest are recorded as not measured\n`,
+);
 
 const reading = {
   // The reading, and where it came from. A baseline with no run is a number somebody
@@ -1067,6 +1115,9 @@ const reading = {
   commit: run.head_sha,
   measured: String((atAttempt[0]?.completed_at ?? run.updated_at ?? '').slice(0, 10)),
   jobs: recorded,
+  // The box each job ran on, as its log printed it; `null` for a job whose log carried no
+  // machine line, which reads as not measured rather than as an idle machine (O-141).
+  machine,
 };
 if (Object.keys(derived).length > 0) {
   reading.derived = derived;
@@ -1106,6 +1157,7 @@ const entry = {
   commit: run.head_sha,
   measured: reading.measured,
   jobs: {},
+  machine,
 };
 for (const [jobId, one] of Object.entries(recorded)) {
   const byStep = {};

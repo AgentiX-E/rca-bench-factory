@@ -2866,3 +2866,38 @@ case asserts the sentence names the run count and prints no share. The witness t
 
 **What is not claimed.** That a failing run was rerun to obtain the reading: the sentence
 is printed from the reports the battery already writes.
+
+## Finding 716 — a reading recorded seconds and nothing about the machine that spent them
+
+O-141 said a reading records no evidence of the machine state, so the state of the box is
+inferred from the series: the sites battery readings of 600 s and 900 s are 146 identical
+sites apart, and the only statement the file could make about them was that one tree
+repeated itself to a second. The counters that would say otherwise are on the runner; what
+was missing was a step printing them beside its own output and a recorder reading them back.
+
+**The printer and the parser.** `scripts/machine-state.mjs` prints one `RCA-MACHINE` line with
+a fixed field list and order -- `cpus`, `load1`, `load5`, `load15`, `memTotalKb`,
+`memAvailableKb`, `cpuQuota`, `cpuPeriod`, `nrPeriods`, `nrThrottled`, `throttledUsec` -- from
+`/proc/loadavg`, `/proc/meminfo`, `/sys/fs/cgroup/cpu.max` and `cpu.stat`. A field whose file
+is absent prints `unknown`, and `parseMachineLine` returns `null` for it, so an absent counter
+is not measured rather than a quiet machine.
+
+**The step and the recorder.** `verify-sites-are-sensitive.mjs` prints the line when it
+measures -- not with `--list`, which names no machine any work ran on -- so the job log
+carries it. `measure-ci-baseline.mjs` reads each job log through `GET /actions/jobs/<id>/logs`,
+parses the line, and stores `machine` beside the seconds in both files; a job whose log carries
+no line, and a borrowed job whose seconds came from another job, is stored as `null`.
+
+**Falsification.** `machine-state.test.ts` (5 tests) holds the line to its exact fields and
+order, holds an absent file to `unknown`/`null`, round-trips the printer through the parser,
+reads the line out of a timestamped log line, and refuses text with no marker. The first run
+was red against the missing module. `ci-readings.test.ts` seeds a job log in the fake API and
+asserts the parsed state is on the recording and the history entry, and that a job without a
+line stores `null`. `verify-sites-are-sensitive.test.ts` asserts the measured run prints the
+line and `--list` does not. O-141 is closed and the live list reads **45**.
+
+**What is not claimed.** That the line explains a difference between two readings: it records
+what the box said at that moment, and the series inference is still an inference. Nor that every
+measured step prints it: only the sites battery does, and every other job is recorded as `null`,
+which reads as not measured.
+
