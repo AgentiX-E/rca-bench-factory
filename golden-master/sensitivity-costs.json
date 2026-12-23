@@ -336,8 +336,8 @@
         "scripts/verify-claims-are-sensitive.mjs:116": "refuses an inventory it cannot read",
         "scripts/verify-claims-are-sensitive.mjs:132": "refuses an inventory whose exemptions are empty, rather than passing while measuring nothing",
         "scripts/verify-claims-are-sensitive.mjs:172": "fails when the inventory carries an exemption with no mutant",
-        "scripts/verify-claims-are-sensitive.mjs:257": "restores the file when it is signalled in the middle of a mutant",
-        "scripts/verify-claims-are-sensitive.mjs:385": "fails when the test passes with the claim made false"
+        "scripts/verify-claims-are-sensitive.mjs:261": "restores the file when it is signalled in the middle of a mutant",
+        "scripts/verify-claims-are-sensitive.mjs:389": "fails when the test passes with the claim made false"
       }
     },
     "packages/core/test/data-model-vocabularies.test.ts": {
@@ -766,7 +766,7 @@
         "scripts/verify-site-proofs.mjs:121": "refuses a --jobs count it cannot honour, rather than running one file at a time",
         "scripts/verify-site-proofs.mjs:131": "refuses an inventory it cannot read instead of reporting no violations",
         "scripts/verify-site-proofs.mjs:142": "refuses an inventory with no proved site, which would pass while measuring nothing",
-        "scripts/verify-site-proofs.mjs:409": "fails when a claim names a file that reaches the script but not the exit"
+        "scripts/verify-site-proofs.mjs:413": "fails when a claim names a file that reaches the script but not the exit"
       }
     },
     "packages/core/test/staged-mutation.test.ts": {
@@ -815,7 +815,7 @@
         "scripts/verify-sites-are-sensitive.mjs:241": "refuses to write a cost table from a shard, which measured half an inventory",
         "scripts/verify-sites-are-sensitive.mjs:250": "refuses a pool size that would measure nothing",
         "scripts/verify-sites-are-sensitive.mjs:260": "refuses an inventory it cannot read instead of reporting no survivors",
-        "scripts/verify-sites-are-sensitive.mjs:1195": "fails when the claimant reaches the exit and passes whatever it does"
+        "scripts/verify-sites-are-sensitive.mjs:1199": "fails when the claimant reaches the exit and passes whatever it does"
       }
     }
   }

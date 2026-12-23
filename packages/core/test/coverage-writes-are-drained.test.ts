@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -71,16 +71,17 @@ const TEST_DIR = resolve(ROOT, 'packages', 'core', 'test');
 
 /** The vitest chunk that owns `BaseCoverageProvider`, found by content. */
 function coverageChunkSource(): string {
-  const pnpm = resolve(ROOT, 'node_modules', '.pnpm');
-  const candidates = readdirNames(pnpm).filter((name) => name.startsWith('vitest@'));
-  for (const candidate of candidates) {
-    const chunks = resolve(pnpm, candidate, 'node_modules', 'vitest', 'dist', 'chunks');
-    if (!exists(chunks)) continue;
-    for (const file of readdirNames(chunks)) {
-      if (!file.endsWith('.js')) continue;
-      const source = readFileSync(join(chunks, file), 'utf8');
-      if (source.includes('class BaseCoverageProvider')) return source;
-    }
+  // Read the installed `vitest`, not every vitest directory left in the store: a
+  // pnpm store can keep an older version's directory beside the current one, and
+  // a scan of `.pnpm` would then read whichever came first and assert about a
+  // vitest this tree no longer runs.
+  const installed = realpathSync(resolve(ROOT, 'node_modules', 'vitest'));
+  const chunks = resolve(installed, 'dist', 'chunks');
+  if (!exists(chunks)) throw new Error('the installed vitest has no dist/chunks directory');
+  for (const file of readdirNames(chunks)) {
+    if (!file.endsWith('.js')) continue;
+    const source = readFileSync(join(chunks, file), 'utf8');
+    if (source.includes('class BaseCoverageProvider')) return source;
   }
   throw new Error('no vitest chunk declares BaseCoverageProvider; the provider moved');
 }
@@ -150,7 +151,7 @@ describe('coverage · the reporter drains its writes before it resets', () => {
     expect(
       pushBlock,
       'the write is now awaited at the push site, so a late arrival can no longer be unhandled',
-    ).toContain('const promise = promises$1.writeFile(filename');
+    ).toMatch(/const promise = promises(?:\$\d+)?\.writeFile\(filename/);
   });
 
   it('every test file that spawns asynchronously joins the child it starts', () => {

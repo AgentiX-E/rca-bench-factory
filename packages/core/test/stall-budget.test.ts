@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { execFile } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -197,23 +197,13 @@ describe('event loop · the numbers the gauge is calibrated against', () => {
     // otherwise leave this repository's budget pointing at a deadline that no
     // longer exists, which is the shape of every number that was copied instead
     // of derived.
-    const pnpm = resolve(ROOT, 'node_modules', '.pnpm');
-    const chunks = readdirSync(pnpm)
-      .filter((name) => name.startsWith('vitest@'))
-      .map((name) => resolve(pnpm, name, 'node_modules', 'vitest', 'dist', 'chunks'))
-      .filter((dir) => {
-        try {
-          return readdirSync(dir).length > 0;
-        } catch {
-          return false;
-        }
-      });
-
-    const sources = chunks.flatMap((dir) =>
-      readdirSync(dir)
-        .filter((name) => name.endsWith('.js'))
-        .map((name) => readFileSync(join(dir, name), 'utf8')),
-    );
+    // The installed package, not every vitest directory in the pnpm store: a store
+    // can hold an older version beside the current one, and reading whichever came
+    // first would assert a deadline this tree no longer runs.
+    const chunks = resolve(realpathSync(resolve(ROOT, 'node_modules', 'vitest')), 'dist', 'chunks');
+    const sources = readdirSync(chunks)
+      .filter((name) => name.endsWith('.js'))
+      .map((name) => readFileSync(join(chunks, name), 'utf8'));
     const declaration = sources
       .map((source) => /const DEFAULT_TIMEOUT = ([0-9e.]+);/.exec(source))
       .find((match) => match !== null);

@@ -2236,9 +2236,9 @@ threshold clears.
 | `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
 | repo test suite | **278 files, 7,576 tests passed** (as of this commit) |
 | new tests | **7,373 -> 7,380 core (+7)**, **196 -> 196 cli** |
-| test lines | **127,583 -> 127,675 core**, **3,540 -> 3,540 cli** |
+| test lines | **127,583 -> 127,666 core**, **3,540 -> 3,540 cli** |
 | `Tracked files` | **709 -> 709** -- no file added or removed |
-| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **103**, `Source lines` **37,136**, `Test files` **274 core + 4 cli**, `Test lines` **127,675 core + 3,540 cli**, `Tests` **7,380 core + 196 cli**, `Tracked files` **709**); `golden-master/doc-counts.json` refreshed (core 274/7,380, cli 4/196, repo 278/7,576); `golden-master/ci-readings.json` now holds **74** recordings (run `51296843099`); the open-list pin moved to v3.185 (280 rounds, 37 wrote none) |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **103**, `Source lines` **37,136**, `Test files` **274 core + 4 cli**, `Test lines` **127,666 core + 3,540 cli**, `Tests` **7,380 core + 196 cli**, `Tracked files` **709**); `golden-master/doc-counts.json` refreshed (core 274/7,380, cli 4/196, repo 278/7,576); `golden-master/ci-readings.json` now holds **74** recordings (run `51296843099`); the open-list pin moved to v3.185 (280 rounds, 37 wrote none) |
 | CI | run `51296843099` on `b23698e`: **10 of 10 jobs success** -- recorded as the 74th reading; the run of the commit that ships this round is the one that closes this row |
 | acceptance | finding 706 added under "A dependency major boundary, a comparator and a schema message are read where they run" |
 
