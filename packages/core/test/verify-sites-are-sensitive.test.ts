@@ -94,6 +94,15 @@ interface FixtureOptions {
   /** The longest test, in ms, that this claimant's JSON report claims: the margin's subject. */
   report?: number;
   /**
+   * The longest test a **mutant** run's report claims, when it differs from the baseline's.
+   *
+   * A mutant run's verdict is an exit code, and until v3.193 its report was read only for the
+   * name of the test that failed. It carries the same durations as the baseline's, so the
+   * margin question -- how much of its ceiling did the longest test use -- was asked of the
+   * green runs and not of the failing ones (O-023).
+   */
+  mutantReport?: number;
+  /**
    * The test that reports itself as failed, which is the name a witness is made of.
    *
    * A mutant run's verdict is "some test went red" and since v3.158 the report says
@@ -260,9 +269,11 @@ function fixture(claims: { line: 1 | 2; file: string }[], options: FixtureOption
     '  return at === -1 ? null : new RegExp(args[at + 1]);',
     '})();',
     'if (text.includes("REPORT") && reportPath !== null) {',
+    '  const armed = Boolean(process.env.RCA_HOLLOW_SITE || process.env.RCA_HOLLOW_THROW);',
+    '  const longest = armed ? ' + String(options.mutantReport ?? options.report ?? 0) + ' : ' + String(options.report ?? 0) + ';',
     '  writeFileSync(reportPath, JSON.stringify({ testResults: [{ assertionResults: [',
     '    { fullName: "a short one", duration: 4.5 },',
-    '    { fullName: "the long one", duration: ' + String(options.report ?? 0) + ' },',
+    '    { fullName: "the long one", duration: longest },',
     '  ] }] }));',
     '}',
     // A run that reports the test it failed, filtered by the aim: a stale witness
@@ -868,6 +879,53 @@ describe('scripts/verify-sites-are-sensitive.mjs · the mutant, end to end', { t
       // reason of its own (v3.153). A word was standing in for a sentence, and this
       // round's new line is what made the difference visible.
       expect(result.stdout).not.toContain('and no run wrote a per-test report');
+    } finally {
+      rmSync(tree, { recursive: true, force: true });
+    }
+  });
+
+  it('reads the margin of a failing run as well, because a mutant verdict is an exit code', () => {
+    // O-023: the margin divided a per-test duration by the budget that governs it, and the
+    // duration came from a report only the baseline's question was read for. A mutant run's
+    // verdict is an exit code, so the question the margin answers for the green runs was
+    // never asked of the failing ones -- even though since v3.158 every run writes the same
+    // report. 61 witnesses got an answer; 220 mutants did not.
+    //
+    // The file declares its own budget so the mutant run is held to a number other than the
+    // battery's, which is the same denominator the claimant sentence uses.
+    const tree = fixture([{ line: 1, file: 'packages/core/test/one.test.ts' }], {
+      assert: true,
+      budget: '30000',
+      report: 2400,
+      mutantReport: 6000,
+    });
+    try {
+      const result = runGate(tree);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain(
+        'the longest single test of any claimant is 2400 ms of the 30000 ms it is given (8%)',
+      );
+      expect(result.stdout).toContain(
+        'the longest single test of any mutant run is 6000 ms of the 30000 ms it is given (20%), ' +
+          'in packages/core/test/one.test.ts: the long one -- 1 of 1 mutant run(s) wrote a per-test report',
+      );
+    } finally {
+      rmSync(tree, { recursive: true, force: true });
+    }
+  });
+
+  it('says a mutant run wrote no per-test report rather than reporting a zero margin', () => {
+    // The same stand-in that writes no report for the baseline writes none for the mutant,
+    // and silence there would be a reader that did not look: the sentence names the runs it
+    // could not read rather than printing 0% of a number nobody measured.
+    const tree = fixture([{ line: 1, file: 'packages/core/test/one.test.ts' }], { assert: true });
+    try {
+      const result = runGate(tree);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain(
+        'none of the 1 mutant run(s) wrote a per-test report, so how close a failing run came to its ceiling is unmeasured',
+      );
+      expect(result.stdout).not.toContain('the longest single test of any mutant run');
     } finally {
       rmSync(tree, { recursive: true, force: true });
     }

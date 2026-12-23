@@ -3944,3 +3944,18 @@ claim.
 - **What it does not claim.** That a cluster was started or a document applied: the schema is the
   CRD's published contract, pinned by digest, and an upstream rename is seen when the record is
   re-fetched. (`v3.192`, finding 714)
+
+## The margin is read from the runs whose verdict is an exit code, as well as from the baselines
+
+- **A failing run's longest test is measured against the same ceiling.** `verify-sites-are-sensitive.mjs`
+  reads the decided mutant run of every claim -- including a run a budget stopped and a run that never
+  recorded its mutant -- for its longest single test and divides by the budget that governs it (a file's
+  own declaration when it makes one, the battery's 120 000 ms otherwise); a second sentence prints the
+  longest such share beside the claimant sentence. (`v3.193`, finding 715)
+- **A run that wrote no report is unmeasured, not zero.** The sentence names how many of the decided
+  runs wrote a per-test report, and the fallback says how close a failing run came to its ceiling is
+  unmeasured rather than printing 0%. (`v3.193`, finding 715)
+- **The tests hold both sentences to a declared budget.** One fixture declares 30 000 ms and reports
+  2 400 ms on its baseline and 6 000 ms on its mutant, expecting 8% and 20% -- so a denominator taken
+  from the battery would fail the assertion. `O-023` leaves the live list, which reads **46**.
+  (`v3.193`, finding 715)

@@ -448,8 +448,8 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,907 |
 | Test files | 276 core + 4 cli |
-| Test lines | 128,968 core + 4,089 cli |
-| Tests | 7,487 core + 220 cli |
+| Test lines | 129,027 core + 4,089 cli |
+| Tests | 7,489 core + 220 cli |
 | Tracked files | 714 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.192: **47** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.193: **46** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -852,14 +852,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   workers is not oversubscription and the row would be a different number -- and no such machine has run
   this suite.
   `[open: one full-suite run on nine or more usable CPUs, with the same harness and the same report]`
-
-- O-023 · **How close a *failing* run comes to its ceiling is unmeasured.** The margin divides a per-test
-  duration by the budget that governs it, and the duration comes from a vitest JSON report that only
-  baseline runs are asked for. A run whose product is a failure is read for its exit code, so the
-  question the margin answers for the 61 witnesses is unanswered for the 220 mutants -- including the
-  runs that were stopped, once they finish inside their budget without failing.
-  `[open: a per-test duration from runs whose verdict is the exit code, which is one report per mutant
-  run -- the name is free now (finding 544), the duration is not]`
 
 - O-024 · **An in-row `#` inside a block scalar is read by nothing, and 13 of them are in this tree.** `echo hi  # why`
   and `echo "a # b"` cannot be told apart at the YAML layer: both are content of a block whose language YAML
@@ -1209,7 +1201,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 29 | v3.164 | v3.192 |
+| [volume-24.md](progress/volume-24.md) | 30 | v3.164 | v3.193 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

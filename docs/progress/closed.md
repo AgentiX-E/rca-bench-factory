@@ -95,6 +95,16 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
   met, and the paper pins live beside the evaluator records rather than in `official-assets.json`,
   which remains the registry of corpus data.
 
+- O-023 · ~~**How close a *failing* run comes to its ceiling is unmeasured.**~~ The margin divided a
+  per-test duration by the budget that governs it and read the durations only from the baseline
+  runs; a mutant run's verdict is its exit code, so its report was read only for the name of the
+  test that failed. **Closed by finding 715**, which reads the same margin from the decided mutant
+  run of every claim -- the report has carried those durations since v3.158 -- and prints the
+  longest single test of any mutant run against the budget that governs it, beside the claimant
+  sentence. `verify-sites-are-sensitive.test.ts` holds a file to its own declared budget for both
+  sentences and asserts the sentence a run with no report gets: whether the margin is measured is
+  printed either way, and "not measured" is not a zero.
+
 - O-026 · ~~**The row arm's cross-file population has never run on the shipped tree.** Since v3.111 a round's record
   may name a residual the round *closed*, and that entry is in `progress/closed.md` rather than in `## Open`,
   so the population the arm compares against is both files.~~

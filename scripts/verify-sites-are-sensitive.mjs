@@ -990,21 +990,22 @@ const failures =
 // longest `assertionResults[].duration` becomes the margin. A run that wrote no report
 // (the fixture stand-in, or a vitest that died before its reporter wrote) says so
 // instead of reporting a share of a number nobody measured.
+const marginOf = (outcome) => {
+  const known = budgetOf(outcome.file);
+  const ms = known === null ? CLAIMANT_TIMEOUT_MS : known.governing.ms;
+  return {
+    file: outcome.file,
+    ms,
+    elapsed: outcome.longest.ms,
+    test: outcome.longest.name,
+    share: outcome.longest.ms / ms,
+  };
+};
+const reported = (outcome) =>
+  outcome.problem === undefined && outcome.longest !== null && outcome.longest !== undefined;
 const margins = baselines
-  .filter(
-    (outcome) => outcome.problem === undefined && outcome.longest !== null && outcome.longest !== undefined,
-  )
-  .map((outcome) => {
-    const known = budgetOf(outcome.file);
-    const ms = known === null ? CLAIMANT_TIMEOUT_MS : known.governing.ms;
-    return {
-      file: outcome.file,
-      ms,
-      elapsed: outcome.longest.ms,
-      test: outcome.longest.name,
-      share: outcome.longest.ms / ms,
-    };
-  })
+  .filter(reported)
+  .map(marginOf)
   .sort((left, right) => right.share - left.share || right.elapsed - left.elapsed);
 const widest = margins.length > 0 ? margins[0] : null;
 const slowest = baselines.reduce(
@@ -1026,6 +1027,41 @@ if (widest !== null) {
       `and no run wrote a per-test report, so how much of the ${String(budget)} ms any one test used is ` +
       `unmeasured -- ${field}\n`,
   );
+}
+
+// And the same quantity for the runs whose verdict is an exit code (O-023).
+//
+// The margin above divides a per-test duration by the budget that governs it, and its
+// subject was the baseline runs -- the green ones. A mutant run's verdict is its exit
+// code, and until v3.193 its report was read only for the name of the test that failed.
+// But every run writes the same report since v3.158, so the durations are there: a
+// failing run is exactly the one whose longest test a reader needs to know against the
+// ceiling, because a claim is proved by a red that finished inside it, and a run that
+// stopped at its budget is the case that already cost a round (finding 713).
+//
+// The decided run per claim is the one read, including a run that was stopped by a
+// budget and one that never recorded its mutant: each is a decided claim's run, and the
+// margin says how close each came rather than only for the claims that were credited.
+const mutantRuns = mutants.filter((outcome) => outcome !== null && outcome !== undefined && outcome.problem === undefined);
+const mutantReporting = mutantRuns.filter(reported);
+const mutantMargins = mutantReporting
+  .map(marginOf)
+  .sort((left, right) => right.share - left.share || right.elapsed - left.elapsed);
+if (mutantRuns.length > 0) {
+  if (mutantMargins.length > 0) {
+    const edge = mutantMargins[0];
+    process.stdout.write(
+      `verify-sites-are-sensitive: the longest single test of any mutant run is ${String(edge.elapsed)} ms of the ` +
+        `${String(edge.ms)} ms it is given (${String(Math.round(edge.share * 100))}%), in ${edge.file}: ` +
+        `${edge.test} -- ${String(mutantReporting.length)} of ${String(mutantRuns.length)} mutant run(s) wrote a ` +
+        'per-test report\n',
+    );
+  } else {
+    process.stdout.write(
+      `verify-sites-are-sensitive: none of the ${String(mutantRuns.length)} mutant run(s) wrote a per-test report, ` +
+        'so how close a failing run came to its ceiling is unmeasured\n',
+    );
+  }
 }
 
 // The census, always: how many claimants state a budget of their own, and which one is

@@ -2835,3 +2835,34 @@ against nothing after the record landed. Reading the CRD also raised `Source lin
 --dry-run=server`: no cluster was started. The schema is the contract the controller
 enforces, pinned by digest, and an upstream change is seen when the record is re-fetched.
 No LLM call is added and the cost of this round is zero.
+
+## Finding 715 — the margin was read from the runs that passed, not from the runs whose verdict is an exit code
+
+The margin `verify-sites-are-sensitive.mjs` prints divides a per-test duration by the
+budget that governs it. Its subject was the baseline runs: the duration came from a
+vitest JSON report, and a mutant run's report was read only for the name of the test
+that failed (since v3.158) -- so the question the sentence answers for the 61 witnesses
+was unanswered for the 220 mutants, including the runs a budget stopped and the runs that
+never recorded their mutant (O-023).
+
+**The repair.** Every run has written the same report since v3.158. The decided mutant
+run of every claim is now read for the same margin -- the longest single test against
+the budget that governs it, computed by the same function that picks the denominator (a
+file's own declaration when it makes one, the battery's 120 000 ms otherwise) -- and a
+second sentence prints it beside the claimant sentence:
+
+`verify-sites-are-sensitive: the longest single test of any mutant run is 6000 ms of the 30000 ms it is given (20%), in packages/core/test/one.test.ts: the long one -- 1 of 1 mutant run(s) wrote a per-test report`
+
+A run that wrote no report gets the fallback that says how close a failing run came to
+its ceiling is unmeasured, rather than a zero.
+
+**Falsification.** Two cases in `verify-sites-are-sensitive.test.ts` were written first
+and failed against the shipped script (no mutant sentence). The file declares 30 000 ms
+and reports 2 400 ms on its baseline and 6 000 ms on its mutant, so both percentages (8%
+and 20%) are read from a declared denominator rather than the battery's. The no-report
+case asserts the sentence names the run count and prints no share. The witness table in
+`golden-master/sensitivity-costs.json` follows the gate's failure site from line 1,199 to
+1,235 with the same witness. O-023 is closed and the live list reads **46**.
+
+**What is not claimed.** That a failing run was rerun to obtain the reading: the sentence
+is printed from the reports the battery already writes.

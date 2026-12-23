@@ -1938,10 +1938,10 @@ round is zero.
 | the subject | the Chaos Mesh manifest mapping held to the CRDs' OpenAPI schema, and the six parameter values the planner emitted that the schema refuses (finding 714) |
 | the string | `golden-master/chaos-mesh-crds.json`; `planInjection` refusing a fractional integer, an out-of-range `workers` or `load`, a unitless `latency` or `jitter`, and an empty `volumePath` |
 | the assertion | every manifest the planner emits validates against the schema of its kind, a renamed field is reported, and each refused parameter names its key and value |
-| `core` test suite | **276 files, 7,487 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **280 files, 7,707 tests passed** (as of this commit) |
+| `core` test suite | **276 files, 7,487 tests passed** (at v3.192) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.192) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.192) |
+| repo test suite | **280 files, 7,707 tests passed** (at v3.192) |
 | new tests | **7,458 -> 7,487 core (+29)**, **220 cli (+0)** |
 | test lines | **128,542 -> 128,968 core**, **4,089 cli** |
 | `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **714** (`golden-master/chaos-mesh-crds.json`, `packages/core/test/injector-crd.test.ts`) |
@@ -1953,3 +1953,61 @@ round is zero.
 That a cluster applied any document: no cluster was started, and the schema is the
 controller's published contract rather than a live admission answer. No LLM call is added
 and the cost of this round is zero.
+
+## v3.193 — the margin is asked of the failing runs too
+
+O-023 said the margin divides a per-test duration by the budget that governs it, and that
+the duration came from a vitest report only the baseline runs were read for. Every run
+has written the same report since v3.158; the mutant's was read for the name of the test
+that failed and not for its durations, so the question "how close did the longest test
+come to the ceiling" was answered for the 61 witnesses and not for the 220 mutants.
+
+**What changed.** `verify-sites-are-sensitive.mjs` reads the same margin from the decided
+mutant run of every claim -- the run whose exit code decided the claim, including a run
+a budget stopped and a run that never recorded its mutant -- and prints the longest
+single test of any mutant run against the budget that governs it, beside the claimant
+sentence. The denominator comes from the same function for both sentences: a file's own
+declaration when it makes one, the battery's 120 000 ms otherwise. The claimant sentence
+is unchanged, and the mutant sentence names how many of the decided runs wrote a report:
+`1 of 1 mutant run(s) wrote a per-test report`, or the fallback that says the number is
+unmeasured rather than zero.
+
+**The tests.** Two cases in `verify-sites-are-sensitive.test.ts`: a file that declares
+30 000 ms and reports 2 400 ms on its baseline and 6 000 ms on its mutant is held to that
+number in both sentences (8% and 20%), and a run that writes no report gets "none of the 1
+mutant run(s) wrote a per-test report, so how close a failing run came to its ceiling is
+unmeasured" rather than a zero. `O-023` leaves the live list -- **46** open where it read
+47 -- and its closure is recorded in `docs/progress/closed.md`.
+
+**The reading.** The witness table in `golden-master/sensitivity-costs.json` names a
+test for every claim; the gate's own failure site moved from line 1,199 to 1,235 with
+the added sentence and the table follows it (the site's witness is unchanged).
+
+**What is not claimed.** That a failing run was rerun to obtain this reading: the
+sentence is printed from the reports the battery already writes, and a run without one
+says it was not measured.
+
+### Readings
+
+> Ledger for `v3.193`.
+
+| item | value |
+| --- | --- |
+| the subject | the margin read from the runs whose verdict is an exit code, not only from the baseline runs (finding 715; O-023) |
+| the string | `verify-sites-are-sensitive: the longest single test of any mutant run is ... ms of the ... ms it is given (...%)` |
+| the assertion | both sentences divide by the budget that governs the file, and a run without a report prints *unmeasured* rather than zero |
+| `core` test suite | **276 files, 7,489 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **280 files, 7,709 tests passed** (as of this commit) |
+| new tests | **7,487 -> 7,489 core (+2)**, **220 cli (+0)** |
+| test lines | **128,968 -> 129,027 core**, **4,089 cli** |
+| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **714** |
+| CI | run `51396075144`: **10 of 10 jobs success** -- recorded as the 81st reading; `lane-drift` eligible 31 -> **32**; the run of the commit that ships this round is recorded next |
+| acceptance | finding 715 added under "The margin is read from the runs whose verdict is an exit code, as well as from the baselines" |
+
+### What is not claimed
+
+That a failing run was rerun to obtain this reading: the sentence is printed from the
+reports the battery already writes, and a run without one says it was not measured. No
+LLM call is added and the cost of this round is zero.
