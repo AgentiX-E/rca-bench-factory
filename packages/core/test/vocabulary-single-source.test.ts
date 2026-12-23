@@ -215,6 +215,7 @@ const DOCUMENTED_HELP_TOPICS = [
   'official',
   'report',
   'dashboard',
+  'hitl-budget',
   'mapping',
   'annotation',
   'pack',

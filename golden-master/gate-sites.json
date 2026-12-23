@@ -318,7 +318,7 @@
     },
     {
       "script": "scripts/check-no-vendored-data.mjs",
-      "line": 182,
+      "line": 188,
       "condition": "failures.length > 0",
       "diagnostic": "See golden-master/official-assets.json and scripts/fetch-official.mjs.",
       "status": "proved",

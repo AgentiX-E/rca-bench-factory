@@ -144,10 +144,11 @@ export type CliCommand =
       output?: string;
     }
   | { command: 'transform'; input: string; rules: string; output?: string; idField?: string }
-  | { command: 'gate'; input: string; target: ScoreTargetId; gateRunId?: string }
+  | { command: 'gate'; input: string; target: ScoreTargetId; gateRunId?: string; history?: string }
   | { command: 'case'; input: string; output?: string }
   | { command: 'report'; input: string; title?: string; target?: ScoreTargetId; output?: string }
   | { command: 'dashboard'; input: string; title?: string; top?: number; output?: string }
+  | { command: 'hitl-budget'; input: string; output?: string }
   | { command: 'mapping'; before: string; after: string; samples: string; idField?: string; proposals?: string; title?: string; output?: string }
   | { command: 'annotation'; input: string; title?: string; output?: string }
   | { command: 'pack'; input: string; output: string; prefix?: string }
@@ -504,6 +505,7 @@ const COMMAND_SPECS = {
       input: { placeholder: '<file>', type: 'string', required: true, help: 'JSON file holding the IR bundle' },
       target: { placeholder: '<target>', type: 'string', required: true, help: 'Score target the bundle is destined for' },
       'gate-run-id': { placeholder: '<id>', type: 'string', help: 'Identifier recorded on the gate run' },
+      history: { placeholder: '<file>', type: 'string', help: 'Append the emitted report to a JSON gate history file' },
     },
   },
   export: {
@@ -554,6 +556,14 @@ const COMMAND_SPECS = {
       title: { placeholder: '<text>', type: 'string', help: 'Dashboard title' },
       top: { placeholder: '<n>', type: 'string', help: 'How many quarantine causes to show (1..100, default 10)' },
       output: { placeholder: '<file>', type: 'string', help: 'Write the HTML to a file instead of stdout' },
+    },
+  },
+  'hitl-budget': {
+    usage: 'rca-bench hitl-budget --input <timings.json> [options]',
+    description: 'Check recorded HITL timings against the person-day budget.',
+    flags: {
+      input: { placeholder: '<file>', type: 'string', required: true, help: 'JSON array of recorded review timings' },
+      output: { placeholder: '<file>', type: 'string', help: 'Write the report to a file instead of stdout' },
     },
   },
   mapping: {
@@ -956,6 +966,7 @@ function parseGate(args: string[]): CliParseResult {
       input,
       target: target as ScoreTargetId,
       ...(v['gate-run-id'] !== undefined ? { gateRunId: String(v['gate-run-id']) } : {}),
+      ...(v.history !== undefined ? { history: String(v.history) } : {}),
     },
   };
 }
@@ -1024,6 +1035,26 @@ function parseDashboard(args: string[]): CliParseResult {
       input,
       ...(v.title !== undefined ? { title: String(v.title) } : {}),
       ...(top !== undefined ? { top } : {}),
+      ...(v.output !== undefined ? { output: String(v.output) } : {}),
+    },
+  };
+}
+
+function parseHitlBudget(args: string[]): CliParseResult {
+  const parsed = parseFlags(args, flagOptions('hitl-budget'));
+  if ('error' in parsed) return { ok: false, error: parsed.error };
+  const v = parsed.values;
+
+  const input = asNonBlank(v.input);
+  if (input === undefined || input === null) {
+    return { ok: false, error: 'hitl-budget requires --input <timings.json>' };
+  }
+
+  return {
+    ok: true,
+    command: {
+      command: 'hitl-budget',
+      input,
       ...(v.output !== undefined ? { output: String(v.output) } : {}),
     },
   };
@@ -1280,6 +1311,8 @@ export function parseCliArgs(argv: string[]): CliParseResult {
       return parseReport(rest);
     case 'dashboard':
       return parseDashboard(rest);
+    case 'hitl-budget':
+      return parseHitlBudget(rest);
     case 'mapping':
       return parseMapping(rest);
     case 'annotation':
@@ -1882,6 +1915,7 @@ export function formatHelp(): string {
     '  official   Run the official-metric oracle and mutation regression',
     '  report     Render coverage, gates and score into an HTML report',
     '  dashboard  Render a quality-gate dashboard from recorded gate reports',
+    '  hitl-budget  Check recorded HITL timings against the person-day budget',
     '  mapping    Render the mapping workbench: rule diff, sample preview and batch approval',
     '  annotation  Render the annotation workbench: timeline, causal chain, checkpoints and agreement',
     '  pack       Pack a directory into a reproducible tar.gz with a manifest',

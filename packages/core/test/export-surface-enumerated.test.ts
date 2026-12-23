@@ -137,6 +137,7 @@ const ENUMERATED_MODULES = [
   'cli/args.ts',
   'entity/graph.ts',
   'evolution/hitl.ts',
+  'evolution/hitl-budget.ts',
   'evolution/proposal.ts',
   'fault/collector.ts',
   'fault/extraction-scoring.ts',
@@ -1212,6 +1213,10 @@ const TESTED = [
   'narrowToServices',
   // evolution/hitl.ts
   'hitlGateFor',
+  // evolution/hitl-budget.ts
+  'appendGateHistory',
+  'parseHitlTimings',
+  'summarizeHitlBudget',
   // evolution/proposal.ts
   'approveProposal',
   'buildEvolutionProposal',

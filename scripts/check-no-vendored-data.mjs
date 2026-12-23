@@ -59,6 +59,12 @@ const ALLOWED = [
   // not move when the model changes. It is a fixture by construction, which is
   // why it is exempted by path rather than by size.
   'golden-master/fault-extraction/samples.json',
+  // The CI reading history records each recorded workflow's step timings by name.
+  // It carries no telemetry sample and no corpus row: it is the derived index the
+  // budget gate prices its bounds against, and its size grows one reading per
+  // round by design. Exempted by path because that reason is about what it
+  // holds, not that it happens to be a JSON file over the size floor.
+  'golden-master/ci-readings.json',
 ];
 
 /**

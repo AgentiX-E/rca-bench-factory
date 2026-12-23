@@ -22,6 +22,7 @@ and score an exported dataset.
 | `official` | Run the published metric of a target against an export: oracle + mutation grid |
 | `report` | Render coverage, gates and score into a self-contained HTML report |
 | `dashboard` | Render a quality-gate dashboard across recorded gate reports |
+| `hitl-budget` | Check recorded HITL timings against the person-day budget |
 | `mapping` | Render the mapping workbench: rule diff, sample preview and batch approval |
 | `annotation` | Render the annotation workbench: timeline, causal chain, checkpoints and agreement |
 | `pack` | Pack a directory into a byte-reproducible `tar.gz` with a SHA-256 manifest |
@@ -249,7 +250,7 @@ rca-bench case --input draft.json [--output bundle.json]
 ### `rca-bench gate`
 
 ```text
-rca-bench gate --input bundle.json --target openrca-1.0 [--gate-run-id id]
+rca-bench gate --input bundle.json --target openrca-1.0 [--gate-run-id id] [--history history.json]
 ```
 
 - `--target` selects the G1 structural contract (required signal kinds + whether a
@@ -257,6 +258,12 @@ rca-bench gate --input bundle.json --target openrca-1.0 [--gate-run-id id]
   `openrca-2.0`, `rcaeval-re1`/`re2`/`re3`, `rca100`, `aiops2025`,
   `cloud-opsbench`, `itbench`.
 - The five-gate report (`results` + `finalStatus`) is written to stdout.
+- `--history <file>` appends that report to a JSON gate history for
+  `rca-bench dashboard`: each invocation adds one run, so a multi-run history is
+  produced by running the gate repeatedly rather than by hand. A missing file is
+  created; a malformed existing history is refused with its offending path, a
+  case already recorded in the same run is refused, and a run id carrying a
+  second clock is refused — before anything is written.
 
 ### `rca-bench export`
 
@@ -447,7 +454,9 @@ rca-bench dashboard --input history.json [--title "Dashboard"] [--top 10] [--out
   array of the reports `rca-bench gate` prints, one entry per evaluated bundle.
 - Three sections, all computed from the same history:
   - **Pass rate by run** — one row per `gateRunId`, in time order (ties broken by
-    run id), with admitted / quarantined / rejected counts and the admitted share;
+    run id), with admitted / quarantined / rejected counts, the admitted share and
+    the signed change in percentage points against the previous run (`baseline`
+    for the first);
   - **Quarantine reasons** — distinct `gateId` + `code` causes ranked by how many
     reports they affected, with the affected case ids and the offending field
     paths;
@@ -460,6 +469,27 @@ rca-bench dashboard --input history.json [--title "Dashboard"] [--top 10] [--out
   first offending field, and nothing is written.
 - All report-supplied strings (run ids, case ids, codes, field paths, messages,
   title) are HTML-escaped before interpolation.
+
+### `rca-bench hitl-budget`
+
+```text
+rca-bench hitl-budget --input timings.json [--output budget.json]
+```
+
+- Checks the recorded HITL review timings against acceptance 7.3: 12–22.5
+  person-days per 1,000 cases, with a design failure above 25. `--input` is a JSON
+  array of sessions, each `{ "gate": "H1".."H6", "cases": positive integer,
+  "elapsedMinutes": positive number }`; sessions of one checkpoint are weighted by
+  the cases they covered.
+- Prints a JSON report: per-checkpoint measured person-days per 1,000 cases beside
+  its documented range and an `overBudget` flag, plus `verdict` (`within-budget`,
+  `over-budget`, `design-failure` or `unmeasured`), `passed`, `missingGates` and
+  the total. A checkpoint with no sample makes the total `null` and the verdict
+  `unmeasured`, because a sum over timed checkpoints alone would describe a
+  fraction of the review.
+- `--output` writes the same report to a file; exit code is 0 only when every
+  checkpoint is measured and the total is at or below 22.5. A malformed timing
+  log is refused with the path of the first offending field and nothing is written.
 
 ### `rca-bench mapping`
 

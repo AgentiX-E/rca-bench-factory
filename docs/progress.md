@@ -209,12 +209,12 @@ rather than merely unexercised. The third was the empty-bundle path. Reading the
 coverage report module-first is what put the baseline construction in front of a
 reader at all.
 
-`packages/cli` is at 100% statements, 96.69% branches, 100% functions and 100%
-lines. Its seven uncovered branch positions are the clean-pull arm of the three
-stderr note helpers (`searchNotes`, `clickHouseNotes`, `kubernetesNotes`): every
-test drives a response that carries a timeout, a failed shard, a gte total, a
-truncation, an atLeast count, a continued list or an out-of-window event, and
-none drives a response where the note stays empty. It carries no gate of its
+`packages/cli` is at 100% statements, 100% branches, 100% functions and 100%
+lines. The seven clean-pull arms of the three stderr note helpers (`searchNotes`,
+`clickHouseNotes`, `kubernetesNotes`) that finding 706 measured at 96.69% are now
+driven by a clean fixture server: a search that finished inside its window with
+an exact count, a page the statement's LIMIT did not cut short, and an event
+list with no continuation and no out-of-window event. It carries no gate of its
 own, because it is a thin argument-parsing shell over core and the gate belongs
 where the logic is; the figure is recorded because it is measured on every run.
 
@@ -445,12 +445,12 @@ document that described it as downloading the data was describing an intention.
 | --- | --- |
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
-| Source files | 103 |
-| Source lines | 37,136 |
-| Test files | 274 core + 4 cli |
-| Test lines | 127,666 core + 3,540 cli |
-| Tests | 7,380 core + 196 cli |
-| Tracked files | 709 |
+| Source files | 104 |
+| Source lines | 37,450 |
+| Test files | 275 core + 4 cli |
+| Test lines | 128,001 core + 3,781 cli |
+| Tests | 7,411 core + 205 cli |
+| Tracked files | 711 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
 drifted, when a label is one it cannot derive, and when a row has gone missing. That is
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.185: **51** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.186: **51** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -1237,7 +1237,7 @@ and this table.
 | [volume-20.md](progress/volume-20.md) | 8 | v3.134 | v3.141 |
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
-| [volume-23.md](progress/volume-23.md) | 28 | v3.158 | v3.185 |
+| [volume-23.md](progress/volume-23.md) | 29 | v3.158 | v3.186 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

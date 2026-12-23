@@ -2231,10 +2231,10 @@ threshold clears.
 | the subject | twelve Dependabot alerts on `zod`, `vitest`, `@vitest/mocker`, `tinypool` and `minimatch`, and the six uncovered comparators the vitest 4 coverage instrument exposed (finding 706) |
 | the string | `zod` 4.6.7; `vitest` and `@vitest/coverage-v8` 4.1.12; thirteen `z.record(z.string(), ...)` calls; `afterAll(({}, suite) => ...)`; seven comparator and branch tests |
 | the assertion | the suite passes under zod 4 and vitest 4; functions return to 100 per file; the enum refusal names the accepted vocabulary; the stall hook keeps its signature |
-| `core` test suite | **274 files, 7,380 tests passed** (as of this commit) -- six sort-comparator tests and one `describeSchemaFailure` branch test |
-| coverage | core **99.96 / 99.42 / 100 / 99.97**, cli **100 / 96.69 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
-| repo test suite | **278 files, 7,576 tests passed** (as of this commit) |
+| `core` test suite | **274 files, 7,380 tests passed** (at v3.185) -- six sort-comparator tests and one `describeSchemaFailure` branch test |
+| coverage | core **99.96 / 99.43 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.185) |
+| `cli` test suite | **4 files, 196 tests passed** (at v3.185) |
+| repo test suite | **278 files, 7,576 tests passed** (at v3.185) |
 | new tests | **7,373 -> 7,380 core (+7)**, **196 -> 196 cli** |
 | test lines | **127,583 -> 127,666 core**, **3,540 -> 3,540 cli** |
 | `Tracked files` | **709 -> 709** -- no file added or removed |
@@ -2248,4 +2248,68 @@ That the twelve Dependabot alerts are closed before the scan of the shipping com
 that the two majors change nothing the suite does not exercise; or that the branch
 reading rose -- it moved from 99.95 to 99.42 because the new instrument counts
 conditional expressions the old mapping folded into their parent statement. No LLM
+call is added and the cost of this round is zero.
+
+
+## v3.186 — a gate history grows across runs, its trend is read, and HITL review has a budget verdict
+
+The V3 dashboard could read a recorded history across runs, and nothing produced a second
+entry: `rca-bench gate` printed one report per bundle to stdout, so a trend was a table a
+caller built by hand. The HITL ceiling in acceptance 7.3 -- 22.5 person-days per 1,000
+cases, design failure above 25 -- had no reader at all. Finding 707.
+
+**What changed.**
+
+- `summarizeGateReports` adds `previousPassRate`, `passRateDelta` and `direction`
+  (`baseline` / `up` / `down` / `flat`) to each ordered run, and the page renders a Trend
+  column with `baseline`, a signed percentage-point delta and an `ok` / `bad` / `scope`
+  class.
+- `appendGateHistory` validates the existing history and the incoming report, refuses a
+  case already recorded in the run and refuses one run id carrying two clocks;
+  `rca-bench gate --history <file>` writes through it, creating a missing file and
+  leaving an unreadable one untouched. Each gate invocation is one run.
+- `evolution/hitl-budget.ts` weights recorded sessions by covered cases, normalises them
+  to person-days per 1,000 cases, compares each checkpoint with the documented range and
+  returns `within-budget`, `over-budget`, `design-failure` or `unmeasured`; a missing
+  checkpoint makes the total null and the verdict `unmeasured`. `rca-bench hitl-budget
+  --input timings.json` prints the JSON report and exits 0 only on a within-budget
+  verdict.
+- The new module and its two runtime exports are listed in the export enumeration, the
+  command in the help-topic vocabulary and the CLI reference documents `--history` and
+  `hitl-budget`.
+
+**Falsification.** Tests were written before the implementation. Two fixture defects
+surfaced on the first run: the HITL helper scaled minutes by 4.8 instead of 0.48 (ten
+times the budget), and the CLI duplicate-case test depended on a millisecond boundary
+because the second `gate` call reused the first `runAt` -- the code now checks a
+duplicate case before the clock conflict, which is the deterministic refusal the test
+names. Coverage then confirmed every new arm executed; the repository table and
+doc-counts snapshot moved to 275 / 7,411 core, 4 / 205 cli, 279 / 7,616 repo, 711 tracked
+files.
+
+### Readings
+
+> Ledger for `v3.186`.
+
+| item | value |
+| --- | --- |
+| the subject | the V3 gate-history trend and its multi-run production entry, and the acceptance 7.3 HITL budget verdict (finding 707) |
+| the string | `previousPassRate` / `passRateDelta` / `direction` on `GateRunRow`; `appendGateHistory`; `gate --history`; `summarizeHitlBudget` / `parseHitlTimings`; `hitl-budget` |
+| the assertion | run deltas follow the ordered runs and the first is baseline; duplicate case and mixed-clock entries are refused before writing; a missing checkpoint makes the total null; 22.5 passes, 23.5 is over-budget, 25.5 is a design failure |
+| `core` test suite | **275 files, 7,411 tests passed** (as of this commit) -- 12 HITL budget tests, 10 dashboard trend/append tests, 5 CLI parse tests and the help-topic enumeration |
+| coverage | core **99.96 / 99.43 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 205 tests passed** (as of this commit) |
+| repo test suite | **279 files, 7,616 tests passed** (as of this commit) |
+| new tests | **7,380 -> 7,411 core (+31)**, **196 -> 205 cli (+9)** |
+| test lines | **127,666 -> 128,001 core**, **3,540 -> 3,781 cli** |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **104**, `Source lines` **37,450**, `Tracked files` **711**) |
+| CI | run `51309877687` on `55c2e28`: **10 of 10 jobs success** -- recorded as the 75th reading; `lane-drift` eligible 25 -> **26**; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 707 added under "A multi-run history and a HITL budget are read from recorded numbers" |
+
+### What is not claimed
+
+That a real team's HITL hours were timed: the suite proves the arithmetic and the verdict
+over fixtures, while the milestone's real measurement still needs recorded review
+sessions. That a trend predicts the next run, that the history is collected on a
+schedule, or that the trend table is wider than the reports a caller recorded. No LLM
 call is added and the cost of this round is zero.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  appendGateHistory,
   DEFAULT_TOP_REASONS,
   parseGateHistory,
   renderGateDashboard,
@@ -78,6 +79,9 @@ describe('summarizeGateReports', () => {
         quarantined: 1,
         rejected: 1,
         passRate: 1 / 3,
+        previousPassRate: null,
+        passRateDelta: null,
+        direction: 'baseline',
       },
     ]);
   });
@@ -177,6 +181,45 @@ describe('summarizeGateReports', () => {
     ]);
   });
 
+  it('measures each run against the previous run and calls the first one the baseline', () => {
+    const summary = summarizeGateReports([
+      report('a', 'run-1', '2026-01-01T00:00:00.000Z', 'admitted', []),
+      report('b', 'run-1', '2026-01-01T00:00:00.000Z', 'quarantined', []),
+      report('c', 'run-2', '2026-01-02T00:00:00.000Z', 'admitted', []),
+      report('d', 'run-2', '2026-01-02T00:00:00.000Z', 'admitted', []),
+      report('e', 'run-3', '2026-01-03T00:00:00.000Z', 'admitted', []),
+      report('f', 'run-3', '2026-01-03T00:00:00.000Z', 'rejected', []),
+      report('g', 'run-3', '2026-01-03T00:00:00.000Z', 'quarantined', []),
+      report('h', 'run-3', '2026-01-03T00:00:00.000Z', 'rejected', []),
+    ]);
+    const trends = summary.runs.map((run) => ({
+      id: run.gateRunId,
+      previous: run.previousPassRate,
+      delta: run.passRateDelta,
+      direction: run.direction,
+    }));
+    expect(trends[0]).toEqual({ id: 'run-1', previous: null, delta: null, direction: 'baseline' });
+    expect(trends[1].id).toBe('run-2');
+    expect(trends[1].previous).toBeCloseTo(0.5);
+    expect(trends[1].delta).toBeCloseTo(0.5);
+    expect(trends[1].direction).toBe('up');
+    expect(trends[2].id).toBe('run-3');
+    expect(trends[2].previous).toBeCloseTo(1);
+    expect(trends[2].delta).toBeCloseTo(-0.75);
+    expect(trends[2].direction).toBe('down');
+  });
+
+  it('calls an unchanged pass rate flat', () => {
+    const summary = summarizeGateReports([
+      report('a', 'run-1', '2026-01-01T00:00:00.000Z', 'admitted', []),
+      report('b', 'run-1', '2026-01-01T00:00:00.000Z', 'quarantined', []),
+      report('c', 'run-2', '2026-01-02T00:00:00.000Z', 'admitted', []),
+      report('d', 'run-2', '2026-01-02T00:00:00.000Z', 'quarantined', []),
+    ]);
+    expect(summary.runs[1].direction).toBe('flat');
+    expect(summary.runs[1].passRateDelta).toBe(0);
+  });
+
   it('refuses an unusable limit, a mixed clock on one run and a non-ISO run time', () => {
     expect(() => summarizeGateReports([], 0)).toThrow(/positive integer/);
     expect(() => summarizeGateReports([], 1.5)).toThrow(/positive integer/);
@@ -267,6 +310,29 @@ describe('renderGateDashboard', () => {
   });
 });
 
+describe('renderGateDashboard trend column', () => {
+  it('renders the baseline and the signed movement between runs', () => {
+    const html = renderGateDashboard({
+      title: 'Trend',
+      reports: [
+        report('a', 'run-1', '2026-01-01T00:00:00.000Z', 'admitted', []),
+        report('b', 'run-1', '2026-01-01T00:00:00.000Z', 'quarantined', []),
+        report('c', 'run-2', '2026-01-02T00:00:00.000Z', 'admitted', []),
+        report('d', 'run-2', '2026-01-02T00:00:00.000Z', 'admitted', []),
+        report('e', 'run-3', '2026-01-03T00:00:00.000Z', 'admitted', []),
+        report('f', 'run-3', '2026-01-03T00:00:00.000Z', 'quarantined', []),
+        report('g', 'run-4', '2026-01-04T00:00:00.000Z', 'admitted', []),
+        report('h', 'run-4', '2026-01-04T00:00:00.000Z', 'quarantined', []),
+      ],
+    });
+    expect(html).toContain('<th>Trend</th>');
+    expect(html).toContain('<td class="scope">baseline</td>');
+    expect(html).toContain('<td class="ok">+50.0 pp</td>');
+    expect(html).toContain('<td class="bad">-50.0 pp</td>');
+    expect(html).toContain('<td class="scope">0.0 pp</td>');
+  });
+});
+
 describe('parseGateHistory', () => {
   const valid = report('a', 'run-1', '2026-01-01T00:00:00.000Z', 'admitted', [
     gate('G1', []),
@@ -292,5 +358,48 @@ describe('parseGateHistory', () => {
         { ...valid, results: [{ gateId: 'G1', status: 'passed', violations: [{ code: 'C' }] }] },
       ]),
     ).toThrow(/at 0\.results\.0\.violations\.0\.message/);
+  });
+});
+
+describe('appendGateHistory', () => {
+  const first = report('a', 'run-1', '2026-01-01T00:00:00.000Z', 'admitted', []);
+  const second = report('b', 'run-2', '2026-01-02T00:00:00.000Z', 'quarantined', []);
+
+  it('appends to an empty history and returns a new array', () => {
+    const grown = appendGateHistory([], first);
+    expect(grown).toEqual([first]);
+    expect(grown).not.toBe(first);
+  });
+
+  it('keeps reports from one run together and a second case in the same run is allowed', () => {
+    const sibling = report('c', 'run-1', '2026-01-01T00:00:00.000Z', 'rejected', []);
+    expect(appendGateHistory([first], sibling)).toEqual([first, sibling]);
+  });
+
+  it('appends a later run after earlier reports', () => {
+    expect(appendGateHistory([first], second)).toEqual([first, second]);
+  });
+
+  it('refuses a malformed existing history with the offending path', () => {
+    expect(() => appendGateHistory({ reports: [] }, first)).toThrow(/invalid gate history at \(root\)/);
+    expect(() => appendGateHistory([{ ...first, finalStatus: 'bogus' }], second)).toThrow(/at 0\.finalStatus/);
+  });
+
+  it('refuses a malformed incoming report before appending it', () => {
+    expect(() => appendGateHistory([], { ...first, gateRunId: 7 } as unknown as QualityGateReport)).toThrow(
+      /invalid gate history at 0\.gateRunId/,
+    );
+  });
+
+  it('refuses a case that is already recorded in the run', () => {
+    expect(() => appendGateHistory([first], { ...first })).toThrow(
+      /already holds case 'a' in run 'run-1'/,
+    );
+  });
+
+  it('refuses one run id carrying two clocks', () => {
+    expect(() =>
+      appendGateHistory([first], report('z', 'run-1', '2026-01-02T00:00:00.000Z', 'admitted', [])),
+    ).toThrow(/gate run 'run-1' was recorded at '2026-01-01T00:00:00.000Z', not '2026-01-02T00:00:00.000Z'/);
   });
 });

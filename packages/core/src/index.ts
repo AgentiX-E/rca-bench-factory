@@ -1183,6 +1183,13 @@ export type {
   HitlStatus,
 } from './evolution/hitl.js';
 
+export { parseHitlTimings, summarizeHitlBudget } from './evolution/hitl-budget.js';
+export type {
+  HitlBudgetReport,
+  HitlGateBudgetRow,
+  HitlTimingSample,
+} from './evolution/hitl-budget.js';
+
 export {
   approveProposal,
   buildEvolutionProposal,
@@ -1216,6 +1223,7 @@ export {
 export type { HtmlReportInput } from './report/html.js';
 
 export {
+  appendGateHistory,
   DEFAULT_TOP_REASONS,
   parseGateHistory,
   renderGateDashboard,
@@ -1227,6 +1235,7 @@ export type {
   GateDashboardInput,
   GateReasonRow,
   GateRunRow,
+  RunTrendDirection,
 } from './report/dashboard.js';
 
 export {

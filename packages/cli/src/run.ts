@@ -2,6 +2,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { join as posixJoin } from 'node:path/posix';
 import {
+  appendGateHistory,
   approveProposal,
   assembleBundle,
   buildEvolutionProposal,
@@ -24,6 +25,7 @@ import {
   parseDelimited,
   parseAnnotationDocument,
   parseGateHistory,
+  parseHitlTimings,
   parseProposals,
   parseRuleSet,
   parseSamples,
@@ -46,6 +48,7 @@ import {
   runOfficialRegression,
   SCORE_TARGET_IDS,
   scoreExport,
+  summarizeHitlBudget,
   TARGET_REQUIREMENTS,
   sha256Bytes,
   transformBatch,
@@ -480,6 +483,19 @@ async function runDashboard(cmd: Extract<CliCommand, { command: 'dashboard' }>, 
   return 0;
 }
 
+async function runHitlBudget(cmd: Extract<CliCommand, { command: 'hitl-budget' }>, ctx: Ctx): Promise<number> {
+  const raw = await readFile(resolve(ctx.cwd, cmd.input), 'utf8');
+  const samples = parseHitlTimings(JSON.parse(raw));
+  const report = summarizeHitlBudget(samples);
+  const output = JSON.stringify(report, null, 2) + '\n';
+  if (cmd.output !== undefined) {
+    await writeFile(resolve(ctx.cwd, cmd.output), output);
+  } else {
+    ctx.stdout(output);
+  }
+  return report.passed ? 0 : 1;
+}
+
 async function runMapping(cmd: Extract<CliCommand, { command: 'mapping' }>, ctx: Ctx): Promise<number> {
   const readJson = async (file: string): Promise<unknown> => JSON.parse(await readFile(resolve(ctx.cwd, file), 'utf8'));
   const before = parseRuleSet(await readJson(cmd.before));
@@ -843,11 +859,32 @@ async function runTransform(cmd: Extract<CliCommand, { command: 'transform' }>, 
   return 0;
 }
 
+/**
+ * Read an existing gate history, treating an absent file as an empty one.
+ *
+ * A missing history is the first run; a file that exists and cannot be parsed
+ * is a different state and is allowed to surface as an error rather than being
+ * overwritten by a one-element array.
+ */
+async function readGateHistory(cwd: string, file: string): Promise<unknown> {
+  try {
+    return JSON.parse(await readFile(resolve(cwd, file), 'utf8'));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw e;
+  }
+}
+
 async function runGate(cmd: Extract<CliCommand, { command: 'gate' }>, ctx: Ctx): Promise<number> {
   const raw = await readFile(resolve(ctx.cwd, cmd.input), 'utf8');
   const bundle = irBundleSchema.parse(JSON.parse(raw)) as IrBundle;
   const runAt = new Date().toISOString();
   const { report } = runAllGates(bundle, { g1: g1OptionsForTarget(cmd.target) }, { gateRunId: cmd.gateRunId ?? runAt, runAt });
+  if (cmd.history !== undefined) {
+    const existing = await readGateHistory(ctx.cwd, cmd.history);
+    const grown = appendGateHistory(existing, report);
+    await writeFile(resolve(ctx.cwd, cmd.history), JSON.stringify(grown, null, 2) + '\n');
+  }
   ctx.stdout(JSON.stringify(report, null, 2) + '\n');
   return 0;
 }
@@ -982,6 +1019,8 @@ export async function run(argv: string[], options: RunOptions = {}): Promise<num
         return await runReport(parsed.command, ctx);
       case 'dashboard':
         return await runDashboard(parsed.command, ctx);
+      case 'hitl-budget':
+        return await runHitlBudget(parsed.command, ctx);
       case 'mapping':
         return await runMapping(parsed.command, ctx);
       case 'annotation':

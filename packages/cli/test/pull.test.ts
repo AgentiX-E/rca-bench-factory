@@ -205,6 +205,82 @@ async function serveBackends(): Promise<string> {
 }
 
 /**
+ * The three answers that leave the notes functions empty.
+ *
+ * `serveBackends` deliberately damages its search, page and event list so the
+ * command has something to carry to stderr; that fixture never reaches the
+ * clean side of the same three questions. Here a search finishes inside its
+ * window with an exact count, a ClickHouse statement's own LIMIT does not cut
+ * the page short, and a Kubernetes list has no continuation and no event
+ * outside the asked-for window -- so each of the three note lists stays empty.
+ */
+async function serveCleanBackends(): Promise<string> {
+  const hits = JSON.stringify({
+    took: 2,
+    timed_out: false,
+    _shards: { total: 1, successful: 1, failed: 0 },
+    hits: {
+      total: { value: 1, relation: 'eq' },
+      hits: [
+        {
+          _index: 'payments-000001',
+          _id: 'clean',
+          _source: {
+            '@timestamp': '2023-11-14T22:13:20.123Z',
+            message: 'upstream 10.20.30.40 refused',
+            'service.name': 'payments',
+          },
+        },
+      ],
+    },
+  });
+  const envelope = {
+    meta: [
+      { name: 'ts', type: 'DateTime64(3)' },
+      { name: 'service_name', type: 'LowCardinality(String)' },
+      { name: 'body', type: 'String' },
+    ],
+    data: [{ ts: '2023-11-14T22:13:20.123Z', service_name: 'payments', body: 'upstream 10.20.30.40 refused' }],
+    rows: 1,
+    statistics: { elapsed: 0.001, rows_read: 1, bytes_read: 64 },
+  };
+  const events = JSON.stringify({
+    kind: 'EventList',
+    apiVersion: 'v1',
+    metadata: { resourceVersion: '7432' },
+    items: [
+      {
+        metadata: { name: 'checkout-7f9c.17a1b2' },
+        involvedObject: { kind: 'Pod', name: 'checkout-7f9c' },
+        reason: 'BackOff',
+        message: 'Back-off restarting failed container',
+        type: 'Warning',
+        count: 3,
+        lastTimestamp: '2023-11-14T22:13:20.123Z',
+      },
+    ],
+  });
+
+  const server = createServer((req, res) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (chunk: Buffer) => chunks.push(chunk));
+    req.on('end', () => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      const url = req.url ?? '';
+      const body = Buffer.concat(chunks).toString('utf8');
+      if (body.includes('FROM otel_logs')) res.end(JSON.stringify(envelope));
+      else if (url.includes('/_search')) res.end(hits);
+      else res.end(events);
+    });
+  });
+  await new Promise<void>((listening) => server.listen(0, '127.0.0.1', listening));
+  const address = server.address();
+  if (address === null || typeof address === 'string') throw new Error('the clean fixture server did not bind');
+  servers.push({ close: () => new Promise<void>((resolve) => server.close(() => resolve())) });
+  return `http://127.0.0.1:${address.port}`;
+}
+
+/**
  * The argv that drives each backend, as a reader would type it.
  *
  * Keyed by id and total, so a seventh backend in the registry fails this file's
@@ -315,6 +391,19 @@ describe('run - pull drives every implemented backend', () => {
       const payload = JSON.parse(out.join(''));
       expect(payload.backend, `${id} should name itself`).toBe(id);
       expect(payload.signals.length, `${id} should have read a signal`).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('run - pull stays quiet when a backend has nothing to note', () => {
+  it('writes no note for a clean search, page or event list', async () => {
+    const baseUrl = await serveCleanBackends();
+    for (const id of ['elasticsearch', 'clickhouse', 'kubernetes'] as const) {
+      const { out, err, stdout, stderr } = capture();
+      const code = await run(['pull', '--backend', id, ...DRIVE[id](baseUrl)], { stdout, stderr });
+      expect(code, `${id} should exit 0`).toBe(0);
+      expect(err.join(''), `${id} should carry no note to stderr`).toBe('');
+      expect(JSON.parse(out.join('')).signals.length, `${id} should still read its signal`).toBeGreaterThan(0);
     }
   });
 });

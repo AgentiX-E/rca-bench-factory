@@ -3777,3 +3777,35 @@ claim.
 - **What it does not claim.** That the alerts close before the scan of the shipping commit, or that
   the coverage reading rose: the new instrument counts more conditional expressions, so the branch
   total is lower and truer. (`v3.185`, finding 706)
+
+## A multi-run history and a HITL budget are read from recorded numbers
+
+- **A run states its movement against the run before it.** `summarizeGateReports` carries
+  `previousPassRate`, `passRateDelta` and `direction` (`baseline` / `up` / `down` / `flat`)
+  on each ordered run, and the dashboard's Trend column renders `baseline`, a signed
+  percentage-point change and an `ok` / `bad` / `scope` class. (`v3.186`, finding 707)
+- **The gate writes the history the dashboard reads.** `appendGateHistory` validates the
+  existing history and the incoming report, appends one report per invocation and returns
+  a new array; `rca-bench gate --history <file>` creates a missing file and leaves an
+  unreadable or malformed one untouched. (`v3.186`, finding 707)
+- **A duplicate case and a second clock are refused before anything is written.**
+  Appending a case already recorded in the same run is refused with the case and run
+  named, and one run id carrying a different `runAt` is refused with both clocks, so the
+  written history is always one the dashboard can summarise. (`v3.186`, finding 707)
+- **The HITL budget is a verdict, not a sentence.** `summarizeHitlBudget` weights recorded
+  sessions by covered cases, normalises minutes to person-days per 1,000 cases, flags a
+  checkpoint over its documented range and returns `within-budget` at or below 22.5,
+  `over-budget` above it and `design-failure` above 25. (`v3.186`, finding 707)
+- **An unmeasured checkpoint has no total.** A missing checkpoint makes the total `null`
+  and the verdict `unmeasured`; `rca-bench hitl-budget --input timings.json` prints the
+  report and exits 0 only for `within-budget`. (`v3.186`, finding 707)
+- **Red first and green after.** Tests were written before the code: the HITL fixture's
+  minute scale was wrong by ten times on the first run, and the CLI duplicate-case case
+  exposed that a second gate call in the same millisecond hit the clock refusal before
+  the duplicate refusal -- the duplicate check now runs first and names the case. The
+  export enumeration, help-topic vocabulary, repository table and doc-counts snapshot
+  were re-derived with the new module and command. (`v3.186`, finding 707)
+- **What it does not claim.** That a real team's HITL hours were timed (the fixtures prove
+  arithmetic and verdict only), that a trend predicts a later run, that the history is
+  collected on a schedule, or that a trend reaches wider than the recorded reports.
+  (`v3.186`, finding 707)

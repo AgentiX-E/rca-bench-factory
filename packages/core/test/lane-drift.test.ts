@@ -171,11 +171,11 @@ describe('the shipped drift, read from the readings ledger', () => {
   const drift = observeDrift(shipped, ledger);
 
   it('prices every eligible reading and names the one the table quotes as the prediction', () => {
-    // Twenty-four readings (50..73) run every command the table prices. Reading 68 is
+    // Twenty-six readings (50..75) run every command the table prices. Reading 68 is
     // the run that shipped this instrument; 69 through 73 are the recordings that followed,
     // and 74 is the run that shipped v3.184. The table quotes reading 65, so that observation
     // is the prediction and its drift zero.
-    expect(drift.eligible).toBe(25);
+    expect(drift.eligible).toBe(26);
     expect(drift.predicted).not.toBeNull();
     expect(drift.predicted!.reading).toBe(65);
     expect(drift.predicted!.run).toBe(shipped.run);

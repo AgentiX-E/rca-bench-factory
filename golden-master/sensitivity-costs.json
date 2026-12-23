@@ -180,7 +180,7 @@
       "baselineMs": 1330,
       "mutantMs": 902,
       "witnesses": {
-        "scripts/check-no-vendored-data.mjs:182": "catches an extracted corpus tree"
+        "scripts/check-no-vendored-data.mjs:188": "catches an extracted corpus tree"
       }
     },
     "packages/core/test/check-official-registry.test.ts": {

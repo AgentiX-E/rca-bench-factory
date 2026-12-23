@@ -2122,3 +2122,155 @@ describe('run - annotation renders the annotation workbench', () => {
     await expect(readFile(join(dir, 'out.html'), 'utf8')).rejects.toThrow();
   });
 });
+
+describe('run - gate records a multi-run history', () => {
+  it('creates a history file and appends a later run, and the dashboard reads both', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+
+    const firstOut: string[] = [];
+    const first = await run(
+      ['gate', '--input', 'bundle.json', '--target', 'rcaeval-re1', '--gate-run-id', 'run-1', '--history', 'history.json'],
+      { cwd: dir, stdout: (s) => firstOut.push(s) },
+    );
+    expect(first).toBe(0);
+    expect(JSON.parse(firstOut.join('')).gateRunId).toBe('run-1');
+    const afterFirst = JSON.parse(await readFile(join(dir, 'history.json'), 'utf8'));
+    expect(afterFirst.map((r: { gateRunId: string }) => r.gateRunId)).toEqual(['run-1']);
+
+    const second = await run(
+      ['gate', '--input', 'bundle.json', '--target', 'rcaeval-re1', '--gate-run-id', 'run-2', '--history', 'history.json'],
+      { cwd: dir, stdout: () => {} },
+    );
+    expect(second).toBe(0);
+    const afterSecond = JSON.parse(await readFile(join(dir, 'history.json'), 'utf8'));
+    expect(afterSecond.map((r: { gateRunId: string }) => r.gateRunId)).toEqual(['run-1', 'run-2']);
+
+    const page: string[] = [];
+    const dash = await run(['dashboard', '--input', 'history.json'], { cwd: dir, stdout: (s) => page.push(s) });
+    expect(dash).toBe(0);
+    const html = page.join('');
+    expect(html).toContain('across 2 run(s)');
+    expect(html).toContain('<th>Trend</th>');
+  });
+
+  it('refuses a malformed existing history and leaves it untouched', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    await writeFile(join(dir, 'history.json'), '{}');
+    const out: string[] = [];
+    const err: string[] = [];
+
+    const code = await run(
+      ['gate', '--input', 'bundle.json', '--target', 'rcaeval-re1', '--history', 'history.json'],
+      { cwd: dir, stdout: (s) => out.push(s), stderr: (s) => err.push(s) },
+    );
+
+    expect(code).toBe(1);
+    expect(out.join('')).toBe('');
+    expect(err.join('')).toMatch(/invalid gate history at \(root\)/);
+    expect(await readFile(join(dir, 'history.json'), 'utf8')).toBe('{}');
+  });
+
+  it('refuses unreadable history JSON without overwriting it', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    await writeFile(join(dir, 'history.json'), 'not json');
+    const err: string[] = [];
+
+    const code = await run(
+      ['gate', '--input', 'bundle.json', '--target', 'rcaeval-re1', '--history', 'history.json'],
+      { cwd: dir, stderr: (s) => err.push(s) },
+    );
+
+    expect(code).toBe(1);
+    expect(err.join('')).toContain('error:');
+    expect(await readFile(join(dir, 'history.json'), 'utf8')).toBe('not json');
+  });
+
+  it('refuses to record the same case twice in one run', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    const args = ['gate', '--input', 'bundle.json', '--target', 'rcaeval-re1', '--gate-run-id', 'run-1', '--history', 'history.json'];
+    await run(args, { cwd: dir, stdout: () => {} });
+    const err: string[] = [];
+
+    const code = await run(args, { cwd: dir, stderr: (s) => err.push(s) });
+
+    expect(code).toBe(1);
+    expect(err.join('')).toMatch(/already holds case 'bundle' in run 'run-1'/);
+    const history = JSON.parse(await readFile(join(dir, 'history.json'), 'utf8'));
+    expect(history).toHaveLength(1);
+  });
+});
+
+describe('run - hitl-budget checks recorded timings', () => {
+  const within = [
+    { gate: 'H1', cases: 100, elapsedMinutes: 72 },
+    { gate: 'H2', cases: 100, elapsedMinutes: 36 },
+    { gate: 'H3', cases: 100, elapsedMinutes: 528 },
+    { gate: 'H4', cases: 100, elapsedMinutes: 72 },
+    { gate: 'H5', cases: 100, elapsedMinutes: 72 },
+    { gate: 'H6', cases: 100, elapsedMinutes: 24 },
+  ];
+
+  it('prints a passing report and exits 0', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'timings.json'), JSON.stringify(within));
+    const out: string[] = [];
+
+    const code = await run(['hitl-budget', '--input', 'timings.json'], { cwd: dir, stdout: (s) => out.push(s) });
+
+    expect(code).toBe(0);
+    const report = JSON.parse(out.join(''));
+    expect(report.verdict).toBe('within-budget');
+    expect(report.passed).toBe(true);
+    expect(report.totalPersonDaysPerThousandCases).toBeCloseTo(16.75);
+  });
+
+  it('writes the report to --output and exits 1 when the budget is missed', async () => {
+    const dir = await makeDir();
+    const over = within.map((s) => (s.gate === 'H3' ? { ...s, elapsedMinutes: 864 } : s));
+    await writeFile(join(dir, 'timings.json'), JSON.stringify(over));
+    const out: string[] = [];
+
+    const code = await run(
+      ['hitl-budget', '--input', 'timings.json', '--output', 'budget.json'],
+      { cwd: dir, stdout: (s) => out.push(s) },
+    );
+
+    expect(code).toBe(1);
+    expect(out.join('')).toBe('');
+    const report = JSON.parse(await readFile(join(dir, 'budget.json'), 'utf8'));
+    expect(report.verdict).toBe('over-budget');
+    expect(report.passed).toBe(false);
+  });
+
+  it('exits 1 for an unmeasured workflow', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'timings.json'), JSON.stringify(within.slice(0, 2)));
+    const out: string[] = [];
+
+    const code = await run(['hitl-budget', '--input', 'timings.json'], { cwd: dir, stdout: (s) => out.push(s) });
+
+    expect(code).toBe(1);
+    const report = JSON.parse(out.join(''));
+    expect(report.verdict).toBe('unmeasured');
+    expect(report.missingGates).toEqual(['H3', 'H4', 'H5', 'H6']);
+  });
+
+  it('refuses malformed timings and writes nothing', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'timings.json'), JSON.stringify([{ gate: 'H1', cases: 0, elapsedMinutes: 5 }]));
+    const err: string[] = [];
+
+    const code = await run(
+      ['hitl-budget', '--input', 'timings.json', '--output', 'budget.json'],
+      { cwd: dir, stderr: (s) => err.push(s) },
+    );
+
+    expect(code).toBe(1);
+    expect(err.join('')).toMatch(/invalid hitl timings at 0\.cases/);
+    await expect(readFile(join(dir, 'budget.json'), 'utf8')).rejects.toThrow();
+  });
+});

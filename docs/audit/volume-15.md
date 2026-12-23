@@ -2574,3 +2574,38 @@ shipping commit; that the dependency majors are free of behavioural change beyon
 what the suite exercises; that coverage rose — the branch reading moved from 99.95
 to 99.42 because the new instrument counts conditional expressions the old one folded
 into their parent statement.
+
+
+## Finding 707 — a dashboard trend with no producer, and a HITL ceiling with no reader
+
+V3 could summarise a recorded gate history across runs, but nothing in the product
+produced a second run in one file: `rca-bench gate` printed one report per bundle to
+stdout. Acceptance 7.3 fixes the HITL budget at 22.5 person-days per 1,000 cases
+(design failure above 25) and no reader turned recorded review minutes into that verdict.
+
+**The repair.** `summarizeGateReports` now gives each ordered run `previousPassRate`,
+`passRateDelta` and `direction`, rendered as a signed percentage-point Trend column with
+`baseline` for the first run. `appendGateHistory` validates the existing file and the
+incoming report, refuses a case already recorded in the run and one run id with two
+clocks, and `gate --history <file>` writes through it, creating a missing file while
+leaving a malformed one untouched. `evolution/hitl-budget.ts` weights sessions by covered
+cases, normalises to person-days per 1,000 cases, checks each checkpoint against its
+documented range and returns `within-budget` / `over-budget` / `design-failure` /
+`unmeasured`; a missing checkpoint yields a null total. The CLI command `hitl-budget`
+prints the JSON report and exits 0 only when every checkpoint is measured and the total
+is at or below 22.5.
+
+**Falsification.** Tests preceded the implementation. The first run caught a fixture
+scaled ten times too high (4.8 where 600 minutes per 1,000 cases is 0.48 per 100 cases),
+and the CLI same-run case showed the refusal depended on a millisecond boundary: a second
+`gate` invocation in the same millisecond hit the clock conflict instead of the duplicate
+case. The duplicate check now precedes the clock check, making the named refusal
+deterministic. New coverage walked the trend arms (baseline / up / down / flat), every
+append refusal, and each verdict boundary (22.5 passes, 23.5 over-budget, 25.5 design
+failure); the seven clean-pull arms finding 706 left uncovered are driven against a clean
+fixture server, bringing `packages/cli` to 100% branches; the export enumeration, help
+vocabulary, CLI reference, repository table and doc-counts snapshot were re-derived.
+
+**What is not claimed.** That any team's HITL hours were really timed -- the fixtures
+prove the arithmetic and verdict, not a measured workflow -- that a trend forecasts a
+future run, or that the history is collected on a schedule. No LLM call is added.

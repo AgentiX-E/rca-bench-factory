@@ -69,6 +69,7 @@ describe('parseCliArgs - per-command help', () => {
       'official',
       'report',
       'dashboard',
+      'hitl-budget',
       'mapping',
       'annotation',
       'pack',
@@ -741,6 +742,13 @@ describe('parseCliArgs - gate', () => {
     });
   });
 
+  it('parses an optional --history file', () => {
+    expect(parseCliArgs(['gate', '--input', 'bundle.json', '--target', 'rca100', '--history', 'runs.json'])).toEqual({
+      ok: true,
+      command: { command: 'gate', input: 'bundle.json', target: 'rca100', history: 'runs.json' },
+    });
+  });
+
   it('requires --input', () => {
     const result = parseCliArgs(['gate', '--target', 'rca100']);
     expect(result.ok).toBe(false);
@@ -1119,6 +1127,34 @@ describe('parseCliArgs - dashboard', () => {
   });
 });
 
+describe('parseCliArgs - hitl-budget', () => {
+  it('parses a minimal hitl-budget command', () => {
+    expect(parseCliArgs(['hitl-budget', '--input', 'timings.json'])).toEqual({
+      ok: true,
+      command: { command: 'hitl-budget', input: 'timings.json' },
+    });
+  });
+
+  it('parses an output file', () => {
+    expect(parseCliArgs(['hitl-budget', '--input', 'timings.json', '--output', 'budget.json'])).toEqual({
+      ok: true,
+      command: { command: 'hitl-budget', input: 'timings.json', output: 'budget.json' },
+    });
+  });
+
+  it('requires an input file', () => {
+    expect(parseCliArgs(['hitl-budget'])).toEqual({
+      ok: false,
+      error: 'hitl-budget requires --input <timings.json>',
+    });
+  });
+
+  it('refuses an unknown flag', () => {
+    const result = parseCliArgs(['hitl-budget', '--input', 'timings.json', '--bogus', 'z']);
+    expect(result.ok).toBe(false);
+  });
+});
+
 describe('parseCliArgs - mapping', () => {
   it('parses the required three inputs', () => {
     expect(parseCliArgs(['mapping', '--before', 'b.json', '--after', 'a.json', '--samples', 's.json'])).toEqual({
@@ -1225,7 +1261,7 @@ describe('parseCliArgs - unknown commands', () => {
 describe('formatHelp and formatVersion', () => {
   it('lists every command in the help text', () => {
     const help = formatHelp();
-    for (const cmd of ['source', 'transform', 'case', 'gate', 'export', 'score', 'official', 'report', 'dashboard', 'mapping', 'annotation', 'pack', 'evolve', 'help', 'version']) {
+    for (const cmd of ['source', 'transform', 'case', 'gate', 'export', 'score', 'official', 'report', 'dashboard', 'hitl-budget', 'mapping', 'annotation', 'pack', 'evolve', 'help', 'version']) {
       expect(help).toContain(cmd);
     }
   });
@@ -1354,9 +1390,10 @@ describe('help and parser cannot drift', () => {
     const cases: [string, string[]][] = [
       ['transform', ['--input', 'i.json', '--rules', 'r.json', '--output', 'o.json', '--id-field', 'id']],
       ['case', ['--input', 'i.json', '--output', 'o.json']],
-      ['gate', ['--input', 'i.json', '--target', 'rca100', '--gate-run-id', 'g1']],
+      ['gate', ['--input', 'i.json', '--target', 'rca100', '--gate-run-id', 'g1', '--history', 'h.json']],
       ['report', ['--input', 'i.json', '--title', 't', '--target', 'rca100', '--output', 'o.html']],
       ['dashboard', ['--input', 'i.json', '--title', 't', '--top', '5', '--output', 'o.html']],
+      ['hitl-budget', ['--input', 'i.json', '--output', 'o.json']],
       ['mapping', ['--before', 'b.json', '--after', 'a.json', '--samples', 's.json', '--id-field', 'id', '--proposals', 'p.json', '--title', 't', '--output', 'o.html']],
       ['annotation', ['--input', 'i.json', '--title', 't', '--output', 'o.html']],
       ['pack', ['--input', 'd', '--output', 'a.tar.gz', '--prefix', 'p']],

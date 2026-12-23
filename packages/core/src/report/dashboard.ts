@@ -28,7 +28,15 @@ export interface GateRunRow {
   quarantined: number;
   rejected: number;
   passRate: number;
+  /** Pass rate of the run immediately before this one, or null for the first. */
+  previousPassRate: number | null;
+  /** `passRate - previousPassRate`, or null for the first run. */
+  passRateDelta: number | null;
+  direction: RunTrendDirection;
 }
+
+/** Which way a run's pass rate moved against the previous run. */
+export type RunTrendDirection = 'baseline' | 'up' | 'down' | 'flat';
 
 /** One quarantine cause, aggregated across the recorded reports. */
 export interface GateReasonRow {
@@ -185,6 +193,13 @@ export function summarizeGateReports(
     }
 
     const cases = run.reports.length;
+    const passRate = runAdmitted / cases;
+    const previous = runs.length === 0 ? undefined : runs[runs.length - 1];
+    const previousPassRate = previous === undefined ? null : previous.passRate;
+    const passRateDelta = previousPassRate === null ? null : passRate - previousPassRate;
+    const direction: RunTrendDirection = passRateDelta === null
+      ? 'baseline'
+      : passRateDelta > 0 ? 'up' : passRateDelta < 0 ? 'down' : 'flat';
     runs.push({
       gateRunId,
       runAt: run.runAt,
@@ -192,7 +207,10 @@ export function summarizeGateReports(
       admitted: runAdmitted,
       quarantined: runQuarantined,
       rejected: runRejected,
-      passRate: runAdmitted / cases,
+      passRate,
+      previousPassRate,
+      passRateDelta,
+      direction,
     });
   }
 
@@ -256,6 +274,42 @@ export function parseGateHistory(value: unknown): QualityGateReport[] {
   return parsed.data;
 }
 
+/**
+ * Append one freshly emitted gate report to a recorded history.
+ *
+ * The gate command emits one report per bundle; V3's trend needs a second run in
+ * the same history, and nothing in production produced one. This is the write
+ * side of `parseGateHistory`: it validates the existing file before touching it,
+ * refuses a case that the run already records (a pass rate over duplicate rows
+ * is twice as confident as the data), and refuses a reused run id carrying a
+ * different clock because `summarizeGateReports` would later reject the merged
+ * history and the write would have already destroyed the file's usefulness.
+ *
+ * @throws {Error} when the existing history or the incoming report is malformed,
+ *         when the run id already carries another clock, or when the case is
+ *         already recorded in that run.
+ */
+export function appendGateHistory(existing: unknown, report: QualityGateReport): QualityGateReport[] {
+  const reports = parseGateHistory(existing);
+  const incoming = parseGateHistory([report])[0]!;
+
+  const duplicate = reports.some(
+    (entry) => entry.gateRunId === incoming.gateRunId && entry.caseId === incoming.caseId,
+  );
+  if (duplicate) {
+    throw new Error(
+      `gate history already holds case '${incoming.caseId}' in run '${incoming.gateRunId}'`,
+    );
+  }
+  const sibling = reports.find((entry) => entry.gateRunId === incoming.gateRunId);
+  if (sibling !== undefined && sibling.runAt !== incoming.runAt) {
+    throw new Error(
+      `gate run '${incoming.gateRunId}' was recorded at '${sibling.runAt}', not '${incoming.runAt}'`,
+    );
+  }
+  return [...reports, incoming];
+}
+
 export interface GateDashboardInput {
   title: string;
   reports: readonly QualityGateReport[];
@@ -284,12 +338,21 @@ function table(headers: string[], rows: string[]): string {
   return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
+function trendCell(run: GateRunRow): string {
+  if (run.passRateDelta === null) return '<td class="scope">baseline</td>';
+  const points = run.passRateDelta * 100;
+  const signed = points > 0 ? `+${points.toFixed(1)}` : points.toFixed(1);
+  const cls = run.direction === 'up' ? 'ok' : run.direction === 'down' ? 'bad' : 'scope';
+  return `<td class="${cls}">${signed} pp</td>`;
+}
+
 function runRow(run: GateRunRow): string {
   const rate = `${(run.passRate * 100).toFixed(1)}%`;
   return `<tr><td>${escapeHtml(run.gateRunId)}</td><td>${escapeHtml(run.runAt)}</td><td>${run.cases}</td>`
     + `<td class="${statusClass('admitted')}">${run.admitted}</td>`
     + `<td class="${statusClass('quarantined')}">${run.quarantined}</td>`
-    + `<td class="${statusClass('rejected')}">${run.rejected}</td><td>${rate}</td></tr>`;
+    + `<td class="${statusClass('rejected')}">${run.rejected}</td><td>${rate}</td>`
+    + `${trendCell(run)}</tr>`;
 }
 
 function reasonRow(reason: GateReasonRow): string {
@@ -327,7 +390,7 @@ export function renderGateDashboard(input: GateDashboardInput): string {
   );
 
   sections.push('<section><h2>Pass rate by run</h2>');
-  sections.push(table(['Run', 'At', 'Cases', 'Admitted', 'Quarantined', 'Rejected', 'Pass rate'], summary.runs.map(runRow)));
+  sections.push(table(['Run', 'At', 'Cases', 'Admitted', 'Quarantined', 'Rejected', 'Pass rate', 'Trend'], summary.runs.map(runRow)));
   sections.push('</section>');
 
   sections.push('<section><h2>Quarantine reasons</h2>');
