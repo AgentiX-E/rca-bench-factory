@@ -586,11 +586,19 @@ describe('scripts/gen-examples.mjs · the metadata table', { timeout: SUITE_BUDG
   });
 
   it('says a vendor is not established rather than naming something adjacent', () => {
-    // Cloud-OpsBench's vendor has never been recorded in this repository. The field held
-    // `arXiv 2603.00468` -- the paper's address, standing in for its author -- and the page renamed
-    // the row to `Reference` so the value would fit its label. Both are ways of answering a
-    // question nobody had answered, and the cell now says so in words.
-    const tree = treeWith({ 'cloud-opsbench.md': tableWith('cloud-opsbench', ['| Vendor | arXiv 2603.00468 |']) });
+    // The rendering rule for an unanswered question. No shipped target is unanswered since
+    // v3.190 read Cloud-OpsBench's author block, so the fixture blanks the two fields in its
+    // private copy of the specification: the subject is what a null prints, not which page
+    // happens to hold one.
+    const tree = treeWith(
+      { 'cloud-opsbench.md': tableWith('cloud-opsbench', ['| Vendor | arXiv 2603.00468 |']) },
+      [
+        [
+          "  vendor: 'The Chinese University of Hong Kong',\n  venue: 'arXiv preprint',",
+          '  vendor: null,\n  venue: null,',
+        ],
+      ],
+    );
     expect(run(tree).status).toBe(0);
 
     const table = rendered(tree, 'cloud-opsbench');
@@ -598,6 +606,21 @@ describe('scripts/gen-examples.mjs · the metadata table', { timeout: SUITE_BUDG
     expect(table).toContain('| Venue | *not established* |');
     // The citation is kept -- as a citation, in the row that means citations.
     expect(table).toContain('| Reference | arXiv 2603.00468 |');
+  });
+
+  it('prints the vendor and venue the author block establishes, not the citation that stood there', () => {
+    // The defect this replaced: `arXiv 2603.00468` sat in the Vendor cell (until v3.67 the page
+    // renamed the row to Reference), which is the paper's address answering a question about its
+    // author. The rewritten table names the institution and the venue, and keeps the citation in
+    // the row that means citations.
+    const tree = treeWith({ 'cloud-opsbench.md': tableWith('cloud-opsbench', ['| Vendor | arXiv 2603.00468 |']) });
+    expect(run(tree).status).toBe(0);
+
+    const table = rendered(tree, 'cloud-opsbench');
+    expect(table).toContain('| Vendor | The Chinese University of Hong Kong |');
+    expect(table).toContain('| Venue | arXiv preprint |');
+    expect(table).toContain('| Reference | arXiv 2603.00468 |');
+    expect(table).not.toContain('| Vendor | arXiv 2603.00468 |');
   });
 
   it('omits the reference row when the specification has no reference', () => {

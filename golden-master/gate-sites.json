@@ -1473,7 +1473,7 @@
       },
       {
         "script": "scripts/format-spec.mjs",
-        "line": 760,
+        "line": 762,
         "disposition": "unguarded",
         "message": "unknown format id '${id}'",
         "status": "proved",

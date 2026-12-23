@@ -448,8 +448,8 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,832 |
 | Test files | 275 core + 4 cli |
-| Test lines | 128,455 core + 4,089 cli |
-| Tests | 7,453 core + 220 cli |
+| Test lines | 128,530 core + 4,089 cli |
+| Tests | 7,458 core + 220 cli |
 | Tracked files | 712 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.189: **51** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.190: **48** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -733,15 +733,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   `[open: no recorded run has installed prometheus from a mirror slower than 648 seconds, and
   the bound will be re-sized from the first one that does rather than guessed at now]`
 
-- O-011 · **The sensitivity shards are cut by file count, not by cost.** Both hold 25 claimant files, and
-  the step that does the work measured **439 s** in shard 1 against **199 s** in shard 2 on run
-  `466` -- and **248 s** against **387 s**, the other way round, on the run that split them
-  (v3.54). Near-equal claim counts (55 and 64) predict neither number, so the cost is per-file
-  suite cost, which only the battery can measure, on the machine that pays it. See finding 462.
-  `[open: a split by cost needs a per-file recording made where the cost is paid -- on a runner --
-  published where a plan can read it, and a rule for when that recording is stale; the shard's own
-  bound is the backstop, so the split is expensive rather than unsafe, by 240 s of every run]`
-
 - O-012 · **The remote's history and the local one share no name above a boundary 272 commits old.** Every
   push here rebuilds a commit from the local revision, so the remote's tip is a reconstruction rather
   than the object this checkout holds: below the boundary the two agree byte for byte, and above it
@@ -861,19 +852,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   asymmetry is asserted rather than described -- a closed round is a record and is not judged, so the
   thirty that never carried the row stay as they were. The finding is the defect; this is the rule it
   asked for, written in the round after it.
-
-- O-020 · **Cloud-OpsBench has no established vendor.** The field held `arXiv 2603.00468`, which is a citation,
-  and the contract page answered the mismatch by renaming its row to `Reference`; the value is `null`
-  now and the page prints `*not established*`. The other six formats name an institution.
-  `[open: the paper's author block has to be read and quoted, the way `openrca-2.0`'s was this round,
-  and until it is the field stays empty -- a near-miss is what the row was doing before]`
-
-- O-021 · **Two prose targets cite a paper no digest pins.** `itbench` and `cloud-opsbench` print an arXiv id
-  beside the one the oracle corpus pins (`openrca-2.0`, sha256 recorded), so the
-  identifier is a claim no transfer measured.
-  `[open: each needs a sha256 and a byte count, or a declaration saying the identifier is all this
-  repository read -- `official-assets.json` already has both states for data assets and neither for a
-  paper]`
 
 - O-022 · **The ceiling of 8 has never been measured where it is not oversubscription.** Every reading of eight
   workers in this repository is on a 4-CPU quota, where eight is 2x and the row is the *cost* of getting the
@@ -1238,7 +1216,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 26 | v3.164 | v3.189 |
+| [volume-24.md](progress/volume-24.md) | 27 | v3.164 | v3.190 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

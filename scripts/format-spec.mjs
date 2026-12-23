@@ -652,11 +652,13 @@ const aiops2025 = {
 const cloudOpsBench = {
   id: 'cloud-opsbench',
   name: 'Cloud-OpsBench',
-  // Not established. The field used to hold the arXiv id, which is a citation rather than a
-  // publisher -- answering a question with the question's own address. `null` here prints as
-  // "not established" in the contract table, so the gap is visible instead of filled.
-  vendor: null,
-  venue: null,
+  // The paper's own author block: six of its seven authors state this institution, the seventh
+  // states Sun Yat-sen University, and the quote lives in
+  // `golden-master/cloud-opsbench-evaluator.json` under `paper.affiliation`. The field held
+  // `arXiv 2603.00468` until v3.67 -- the paper's address, standing in for its author -- and was
+  // `null` from then until v3.190, when the author block was read.
+  vendor: 'The Chinese University of Hong Kong',
+  venue: 'arXiv preprint',
   reference: 'arXiv 2603.00468',
   contractConstant: 'CLOUD_OPSBENCH_CONTRACT_VERSION',
   emitter: 'src/export/cloudopsbench.ts',

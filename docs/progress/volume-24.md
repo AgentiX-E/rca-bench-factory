@@ -1780,10 +1780,10 @@ every earlier refusal (unknown scope, duplicate row, wrong shape) is unchanged.
 | the subject | the count writer refusing the document's own thousands separators (finding 710) |
 | the string | `rewritePublishedRows`' `N files, M tests passed` shape reads `\d[\d,]*`; grouping follows the row |
 | the assertion | a grouped row is read, rewritten and leaves its grouping intact; an ungrouped row stays ungrouped; a second rewrite changes nothing |
-| `core` test suite | **275 files, 7,453 tests passed** (as of this commit) -- 2 writer tests |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **279 files, 7,673 tests passed** (as of this commit) |
+| `core` test suite | **275 files, 7,453 tests passed** (at v3.189) -- 2 writer tests |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.189) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.189) |
+| repo test suite | **279 files, 7,673 tests passed** (at v3.189) |
 | new tests | **7,451 -> 7,453 core (+2)**, **220 cli (+0)** |
 | test lines | **128,427 -> 128,455 core**, **4,089 cli** |
 | `Source lines` | **37,832**; `Source files` **104**; `Tracked files` **712** (no new file) |
@@ -1794,3 +1794,66 @@ every earlier refusal (unknown scope, duplicate row, wrong shape) is unchanged.
 
 That the writer reformats numbers no row asked to group, or that it becomes an indentation
 reader for other shapes. No LLM call is added and the cost of this round is zero.
+
+## v3.190 — the cited paper is pinned and its vendor named, and three entries were not waiting
+
+The Cloud-OpsBench contract page printed `| Vendor | *not established* |` beside
+`| Reference | arXiv 2603.00468 |`: the paper's address in the row that should name who
+wrote it, and no digest to tell that paper from another with the same id. The paper is an
+HTTPS GET. Re-reading the eighteen entries v3.189 grouped as external conditions also found
+six that were not waiting on anything outside this tree, three of them answerable from work
+already done here. Findings 711 and 712.
+
+**What changed.**
+
+- `golden-master/cloud-opsbench-evaluator.json` gains a `paper` block: `2603.00468` v3,
+  **2,009,758** bytes, sha256 `a2d605276babb8507d0703048ea88c5d639c9d326e839ad4d20f6079a441be5e`,
+  retrieved 2026-12-23 and confirmed by a second download from `export.arxiv.org`, with the
+  seven-line author block quoted verbatim under `paper.affiliation` (six authors at The
+  Chinese University of Hong Kong, one at Sun Yat-sen University).
+- `scripts/format-spec.mjs` names `vendor: 'The Chinese University of Hong Kong'` and
+  `venue: 'arXiv preprint'` for `cloud-opsbench`; `docs/targets/cloud-opsbench.md` and
+  `site/assets/data.js` are regenerated from the specification.
+- `cloud-opsbench-evaluator.test.ts` holds the record's bytes, digest and version, the
+  reference to `arXiv ${paper.id}`, and the vendor to a substring of the quoted author
+  block. The `*not established*` rendering case in `gen-examples.test.ts` now blanks the two
+  fields in its fixture copy of the specification (no shipped target is unanswered any more),
+  and a sibling asserts the page prints the institution and keeps the citation in its row.
+- `O-011`, `O-020` and `O-021` leave the live list -- **48** open where it read 51 -- and
+  their closures are recorded in `docs/progress/closed.md`. `O-011` is closed on finding
+  657, finding 665 and finding 666, which had already replaced the positional split with
+  `golden-master/sensitivity-costs.json`; `O-020` and `O-021` on finding 712. Finding 711
+  records the audit: `O-023`, `O-141` and `O-004` are named there as internal work rather
+  than waits, and the other twelve keep what they wait on.
+- The 79th CI reading (run `51376975591`, 10 of 10) moved `lane-drift` eligible 29 -> **30**.
+
+**Falsification.** Four cases failed before the paper block existed (`CORPUS.paper` was
+undefined and the specification's vendor and venue were `null`) and passed after. The edited
+`format-spec.mjs` shifted one throw site in `golden-master/gate-sites.json` (760 -> 762),
+which was re-derived, and its witness key in `sensitivity-costs.json` moved with the line.
+
+### Readings
+
+> Ledger for `v3.190`.
+
+| item | value |
+| --- | --- |
+| the subject | the cited paper pinned by digest and the author block that names the vendor (finding 712); six of eighteen external-looking entries re-read (finding 711) |
+| the string | `paper` in `golden-master/cloud-opsbench-evaluator.json`; `vendor: 'The Chinese University of Hong Kong'`; `venue: 'arXiv preprint'`; `Checked at v3.190: **48** entries open` |
+| the assertion | the reference is `arXiv 2603.00468`; the paper is 2,009,758 bytes at the recorded digest; the vendor is a substring of the quoted author block and the page prints both; three entries leave the live list with their closures recorded |
+| `core` test suite | **275 files, 7,458 tests passed** (as of this commit) -- 4 paper cases, 1 new rendering case |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **279 files, 7,678 tests passed** (as of this commit) |
+| new tests | **7,453 -> 7,458 core (+5)**, **220 cli (+0)** |
+| test lines | **128,455 -> 128,530 core**, **4,089 cli** |
+| `Source lines` | **37,832**; `Source files` **104**; `Tracked files` **712** (no new file) |
+| CI | run `51376975591`: **10 of 10 jobs success** -- recorded as the 79th reading; `lane-drift` eligible 29 -> **30** |
+| acceptance | findings 711 and 712 added under "The cited paper is pinned by digest, and its author block names the vendor" and "An external condition is a claim, and six of the eighteen were this tree's work" |
+
+### What is not claimed
+
+That the venue is settled beyond the arXiv stamp, or that the author block attributes the
+work to one institution without remainder; or that the twelve entries still waiting are
+impossible from this box (`O-004`, `O-023` and `O-141` are named as internal work in finding
+711 and none is built here). No LLM call is added and the cost of this round is zero.

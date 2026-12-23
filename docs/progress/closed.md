@@ -39,6 +39,46 @@ the numbers inside it were not monotone -- which contradicted the paragraph abov
 below it, and the rule v3.113 had written in the same round that wrote the sentence: the file ascends, and
 `check-open-list.mjs` refuses the first number that does not.
 
+- O-011 · ~~**The sensitivity shards are cut by file count, not by cost.**~~ Both held 25 claimant files, and
+  the step that does the work measured **439 s** in shard 1 against **199 s** in shard 2 on run
+  `466` -- and **248 s** against **387 s**, the other way round, on the run that split them
+  (v3.54). **Closed by finding 657, finding 665 and finding 666**, which made the split a function of measured cost
+  and not of position: `golden-master/sensitivity-costs.json` is written by the battery that pays the
+  seconds (`verify-sites-are-sensitive.mjs --costs`), one row per claimant with `claims`, `runs`,
+  `baselineMs`, `mutantMs` and the witness test; `assignShards` places claimants longest-first from
+  that table (finding 657), finding 665 removed the positional fallback -- a shard run without a
+  readable table stops with the command that regenerates it -- and finding 666 aimed each claim's
+  run at the test that noticed it, so one claimant's price stopped being its neighbours' runtime.
+  The shipped table holds **69 claimants, 263 claims and 333 runs** priced at **734.4 s** (381.3 s of
+  it mutant time), where the entry's premise was two lists of 25 files with no price at all.
+  ~~`[open: a split by cost needs a per-file recording made where the cost is paid -- on a runner --
+  published where a plan can read it, and a rule for when that recording is stale]`~~ That recording
+  and its staleness rule are `checkShardCosts`: it refuses a claimant with no row, a row with no
+  claimant, a `claims` count that no longer matches the inventory, seconds that are not positive
+  integers, and a table whose provenance fields are missing.
+
+- O-020 · ~~**Cloud-OpsBench has no established vendor.**~~ The field held `arXiv 2603.00468`, which is a
+  citation, and the contract page answered the mismatch by renaming its row to `Reference`; the value
+  was `null` and the page printed `*not established*`. **Closed by finding 712**, which read the author
+  block of arXiv 2603.00468v3 from the pinned PDF: six of the seven authors state The Chinese
+  University of Hong Kong and the seventh states Sun Yat-sen University, so `vendor` is now `The
+  Chinese University of Hong Kong` and `venue` is `arXiv preprint`. The author block is quoted under
+  `paper.affiliation` in `golden-master/cloud-opsbench-evaluator.json`, the table is generated from
+  the specification, and `cloud-opsbench-evaluator.test.ts` holds the vendor to a substring of the
+  quote -- the same equation `openrca-2.0` has carried since v3.67.
+
+- O-021 · ~~**Two prose targets cite a paper no digest pins.**~~ `itbench` and `cloud-opsbench` printed an
+  arXiv id beside the one the oracle corpus pins (`openrca-2.0`, sha256 recorded), so the identifier
+  was a claim no transfer measured. **Closed by finding 712.** `itbench` was already pinned in
+  `golden-master/itbench-evaluator.json` (`arXiv:2502.05352` v1, **4,068,098 bytes**, sha256
+  `da47aa02…`). `cloud-opsbench` now carries a `paper` block in
+  `golden-master/cloud-opsbench-evaluator.json`: `2603.00468` v3, **2,009,758 bytes**, sha256
+  `a2d605276babb8507d0703048ea88c5d639c9d326e839ad4d20f6079a441be5e`, retrieved 2026-12-23 and
+  confirmed by a second download from `export.arxiv.org`; the test asserts the reference the table
+  prints is `arXiv ${paper.id}`. Both conditions the entry named -- a sha256 and a byte count -- are
+  met, and the paper pins live beside the evaluator records rather than in `official-assets.json`,
+  which remains the registry of corpus data.
+
 - O-026 · ~~**The row arm's cross-file population has never run on the shipped tree.** Since v3.111 a round's record
   may name a residual the round *closed*, and that entry is in `progress/closed.md` rather than in `## Open`,
   so the population the arm compares against is both files.~~

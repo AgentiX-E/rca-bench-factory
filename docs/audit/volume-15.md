@@ -2697,3 +2697,75 @@ with their lines. `lane-drift` eligible moved 28 -> 29 with the 78th reading (ru
 
 **What is not claimed.** That the writer groups a count it was never given grouped, or that
 it reads shapes beyond the one the checker reads. No LLM call is added.
+
+## Finding 711 — an external condition is a claim, and six of the eighteen were this tree's work
+
+v3.189's close-out grouped 18 of the 51 entries on the live list as waiting on something
+outside this tree. Read back against the tree, six of the 18 were not waiting on anything
+external: three could be closed by work this repository can do, and three name an
+instrument the tree already holds.
+
+| entry | what was called external | what the tree says | this round |
+| --- | --- | --- | --- |
+| O-011 | the shards are cut by file count | findings 657, 665 and 666 replaced the positional split with `golden-master/sensitivity-costs.json`; `assignShards` divides 69 claimants by measured seconds | **closed** |
+| O-020 | the paper's author block has to be read | arXiv 2603.00468v3 is an HTTPS GET; its author block names the institution | **closed** (finding 712) |
+| O-021 | the papers have no digest | the same paper; `itbench` was already pinned | **closed** (finding 712) |
+| O-023 | a failing run has no per-test duration | `runOnce` reads `longestTest(reportText)` for every run since v3.158, mutant runs included; only the margin filters `baselines` | open, internal: a reader |
+| O-141 | the job log could not be fetched | v3.155 found `GET /actions/jobs/<id>/logs` answers 200, and the entry itself says "what is missing is the step that would print the line" | open, internal: a step |
+| O-004 | needs a live `kubectl apply --dry-run=server` | a CRD's OpenAPI schema is a public file (`config/crd/bases/chaos-mesh.org_*.yaml` answers 200), so the mapping can be held to the schema without a cluster | open, internal: a schema check |
+
+The other twelve stand where they were: O-003 needs a cluster running the Chaos Mesh
+controller (this box has `docker` and `kubectl`, so a kind cluster is a thing to try and
+not a theorem); O-001 needs a measured bulk endpoint for six targets (the Cloud-OpsBench
+repository at the pinned commit holds `agents/` and no case data); O-002 is a change in the
+shard repositories' own workflow; O-010 and O-089 wait on a slow mirror day; O-022 needs at
+least nine usable CPUs where this box reports five; O-012 waits on a force push the channel
+refuses; O-014 and O-015 need a repository holding over a thousand refs; O-007 and O-090
+are scope and policy statements rather than waits.
+
+**What this round did.** Closed O-011 on the findings that had already replaced it, and
+O-020 and O-021 by reading and pinning the paper (finding 712). The live list reads **48**
+entries where it read 51, and the three closures are recorded in
+`docs/progress/closed-02.md`.
+
+**What is not claimed.** That the remaining twelve are impossible here: O-004's schema
+check, O-023's failing-run margin and O-141's machine step are named above as internal work
+and none is built this round. No LLM call is added and the cost of this round is zero.
+
+## Finding 712 — Cloud-OpsBench's vendor was a paper nobody had read, and its reference had no digest
+
+The contract table printed `| Vendor | *not established* |` and `| Reference | arXiv
+2603.00468 |`. The first was the honest shape of an unanswered question; the second was the
+paper's address standing where its identity belongs, with no byte count and no digest, so
+nothing could tell the paper this repository cited from another with that id.
+
+The paper is an HTTPS download. It is **28 pages**, **2,009,758 bytes**, sha256
+`a2d605276babb8507d0703048ea88c5d639c9d326e839ad4d20f6079a441be5e`; a second download from
+`export.arxiv.org` gave the same digest, and `pdftotext` in reading order opens with
+`arXiv:2603.00468v3 [cs.SE] 6 Nov 2026`.
+
+**The author block.** Page 1 lists seven authors: six at The Chinese University of Hong
+Kong (YILUN WANG, GUANGBA YU, HAIYU HUANG, YUJIE HUANG, ZIRUI WANG and MICHAEL R. LYU) and
+one, PENGFEI CHEN, at Sun Yat-sen University. The record quotes the seven lines verbatim
+under `paper.affiliation`, with the seventh author's institution stated in the note, and
+`vendor` is that quote's own substring -- the equation `openrca-2.0` has carried since
+v3.67. `venue` is `arXiv preprint`: the PDF is in the ACM template with a placeholder DOI
+and no venue. The old value had been `null` since v3.67, and before that the cell held the
+paper's arXiv id.
+
+**The record.** `golden-master/cloud-opsbench-evaluator.json` gains a `paper` block -- `id`,
+`version`, `title`, `url`, `bytes`, `sha256`, `retrievedAt`, `extraction` and `affiliation`.
+`scripts/format-spec.mjs` names the vendor, the venue and the same paper id for
+`cloud-opsbench`, and `gen-examples` regenerates the target page and `site/assets/data.js`
+from it.
+
+**Falsification.** Four cases in `cloud-opsbench-evaluator.test.ts` failed before the block
+existed (`CORPUS.paper` was undefined and the specification's vendor and venue were `null`)
+and passed after; the rendering case in `gen-examples.test.ts` that used Cloud-OpsBench as
+its `*not established*` fixture now blanks the two fields in its private copy of the
+specification, because no shipped target is unanswered any more, and a new case asserts the
+page prints the institution and keeps the citation in its own row.
+
+**What is not claimed.** That the venue is settled beyond the arXiv stamp, or that the
+seven-line author block attributes the work to one institution without remainder -- the
+note records the seventh author's institution beside the quote. No LLM call is added.

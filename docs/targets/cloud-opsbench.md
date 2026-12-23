@@ -7,8 +7,8 @@
 <!-- target: cloud-opsbench -->
 | | |
 | --- | --- |
-| Vendor | *not established* |
-| Venue | *not established* |
+| Vendor | The Chinese University of Hong Kong |
+| Venue | arXiv preprint |
 | Reference | arXiv 2603.00468 |
 | Contract version | `v1` (`CLOUD_OPSBENCH_CONTRACT_VERSION`) |
 | Emitter | [`src/export/cloudopsbench.ts`](../../packages/core/src/export/cloudopsbench.ts) |

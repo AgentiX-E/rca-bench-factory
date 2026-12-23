@@ -679,7 +679,7 @@
       "witnesses": {
         "scripts/check-citations.mjs:50": "rethrows when a document is a directory rather than absent",
         "scripts/check-citations.mjs:60": "rethrows when a volume directory is a file rather than absent",
-        "scripts/format-spec.mjs:760": "throws for an id no spec declares, and names the id",
+        "scripts/format-spec.mjs:762": "throws for an id no spec declares, and names the id",
         "scripts/probe-m1-ceiling.mjs:72": "refuses an argument it does not know, and names it",
         "scripts/probe-type-misses.mjs:1177": "refuses an argument it does not know",
         "scripts/probe-type-misses.mjs:1196": "refuses a report with no misses array rather than classifying nothing",

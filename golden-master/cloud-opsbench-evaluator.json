@@ -3,6 +3,23 @@
   "takenAt": "2026-10-18",
   "target": "cloud-opsbench",
   "metric": "Joint RCA Accuracy (JRA), with CA and FA beside it",
+  "paper": {
+    "id": "2603.00468",
+    "version": "v3",
+    "title": "Cloud-OpsBench: A Reproducible Benchmark for Agentic Root Cause Analysis in Cloud Systems",
+    "url": "https://arxiv.org/pdf/2603.00468v3",
+    "bytes": 2009758,
+    "sha256": "a2d605276babb8507d0703048ea88c5d639c9d326e839ad4d20f6079a441be5e",
+    "retrievedAt": "2026-12-23",
+    "extraction": "curl -L https://arxiv.org/pdf/2603.00468v3 -o cobs.pdf; sha256sum cobs.pdf; pdftotext cobs.pdf cobs.txt (reading order, without -layout); the arXiv stamp and the author block are the first lines of cobs.txt. The download arrived in two HTTP ranges because the connection was slow and the two halves were joined and checked against the PDF's 28 pages and its %%EOF trailer.",
+    "affiliation": {
+      "quote": "YILUN WANG, The Chinese University of Hong Kong, China\nGUANGBA YU, The Chinese University of Hong Kong, China\nHAIYU HUANG, The Chinese University of Hong Kong, China\nYUJIE HUANG, The Chinese University of Hong Kong, China\nZIRUI WANG, The Chinese University of Hong Kong, China\nPENGFEI CHEN, Sun Yat-sen University, China\nMICHAEL R. LYU, The Chinese University of Hong Kong, China",
+      "why": "Who published Cloud-OpsBench. The vendor row said 'not established' until v3.190 because the author block had never been read; before that the cell held arXiv 2603.00468, which is a citation rather than an institution. Six of the seven authors state The Chinese University of Hong Kong, including the last author, and the seventh states Sun Yat-sen University. The paper is the only source for this, so the author block is quoted here rather than summarised.",
+      "readFrom": "https://arxiv.org/pdf/2603.00468v3, page 1 author block",
+      "retrievedAt": "2026-12-23",
+      "note": "pdftotext without -layout prints the author block one author per line; the quote is those seven lines verbatim. One author (PENGFEI CHEN) names Sun Yat-sen University, and the vendor names the institution the other six state."
+    }
+  },
   "upstream": {
     "repository": "LLM4Ops/Cloud-OpsBench",
     "commit": "c84f5ebd448983322b06c24022b126125c632a22",
@@ -261,7 +278,7 @@
       "id": "non-breaking-space",
       "predictions": [
         {
-          "fault_object": "checkout\u00a0service",
+          "fault_object": "checkout service",
           "root_cause": "cpu"
         }
       ],

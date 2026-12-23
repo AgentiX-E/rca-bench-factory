@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { readOfficialSubmission, scoreOfficial } from '../src/score/official.js';
+import { specById } from '../../../scripts/format-spec.mjs';
 
 /**
  * The Cloud-OpsBench metric, held to the code that defines it.
@@ -76,6 +77,17 @@ interface Corpus {
     files: Record<string, { bytes: number; sha256: string }>;
   };
   method: string[];
+  paper: {
+    id: string;
+    version: string;
+    title: string;
+    url: string;
+    bytes: number;
+    sha256: string;
+    retrievedAt: string;
+    extraction: string;
+    affiliation: { quote: string; why: string; readFrom: string; retrievedAt: string; note: string };
+  };
   cases: Case[];
   differences: Difference[];
 }
@@ -156,6 +168,46 @@ describe('the corpus is the thing it claims to be', () => {
     for (const difference of CORPUS.differences) {
       expect(difference.why.length, `${difference.case} offers no argument`).toBeGreaterThan(120);
     }
+  });
+});
+
+/**
+ * The paper the contract page cites.
+ *
+ * The reference row printed an arXiv id that no digest pinned, and the vendor row said "not
+ * established" because the author block had never been read (O-020, O-021). Both are facts about
+ * an external document, so the record is where the reading lives and the page is what prints it.
+ */
+describe('the paper the page cites is pinned, and names the institution it is from', () => {
+  it('records the version, bytes and digest the reference resolves to', () => {
+    expect(CORPUS.paper.id).toBe('2603.00468');
+    expect(CORPUS.paper.version).toBe('v3');
+    expect(CORPUS.paper.title).toContain('Cloud-OpsBench');
+    expect(CORPUS.paper.url).toBe('https://arxiv.org/pdf/2603.00468v3');
+    expect(CORPUS.paper.bytes).toBe(2_009_758);
+    expect(CORPUS.paper.sha256).toBe('a2d605276babb8507d0703048ea88c5d639c9d326e839ad4d20f6079a441be5e');
+    expect(CORPUS.paper.retrievedAt).toBe('2026-12-23');
+    expect(CORPUS.paper.extraction.length).toBeGreaterThan(60);
+  });
+
+  it('is the identifier the contract table prints, so the two cannot name different papers', () => {
+    expect(specById('cloud-opsbench').reference).toBe(`arXiv ${CORPUS.paper.id}`);
+    expect(CORPUS.paper.url.endsWith(`/${CORPUS.paper.id}${CORPUS.paper.version}`)).toBe(true);
+  });
+
+  it('quotes the author block, and the vendor the page publishes is a substring of the quote', () => {
+    const { quote, why, readFrom, note } = CORPUS.paper.affiliation;
+    expect(specById('cloud-opsbench').vendor).toBe('The Chinese University of Hong Kong');
+    expect(quote).toContain('YILUN WANG, The Chinese University of Hong Kong, China');
+    expect(quote).toContain('PENGFEI CHEN, Sun Yat-sen University, China');
+    expect(quote).toContain(specById('cloud-opsbench').vendor);
+    expect(readFrom).toContain('arxiv.org');
+    expect(why.length).toBeGreaterThan(60);
+    expect(note.length).toBeGreaterThan(60);
+  });
+
+  it('names the venue the arXiv stamp states rather than a conference it does not', () => {
+    expect(specById('cloud-opsbench').venue).toBe('arXiv preprint');
   });
 });
 

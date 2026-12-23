@@ -1910,8 +1910,8 @@ window.RBF_DATA = {
     {
       "id": "cloud-opsbench",
       "name": "Cloud-OpsBench",
-      "vendor": null,
-      "venue": null,
+      "vendor": "The Chinese University of Hong Kong",
+      "venue": "arXiv preprint",
       "reference": "arXiv 2603.00468",
       "contractConstant": "CLOUD_OPSBENCH_CONTRACT_VERSION",
       "emitter": "src/export/cloudopsbench.ts",

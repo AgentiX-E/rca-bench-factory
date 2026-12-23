@@ -3874,3 +3874,42 @@ claim.
   with the 78th reading. (`v3.189`, finding 710)
 - **What it does not claim.** That the writer reformats a count no row grouped, or that it
   reads any shape the checker does not read. (`v3.189`, finding 710)
+
+## The cited paper is pinned by digest, and its author block names the vendor
+
+- **A cited paper carries a digest and a size.** `golden-master/cloud-opsbench-evaluator.json`
+  records under `paper` the arXiv id `2603.00468` at version `v3`, the URL, **2,009,758**
+  bytes and sha256 `a2d605276babb8507d0703048ea88c5d639c9d326e839ad4d20f6079a441be5e`,
+  retrieved 2026-12-23, with the extraction recorded; `itbench`'s pin already existed in
+  `golden-master/itbench-evaluator.json`. (`v3.190`, finding 712)
+- **The vendor is a substring of the quoted author block.** Six of the paper's seven authors
+  state The Chinese University of Hong Kong and the seventh states Sun Yat-sen University;
+  `paper.affiliation` quotes the seven lines verbatim, `format-spec` names that institution
+  as `cloud-opsbench`'s vendor and `arXiv preprint` as its venue, and
+  `cloud-opsbench-evaluator.test.ts` holds the vendor to the quote and the reference row to
+  `arXiv <paper.id>`. (`v3.190`, finding 712)
+- **Red first and green after.** Four new cases failed before the block existed (`CORPUS.paper`
+  was undefined and the specification's vendor and venue were `null`) and passed after; the
+  `*not established*` rendering fixture now blanks the two fields in its own copy of the
+  specification because no shipped target is unanswered, and a new case asserts the page
+  prints the institution and keeps the citation in its own row. The target page and
+  `site/assets/data.js` were regenerated. (`v3.190`, finding 712)
+- **What it does not claim.** That the venue is settled beyond the arXiv stamp, or that the
+  author block attributes the work to one institution without remainder. (`v3.190`, finding 712)
+
+## An external condition is a claim, and six of the eighteen were this tree's work
+
+- **Three entries closed, not deferred.** `O-011` was already superseded by findings 657,
+  665 and 666 (`golden-master/sensitivity-costs.json` holds 69 claimants, 263 claims and
+  333 runs at 734.4 s, and `assignShards` divides by that table with no positional
+  fallback); `O-020` and `O-021` were closed by reading and pinning the paper (finding 712).
+  The live list reads **48** entries where it read 51, and the closures are recorded in
+  `docs/progress/closed-02.md`. (`v3.190`, finding 711)
+- **Three more reclassified as internal.** `O-023` has had a per-test report on every run
+  since v3.158 (only the margin reads baselines), `O-141`'s job-log access exists since
+  v3.155 (only the workflow step is missing), and `O-004` can be held to Chaos Mesh's CRD
+  schema without a cluster. None is closed by this classification and each is named as work
+  rather than as a wait. (`v3.190`, finding 711)
+- **What it does not claim.** That the other twelve wait on nothing: the table in finding 711
+  states what each waits on. No cluster is started and no bulk endpoint is measured.
+  (`v3.190`, finding 711)
