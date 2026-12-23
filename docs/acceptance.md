@@ -3833,3 +3833,31 @@ claim.
 - **What it does not claim.** That `transform` refuses an unapproved rule file by itself,
   that applying a proposal marks exported cases stale, or that `evolve apply` commits
   anything to Git. (`v3.187`, finding 708)
+
+## Rollback staleness reaches the exported tree, and a fall in pass rate raises an alert
+
+- **A stale exported case gets a marker.** `staleMarkerFiles` turns a failed or
+  rejected proposal's affected cases into one `STALE.json` per exported case
+  directory; the marker names the case, proposal and reason (`rejected` or
+  `regression-failed`), and an approved, passing proposal produces no marker.
+  (`v3.188`, finding 709)
+- **The map comes from the exporter, not a reconstruction.** `export --target
+  rcaeval --written written.json` records the exporter's own case-to-directory
+  map; a target without case directories refuses the flag. `evolve stale
+  --written --out-dir` writes the markers, reports a stale case the map does not
+  place on stderr, and refuses both flags apart or a directory that escapes the
+  export root. (`v3.188`, finding 709)
+- **A drift alert is a warning with a threshold.** `detectPassRateDrift` alerts
+  when a run's admitted share falls at least 10 percentage points below the
+  previous run, with the boundary included after rounding to hundredths; `gate
+  --history` prints an `alert:` line on stderr for the run it just appended only,
+  and keeps exit 0 for a produced report. (`v3.188`, finding 709)
+- **Red first and green after.** The new core and CLI cases failed before the
+  implementation: `staleMarkerFiles` and `detectPassRateDrift` were absent, the
+  parser rejected the new flags, and the CLI wrote no marker, map or alert. The
+  export enumeration, help vocabulary, CLI reference, repository table and
+  doc-counts snapshot were re-derived; `lane-drift` eligible moved 27 -> 28 with
+  the 77th reading. (`v3.188`, finding 709)
+- **What it does not claim.** That the export harness skips a marked case, that
+  the alert fails a build or reaches a notification service, or that a stale
+  marker is removed when the case is re-run. (`v3.188`, finding 709)

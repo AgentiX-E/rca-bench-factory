@@ -476,6 +476,7 @@ const TESTED = [
   'cohenKappa',
   'diffRuleSets',
   'DEFAULT_TOP_REASONS',
+  'DRIFT_ALERT_THRESHOLD_PP',
   // ingest/backends.ts -- the T2 registry. Named here because `index.ts` re-exports it,
   // which is what "some module outside test/ mentions this identifier" means.
   'T2_BACKEND_IDS',
@@ -1053,6 +1054,9 @@ const TESTED = [
   'computeCoverage',
   'computeRegression',
   'computeStaleCases',
+  'detectPassRateDrift',
+  'staleMarkerFiles',
+  'STALE_MARKER_FILE',
   'convertUnit',
   'createAnthropicProvider',
   'createDeepSeekProvider',

@@ -264,13 +264,22 @@ rca-bench gate --input bundle.json --target openrca-1.0 [--gate-run-id id] [--hi
   created; a malformed existing history is refused with its offending path, a
   case already recorded in the same run is refused, and a run id carrying a
   second clock is refused — before anything is written.
+- **Drift alert.** After the history is written, a run whose admitted share sits
+  at least 10 percentage points below the run before it prints a line on stderr:
+  ```text
+  alert: gate run 'run-2' pass rate fell 100.0 points from 'run-1' (100.0% -> 0.0%)
+  ```
+  The alert names only the run just appended, and it is a warning rather than a
+  verdict: `gate` still exits 0 once it has produced the report. `dashboard`
+  does not evaluate the alert itself; `detectPassRateDrift` is the predicate
+  both would read.
 
 ### `rca-bench export`
 
 ```text
 rca-bench export --target openrca-1.0 --input bundle.json --out-dir ./out
 rca-bench export --target openrca-2.0 --input bundle.json --out-dir ./out
-rca-bench export --target rcaeval --suite RE2 --input bundle.json --out-dir ./out
+rca-bench export --target rcaeval --suite RE2 --input bundle.json --out-dir ./out [--written written.json]
 rca-bench export --target rca100 --input bundle.json --out-dir ./out
 rca-bench export --target aiops2025 --input bundle.json --out-dir ./out
 rca-bench export --target cloud-opsbench --input bundle.json --out-dir ./out
@@ -310,6 +319,12 @@ warning: 1 of 2 case(s) skipped
   The warning is what makes the two distinguishable. It is printed even when
   `--out-dir` is used, and the total is never capped — only the per-case detail
   is, at 10 lines, stated as `... and N more`.
+- `--written <file>` records the case-to-directory map for the `rcaeval`
+  target: a JSON object from `caseId` to the relative directory the exporter
+  wrote that case into. The map is the exporter's own `written` field rather
+  than a path recomputed from the case index, and `evolve stale` consumes it to
+  mark rollback staleness. Any other target reports no case directories and the
+  flag is refused.
 - Which condition triggers a skip depends on the target. `openrca-1.0`,
   `openrca-2.0`, `rcaeval`, `rca100` and `aiops2025` skip a case with no
   telemetry; `cloud-opsbench` and `itbench` skip only on an empty root-cause
@@ -615,7 +630,7 @@ rca-bench evolve propose --input draft.json [--output proposal.json]
 rca-bench evolve approve --input proposal.json [--note "reason"] [--output approved.json]
 rca-bench evolve reject  --input proposal.json [--note "reason"] [--output rejected.json]
 rca-bench evolve apply   --input approved.json --rules rules.json [--output next-rules.json]
-rca-bench evolve stale   --input proposal.json --cases '["case-001", ...]'
+rca-bench evolve stale   --input proposal.json --cases '["case-001", ...]' [--written written.json --out-dir ./out]
 ```
 
 - `propose` assembles a **pending** evolution proposal from a draft
@@ -649,6 +664,20 @@ rca-bench evolve stale   --input proposal.json --cases '["case-001", ...]'
 - `stale` returns the affected cases to re-run when a proposal failed its
   regression or was rejected (red line 3: rollback); an approved, passing
   proposal returns nothing to roll back.
+- With `--written written.json --out-dir ./out` (both required together),
+  `stale` also writes a `STALE.json` marker into each exported stale case's
+  directory (`<out>/<case directory>/STALE.json`):
+  ```json
+  {
+    "caseId": "case-001",
+    "proposalId": "prop-1",
+    "reason": "rejected"
+  }
+  ```
+  `reason` is `rejected` when the proposal was rejected and `regression-failed`
+  otherwise. A stale case the map does not place gets no marker and is named in
+  a stderr warning; a directory outside the export root is refused. The map
+  must be a JSON object of case id to directory string.
 - The three red lines are enforced as predicates in the core: a change must be
   diff-able and revertible, an unapproved proposal is never production-ready, and
   a failed/rejected proposal marks its affected cases stale.

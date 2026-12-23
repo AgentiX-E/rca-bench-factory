@@ -1200,6 +1200,8 @@ export {
   isSubmittable,
   isValidRuleChange,
   rejectProposal,
+  STALE_MARKER_FILE,
+  staleMarkerFiles,
   triggerFromGateReport,
   triggerFromScoreReport,
 } from './evolution/proposal.js';
@@ -1211,6 +1213,8 @@ export type {
   RegressionResult,
   RuleChange,
   RuleChangeKind,
+  StaleMarkerResult,
+  StaleReason,
 } from './evolution/proposal.js';
 
 export {
@@ -1226,6 +1230,8 @@ export type { HtmlReportInput } from './report/html.js';
 export {
   appendGateHistory,
   DEFAULT_TOP_REASONS,
+  detectPassRateDrift,
+  DRIFT_ALERT_THRESHOLD_PP,
   parseGateHistory,
   renderGateDashboard,
   summarizeGateReports,
@@ -1234,6 +1240,7 @@ export type {
   GateBlockedRow,
   GateDashboard,
   GateDashboardInput,
+  GateDriftAlert,
   GateReasonRow,
   GateRunRow,
   RunTrendDirection,

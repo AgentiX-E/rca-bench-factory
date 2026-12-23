@@ -10,6 +10,7 @@ import {
   computeCoverage,
   computeStaleCases,
   detectFileLayout,
+  detectPassRateDrift,
   exportForScoreTarget,
   EXPORTERS,
   MANIFEST_FILE_NAME,
@@ -30,6 +31,7 @@ import {
   parseProposals,
   parseRuleSet,
   parseSamples,
+  staleMarkerFiles,
   parseJsonArray,
   parseJsonl,
   pullClickHouseLogs,
@@ -49,6 +51,7 @@ import {
   runOfficialRegression,
   SCORE_TARGET_IDS,
   scoreExport,
+  summarizeGateReports,
   summarizeHitlBudget,
   TARGET_REQUIREMENTS,
   sha256Bytes,
@@ -430,6 +433,14 @@ async function runExport(cmd: Extract<CliCommand, { command: 'export' }>, ctx: C
   const outcome = exportForCommandTarget(bundle, cmd);
   reportExportSkips(outcome.skipped, bundle.cases.length, ctx);
   await writeFiles(resolve(ctx.cwd, cmd.outDir), outcome.files);
+  if (cmd.written !== undefined) {
+    // The parser admits `--written` only for `rcaeval`, the one outcome type that
+    // reports where each case landed (`RcaEvalOutcome.written`). Naming the cast
+    // here keeps the contract checked at the boundary rather than duplicated as
+    // a second path reconstruction inside this command.
+    const written = (outcome as { written?: Record<string, string> }).written;
+    await writeFile(resolve(ctx.cwd, cmd.written), JSON.stringify(written, null, 2) + '\n');
+  }
   return 0;
 }
 
@@ -885,6 +896,16 @@ async function runGate(cmd: Extract<CliCommand, { command: 'gate' }>, ctx: Ctx):
     const existing = await readGateHistory(ctx.cwd, cmd.history);
     const grown = appendGateHistory(existing, report);
     await writeFile(resolve(ctx.cwd, cmd.history), JSON.stringify(grown, null, 2) + '\n');
+    // Alerts name only the run just recorded: a drift already reported on an
+    // earlier push is not news on this one, and a reader who greps stderr for
+    // `alert:` should see the new movement rather than the whole history's.
+    for (const alert of detectPassRateDrift(summarizeGateReports(grown).runs)) {
+      if (alert.gateRunId !== report.gateRunId) continue;
+      ctx.stderr(
+        `alert: gate run '${alert.gateRunId}' pass rate fell ${alert.dropPoints.toFixed(1)} points from ` +
+          `'${alert.previousGateRunId}' (${(alert.previousPassRate * 100).toFixed(1)}% -> ${(alert.passRate * 100).toFixed(1)}%)\n`,
+      );
+    }
   }
   ctx.stdout(JSON.stringify(report, null, 2) + '\n');
   return 0;
@@ -960,10 +981,41 @@ async function runEvolveApply(cmd: Extract<CliCommand, { command: 'evolve'; acti
   return 0;
 }
 
+/**
+ * Read the case-to-directory map an export wrote, refusing anything that is not
+ * a plain object of string directories.
+ *
+ * A bad map is refused before any marker is formed, so a typo cannot leave an
+ * export tree half-marked with a directory value that was never a path.
+ */
+function parseWrittenMap(raw: unknown): Record<string, string> {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    throw new Error('--written must be a JSON object mapping case ids to exported directories');
+  }
+  const map: Record<string, string> = {};
+  for (const [caseId, directory] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof directory !== 'string') {
+      throw new Error('--written must be a JSON object mapping case ids to exported directories');
+    }
+    map[caseId] = directory;
+  }
+  return map;
+}
+
 async function runEvolveStale(cmd: Extract<CliCommand, { command: 'evolve'; action: 'stale' }>, ctx: Ctx): Promise<number> {
   const proposal = await readProposal(ctx.cwd, cmd.input);
   const cases = requireArray<string>(cmd.cases, '--cases');
   const stale = computeStaleCases(cases, proposal);
+  if (cmd.written !== undefined) {
+    const rawWritten: unknown = JSON.parse(await readFile(resolve(ctx.cwd, cmd.written), 'utf8'));
+    const marked = staleMarkerFiles(parseWrittenMap(rawWritten), cases, proposal);
+    await writeFiles(resolve(ctx.cwd, cmd.outDir!), marked.files);
+    if (marked.unexported.length > 0) {
+      ctx.stderr(
+        `warning: ${marked.unexported.length} stale case(s) have no exported directory: ${marked.unexported.join(', ')}\n`,
+      );
+    }
+  }
   ctx.stdout(JSON.stringify(stale, null, 2) + '\n');
   return 0;
 }

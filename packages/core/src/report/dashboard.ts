@@ -235,6 +235,58 @@ export function summarizeGateReports(
   };
 }
 
+/**
+ * The pass-rate fall, in percentage points, at which a run raises a drift alert.
+ *
+ * Ten points is a tenth of the scale: a run whose admitted share falls by a
+ * tenth against the run before it is no longer noise in a small suite. The
+ * threshold is a console-level warning, not a gate verdict -- `gate` still exits
+ * on the run's own status, and its history still records every report.
+ */
+export const DRIFT_ALERT_THRESHOLD_PP = 10;
+
+/** One run whose pass rate fell at least the alert threshold below its predecessor. */
+export interface GateDriftAlert {
+  gateRunId: string;
+  previousGateRunId: string;
+  previousPassRate: number;
+  passRate: number;
+  /** Fall in percentage points, rounded to two decimals for a stable message. */
+  dropPoints: number;
+}
+
+/**
+ * Find every consecutive-run fall at or beyond the threshold.
+ *
+ * The rows already carry `passRateDelta`, so this reads the same trend the
+ * dashboard prints rather than recomputing it from reports: a second pass over
+ * the history could disagree with the column beside it. A run exactly on the
+ * threshold alerts -- the arithmetic is rounded to hundredths of a point first,
+ * because one hundred admitted cases out of one hundred falling to ninety
+ * computes as 9.999999999999998 and a strict comparison would miss it.
+ */
+export function detectPassRateDrift(
+  runs: readonly GateRunRow[],
+  thresholdPoints: number = DRIFT_ALERT_THRESHOLD_PP,
+): GateDriftAlert[] {
+  const alerts: GateDriftAlert[] = [];
+  for (let index = 1; index < runs.length; index += 1) {
+    const previous = runs[index - 1]!;
+    const current = runs[index]!;
+    const dropPoints = Number(((previous.passRate - current.passRate) * 100).toFixed(2));
+    if (dropPoints >= thresholdPoints) {
+      alerts.push({
+        gateRunId: current.gateRunId,
+        previousGateRunId: previous.gateRunId,
+        previousPassRate: previous.passRate,
+        passRate: current.passRate,
+        dropPoints,
+      });
+    }
+  }
+  return alerts;
+}
+
 const REPORT_SCHEMA = z.object({
   caseId: z.string(),
   irVersion: z.string(),

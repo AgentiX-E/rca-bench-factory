@@ -909,6 +909,76 @@ describe('parseCliArgs - evolve', () => {
     });
   });
 
+  it('parses an evolve stale command that marks an export tree', () => {
+    expect(
+      parseCliArgs([
+        'evolve', 'stale', '--input', 'proposal.json', '--cases', '["case-001"]',
+        '--written', 'written.json', '--out-dir', 'out',
+      ]),
+    ).toEqual({
+      ok: true,
+      command: {
+        command: 'evolve',
+        action: 'stale',
+        input: 'proposal.json',
+        cases: '["case-001"]',
+        written: 'written.json',
+        outDir: 'out',
+      },
+    });
+  });
+
+  it('refuses half of the export-marking pair', () => {
+    const noDir = parseCliArgs(['evolve', 'stale', '--input', 'p.json', '--cases', '[]', '--written', 'w.json']);
+    expect(noDir.ok).toBe(false);
+    if (!noDir.ok) expect(noDir.error).toMatch(/--out-dir/);
+    const noWritten = parseCliArgs(['evolve', 'stale', '--input', 'p.json', '--cases', '[]', '--out-dir', 'out']);
+    expect(noWritten.ok).toBe(false);
+    if (!noWritten.ok) expect(noWritten.error).toMatch(/--written/);
+  });
+
+  it('refuses a blank half of the export-marking pair', () => {
+    const blankWritten = parseCliArgs(['evolve', 'stale', '--input', 'p.json', '--cases', '[]', '--written', '', '--out-dir', 'out']);
+    expect(blankWritten.ok).toBe(false);
+    if (!blankWritten.ok) expect(blankWritten.error).toMatch(/non-empty paths/);
+    const blankDir = parseCliArgs(['evolve', 'stale', '--input', 'p.json', '--cases', '[]', '--written', 'w.json', '--out-dir', '']);
+    expect(blankDir.ok).toBe(false);
+    if (!blankDir.ok) expect(blankDir.error).toMatch(/non-empty paths/);
+  });
+
+  it('parses an export that also records where each case was written', () => {
+    expect(
+      parseCliArgs([
+        'export', '--target', 'rcaeval', '--input', 'b.json', '--out-dir', 'out', '--written', 'written.json',
+      ]),
+    ).toEqual({
+      ok: true,
+      command: {
+        command: 'export',
+        target: 'rcaeval',
+        input: 'b.json',
+        outDir: 'out',
+        written: 'written.json',
+      },
+    });
+  });
+
+  it('refuses a blank --written path', () => {
+    const result = parseCliArgs([
+      'export', '--target', 'rcaeval', '--input', 'b.json', '--out-dir', 'out', '--written', '  ',
+    ]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/--written requires a file path/);
+  });
+
+  it('refuses --written for a target that does not report its case directories', () => {
+    const result = parseCliArgs([
+      'export', '--target', 'openrca-1.0', '--input', 'b.json', '--out-dir', 'out', '--written', 'w.json',
+    ]);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/rcaeval/);
+  });
+
   it('requires an action', () => {
     const result = parseCliArgs(['evolve']);
     expect(result.ok).toBe(false);
@@ -1437,7 +1507,7 @@ describe('help and parser cannot drift', () => {
 
   it('accepts every flag it advertises for export and score', () => {
     const cases: [string, string[]][] = [
-      ['export', ['--target', 'rca100', '--input', 'i.json', '--out-dir', 'out', '--suite', 're1']],
+      ['export', ['--target', 'rcaeval', '--input', 'i.json', '--out-dir', 'out', '--suite', 're1', '--written', 'w.json']],
       ['score', ['--target', 'rca100', '--dir', 'out', '--anchors', `{"a":"${'b'.repeat(64)}"}`]],
     ];
     for (const [topic, flags] of cases) {
@@ -1469,7 +1539,7 @@ describe('help and parser cannot drift', () => {
       ['approve', ['--input', 'i.json', '--note', 'n', '--output', 'o.json']],
       ['reject', ['--input', 'i.json', '--note', 'n', '--output', 'o.json']],
       ['apply', ['--input', 'i.json', '--rules', 'r.json', '--output', 'o.json']],
-      ['stale', ['--input', 'i.json', '--cases', '[]']],
+      ['stale', ['--input', 'i.json', '--cases', '[]', '--written', 'w.json', '--out-dir', 'out']],
     ];
     for (const [action, flags] of byAction) {
       expect(parseCliArgs(['evolve', action, ...flags]).ok).toBe(true);

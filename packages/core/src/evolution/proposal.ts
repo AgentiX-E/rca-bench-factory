@@ -311,3 +311,67 @@ export function applyProposal(proposal: EvolutionProposal, rules: readonly Trans
   }
   return [...byId.values()];
 }
+
+/** File name written into an exported case directory to mark it stale. */
+export const STALE_MARKER_FILE = 'STALE.json';
+
+/** Why an exported case was marked stale. */
+export type StaleReason = 'rejected' | 'regression-failed';
+
+/** Marker files to write under an export root, and the stale cases it lacks. */
+export interface StaleMarkerResult {
+  /** Relative export path -> marker content, one entry per exported stale case. */
+  files: Record<string, string>;
+  /** Stale case ids that the export mapping does not place anywhere. */
+  unexported: string[];
+}
+
+/**
+ * Turn rollback staleness into marker files under an export tree.
+ *
+ * Red line 3 says a failed or rejected proposal marks its affected cases stale
+ * for re-run. `computeStaleCases` answers *which* cases; this answers *where*
+ * that answer is written. The mapping from case id to exported directory is the
+ * exporter's own `written` map rather than a path re-derived here, and a stale
+ * case the export never placed is reported in `unexported` instead of receiving
+ * an invented location.
+ *
+ * A directory must stay inside the export root: an empty path, an absolute path
+ * or one carrying a `..` segment is refused before any marker is formed, because
+ * `join(outDir, directory)` would otherwise write outside the tree the caller
+ * named. The marker content is deterministic -- no clock, no run-specific value
+ * -- so re-running the command against the same proposal produces the same bytes.
+ */
+export function staleMarkerFiles(
+  written: Readonly<Record<string, string>>,
+  affectedCases: readonly string[],
+  proposal: EvolutionProposal,
+): StaleMarkerResult {
+  const stale = computeStaleCases([...affectedCases], proposal);
+  const reason: StaleReason = proposal.status === 'rejected' ? 'rejected' : 'regression-failed';
+  const files: Record<string, string> = {};
+  const unexported: string[] = [];
+  const seen = new Set<string>();
+  for (const caseId of stale) {
+    if (seen.has(caseId)) continue;
+    seen.add(caseId);
+    const directory = written[caseId];
+    if (directory === undefined) {
+      unexported.push(caseId);
+      continue;
+    }
+    if (
+      directory === ''
+      || directory.startsWith('/')
+      || directory.includes('\\')
+      || directory.split('/').includes('..')
+    ) {
+      throw new Error(
+        `exported directory for case '${caseId}' must be a relative path inside the export root; got '${directory}'`,
+      );
+    }
+    files[`${directory}/${STALE_MARKER_FILE}`] =
+      JSON.stringify({ caseId, proposalId: proposal.id, reason }, null, 2) + '\n';
+  }
+  return { files, unexported };
+}

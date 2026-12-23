@@ -189,6 +189,14 @@ change's `before` against the rules it is applied to, so a rule that moved
 after the review is refused rather than silently overwritten, and it never
 mutates the input array. `evolve apply` is the CLI face of that step.
 
+Rollback staleness is carried onto the export tree by `staleMarkerFiles`: given
+the exporter's case-to-directory map (`export --written`) and the affected
+cases, it returns one `STALE.json` per exported stale case naming the case, the
+proposal and the reason (`rejected` or `regression-failed`), and reports the
+stale cases no export placed instead of inventing a path. A directory outside
+the export root is refused. `evolve stale --written --out-dir` writes those
+markers.
+
 Human-in-the-loop checkpoints (H1–H6) gate the riskiest transitions:
 
 1. **H1** — approve cold-start rules (after rule generation).

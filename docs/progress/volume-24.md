@@ -1670,10 +1670,10 @@ files).
 | the subject | the missing "takes effect" link of the evolution loop and the rule-id check a change never carried (finding 708) |
 | the string | `applyProposal`; `evolve apply --input --rules --output`; `isValidRuleChange` comparing `ruleId` with its payloads |
 | the assertion | only an approved, passing proposal applies; a moved rule is a conflict not an overwrite; updates keep position and adds append; one rule changed twice is refused; the input rule array is untouched |
-| `core` test suite | **275 files, 7,434 tests passed** (as of this commit) -- 18 apply/validity tests, 4 parser tests and the vocabulary action case |
-| coverage | core **99.96 / 99.43 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 210 tests passed** (as of this commit) |
-| repo test suite | **279 files, 7,644 tests passed** (as of this commit) |
+| `core` test suite | **275 files, 7,434 tests passed** (at v3.187) -- 18 apply/validity tests, 4 parser tests and the vocabulary action case |
+| coverage | core **99.96 / 99.43 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.187) |
+| `cli` test suite | **4 files, 210 tests passed** (at v3.187) |
+| repo test suite | **279 files, 7,644 tests passed** (at v3.187) |
 | new tests | **7,411 -> 7,434 core (+23)**, **205 -> 210 cli (+5)** |
 | test lines | **128,001 -> 128,200 core**, **3,781 -> 3,898 cli** |
 | `Source lines` | **37,450 -> 37,611**; `Source files` **104**; `Tracked files` **711 -> 712** (volume-24 opened at the 200,000-byte budget) |
@@ -1688,3 +1688,64 @@ a gate around the transform command. That applying a proposal marks already-expo
 cases stale (rollback staleness stays `evolve stale`, on failure or rejection only), or
 that the rule set is committed to Git by this command. No LLM call is added and the cost
 of this round is zero.
+
+## v3.188 — a stale case reaches its export, and a pass-rate fall raises an alert
+
+M5's rollback line said a failed or rejected proposal marks its affected cases stale; the
+list went to stdout, so an exported case directory could not tell a consumer that it was
+stale. And the pass-rate trend built at v3.186 was a rendered column only: a run whose
+admitted share fell beyond a threshold notified nothing. Finding 709.
+
+**What changed.**
+
+- `staleMarkerFiles(written, affectedCases, proposal)` maps each stale case to a
+  `STALE.json` marker under the directory the exporter reported, with `reason` `rejected`
+  (when rejected, even if the regression also failed) or `regression-failed`; a stale case
+  the map does not place is reported in `unexported` instead of receiving an invented
+  path, and a directory that is empty, absolute, carries a `..` segment or a backslash is
+  refused. An approved, passing proposal returns no markers.
+- `rca-bench export --target rcaeval --written <file>` records the exporter's own
+  case-to-directory map (`RcaEvalOutcome.written`) as JSON; the parser admits the flag
+  only for `rcaeval`, because the other exporters report no case directories.
+- `rca-bench evolve stale --written <file> --out-dir <dir>` (both required together)
+  writes the markers, keeps the stale-id list on stdout, warns on stderr about stale cases
+  with no exported directory, and refuses a map that is not a JSON object of strings.
+- `detectPassRateDrift(runs, thresholdPoints = 10)` reads the run rows `summarizeGateReports`
+  already computes and returns each consecutive fall at or beyond the threshold, with
+  `dropPoints` rounded to hundredths so 90 of 100 admitted cases (9.999999999999998
+  points) alerts exactly at ten. `gate --history` prints one `alert:` line on stderr for
+  the run it just appended and keeps exit 0 for a produced report.
+- Both new exports are enumerated; `docs/cli-reference.md`, `docs/architecture.md` and
+  `docs/user-guide.md` document the map, the markers and the alert.
+
+**Falsification.** Tests were written before the implementation: the new unit cases failed
+with `staleMarkerFiles is not a function` and `detectPassRateDrift is not a function`, the
+parser cases failed on the unknown `--written`, and the CLI end-to-end cases failed until
+the core build carried the new functions. Coverage afterwards walked the marker reason
+arms, the unexported and escaping-directory refusals, the exact-threshold arithmetic and
+the per-append alert filter.
+
+### Readings
+
+> Ledger for `v3.188`.
+
+| item | value |
+| --- | --- |
+| the subject | rollback staleness written onto the exported case tree, and a threshold alert on the gate pass-rate trend (finding 709) |
+| the string | `staleMarkerFiles` / `STALE_MARKER_FILE`; `export --written <file>`; `evolve stale --written <file> --out-dir <dir>`; `detectPassRateDrift` / `DRIFT_ALERT_THRESHOLD_PP = 10`; `alert:` on `gate --history` stderr |
+| the assertion | a rejected or failed proposal marks each exported stale case with `STALE.json`; unexported cases are reported and escaping directories refused; a fall of exactly ten points alerts and custom thresholds are honoured; `gate` warns only about the run it just appended and still exits 0 |
+| `core` test suite | **275 files, 7,451 tests passed** (as of this commit) -- 7 marker tests, 4 drift tests, 6 parser tests |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **279 files, 7,671 tests passed** (as of this commit) |
+| new tests | **7,434 -> 7,451 core (+17)**, **210 -> 220 cli (+10)** |
+| test lines | **128,200 -> 128,427 core**, **3,898 -> 4,089 cli** |
+| `Source lines` | **37,611 -> 37,832**; `Source files` **104**; `Tracked files` **712** (no new file: both features live in existing modules) |
+| CI | run `51349983177`: **10 of 10 jobs success** -- recorded as the 77th reading; `lane-drift` eligible 27 -> **28**; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 709 added under "Rollback staleness reaches the exported tree, and a fall in pass rate raises an alert" |
+
+### What is not claimed
+
+That an export harness reads or skips a marked case, that the alert fails a build or
+reaches a notification service, or that a rerun clears a marker. No LLM call is added and
+the cost of this round is zero.

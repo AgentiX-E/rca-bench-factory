@@ -235,7 +235,9 @@ The candidate regressed, so `regression.passed` is `false` and the proposal stay
 1. every change is diff-able and revertible (it carries a `baseVersion` plus before/after rules);
 2. an unapproved proposal is never production-ready;
 3. a failed or rejected proposal marks its affected cases **stale** for re-run
-   (`evolve stale --cases '["case-001"]'`).
+   (`evolve stale --cases '["case-001"]'`, optionally writing a `STALE.json`
+   marker into each exported case directory with `--written written.json
+   --out-dir ./out`).
 
 An approved proposal takes effect through `evolve apply --input approved.json
 --rules rules.json`: the changes are applied only while each `before` still

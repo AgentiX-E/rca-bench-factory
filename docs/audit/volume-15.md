@@ -2640,3 +2640,35 @@ re-derived; volume-23 crossed 200,000 bytes and the round opened volume-24.
 still executes the rule set it is given, and `evolve apply` is the producer of the next
 set, not a wrapper around the command -- that applying a proposal marks exported cases
 stale, or that this command commits the rule set to Git. No LLM call is added.
+
+## Finding 709 — a stale case could not reach its export, and a falling pass rate alerted nobody
+
+`computeStaleCases` returned the affected case ids to stdout, so an exported
+case directory could not tell a consumer that the case was stale; M5's exit
+condition -- a failed proposal marks exported cases stale -- stopped at the
+list. And the pass-rate trend built at v3.186 was only a rendered column: a run
+whose admitted share fell beyond a threshold notified nothing.
+
+**The repair.** `staleMarkerFiles(written, affectedCases, proposal)` maps each
+stale case to a `STALE.json` marker under the directory the exporter reported,
+with `reason` `rejected` (when rejected, even if the regression also failed) or
+`regression-failed`; an unexported stale case is reported instead of placed, and
+a directory outside the export root is refused. `export --target rcaeval
+--written <file>` records the exporter's own `written` map (other targets refuse
+the flag), and `evolve stale --written <file> --out-dir <dir>` writes the
+markers and warns about unplaced stale cases. `detectPassRateDrift(runs,
+thresholdPoints = 10)` reads the run rows the dashboard already computes and
+returns each consecutive fall at or beyond the threshold; `gate --history`
+prints one `alert:` line on stderr for the run just appended.
+
+**Falsification.** Tests preceded the implementation: the new unit cases failed
+with `staleMarkerFiles is not a function` and `detectPassRateDrift is not a
+function`, the parser cases failed on `unknown option '--written'`, and the CLI
+end-to-end cases failed until the core build carried the new functions. Driving
+coverage afterwards covered the marker-shape, duplicate, unplaced and escaping
+path arms, the exact-threshold arithmetic (90 admitted of 100 falls 10.0 points;
+91 falls 9.0), the custom-threshold arm and the per-append alert filter.
+
+**What is not claimed.** That an export harness reads or skips a marked case,
+that the alert blocks a run or reaches a notification service, or that a rerun
+clears the marker. No LLM call is added.

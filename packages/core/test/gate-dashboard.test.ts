@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   appendGateHistory,
   DEFAULT_TOP_REASONS,
+  detectPassRateDrift,
+  DRIFT_ALERT_THRESHOLD_PP,
   parseGateHistory,
   renderGateDashboard,
   summarizeGateReports,
@@ -401,5 +403,76 @@ describe('appendGateHistory', () => {
     expect(() =>
       appendGateHistory([first], report('z', 'run-1', '2026-01-02T00:00:00.000Z', 'admitted', [])),
     ).toThrow(/gate run 'run-1' was recorded at '2026-01-01T00:00:00.000Z', not '2026-01-02T00:00:00.000Z'/);
+  });
+});
+
+/**
+ * `detectPassRateDrift` turns the trend column into an alert.
+ *
+ * The alert is about movement between consecutive runs, so it is computed from
+ * the same `runs` rows the dashboard renders rather than from a second pass over
+ * the history. The threshold is in percentage points and a drop exactly on it
+ * alerts: a threshold a run can land on and miss by floating-point noise is a
+ * threshold that fires on one machine and not another.
+ */
+describe('detectPassRateDrift', () => {
+  const batch = (
+    gateRunId: string,
+    runAt: string,
+    admitted: number,
+    total: number,
+  ): QualityGateReport[] =>
+    Array.from({ length: total }, (_, index) =>
+      report(
+        `${gateRunId}-${index}`,
+        gateRunId,
+        runAt,
+        index < admitted ? 'admitted' : 'quarantined',
+        [],
+      ),
+    );
+
+  it('uses ten percentage points by default', () => {
+    expect(DRIFT_ALERT_THRESHOLD_PP).toBe(10);
+  });
+
+  it('alerts on a drop of exactly the threshold and not one point short', () => {
+    const atThreshold = summarizeGateReports([
+      ...batch('run-1', '2026-01-01T00:00:00.000Z', 100, 100),
+      ...batch('run-2', '2026-01-02T00:00:00.000Z', 90, 100),
+    ]).runs;
+    expect(detectPassRateDrift(atThreshold)).toEqual([
+      {
+        gateRunId: 'run-2',
+        previousGateRunId: 'run-1',
+        previousPassRate: 1,
+        passRate: 0.9,
+        dropPoints: 10,
+      },
+    ]);
+
+    const below = summarizeGateReports([
+      ...batch('run-1', '2026-01-01T00:00:00.000Z', 100, 100),
+      ...batch('run-2', '2026-01-02T00:00:00.000Z', 91, 100),
+    ]).runs;
+    expect(detectPassRateDrift(below)).toEqual([]);
+  });
+
+  it('takes a custom threshold and ignores runs that did not fall', () => {
+    const runs = summarizeGateReports([
+      ...batch('run-1', '2026-01-01T00:00:00.000Z', 50, 100),
+      ...batch('run-2', '2026-01-02T00:00:00.000Z', 44, 100),
+      ...batch('run-3', '2026-01-03T00:00:00.000Z', 44, 100),
+      ...batch('run-4', '2026-01-04T00:00:00.000Z', 50, 100),
+    ]).runs;
+    expect(detectPassRateDrift(runs, 5)).toHaveLength(1);
+    expect(detectPassRateDrift(runs, 5)[0]!.gateRunId).toBe('run-2');
+    expect(detectPassRateDrift(runs, 5)[0]!.dropPoints).toBe(6);
+    expect(detectPassRateDrift(runs, 7)).toEqual([]);
+  });
+
+  it('keeps a single run quiet because there is nothing to drift from', () => {
+    const runs = summarizeGateReports(batch('run-1', '2026-01-01T00:00:00.000Z', 0, 1)).runs;
+    expect(detectPassRateDrift(runs)).toEqual([]);
   });
 });

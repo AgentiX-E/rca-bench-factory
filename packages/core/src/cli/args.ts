@@ -120,7 +120,7 @@ export type CliCommand =
       hasHeader?: boolean;
       delimiter?: string;
     }
-  | { command: 'export'; target: ExportTarget; suite?: RcaEvalSuite; input: string; outDir: string }
+  | { command: 'export'; target: ExportTarget; suite?: RcaEvalSuite; input: string; outDir: string; written?: string }
   | {
       command: 'ingest';
       source: string;
@@ -156,7 +156,7 @@ export type CliCommand =
   | { command: 'evolve'; action: 'approve'; input: string; note?: string; output?: string }
   | { command: 'evolve'; action: 'reject'; input: string; note?: string; output?: string }
   | { command: 'evolve'; action: 'apply'; input: string; rules: string; output?: string }
-  | { command: 'evolve'; action: 'stale'; input: string; cases: string };
+  | { command: 'evolve'; action: 'stale'; input: string; cases: string; written?: string; outDir?: string };
 
 export type CliParseResult = { ok: true; command: CliCommand } | { ok: false; error: string };
 
@@ -517,6 +517,7 @@ const COMMAND_SPECS = {
       suite: { placeholder: `<${SUITES.join('|')}>`, type: 'string', help: 'Suite selector for the rcaeval target' },
       input: { placeholder: '<file>', type: 'string', required: true, help: 'JSON file holding the IR bundle' },
       'out-dir': { placeholder: '<dir>', type: 'string', required: true, help: 'Directory to write the exported files into' },
+      written: { placeholder: '<file>', type: 'string', help: 'Record the case id to exported directory map as JSON (rcaeval only)' },
     },
   },
   score: {
@@ -607,6 +608,8 @@ const COMMAND_SPECS = {
       note: { placeholder: '<text>', type: 'string', help: 'Reviewer note recorded on approve or reject' },
       rules: { placeholder: '<file>', type: 'string', help: 'JSON file holding the transform rule set the proposal applies to' },
       cases: { placeholder: '<json>', type: 'string', help: 'Case list as inline JSON, used to compute staleness' },
+      written: { placeholder: '<file>', type: 'string', help: 'JSON map from case id to exported directory, for marking stale cases' },
+      'out-dir': { placeholder: '<dir>', type: 'string', help: 'Export root to write stale markers into' },
     },
   },
 } as const satisfies Record<string, CommandSpec>;
@@ -655,7 +658,7 @@ const EVOLVE_ACTION_FLAGS = {
   approve: ['input', 'note', 'output'],
   reject: ['input', 'note', 'output'],
   apply: ['input', 'rules', 'output'],
-  stale: ['input', 'cases'],
+  stale: ['input', 'cases', 'written', 'out-dir'],
 } as const satisfies Record<EvolveAction, readonly (keyof (typeof COMMAND_SPECS)['evolve']['flags'])[]>;
 
 /**
@@ -811,9 +814,31 @@ function parseExport(args: string[]): CliParseResult {
     suite = upper as RcaEvalSuite;
   }
 
+  let written: string | undefined;
+  if (v.written !== undefined) {
+    const value = asNonBlank(v.written);
+    if (value === null) {
+      return { ok: false, error: 'export --written requires a file path' };
+    }
+    if (target !== 'rcaeval') {
+      return {
+        ok: false,
+        error: `export --written is only recorded by the rcaeval target; '${target}' exports no case directories`,
+      };
+    }
+    written = value;
+  }
+
   return {
     ok: true,
-    command: { command: 'export', target: target as ExportTarget, input, outDir, ...(suite !== undefined ? { suite } : {}) },
+    command: {
+      command: 'export',
+      target: target as ExportTarget,
+      input,
+      outDir,
+      ...(suite !== undefined ? { suite } : {}),
+      ...(written !== undefined ? { written } : {}),
+    },
   };
 }
 
@@ -1230,9 +1255,30 @@ function parseEvolveStale(args: string[]): CliParseResult {
   const parsedCases = parseJsonArray(cases, '--cases');
   if ('error' in parsedCases) return { ok: false, error: parsedCases.error };
 
+  const written = asNonBlank(v.written);
+  const outDir = asNonBlank(v['out-dir']);
+  if (written === null || outDir === null) {
+    return { ok: false, error: 'evolve stale --written and --out-dir must be non-empty paths' };
+  }
+  if ((written === undefined) !== (outDir === undefined)) {
+    return {
+      ok: false,
+      error: written === undefined
+        ? 'evolve stale --out-dir requires --written <file>'
+        : 'evolve stale --written requires --out-dir <dir>',
+    };
+  }
+
   return {
     ok: true,
-    command: { command: 'evolve', action: 'stale', input, cases },
+    command: {
+      command: 'evolve',
+      action: 'stale',
+      input,
+      cases,
+      ...(written !== undefined ? { written } : {}),
+      ...(outDir !== undefined ? { outDir } : {}),
+    },
   };
 }
 

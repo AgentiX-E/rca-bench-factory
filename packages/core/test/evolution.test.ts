@@ -8,6 +8,8 @@ import {
   computeRegression,
   computeStaleCases,
   isProductionReady,
+  STALE_MARKER_FILE,
+  staleMarkerFiles,
   isSubmittable,
   isValidRuleChange,
   rejectProposal,
@@ -458,6 +460,84 @@ describe('applyProposal', () => {
     );
     expect(() => applyProposal(approved([change]), [{ ...mapRule('r1', 's1'), id: '' }])).toThrow(
       /rule set contains a rule with an empty rule id/,
+    );
+  });
+});
+
+/**
+ * `staleMarkerFiles` carries rollback staleness onto the exported case tree.
+ *
+ * `computeStaleCases` answers which cases must re-run; that answer lived only on
+ * stdout, so an exported directory could not tell a consumer that some of its
+ * cases were stale. This test holds the marker shape, the refusal of paths that
+ * leave the export root, and the fact that an approved, passing proposal marks
+ * nothing.
+ */
+describe('staleMarkerFiles', () => {
+  const written = {
+    'case-001': 'RE2-order/order_cpu/1',
+    'case-002': 'RE2-order/order_cpu/2',
+    'case-003': 'RE2-order/order_cpu/3',
+  };
+
+  it('writes a marker into each exported stale case directory', () => {
+    const out = staleMarkerFiles(written, ['case-001', 'case-002'], validProposal({ status: 'rejected' }));
+    expect(Object.keys(out.files)).toEqual([
+      `RE2-order/order_cpu/1/${STALE_MARKER_FILE}`,
+      `RE2-order/order_cpu/2/${STALE_MARKER_FILE}`,
+    ]);
+    expect(out.files[`RE2-order/order_cpu/1/${STALE_MARKER_FILE}`]).toBe(
+      JSON.stringify({ caseId: 'case-001', proposalId: 'prop-1', reason: 'rejected' }, null, 2) + '\n',
+    );
+    expect(out.unexported).toEqual([]);
+  });
+
+  it('names a failed regression as the reason when the proposal was not rejected', () => {
+    const failed = validProposal({ regression: { baselineScore: 80, candidateScore: 70, passed: false } });
+    const out = staleMarkerFiles(written, ['case-003'], failed);
+    expect(JSON.parse(out.files[`RE2-order/order_cpu/3/${STALE_MARKER_FILE}`]!)).toEqual({
+      caseId: 'case-003',
+      proposalId: 'prop-1',
+      reason: 'regression-failed',
+    });
+  });
+
+  it('prefers rejected when a proposal was rejected and its regression also failed', () => {
+    const both = validProposal({
+      status: 'rejected',
+      regression: { baselineScore: 80, candidateScore: 70, passed: false },
+    });
+    const out = staleMarkerFiles(written, ['case-001'], both);
+    expect(JSON.parse(out.files[`RE2-order/order_cpu/1/${STALE_MARKER_FILE}`]!).reason).toBe('rejected');
+  });
+
+  it('marks nothing for an approved, passing proposal', () => {
+    const out = staleMarkerFiles(written, ['case-001'], validProposal({ status: 'approved' }));
+    expect(out).toEqual({ files: {}, unexported: [] });
+  });
+
+  it('marks a repeated stale case once', () => {
+    const out = staleMarkerFiles(written, ['case-001', 'case-001'], validProposal({ status: 'rejected' }));
+    expect(Object.keys(out.files)).toEqual([`RE2-order/order_cpu/1/${STALE_MARKER_FILE}`]);
+    expect(out.unexported).toEqual([]);
+  });
+
+  it('reports a stale case that has no exported directory instead of inventing one', () => {
+    const out = staleMarkerFiles(written, ['case-001', 'case-404'], validProposal({ status: 'rejected' }));
+    expect(Object.keys(out.files)).toEqual([`RE2-order/order_cpu/1/${STALE_MARKER_FILE}`]);
+    expect(out.unexported).toEqual(['case-404']);
+  });
+
+  it('rejects an exported directory that would escape the export root', () => {
+    const rejected = validProposal({ status: 'rejected' });
+    expect(() => staleMarkerFiles({ 'case-001': '../outside' }, ['case-001'], rejected)).toThrow(
+      /must be a relative path inside the export root/,
+    );
+    expect(() => staleMarkerFiles({ 'case-001': '/absolute' }, ['case-001'], rejected)).toThrow(
+      /must be a relative path inside the export root/,
+    );
+    expect(() => staleMarkerFiles({ 'case-001': '' }, ['case-001'], rejected)).toThrow(
+      /must be a relative path inside the export root/,
     );
   });
 });

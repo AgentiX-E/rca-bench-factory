@@ -2391,3 +2391,194 @@ describe('run - hitl-budget checks recorded timings', () => {
     await expect(readFile(join(dir, 'budget.json'), 'utf8')).rejects.toThrow();
   });
 });
+
+describe('run - export records where each rcaeval case was written', () => {
+  it('writes the case-to-directory map named by --written', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    const code = await run(
+      ['export', '--target', 'rcaeval', '--input', 'bundle.json', '--out-dir', 'out', '--written', 'written.json'],
+      { cwd: dir },
+    );
+    expect(code).toBe(0);
+    const written = JSON.parse(await readFile(join(dir, 'written.json'), 'utf8'));
+    expect(Object.keys(written)).toEqual(['case-001']);
+    expect(typeof written['case-001']).toBe('string');
+    expect(await readFile(join(dir, 'out', written['case-001'], 'data.csv'), 'utf8')).toContain('time');
+  });
+
+  it('writes no map unless one was asked for', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    const code = await run(['export', '--target', 'rcaeval', '--input', 'bundle.json', '--out-dir', 'out'], { cwd: dir });
+    expect(code).toBe(0);
+    await expect(readFile(join(dir, 'written.json'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('refuses --written for a target that has no case directories to report', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    const err: string[] = [];
+    const code = await run(
+      ['export', '--target', 'openrca-1.0', '--input', 'bundle.json', '--out-dir', 'out', '--written', 'written.json'],
+      { cwd: dir, stderr: (s) => err.push(s) },
+    );
+    expect(code).toBe(1);
+    expect(err.join('')).toMatch(/only recorded by the rcaeval target/);
+  });
+});
+
+describe('run - evolve stale marks exported cases', () => {
+  const rejected = JSON.stringify({
+    id: 'prop-1',
+    layer: 'L1',
+    hitlGate: 'H4',
+    trigger: { source: 'gate', violationCodes: ['MISSING_SIGNAL'] },
+    changes: [{ ruleId: 'r1', kind: 'update', before: { id: 'r1' }, after: { id: 'r1' } }],
+    regression: { baselineScore: 80, candidateScore: 70, passed: false },
+    baseVersion: 'abc1234',
+    status: 'rejected',
+  });
+  const approved = JSON.stringify({ ...JSON.parse(rejected), status: 'approved', regression: { baselineScore: 80, candidateScore: 90, passed: true } });
+  const written = JSON.stringify({
+    'case-001': 'RE2-order/order_cpu/1',
+    'case-002': 'RE2-order/order_cpu/2',
+  });
+
+  it('writes STALE.json into each exported stale case directory', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'proposal.json'), rejected);
+    await writeFile(join(dir, 'written.json'), written);
+    const out: string[] = [];
+    const err: string[] = [];
+    const code = await run(
+      [
+        'evolve', 'stale', '--input', 'proposal.json', '--cases', '["case-001","case-002"]',
+        '--written', 'written.json', '--out-dir', 'out',
+      ],
+      { cwd: dir, stdout: (s) => out.push(s), stderr: (s) => err.push(s) },
+    );
+    expect(code).toBe(0);
+    expect(JSON.parse(out.join(''))).toEqual(['case-001', 'case-002']);
+    expect(err.join('')).toBe('');
+    const marker = JSON.parse(await readFile(join(dir, 'out', 'RE2-order', 'order_cpu', '1', 'STALE.json'), 'utf8'));
+    expect(marker).toEqual({ caseId: 'case-001', proposalId: 'prop-1', reason: 'rejected' });
+    expect(await readFile(join(dir, 'out', 'RE2-order', 'order_cpu', '2', 'STALE.json'), 'utf8')).toContain('"caseId": "case-002"');
+  });
+
+  it('names a stale case the export never placed and marks the rest', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'proposal.json'), rejected);
+    await writeFile(join(dir, 'written.json'), written);
+    const err: string[] = [];
+    const code = await run(
+      [
+        'evolve', 'stale', '--input', 'proposal.json', '--cases', '["case-001","case-404"]',
+        '--written', 'written.json', '--out-dir', 'out',
+      ],
+      { cwd: dir, stdout: () => {}, stderr: (s) => err.push(s) },
+    );
+    expect(code).toBe(0);
+    expect(err.join('')).toBe('warning: 1 stale case(s) have no exported directory: case-404\n');
+    expect(await readFile(join(dir, 'out', 'RE2-order', 'order_cpu', '1', 'STALE.json'), 'utf8')).toContain('case-001');
+    await expect(readFile(join(dir, 'out', 'RE2-order', 'order_cpu', '2', 'STALE.json'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('marks nothing for an approved, passing proposal', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'proposal.json'), approved);
+    await writeFile(join(dir, 'written.json'), written);
+    const out: string[] = [];
+    const code = await run(
+      [
+        'evolve', 'stale', '--input', 'proposal.json', '--cases', '["case-001"]',
+        '--written', 'written.json', '--out-dir', 'out',
+      ],
+      { cwd: dir, stdout: (s) => out.push(s) },
+    );
+    expect(code).toBe(0);
+    expect(JSON.parse(out.join(''))).toEqual([]);
+    await expect(readFile(join(dir, 'out', 'RE2-order', 'order_cpu', '1', 'STALE.json'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('refuses a --written file that is not a case-to-directory map', async () => {
+    for (const bad of [JSON.stringify(['case-001']), JSON.stringify('case-001'), 'null', JSON.stringify({ 'case-001': 7 })]) {
+      const dir = await makeDir();
+      await writeFile(join(dir, 'proposal.json'), rejected);
+      await writeFile(join(dir, 'written.json'), bad);
+      const err: string[] = [];
+      const code = await run(
+        [
+          'evolve', 'stale', '--input', 'proposal.json', '--cases', '["case-001"]',
+          '--written', 'written.json', '--out-dir', 'out',
+        ],
+        { cwd: dir, stderr: (s) => err.push(s) },
+      );
+      expect(code, `expected ${bad} to be refused`).toBe(1);
+      expect(err.join('')).toContain('--written must be a JSON object mapping case ids to exported directories');
+    }
+  });
+});
+
+describe('run - gate alerts on a pass-rate drift', () => {
+  it('warns on stderr when the appended run falls at least the threshold, and keeps the verdict code', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    await writeFile(
+      join(dir, 'history.json'),
+      JSON.stringify([
+        {
+          caseId: 'bundle',
+          irVersion: '2.0',
+          gateRunId: 'seed',
+          runAt: '2026-01-01T00:00:00.000Z',
+          results: [{ gateId: 'G1', status: 'passed', violations: [] }],
+          finalStatus: 'admitted',
+        },
+      ]),
+    );
+    const out: string[] = [];
+    const err: string[] = [];
+    const code = await run(
+      ['gate', '--input', 'bundle.json', '--target', 'rca100', '--gate-run-id', 'run-2', '--history', 'history.json'],
+      { cwd: dir, stdout: (s) => out.push(s), stderr: (s) => err.push(s) },
+    );
+    expect(code).toBe(0);
+    expect(JSON.parse(out.join('')).finalStatus).not.toBe('admitted');
+    expect(err.join('')).toBe("alert: gate run 'run-2' pass rate fell 100.0 points from 'seed' (100.0% -> 0.0%)\n");
+  });
+
+  it('does not repeat an older run\'s alert when the new run did not fall', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    const admitted = {
+      caseId: 'bundle',
+      irVersion: '2.0',
+      gateRunId: 'seed',
+      runAt: '2026-01-01T00:00:00.000Z',
+      results: [{ gateId: 'G1', status: 'passed', violations: [] }],
+      finalStatus: 'admitted',
+    };
+    const rejectedRun = { ...admitted, gateRunId: 'run-2', runAt: '2026-01-02T00:00:00.000Z', finalStatus: 'rejected' };
+    await writeFile(join(dir, 'history.json'), JSON.stringify([admitted, rejectedRun]));
+    const err: string[] = [];
+    const code = await run(
+      ['gate', '--input', 'bundle.json', '--target', 'rca100', '--gate-run-id', 'run-3', '--history', 'history.json'],
+      { cwd: dir, stdout: () => {}, stderr: (s) => err.push(s) },
+    );
+    expect(code).toBe(0);
+    expect(err.join('')).toBe('');
+  });
+
+  it('stays quiet on the first run of a history', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'bundle.json'), JSON.stringify(minimalBundle()));
+    const err: string[] = [];
+    const code = await run(
+      ['gate', '--input', 'bundle.json', '--target', 'rca100', '--gate-run-id', 'run-1', '--history', 'history.json'],
+      { cwd: dir, stdout: () => {}, stderr: (s) => err.push(s) },
+    );
+    expect(code).toBe(0);
+    expect(err.join('')).toBe('');
+  });
+});
