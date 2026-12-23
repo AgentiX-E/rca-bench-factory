@@ -229,6 +229,28 @@ function statesNumber(cell, number) {
 /** One `a / b / c / d` group: statements, branches, functions, lines. */
 const QUAD = /\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?\s*\/\s*\d+(?:\.\d+)?/g;
 
+/** A package label followed by exactly the four-number shape the coverage table prints. */
+const COVERAGE_CLAIM = /\b(core|cli)\b[`*\s:]*((?:\d+(?:\.\d+)?\s*\/\s*){3}\d+(?:\.\d+)?)/gi;
+
+/**
+ * Whether a coverage cell states four dimensions for `core` and four for `cli`.
+ *
+ * Counting four-number groups is not enough: `core` printed twice carries two groups and
+ * would pass while `cli` is absent from the claim, and one package with eight numbers carries
+ * two groups as well. The labels are part of the reading, so each must appear once with one
+ * four-number group and the cell must hold no other group.
+ */
+function coverageComplete(cell) {
+  const claims = [...cell.matchAll(COVERAGE_CLAIM)].map((match) => match[1].toLowerCase());
+  const quads = (cell.match(QUAD) ?? []).length;
+  return (
+    quads === 2 &&
+    claims.length === 2 &&
+    claims.filter((name) => name === 'core').length === 1 &&
+    claims.filter((name) => name === 'cli').length === 1
+  );
+}
+
 /**
  * What one ledger says about itself: the round it names, and the trees it was measured on.
  *
@@ -249,7 +271,7 @@ function ledgerOf(lines, from, to) {
     }
     if (fenced) continue;
     const row = COVERAGE_ROW.exec(raw.trim());
-    if (row !== null) coverage.push({ cell: row[1], quads: (row[1].match(QUAD) ?? []).length });
+    if (row !== null) coverage.push({ cell: row[1] });
     const line = NUMBER_LINE_ROW.exec(raw.trim());
     if (line !== null) numberLine = line[1];
     if (first === null) {
@@ -482,9 +504,9 @@ export function readVolumes(dir = VOLUMES) {
   // the numbers are read as prose and not judged.
   const newest = order.at(-1);
   if (newest !== undefined && (newest.sections?.get('### Readings') ?? 0) > 0) {
-    const quads = (newest.ledger?.coverage ?? []).reduce((n, row) => (row.quads >= 2 ? n + 1 : n), 0);
-    if (quads === 0) {
-      const cell = newest.ledger?.coverage?.[0]?.cell;
+    const coverage = newest.ledger?.coverage ?? [];
+    if (!coverage.some((row) => coverageComplete(row.cell))) {
+      const cell = coverage[0]?.cell;
       errors.push(
         `\`${newest.heading.trim()}\` is the round that can still be written, and its \`### Readings\` ` +
           (cell === undefined

@@ -3514,3 +3514,35 @@ claim.
 - **What it does not claim.** That either error's text changed (neither did), that the address or round
   rules changed (they did not), that a shipped clause owes both (none does -- this is a latent order
   defect), or that any gate site moved (the data module is not a spawns-bearing gate). (`v3.174`, finding 694)
+
+## A labelled reading must be read by its label
+
+- **The gate promised four numbers for each of two packages and counted groups instead.** `progress-volumes.mjs`
+  says the newest round's `| coverage |` row must report four dimensions for `core` and four for `cli`; the code
+  accepted a cell whose four-number groups numbered two. A row printing `core` twice -- two groups, one package --
+  passed, and so did a `core` group holding eight numbers while `cli` was present. The labels are what make the
+  row a claim about two packages, and no line read them. (`v3.175`, finding 695)
+- **The repair reads labelled claims.** `coverageComplete(cell)` requires each of `core` and `cli` to appear once
+  followed by a four-number group, the cell to hold exactly two four-number groups, and no stray group outside
+  the labels. The threshold comparison and the round-scoped rule are unchanged. (`v3.175`, finding 695)
+- **The tests pin invalid and valid spellings, driven red first.** Three new cases: two `core` groups with no
+  `cli`; a `core` group with two quads plus a `cli` quad; and the bare-label row the shipped log writes. The first
+  two returned an empty error list before the edit (2 failed of 56), green after (56/56). (`v3.175`, finding 695)
+- **What it does not claim.** That the four numeric thresholds changed (they did not), that historical rounds were
+  rewritten (none were), or that any gate site moved (the data module is imported, not spawned). (`v3.175`, finding 695)
+
+## A fixture's margin must not be counted in bytes
+
+- **Three refusal fixtures built their requirement on a number the suite moves.** `fetch-official.test.ts` built
+  archives declaring one gigabyte above the free space it measured at the destination, while the child measures the
+  same `statfs` fields a process start later. The run with two copies of the suite returned status 4 and status 1
+  where 3 was asserted -- the room check passing because free space had grown past the requirement -- and a 50 ms
+  sampler over one run measured an 8.7 GiB swing. (`v3.175`, finding 696)
+- **The repair states the requirement as a multiple of the measured supply.** `SUPPLY_MULTIPLE = 2` for the
+  extraction and pre-transfer cases; three quarters of free per entry for the summing case, so each entry fits alone
+  and the pair declares one and a half times what was free. The script's comparison is untouched. (`v3.175`, finding 696)
+- **The fixtures still assert what they asserted.** The refusal message still names the declared requirement and the
+  destination, nothing is unpacked, nothing is downloaded, and the summed requirement is still read out of the
+  child's own sentence; the file passes 43 of 43 on its own. (`v3.175`, finding 696)
+- **What it does not claim.** That free space was frozen for the test (it was not), or that the script's comparison
+  changed (it did not): the fixture was moved away from a quantity only the machine owns. (`v3.175`, finding 696)

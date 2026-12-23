@@ -1275,11 +1275,30 @@ describe('scripts/fetch-official.mjs · the destination', { timeout: FILE_TIMEOU
     const stats = statfsSync(dir, { bigint: true });
     return Number(stats.bsize * stats.bavail);
   };
-  const GIB = 1024 ** 3;
+
+  /**
+   * The requirement, as a multiple of the supply this fixture measured.
+   *
+   * A fixed margin over free -- one gigabyte above, as these cases first read --
+   * is a claim about a number the test cannot hold still. Measured while one
+   * copy of the suite ran, with a sampler reading `statfs` every 50 ms for the
+   * length of the run: free space on this filesystem moved by 9,314,144,256
+   * bytes (8.7 GiB), because the workers write and delete their corpora while
+   * these checks run. The margin was crossed in both directions on real runs:
+   * under two copies of the suite the extraction case reached `unzip` (status 4
+   * where 3 was asserted) and the pre-transfer case reached the network (status
+   * 1 where 3 was asserted) -- each a check that had passed, not a wrong one.
+   * A fixed margin is also a different fraction of the machine on every machine:
+   * one gigabyte over free is a wide refusal on 100 GiB and a coin toss on 1
+   * GiB. Stating the requirement as a multiple of the supply removes both -- free
+   * space does not double between two readings, and the fixture holds on a small
+   * filesystem as it does on a large one.
+   */
+  const SUPPLY_MULTIPLE = 2;
 
   it('refuses an extraction the destination cannot hold, and names both numbers', async () => {
     const out = makeOut();
-    const declared = freeAt(out) + GIB;
+    const declared = freeAt(out) * SUPPLY_MULTIPLE;
     serveZip = buildZipEntries([{ name: CORPUS_ENTRY, content: PAYLOAD, declares: declared }]);
     const registry = writeFixtureRegistry(scratch, {
       url: `${origin}/corpus.zip`,
@@ -1305,10 +1324,14 @@ describe('scripts/fetch-official.mjs · the destination', { timeout: FILE_TIMEOU
   it('sums every entry, so an archive that fits one at a time still does not fit', async () => {
     const out = makeOut();
     const free = freeAt(out);
+    // Three quarters of the free space each: every entry fits on its own, and
+    // the pair declares one and a half times what was free. A proportion rather
+    // than a constant for the reason the margin above states -- the supply is
+    // the machine's and it moves while the run is in flight.
     // Each entry alone fits; together they do not. A reader that took the first
     // entry, or the largest, would pass the check and then fail in `unzip` --
     // exit 4 -- which is why the assertion is on the sum and on status 3.
-    const declaredEach = Math.floor(free / 2) + GIB;
+    const declaredEach = Math.floor((free * 3) / 4);
     serveZip = buildZipEntries([
       { name: 'dataset/a.bin', content: PAYLOAD, declares: declaredEach },
       { name: 'dataset/b.bin', content: PAYLOAD, declares: declaredEach },
@@ -1330,7 +1353,7 @@ describe('scripts/fetch-official.mjs · the destination', { timeout: FILE_TIMEOU
   it('refuses before the transfer when the archive alone cannot fit', async () => {
     const out = makeOut();
     const before = hits;
-    const declared = freeAt(out) + GIB;
+    const declared = freeAt(out) * SUPPLY_MULTIPLE;
     const registry = writeFixtureRegistry(scratch, {
       url: `${origin}/corpus.zip`,
       id: 'fixture-zip',

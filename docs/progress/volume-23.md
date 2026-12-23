@@ -1511,10 +1511,10 @@ the new round: one more round that closed nothing, 268 -> 269 rounds and 25 -> 2
 | the subject | the gate that promises an order emits its reverse when one clause owes both errors (finding 694) |
 | the string | `clauseErrors` pushes `names no address` before `names no round`, matching the docstring's stated order |
 | the assertion | a clause naming neither an address nor a round, with address error at index 0 and round error at index 1 |
-| `core` test suite | **268 files, 7,222 tests passed** (as of this commit) -- a new test added to an existing file |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,409 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,222 tests passed** (at v3.174) -- a new test added to an existing file |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.174) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.174) |
+| repo test suite | **272 files, 7,409 tests passed** (at v3.174) |
 | new tests | **7,221 -> 7,222, +1**: one case pinning the order of the two errors |
 | test lines | **125,207 -> 125,220 core**: the new test and its comment, plus the refreshed round counts in `check-open-list.test.ts` |
 | `Tracked files` | **697**, unchanged -- one tracked test file, one tracked data module and two golden inventories edited, no new source |
@@ -1527,3 +1527,71 @@ the new round: one more round that closed nothing, 268 -> 269 rounds and 25 -> 2
 That either error's text changed (neither did), that the rules for an address or a round changed (they
 did not), that a shipped clause owes both (none does -- this is a latent order defect), or that any gate
 site moved (the data module is not a spawns-bearing gate).
+
+## v3.175 — two four-number groups are not two packages
+
+### The claim
+
+`progress-volumes.mjs` says the newest round's `| coverage |` row must report "four numbers for
+`core` and four for `cli`", because that is the table `pnpm test:coverage` prints. The code counted
+four-number groups and accepted the row when `quads >= 2`. A row that printed `core` twice -- two
+groups, one package -- passed; so did a `core` group carrying eight dimensions while `cli` was
+present. The labels are what make the row a statement about two packages, and no line read them.
+
+### The repair
+
+TDD, red first: three new cases in `progress-volumes.test.ts`. Two drive invalid rows (two `core`
+groups with no `cli`; `core` holding two quads plus a `cli` quad) and expect the refusal sentence;
+both returned an empty error list on the shipped module. The third drives the bare-label spelling
+the shipped log uses (`core **...**, cli **...**`) and expects acceptance. `coverageComplete(cell)`
+now reads labelled claims: each of `core` and `cli` must appear once followed by a four-number
+group, the cell must hold exactly two groups, and no stray group may sit outside the labels.
+
+### Falsification
+
+Red before the edit (2 failed, 56 total), green after (56/56). The real log still passes:
+`check-progress-volumes` reads its newest row as four dimensions per package; `check-doc-counts`
+and `check-repository-table` are re-derived after the added tests. `progress-volumes.mjs` is a data
+module, not a spawns-bearing gate, so `derive-gate-sites --check` reports the same 156 sites.
+
+### The second subject
+
+`fetch-official.test.ts · the destination` built three refusal fixtures from the free space the
+test measured at the destination plus one gigabyte (finding 696). The child measures the same
+`statfs` fields a process start later, and nothing holds that number still: it belongs to the
+filesystem, and the workers write and delete their corpora while the check runs. On the run with
+two copies of the suite the extraction case reached `unzip` (status 4 where 3 was asserted) and the
+pre-transfer case reached the network (status 1 where 3 was asserted) -- both a check that had
+passed. A sampler reading `statfs` every 50 ms through one full run measured an 8.7 GiB swing
+(9,314,144,256 bytes), so the same crossing is available to a single suite.
+
+The requirement is now a multiple of the supply the fixture measured (`SUPPLY_MULTIPLE = 2`, and
+three quarters of free per entry for the summing case, so each entry fits alone and the pair
+declares one and a half times what was free). The script's comparison is untouched; the fixture
+moved away from a quantity only the machine owns. Green 43 of 43 on its own, before and after.
+
+### Readings
+
+> Ledger for `v3.175`.
+
+| item | value |
+| --- | --- |
+| the subject | the coverage-row rule counted four-number groups instead of reading the package labels (finding 695); the refusal fixtures measured their margin in bytes above a free space the suite moves (finding 696) |
+| the string | `coverageComplete(cell)` requires one labelled `core` quad and one labelled `cli` quad in a cell with exactly two quads; `SUPPLY_MULTIPLE = 2` states the refusal fixture's requirement as a multiple of the supply it measured |
+| the assertion | rows with two `core` groups, or with a `core` group holding eight numbers, are refused; the shipped bare-label row is accepted; the refusal, summing and pre-transfer fixtures refuse at twice (and three quarters per entry) the free space they measured, and still name both numbers |
+| `core` test suite | **268 files, 7,225 tests passed** (as of this commit) -- three new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,412 tests passed** (as of this commit) |
+| new tests | **7,222 -> 7,225, +3**: two refusals and the bare-label acceptance |
+| test lines | **125,220 -> 125,284 core** |
+| `Tracked files` | **697**, unchanged -- one tracked data module and one tracked test file edited, no new source |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Test lines` **125,284**, `Tests` **7,225**); `golden-master/doc-counts.json` refreshed (core 7,225, cli 187, repo 7,412); the open-list pin moved with the new round |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 695 added under "A labelled reading must be read by its label"; finding 696 under "A fixture's margin must not be counted in bytes" |
+
+### What is not claimed
+
+That the row's numeric thresholds changed (none do: the four dimensions are compared the same way),
+that historical rounds were rewritten (none were -- the rule still judges only the round that can
+still be written), or that any gate site moved (the data module is imported, not spawned).

@@ -627,6 +627,47 @@ describe('the coverage row the newest round owes', () => {
     expect(errors).toContain('`core` **99.97 / 99.80 / 100 / 99.97**');
   });
 
+  it('refuses a row whose two groups belong to core and never to cli', () => {
+    // Counting groups is not the same as reading the labels. A row that prints core twice
+    // carries two four-number groups, and the old count passed it while the package it names
+    // twice is the only one a reader can compare; cli is absent from the claim entirely.
+    const dir = volumesOf({
+      'volume-01.md': round('v3.01', [
+        '| coverage | `core` **99.97 / 99.80 / 100 / 99.97**, `core` **100 / 100 / 100 / 100** |',
+      ]),
+    });
+
+    const errors = check(indexFor([['volume-01.md', 1, 'v3.01', 'v3.01']]), dir).errors.join('\n');
+
+    expect(errors).toContain('does not report four numbers for `core` and four for `cli`');
+  });
+
+  it('refuses a row where one package group holds more than four dimensions', () => {
+    // `core` followed by eight numbers still matches the four-number shape twice, so a count
+    // of groups cannot tell two packages apart from one package that printed too many.
+    const dir = volumesOf({
+      'volume-01.md': round('v3.01', [
+        '| coverage | `core` **99.97 / 99.80 / 100 / 99.97 / 100 / 100 / 100 / 100**, `cli` **100 / 100 / 100 / 100** |',
+      ]),
+    });
+
+    const errors = check(indexFor([['volume-01.md', 1, 'v3.01', 'v3.01']]), dir).errors.join('\n');
+
+    expect(errors).toContain('does not report four numbers for `core` and four for `cli`');
+  });
+
+  it('accepts the bare label spelling the shipped ledger rows use', () => {
+    // The fixture above backticks the labels; the log itself spells them as `core **...**` and
+    // `cli **...**`. Both must be read as the same claim, or the rule would refuse the log it
+    // was written to guard.
+    const dir = volumesOf({
+      'volume-01.md': round('v3.01', [
+        '| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines |',
+      ]),
+    });
+    expect(check(indexFor([['volume-01.md', 1, 'v3.01', 'v3.01']]), dir).errors).toEqual([]);
+  });
+
   it('accepts a row with four dimensions for each package, in either spelling of the label', () => {
     const dir = volumesOf({
       'volume-01.md': round('v3.01', [

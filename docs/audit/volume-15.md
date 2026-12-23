@@ -2060,3 +2060,68 @@ round that closed nothing, 268 -> 269 rounds and 25 -> 26 wrote none.
 changed -- they did not, and `check-acceptance-shape` was green on the shipped file before and after.
 That a shipped clause owes both -- none does; this is a latent order defect on a hand-built case. That any
 throw site or gate site moved -- the data module is imported, not spawned, and the inventory is unchanged.
+
+## Finding 695 — two four-number groups are not two packages
+
+**The claim.** `progress-volumes.mjs` says the newest round's `| coverage |` row must report four
+numbers for `core` and four for `cli`, because that is the table `pnpm test:coverage` prints.
+`readVolumes` counted four-number groups and accepted the row when `quads >= 2`. A row printing
+`core` twice -- two groups, one package -- passed (driving it returned an empty error list), and so
+did a `core` group carrying eight dimensions while `cli` was present. The labels are what make the
+row a claim about two packages, and no line read them.
+
+**The repair.** TDD, red first: three new cases in `progress-volumes.test.ts`. Two drive invalid
+rows (two `core` groups with no `cli`; a `core` group holding two quads plus a `cli` quad) and
+expect the refusal sentence; both were green (no error) on the shipped module. The third drives the
+bare-label spelling the shipped log writes and expects acceptance. `coverageComplete(cell)` now
+reads labelled claims: each of `core` and `cli` must appear once followed by a four-number group,
+the cell must hold exactly two groups, and no stray group may sit outside the labels.
+
+**Falsification.** Red before the edit (2 failed of 56), green after (56/56). The real log still
+passes: `check-progress-volumes` reads its newest row as four dimensions per package, and its
+`### Readings` row keeps the same meaning. `progress-volumes.mjs` is a data module, not a
+spawns-bearing gate, so `derive-gate-sites --check` reports the same 156 sites. Growing the test
+file moved `Test lines` from 125,220 to 125,261 core and `Tests` from 7,222 to 7,225; re-deriving
+the table and the counts clears both. The open-list pin moved with the new round: 270 rounds,
+27 wrote none.
+
+**What is not claimed.** That the four numeric thresholds changed (they did not), that historical
+rounds were rewritten (none were -- the rule still judges only the round that can still be written),
+or that any gate site moved (the data module is imported, not spawned).
+
+## Finding 696 — a margin in bytes is a claim about the machine's free space
+
+**The claim.** Three cases under `fetch-official.test.ts · the destination` build their fixture
+from the free space they measure at the destination plus one gigabyte: an archive whose central
+directory declares an extraction one gigabyte larger than what is free, a registry that declares an
+archive that large, and a pair of entries that fit one at a time. `freeBytesAt` inside the child
+reads the same `statfs` fields a process start later, and between the two readings nothing holds
+the number still -- it belongs to the filesystem, not to the test.
+
+**The observation.** On a run where two copies of the suite shared the filesystem,
+`refuses an extraction the destination cannot hold` returned status 4 (the room check passed and
+`unzip` failed) and `refuses before the transfer when the archive alone cannot fit` returned status
+1 (the check passed and the download failed), against the asserted 3; the same file alone passed
+43 of 43. Both are the margin crossed in the same direction -- free space had grown past the
+requirement before the child compared. A sampler reading `statfs` at `/tmp` every 50 ms for the
+length of one suite run measured a swing of 9,314,144,256 bytes (8.7 GiB), because the workers
+write and delete their corpora while these checks run, so the margin is crossable by a single
+suite too.
+
+**The repair.** The requirement is a multiple of the supply the fixture measured
+(`SUPPLY_MULTIPLE = 2`), and the summing case declares three quarters of free per entry, so each
+entry fits alone while the pair declares one and a half times what was free. A multiple cannot be
+crossed by free space growing between two readings, and the fixture is the same on a 1 GiB
+filesystem as on a 100 GiB one, where a fixed margin was a wide refusal in one place and a coin
+toss in the other.
+
+**Falsification.** Red in the recorded run (statuses 4 and 1 against 3; log held), green on its
+own before and after the edit (43 of 43), and the multiplier holds under the 8.7 GiB swing the
+sampler measured -- a swing of that size leaves a 2x requirement untouched and crossed the +1 GiB
+one. The tests' other assertions are unchanged: the message still names the requirement the
+archive or the registry declared and the directory, and the "sums every entry" case still asserts
+the summed requirement in the child's own words.
+
+**What is not claimed.** That the script's comparison changed (it did not -- `needBytes <= freeBytes`
+is still the rule), or that free space was frozen for the test (it was not, and cannot be): the
+fixture was moved away from a quantity only the machine owns.
