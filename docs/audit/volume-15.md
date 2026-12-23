@@ -2560,7 +2560,10 @@ per-file branch threshold (90 -> 100).
 
 **Falsification.** Red first: the full suite under vitest 4 reported functions
 99.56 and the coverage table named the six functions at 0 calls; after the seven tests
-functions return to 100 and every other dimension stays above 95 per file. Zod 4
+functions return to 100 and every other dimension stays above 95 per file. The same
+instrument reads `packages/cli` at 96.69% branches (from 100): the seven uncovered arms are
+the clean-pull side of `searchNotes`, `clickHouseNotes` and `kubernetesNotes`, which no test
+drives with an empty note list. Zod 4
 failed the type checker at all thirteen `z.record` calls before the rewrite and the
 one message assertion afterwards. The stall battery pins the new hook signature: the
 nested run errored `FixtureParseError` with every test passing until `afterAll` took

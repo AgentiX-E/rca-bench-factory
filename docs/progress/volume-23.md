@@ -2232,7 +2232,7 @@ threshold clears.
 | the string | `zod` 4.6.7; `vitest` and `@vitest/coverage-v8` 4.1.12; thirteen `z.record(z.string(), ...)` calls; `afterAll(({}, suite) => ...)`; seven comparator and branch tests |
 | the assertion | the suite passes under zod 4 and vitest 4; functions return to 100 per file; the enum refusal names the accepted vocabulary; the stall hook keeps its signature |
 | `core` test suite | **274 files, 7,380 tests passed** (as of this commit) -- six sort-comparator tests and one `describeSchemaFailure` branch test |
-| coverage | core **99.96 / 99.42 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| coverage | core **99.96 / 99.42 / 100 / 99.97**, cli **100 / 96.69 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
 | `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
 | repo test suite | **278 files, 7,576 tests passed** (as of this commit) |
 | new tests | **7,373 -> 7,380 core (+7)**, **196 -> 196 cli** |

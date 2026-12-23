@@ -76,16 +76,18 @@ function -- which is why the sentence names the instrument instead of saying "co
 
 | Dimension | Result | Gate |
 | --- | --- | --- |
-| Statements | 99.98% | ≥ 95% |
-| Branches | 99.95% | ≥ 95% |
+| Statements | 99.96% | ≥ 95% |
+| Branches | 99.42% | ≥ 95% |
 | Functions | 100% | ≥ 95% |
-| Lines | 99.98% | ≥ 95% |
+| Lines | 99.97% | ≥ 95% |
 
-The residual is three statements and three branch positions, enumerated by the
-position the tool counts and not by the source line that carries it: v8 records
-one outcome per conditional, so a `||` whose left side is true on every input
-still leaves its right side unmeasured (the lesson of pass 7, below), and one
-guard can therefore be three positions.
+The residual is three statements and 35 branch positions as of v3.185: the
+branch count rose from three when vitest 4 replaced v8-to-istanbul with
+ast-v8-to-istanbul (finding 706), which counts each conditional and logical arm
+individually. The positions are enumerated by the position the tool counts and
+not by the source line that carries it: a `||` whose left side is true on every
+input still leaves its right side unmeasured (the lesson of pass 7, below), and
+one guard can therefore be several positions.
 
 1. The `never` guard at the end of `aggregateFor` (`src/score/official.ts:2056`,
    three statements and the position at `:2037`, which is the fall-through that
@@ -207,9 +209,14 @@ rather than merely unexercised. The third was the empty-bundle path. Reading the
 coverage report module-first is what put the baseline construction in front of a
 reader at all.
 
-`packages/cli` is at 100% on all four dimensions. It carries no gate of its own,
-because it is a thin argument-parsing shell over core and the gate belongs where
-the logic is; the figure is recorded because it is measured on every run.
+`packages/cli` is at 100% statements, 96.69% branches, 100% functions and 100%
+lines. Its seven uncovered branch positions are the clean-pull arm of the three
+stderr note helpers (`searchNotes`, `clickHouseNotes`, `kubernetesNotes`): every
+test drives a response that carries a timeout, a failed shard, a gte total, a
+truncation, an atLeast count, a continued list or an out-of-window event, and
+none drives a response where the note stays empty. It carries no gate of its
+own, because it is a thin argument-parsing shell over core and the gate belongs
+where the logic is; the figure is recorded because it is measured on every run.
 
 ## The last measured round trip
 
