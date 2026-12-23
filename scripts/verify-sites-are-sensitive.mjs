@@ -464,7 +464,11 @@ function vitestEntry() {
   const override = process.env['RCA_SENSITIVE_VITEST'];
   if (override !== undefined && override !== '') return override;
   const require = createRequire(join(HERE, 'site-proofs.mjs'));
-  return require.resolve('vitest/vitest.mjs');
+  // vitest 4 stopped exporting `./vitest.mjs`, so the CLI entry is read from the
+  // package's own `bin` map rather than requested as a subpath.
+  const manifest = require.resolve('vitest/package.json');
+  const bin = JSON.parse(readFileSync(manifest, 'utf8')).bin.vitest;
+  return resolve(dirname(manifest), bin);
 }
 
 const scratch = mkdtempSync(join(tmpdir(), 'rca-sensitive-'));

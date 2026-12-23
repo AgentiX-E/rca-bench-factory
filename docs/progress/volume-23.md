@@ -2180,10 +2180,10 @@ the module-enumeration gates each add a case.
 | the subject | 17 open CodeQL alerts across regex edges, a transform target path, two script escapes, a character class and the site's route table (finding 705) |
 | the string | `trimEdges`, `trimEndChars`, `trimStartChars` in `packages/core/src/util/trim.ts`; `setPath` in `transform/engine.ts`; `applyRoute` in `site/assets/app.js`; `mdCell`, regex escaping and character class in three scripts |
 | the assertion | edge trims are single-pass; the email pattern matches after punctuation; a reserved path segment throws and leaves `Object.prototype` clean; inherited route names render the overview; the inventory carries all 120 throw annotations |
-| `core` test suite | **274 files, 7,373 tests passed** (as of this commit) -- 9 in `trim.test.ts`, 5 in `site-navigation.test.ts`, 5 in `transform.test.ts`, 1 in `gates.test.ts`, 3 added by the module enumeration |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
-| repo test suite | **278 files, 7,569 tests passed** (as of this commit) |
+| `core` test suite | **274 files, 7,373 tests passed** (at v3.184) -- 9 in `trim.test.ts`, 5 in `site-navigation.test.ts`, 5 in `transform.test.ts`, 1 in `gates.test.ts`, 3 added by the module enumeration |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.184) |
+| `cli` test suite | **4 files, 196 tests passed** (at v3.184) |
+| repo test suite | **278 files, 7,569 tests passed** (at v3.184) |
 | new tests | **7,350 -> 7,373 core (+23)**, **196 -> 196 cli** |
 | test lines | **127,374 -> 127,581 core**, **3,540 -> 3,540 cli** |
 | `Tracked files` | **706 -> 709** -- one new source module, two new test files |
@@ -2196,3 +2196,56 @@ the module-enumeration gates each add a case.
 That the 17 alerts close before the scan of the shipping commit; that caller-supplied
 `sensitivePatterns` are bounded; or that the zod 4, vitest 4, minimatch 11 and
 companion dependency alerts are addressed. No LLM call is added.
+
+## v3.185 — zod 4 and vitest 4: twelve dependency alerts closed and six comparators a new instrument exposed
+
+Twelve open Dependabot alerts all required a major move: `zod` 3.25.76, `vitest` 3.2.4,
+`@vitest/mocker` 3.2.4, `tinypool` 1.1.1 and `minimatch` 9.0.9. Finding 706.
+
+**What changed.**
+
+- `zod` 4.6.7 replaces 3.25.76; the thirteen `z.record(value)` calls in `ir/schema.ts`,
+  `report/mapping.ts` and `cli/args.ts` become `z.record(z.string(), value)`. The enum refusal
+  now reads `Invalid option: expected one of ...`, and the guard's assertion names the four
+  checkpoint reference kinds.
+- `vitest` and `@vitest/coverage-v8` move to 4.1.12. `stall-watch.ts` registers its suite hook as
+  `afterAll(({}, suite) => ...)` because vitest 4 passes a fixture context first and requires it to
+  be destructured.
+- The lockfile drops `tinypool` and `minimatch` with `test-exclude`.
+- Vitest 4's AST-based coverage remapping counts a function only when it is invoked. Six `sort`
+  comparators had never run; six tests now feed two items to each, and a seventh covers the
+  newline-less error branch of `describeSchemaFailure`.
+
+**Falsification.** Red first: before the rewrite the type checker named all thirteen
+`z.record` sites; under vitest 4 the suite read functions 99.56 and named the six uncovered
+callbacks; the nested stall run failed `FixtureParseError` with every test passing until the
+hook took the new argument shape. After the seven tests functions are 100 and every per-file
+threshold clears.
+
+### Readings
+
+> Ledger for `v3.185`.
+
+| item | value |
+| --- | --- |
+| the subject | twelve Dependabot alerts on `zod`, `vitest`, `@vitest/mocker`, `tinypool` and `minimatch`, and the six uncovered comparators the vitest 4 coverage instrument exposed (finding 706) |
+| the string | `zod` 4.6.7; `vitest` and `@vitest/coverage-v8` 4.1.12; thirteen `z.record(z.string(), ...)` calls; `afterAll(({}, suite) => ...)`; seven comparator and branch tests |
+| the assertion | the suite passes under zod 4 and vitest 4; functions return to 100 per file; the enum refusal names the accepted vocabulary; the stall hook keeps its signature |
+| `core` test suite | **274 files, 7,380 tests passed** (as of this commit) -- six sort-comparator tests and one `describeSchemaFailure` branch test |
+| coverage | core **99.96 / 99.42 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
+| repo test suite | **278 files, 7,576 tests passed** (as of this commit) |
+| new tests | **7,373 -> 7,380 core (+7)**, **196 -> 196 cli** |
+| test lines | **127,583 -> 127,675 core**, **3,540 -> 3,540 cli** |
+| `Tracked files` | **709 -> 709** -- no file added or removed |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **103**, `Source lines` **37,136**, `Test files` **274 core + 4 cli**, `Test lines` **127,675 core + 3,540 cli**, `Tests` **7,380 core + 196 cli**, `Tracked files` **709**); `golden-master/doc-counts.json` refreshed (core 274/7,380, cli 4/196, repo 278/7,576); `golden-master/ci-readings.json` now holds **74** recordings (run `51296843099`); the open-list pin moved to v3.185 (280 rounds, 37 wrote none) |
+| CI | run `51296843099` on `b23698e`: **10 of 10 jobs success** -- recorded as the 74th reading; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 706 added under "A dependency major boundary, a comparator and a schema message are read where they run" |
+
+### What is not claimed
+
+That the twelve Dependabot alerts are closed before the scan of the shipping commit;
+that the two majors change nothing the suite does not exercise; or that the branch
+reading rose -- it moved from 99.95 to 99.42 because the new instrument counts
+conditional expressions the old mapping folded into their parent statement. No LLM
+call is added and the cost of this round is zero.

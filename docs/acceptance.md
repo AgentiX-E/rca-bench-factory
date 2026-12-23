@@ -3755,3 +3755,25 @@ claim.
 - **What it does not claim.** That the GitHub alerts are closed before the scan of
   the shipping commit, that caller-supplied `sensitivePatterns` are bounded, or that
   the zod 4 and vitest 4 dependency alerts are addressed. (`v3.184`, finding 705)
+
+
+## A dependency major boundary, a comparator and a schema message are read where they run
+
+- **Twelve dependency alerts close on the major boundary.** `zod` 4.6.7, `vitest` 4.1.12 and
+  `@vitest/coverage-v8` 4.1.12 replace their 3.x lines, and `tinypool` and `minimatch` leave the
+  lockfile with `test-exclude`. (`v3.185`, finding 706)
+- **Every record schema states its key type.** The thirteen `z.record(value)` sites in
+  `ir/schema.ts`, `report/mapping.ts` and `cli/args.ts` pass `z.string()` as the key type, and an
+  enum refusal names the accepted vocabulary in the guard's output. (`v3.185`, finding 706)
+- **Every sort comparator is called.** `findAmbiguousAliases`, `assessCandidatePool`,
+  `buildLogCsv`, `censusCorpus`, the G4 over-ceiling sort and `ingestPrimeDataset`'s unclaimed
+  sort each receive two items, so the six callbacks the old coverage mapping counted on creation
+  are executed. (`v3.185`, finding 706)
+- **A one-line error keeps its text.** `describeSchemaFailure` reports an error without a newline
+  unchanged, closing the per-file branch reading of `ir/schema-errors.ts`. (`v3.185`, finding 706)
+- **A suite hook survives the runner's new argument order.** `stall-watch.ts` registers its
+  `afterAll` with the destructured context and reads the suite task from the second argument.
+  (`v3.185`, finding 706)
+- **What it does not claim.** That the alerts close before the scan of the shipping commit, or that
+  the coverage reading rose: the new instrument counts more conditional expressions, so the branch
+  total is lower and truer. (`v3.185`, finding 706)

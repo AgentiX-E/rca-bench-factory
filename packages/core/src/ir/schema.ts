@@ -65,7 +65,7 @@ export const metricPayloadSchema = z.object({
   semanticType: z
     .enum(['latency', 'error_rate', 'throughput', 'saturation', 'availability', 'other'])
     .optional(),
-  tags: z.record(z.string()).optional(),
+  tags: z.record(z.string(), z.string()).optional(),
 });
 
 export const logPayloadSchema = z.object({
@@ -73,7 +73,7 @@ export const logPayloadSchema = z.object({
   body: z.string(),
   severityText: z.enum(LOG_SEVERITIES).optional(),
   templateId: z.string().optional(),
-  params: z.record(z.string()).optional(),
+  params: z.record(z.string(), z.string()).optional(),
 });
 
 export const tracePayloadSchema = z.object({
@@ -84,7 +84,7 @@ export const tracePayloadSchema = z.object({
   spanName: z.string().min(1),
   durationMs: z.number().nonnegative().finite(),
   status: z.enum(SPAN_STATUSES).optional(),
-  attributes: z.record(z.string()).optional(),
+  attributes: z.record(z.string(), z.string()).optional(),
 });
 
 export const eventPayloadSchema = z.object({
@@ -104,8 +104,8 @@ export const alertPayloadSchema = z.object({
   alertName: z.string().min(1),
   severity: z.enum(['critical', 'warning', 'info']).optional(),
   state: z.enum(['firing', 'resolved']).optional(),
-  labels: z.record(z.string()).optional(),
-  annotations: z.record(z.string()).optional(),
+  labels: z.record(z.string(), z.string()).optional(),
+  annotations: z.record(z.string(), z.string()).optional(),
 });
 
 export const profilePayloadSchema = z.object({
@@ -139,7 +139,7 @@ export const telemetrySignalSchema = z.object({
   rawOffsetMinutes: z.number().int().min(-720).max(840).optional(),
   signal: z.enum(['metric', 'log', 'trace', 'event', 'alert', 'profile']),
   payload: signalPayloadSchema,
-  provenance: z.record(fieldProvenanceSchema).optional(),
+  provenance: z.record(z.string(), fieldProvenanceSchema).optional(),
 }).superRefine((value, ctx) => {
   // `signal` and `payload.kind` are two views of the same fact and must agree;
   // a mismatch silently mis-routes the record in every downstream consumer.
@@ -169,14 +169,14 @@ export const entitySchema = z.object({
   name: nonBlank,
   namespace: z.string().optional(),
   aliases: z.array(nonBlank),
-  attributes: z.record(z.string()).optional(),
+  attributes: z.record(z.string(), z.string()).optional(),
 });
 
 export const entityEdgeSchema = z.object({
   from: nonBlank,
   to: nonBlank,
   relation: z.enum(EDGE_RELATIONS),
-  attributes: z.record(z.string()).optional(),
+  attributes: z.record(z.string(), z.string()).optional(),
 });
 
 export const entityGraphSchema = z.object({
@@ -269,7 +269,7 @@ export const faultCaseSchema = z.object({
     version: z.string().optional(),
     deployRef: z.string().optional(),
     reproducerRef: z.string().optional(),
-    checksums: z.record(z.string()).optional(),
+    checksums: z.record(z.string(), z.string()).optional(),
   }),
   injectTime: z.string().min(1),
   window: z.object({ start: z.string().min(1), end: z.string().min(1) }),
@@ -279,7 +279,7 @@ export const faultCaseSchema = z.object({
     injectionMethod: z
       .enum(['chaos-mesh', 'litmus', 'chaosblade', 'historical', 'manual'])
       .optional(),
-    parameters: z.record(z.unknown()).optional(),
+    parameters: z.record(z.string(), z.unknown()).optional(),
   }),
   groundTruth: groundTruthSchema,
   /**
@@ -306,7 +306,7 @@ export const irBundleSchema = z.object({
   irVersion: z.string().min(1),
   graph: entityGraphSchema,
   cases: z.array(faultCaseSchema),
-  signals: z.record(z.array(telemetrySignalSchema)),
+  signals: z.record(z.string(), z.array(telemetrySignalSchema)),
 });
 
 export type TelemetrySignalParsed = z.infer<typeof telemetrySignalSchema>;

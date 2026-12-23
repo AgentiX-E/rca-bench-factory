@@ -2526,3 +2526,48 @@ on the scan of the commit that ships the repair. That custom `sensitivePatterns`
 bounded — the caller owns those expressions. That the dependency major-version
 alerts are addressed: zod 4, vitest 4 and minimatch 11 remain open and require a
 separate migration.
+
+
+## Finding 706 — zod 4 and vitest 4: twelve alerts closed and six comparators the old instrument hid
+
+Twelve Dependabot alerts sat on the tree, all of them clearing only on a major
+boundary: `zod` 3.25.76 (`GHSA` high), `vitest` 3.2.4 (two critical and three medium),
+`@vitest/mocker` 3.2.4 (two medium), `tinypool` 1.1.1 (two critical) and `minimatch`
+9.0.9 (two medium). Moving the two direct dependencies to `zod` 4.6.7 and `vitest` /
+`@vitest/coverage-v8` 4.1.12 removes the transitive `tinypool` and `minimatch` from
+the lockfile entirely: vitest 4 no longer brings `test-exclude`'s glob pair.
+
+**The repair.** `z.record(value)` became a two-argument call in zod 4; thirteen sites
+across `ir/schema.ts`, `report/mapping.ts` and `cli/args.ts` now pass the key type
+`z.string()` explicitly. The enum refusal a schema emits changed from
+`Invalid enum value.` to `Invalid option: expected one of "series"|"derived"|"configuration"|"log"`;
+`check-fault-cases.test.ts` pins the new sentence, which names the vocabulary rather
+than only saying the value is wrong. Vitest 4 hands suite hooks a fixture context as
+the first argument and the suite task as the second, and requires the context to be a
+destructuring pattern; `stall-watch.ts` registers `afterAll(({}, suite) => ...)`.
+
+**What the new coverage instrument revealed.** Vitest 4 remaps V8 counters with
+`ast-v8-to-istanbul` instead of the older range-based mapping, so a function counts as
+covered only when it is *called*, not when its closure is created. Six comparator
+callbacks inside `Array.sort` had never run: `findAmbiguousAliases` (`entity/graph.ts`)
+sorted one alias or none, `assessCandidatePool` (`export/loader-read.ts`) sorted one
+rewrite, `buildLogCsv` (`export/openrca.ts`) sorted one log line, `censusCorpus`
+(`fault/corpus-census.ts`) sorted one unnameable type, the G4 saturation gate sorted
+one over-ceiling baseline and `ingestPrimeDataset` (`ingest/prime.ts`) sorted one
+unclaimed path. Six tests now feed each two items, and a seventh gives
+`describeSchemaFailure` an error without a newline so `ir/schema-errors.ts` clears the
+per-file branch threshold (90 -> 100).
+
+**Falsification.** Red first: the full suite under vitest 4 reported functions
+99.56 and the coverage table named the six functions at 0 calls; after the seven tests
+functions return to 100 and every other dimension stays above 95 per file. Zod 4
+failed the type checker at all thirteen `z.record` calls before the rewrite and the
+one message assertion afterwards. The stall battery pins the new hook signature: the
+nested run errored `FixtureParseError` with every test passing until `afterAll` took
+the destructured context.
+
+**What is not claimed.** That the Dependabot alerts close before the scan of the
+shipping commit; that the dependency majors are free of behavioural change beyond
+what the suite exercises; that coverage rose — the branch reading moved from 99.95
+to 99.42 because the new instrument counts conditional expressions the old one folded
+into their parent statement.

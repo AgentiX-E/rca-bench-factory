@@ -238,6 +238,21 @@ describe('assessCandidatePool · what the loader thinks our topology is made of'
     expect(pool.rewritten).toEqual([{ head: 'orders-db_commit_latency', name: 'orders-db', candidate: 'orders' }]);
   });
 
+  it('lists several rewrites ordered by the header they came from', () => {
+    const pool = assessCandidatePool({
+      candidates: loaderCandidates([
+        'time',
+        'orders-db_commit_latency',
+        'inventory-db_commit_latency',
+      ]),
+      entities: [...entities, { name: 'inventory-db', kind: 'db' as const }],
+    });
+    expect(pool.rewritten).toEqual([
+      { head: 'inventory-db_commit_latency', name: 'inventory-db', candidate: 'inventory' },
+      { head: 'orders-db_commit_latency', name: 'orders-db', candidate: 'orders' },
+    ]);
+  });
+
   it('counts a name once however many columns carry it', () => {
     const pool = assessCandidatePool({
       candidates: loaderCandidates(['time', 'checkout-api_latency', 'checkout-api_rps']),

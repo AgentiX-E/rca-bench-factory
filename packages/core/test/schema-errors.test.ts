@@ -56,6 +56,10 @@ describe('describeSchemaFailure · everything else', () => {
     );
   });
 
+  it('reports an ordinary error with no newline without trimming it', () => {
+    expect(describeSchemaFailure(new Error('EACCES: permission denied'))).toBe('EACCES: permission denied');
+  });
+
   it('reports a thrown non-error as itself', () => {
     expect(describeSchemaFailure('a string, thrown by code that should have thrown an Error')).toBe(
       'a string, thrown by code that should have thrown an Error',

@@ -1791,7 +1791,7 @@ function parsePull(args: string[]): CliParseResult {
  * message ("declared entity 'x' needs a non-blank name") with a generic
  * "invalid --entities JSON" that names neither the field nor the value.
  */
-const jsonObjectList = z.array(z.record(z.unknown())).min(1);
+const jsonObjectList = z.array(z.record(z.string(), z.unknown())).min(1);
 
 /**
  * Parse one of the inline-JSON entity flags.

@@ -151,6 +151,17 @@ describe('OpenRCA exporter', () => {
     expect(logCsv).toContain('"error, with ""quotes"""');
   });
 
+  it('orders log rows by timestamp even when the signals arrive out of order', () => {
+    const b = validBundle({
+      signals: {
+        'case-001': [logAt(120, 'second'), logAt(60, 'first')],
+      },
+    });
+    const { files } = exportOpenRca(b);
+    const rows = parseCsv(files['order-prod/2026_09_06/telemetry/log/case-001.csv'] as string);
+    expect(rows.slice(1).map((row) => row[3])).toEqual(['first', 'second']);
+  });
+
   it('skips cases without telemetry instead of emitting empty directories', () => {
     const b = validBundle({ signals: {} });
     const { skipped } = exportOpenRca(b);

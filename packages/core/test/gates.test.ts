@@ -853,6 +853,22 @@ describe('set saturation', () => {
     );
   });
 
+  it('names the highest-rate baseline when two clear the ceiling, breaking a tie by name', () => {
+    const bundle = setOf(20, ['peak-z', 'median-shift']);
+    const both = [
+      ...outcomesFor(20, ['peak-z'], 1),
+      ...outcomesFor(19, ['median-shift'], 1),
+      { caseId: 'case-19', method: 'median-shift', rankOfTruth: null, topK: 3, candidateCount: 12 },
+    ];
+    expect(checkSaturation(bundle, both, {}).violations[0]?.message).toContain(
+      "the strongest baseline ('peak-z') locates 20 of 20",
+    );
+    const tie = [...outcomesFor(20, ['peak-z'], 1), ...outcomesFor(20, ['median-shift'], 1)];
+    expect(checkSaturation(bundle, tie, {}).violations[0]?.message).toContain(
+      "the strongest baseline ('median-shift') locates 20 of 20",
+    );
+  });
+
   it('reads the strongest method by its rate, not by the order the outcomes arrived in', () => {
     // Both directions of the reduce, because each one alone would let a wrong comparison pass. The
     // fixtures elsewhere in this block have either one method or the strongest first, so "this one

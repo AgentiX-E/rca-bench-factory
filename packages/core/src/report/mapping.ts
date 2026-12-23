@@ -451,7 +451,7 @@ const RULE_SCHEMA: z.ZodType<TransformRule> = z.discriminatedUnion('kind', [
       kind: z.literal('map'),
       from: z.string(),
       to: z.string().optional(),
-      mapping: z.record(z.string()),
+      mapping: z.record(z.string(), z.string()),
       default: z.string().optional(),
     })
     .strict(),
@@ -461,7 +461,7 @@ const RULE_SCHEMA: z.ZodType<TransformRule> = z.discriminatedUnion('kind', [
       kind: z.literal('regex'),
       from: z.string(),
       pattern: z.string(),
-      emit: z.record(z.string()),
+      emit: z.record(z.string(), z.string()),
     })
     .strict(),
   z
@@ -469,7 +469,7 @@ const RULE_SCHEMA: z.ZodType<TransformRule> = z.discriminatedUnion('kind', [
       id: z.string(),
       kind: z.literal('template'),
       from: z.string(),
-      templates: z.record(z.string()),
+      templates: z.record(z.string(), z.string()),
       toTemplateId: z.string().optional(),
       toParams: z.string().optional(),
     })
@@ -480,7 +480,7 @@ const RULE_SCHEMA: z.ZodType<TransformRule> = z.discriminatedUnion('kind', [
       kind: z.literal('lookup'),
       from: z.string(),
       to: z.string(),
-      table: z.record(z.string()),
+      table: z.record(z.string(), z.string()),
       default: z.string().optional(),
     })
     .strict(),
@@ -544,7 +544,7 @@ export function parseRuleSet(value: unknown): TransformRule[] {
 
 /** Validate a decoded sample list as an array of source records. */
 export function parseSamples(value: unknown): SourceRecord[] {
-  const parsed = z.array(z.record(z.unknown())).safeParse(value);
+  const parsed = z.array(z.record(z.string(), z.unknown())).safeParse(value);
   if (!parsed.success) throw new Error(describeInvalid('sample list', parsed.error));
   return parsed.data;
 }

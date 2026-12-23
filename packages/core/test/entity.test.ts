@@ -144,6 +144,21 @@ describe('findAmbiguousAliases', () => {
     };
     expect(findAmbiguousAliases(clash)).toEqual([{ alias: 'order', owners: ['a', 'b'] }]);
   });
+
+  it('sorts several ambiguous aliases by name rather than by discovery order', () => {
+    const clash: EntityGraph = {
+      entities: [
+        { entityId: 'a', kind: 'service', name: 'alpha', aliases: ['shared-z'] },
+        { entityId: 'b', kind: 'service', name: 'beta', aliases: ['shared-z', 'shared-a'] },
+        { entityId: 'c', kind: 'service', name: 'gamma', aliases: ['shared-a'] },
+      ],
+      edges: [],
+    };
+    expect(findAmbiguousAliases(clash)).toEqual([
+      { alias: 'shared-a', owners: ['b', 'c'] },
+      { alias: 'shared-z', owners: ['a', 'b'] },
+    ]);
+  });
 });
 
 describe('normalizeAliases', () => {

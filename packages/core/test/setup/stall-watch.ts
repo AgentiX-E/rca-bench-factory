@@ -26,7 +26,9 @@ import {
 const budgetMs = budgetFromEnvironment();
 const watch = startStallWatch({ intervalMs: STALL_INTERVAL_MS });
 
-afterAll((suite) => {
+// vitest 4 hands the hook a fixture context first and the suite task second;
+// the runner requires the context argument to be a destructuring pattern.
+afterAll(({}, suite) => {
   const measured = watch.stop();
   // The report first, so a file that is over budget is still measured: the gate throws below, and a
   // throw before the write would lose the one reading a red run is worth having.

@@ -124,3 +124,21 @@ describe('golden-master/corpus-census.json', () => {
     }
   });
 });
+
+describe('censusCorpus · unnameable fault types', () => {
+  it('orders unnameable types by case count and then by name', () => {
+    const census = censusCorpus({
+      cases: [
+        { caseId: 'a1', suite: 's', faultType: 'zeta-unknown' },
+        { caseId: 'a2', suite: 's', faultType: 'alpha-unknown' },
+        { caseId: 'a3', suite: 's', faultType: 'alpha-unknown' },
+        { caseId: 'a4', suite: 's', faultType: 'beta-unknown' },
+      ],
+    });
+    expect(census.unnameable).toEqual([
+      { faultType: 'alpha-unknown', cases: 2 },
+      { faultType: 'beta-unknown', cases: 1 },
+      { faultType: 'zeta-unknown', cases: 1 },
+    ]);
+  });
+});

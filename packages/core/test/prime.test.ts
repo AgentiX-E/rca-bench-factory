@@ -338,6 +338,18 @@ describe('ingestPrimeDataset · format and layout resolution', () => {
     expect(result.unclaimed).toEqual(['metrics.csv']);
   });
 
+  it('names several unclaimed files in sorted order', () => {
+    const result = ingestPrimeDataset(
+      { 'z.csv': METRIC_CSV, 'a.csv': METRIC_CSV },
+      options({
+        extraEntities: [ORDER_SERVICE_ENTITY],
+        cases: [{ ...BASE_CASE, pathPrefixes: ['case-a/'] }],
+      }),
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.unclaimed).toEqual(['a.csv', 'z.csv']);
+  });
+
   it('quarantines a JSONL file whose first record is not an object', () => {
     const result = ingestPrimeDataset(
       { 'metrics/metrics.jsonl': '[1,2]\n[3,4]\n' },

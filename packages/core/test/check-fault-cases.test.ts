@@ -1769,7 +1769,9 @@ describe('check-fault-cases · a checkpoint says what its reference is a referen
     expect(result.out).toContain('could not be read as a FaultCase');
     // The message carries the field and the reason -- `describeSchemaFailure` composes it, because
     // the first line of a zod issue list is `[` and that was the whole diagnosis for every refusal.
-    expect(result.out).toContain('signalKind: Invalid enum value.');
+    // Under zod 4 the enum refusal spells the vocabulary it would have accepted, so the guard's
+    // output names both the field and the four reference kinds rather than only "Invalid enum value".
+    expect(result.out).toContain('signalKind: Invalid option: expected one of "series"|"derived"|"configuration"|"log"');
   });
 
   it('refuses a log line with no id, because nothing can reference it', async () => {

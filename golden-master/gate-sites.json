@@ -888,7 +888,7 @@
     },
     {
       "script": "scripts/verify-claims-are-sensitive.mjs",
-      "line": 257,
+      "line": 261,
       "condition": "for (const [signal, code] of [ ['SIGINT', 130], ['SIGTERM', 143], ])",
       "verdict": "code",
       "status": "proved",
@@ -896,7 +896,7 @@
     },
     {
       "script": "scripts/verify-claims-are-sensitive.mjs",
-      "line": 385,
+      "line": 389,
       "condition": "failures > 0",
       "diagnostic": "verify-claims-are-sensitive: FAILED -- ${String(failures)} problem(s)\\n",
       "status": "proved",
@@ -1158,7 +1158,7 @@
     },
     {
       "script": "scripts/verify-site-proofs.mjs",
-      "line": 409,
+      "line": 413,
       "condition": "failures > 0",
       "diagnostic": "verify-site-proofs: FAILED -- ${String(failures)} problem(s)\\n",
       "status": "proved",
@@ -1222,7 +1222,7 @@
     },
     {
       "script": "scripts/verify-sites-are-sensitive.mjs",
-      "line": 1195,
+      "line": 1199,
       "condition": "failures > 0",
       "diagnostic": "verify-sites-are-sensitive: FAILED -- ${String(failures)} problem(s)\\n",
       "status": "proved",
