@@ -222,6 +222,7 @@ function rewriteExamples(markdown, targets, id) {
 /** Escape characters that would otherwise break a Markdown table cell. */
 function mdCell(value) {
   return String(value)
+    .replace(/\\/g, '\\\\')
     .replace(/\|/g, '\\|')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');

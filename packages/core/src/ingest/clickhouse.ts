@@ -57,6 +57,7 @@
 import { telemetrySignalSchema } from '../ir/schema.js';
 import { timerRefusal } from '../util/time.js';
 import { IR_VERSION, type LogPayload, type TelemetrySignal } from '../ir/types.js';
+import { trimEndChars } from '../util/trim.js';
 
 /** Default bound on a single request, in milliseconds. */
 export const CLICKHOUSE_DEFAULT_TIMEOUT_MS = 15_000;
@@ -435,7 +436,7 @@ export async function pullClickHouseLogs(
     };
   }
 
-  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/`);
+  const url = new URL(`${trimEndChars(baseUrl, '/')}/`);
   // Both settings are this reader's decisions, and both come from measurements: `JSON`
   // because it is the format that carries `meta`, and `iso` because the default
   // renders a date-time as a zone-less wall clock.

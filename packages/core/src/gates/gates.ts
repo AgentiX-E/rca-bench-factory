@@ -1757,7 +1757,7 @@ export function describePairSimilarity(reading: PairSimilarityReading): string {
 }
 
 export const DEFAULT_SENSITIVE_PATTERNS: RegExp[] = [
-  /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, // email
+  /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/, // email
   /\b(?:\d{1,3}\.){3}\d{1,3}\b/, // IPv4
   /\b1[3-9]\d{9}\b/, // CN mobile number
   /\b(?:\d{17}[\dXx]|\d{15})\b/, // CN id card

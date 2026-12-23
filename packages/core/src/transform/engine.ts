@@ -78,11 +78,17 @@ function recordIdOf(record: SourceRecord, index: number, idField?: string): Reso
 }
 
 function setPath(target: SourceRecord, path: string, value: unknown): void {
-  if (!path.includes('.')) {
-    target[path] = value;
-    return;
-  }
   const keys = path.split('.');
+  // A rule's target path can name any key. `__proto__`, `constructor` and
+  // `prototype` reach the prototype chain rather than the record: descending
+  // through them writes onto `Object.prototype` and pollutes every object in
+  // the process (CodeQL `js/prototype-pollution-utility`). A rule is config, so
+  // this is refused loudly instead of being written to a detached copy.
+  for (const key of keys) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+      throw new Error(`transform target path '${path}' names reserved property '${key}'`);
+    }
+  }
   let cursor: Record<string, unknown> = target;
   for (let i = 0; i < keys.length - 1; i += 1) {
     const key = keys[i] as string;

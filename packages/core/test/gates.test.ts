@@ -677,6 +677,13 @@ describe('G5 anti-pollution', () => {
     );
   });
 
+  it('flags an email that follows punctuation', () => {
+    const b = validBundle({ cases: [validCase({ query: 'contact (ops@example.org) about it' })] });
+    expect(checkG5AntiPollution(b).violations).toContainEqual(
+      expect.objectContaining({ code: 'SENSITIVE_DATA_PRESENT' }),
+    );
+  });
+
   it('honours a caller-supplied pattern list', () => {
     const b = validBundle({ cases: [validCase({ query: 'ACME-CORP internal' })] });
     expect(checkG5AntiPollution(b, { sensitivePatterns: [/ACME-CORP/] }).violations).toContainEqual(

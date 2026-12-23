@@ -1,4 +1,5 @@
 import { isRecord } from '../util/json.js';
+import { trimEdges } from '../util/trim.js';
 import type { FaultSpec, InjectionMethod } from './collector.js';
 
 /**
@@ -353,11 +354,13 @@ function numberOr(value: unknown, fallback: number): number {
 
 /** Chaos object names must be RFC 1123 subdomains: lower-case alphanumerics and hyphens. */
 function sanitizeName(value: string): string {
-  const cleaned = value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+  const cleaned = trimEdges(
+    value
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, '-'),
+    '-',
+  );
   return cleaned === '' ? 'target' : cleaned;
 }
 

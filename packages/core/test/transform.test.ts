@@ -414,3 +414,23 @@ describe('transformTraceBatch', () => {
     expect(res.danglingParents).toEqual(['a']);
   });
 });
+
+
+describe('reserved target paths', () => {
+  it.each(['__proto__.polluted', 'constructor.prototype.polluted', 'prototype.polluted'])(
+    'refuses a rule whose target path crosses %s',
+    (to) => {
+      const rule: TransformRule = {
+        id: 'm',
+        kind: 'map',
+        from: 'a',
+        to,
+        mapping: { x: 'y' },
+      };
+      expect(() => transformBatch([{ a: 'x' }], [rule])).toThrow(
+        `transform target path '${to}' names reserved property`,
+      );
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    },
+  );
+});

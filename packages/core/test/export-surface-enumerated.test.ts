@@ -202,6 +202,7 @@ const ENUMERATED_MODULES = [
   'util/json.ts',
   'util/prose.ts',
   'util/time.ts',
+  'util/trim.ts',
   'util/unit.ts',
 ];
 
@@ -465,6 +466,9 @@ function nonTestSources(): Array<{ file: string; text: string }> {
  */
 const TESTED = [
   'alignTimeline',
+  'trimEdges',
+  'trimEndChars',
+  'trimStartChars',
   'batchApproveProposals',
   'CHECKPOINT_COMPARATORS',
   'checkAnnotationDraft',

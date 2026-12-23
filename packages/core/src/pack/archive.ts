@@ -1,5 +1,6 @@
 import { gzipSync } from 'node:zlib';
 import { sha256 } from '../util/hash.js';
+import { trimEndChars } from '../util/trim.js';
 
 /**
  * Reproducible archive packing.
@@ -180,7 +181,7 @@ function writeOctal(header: Buffer, value: number, offset: number, length: numbe
 }
 
 function readField(header: Buffer, offset: number, length: number): string {
-  return header.subarray(offset, offset + length).toString('binary').replace(/\0+$/, '');
+  return trimEndChars(header.subarray(offset, offset + length).toString('binary'), '\u0000');
 }
 
 function parseOctal(raw: string, field: string): number {

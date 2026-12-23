@@ -204,7 +204,13 @@ for (const { line, cells } of rows) {
   // The format is named in the row; the target id is the first cell. Rows are
   // matched to targets by the id appearing in the row, so a display name that
   // differs from the id cannot silently detach a row from its target.
-  const target = declaredTargets.find((t) => new RegExp(`\\b${t.replace(/\./g, '\\.')}\\b`).test(cells[0]));
+  const target = declaredTargets.find((t) => {
+    // Escape every regex metacharacter, backslash included: escaping only `.`
+    // leaves a target that carries `\`, `(` or `+` able to change the pattern
+    // or fail to compile (CodeQL `js/incomplete-sanitization`).
+    const escaped = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`\\b${escaped}\\b`).test(cells[0]);
+  });
   if (target === undefined) {
     problems.push(
       `row ${line} ('${cells[0]}') names no score target. Every row describes one of: ` +

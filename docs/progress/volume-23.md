@@ -2115,10 +2115,10 @@ heading, label, mark and table cell.
 | the subject | the V2 annotation workbench had no reader for a timeline, a chain or checkpoint draft, or two annotators' agreement (finding 704) |
 | the string | `alignTimeline`, `checkAnnotationDraft`, `cohenKappa`, `parseAnnotationDocument`, `renderAnnotationWorkbench` in `packages/core/src/report/annotation.ts`; CLI `annotation` |
 | the assertion | window ratios and min/max; out-of-window and malformed readings refused by field; each draft finding carries its field path; kappa excludes abstentions and both undefined reasons return null; duplicate case ids refused; malformed documents refused by path and write nothing; every value escaped |
-| `core` test suite | **272 files, 7,350 tests passed** (as of this commit) -- 32 in the new `annotation-workbench.test.ts`, 4 in `cli.test.ts`, the rest in parametrized module gates |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
-| repo test suite | **276 files, 7,546 tests passed** (as of this commit) |
+| `core` test suite | **272 files, 7,350 tests passed** (at v3.183) -- 32 in the new `annotation-workbench.test.ts`, 4 in `cli.test.ts`, the rest in parametrized module gates |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.183) |
+| `cli` test suite | **4 files, 196 tests passed** (at v3.183) |
+| repo test suite | **276 files, 7,546 tests passed** (at v3.183) |
 | new tests | **7,310 -> 7,350 core (+40)**, **193 -> 196 cli (+3)** |
 | test lines | **126,531 -> 127,374 core**, **3,417 -> 3,540 cli** |
 | `Tracked files` | **704 -> 706** -- one new source file and one new test file |
@@ -2131,3 +2131,68 @@ heading, label, mark and table cell.
 That the page edits or persists a document; that kappa covers ordinal labels or more
 than two annotators; that the timeline computes anything beyond window ratios; or that
 the page calls a model. The renderer is static and the round adds no LLM call.
+
+## v3.184 — seventeen CodeQL alerts, each repaired where the data crosses the boundary
+
+The scanner held 17 open alerts against the tree: eleven `js/polynomial-redos`
+(edge trimming in the token, injector and archive code, six ingest base URLs, and
+the default email pattern in `gates.ts`), one `js/prototype-pollution-utility` in
+the transform engine, two `js/incomplete-sanitization` (`scripts/check-l4-status.mjs`
+and `scripts/gen-examples.mjs`), two `js/overly-large-range` on one character class
+in `scripts/budget-readings.mjs`, and one `js/unvalidated-dynamic-method-call` in
+`site/assets/app.js`. Finding 705.
+
+**What changed.**
+
+- `packages/core/src/util/trim.ts` adds `trimEdges`, `trimEndChars` and
+  `trimStartChars`. The exported and pack code (`export/tokens.ts`,
+  `fault/injector.ts`, `pack/archive.ts`) and all six ingest pullers
+  (`clickhouse`, `elasticsearch`, `jaeger`, `kubernetes`, `loki`, `prometheus`)
+  call them instead of `replace` with a leading or trailing `+` quantifier.
+- The default email pattern in `DEFAULT_SENSITIVE_PATTERNS` gains a negative
+  lookbehind, so a run of local-part characters has one possible match start.
+- `transformBatch`'s `setPath` refuses a path segment named `__proto__`,
+  `constructor` or `prototype` before any property is assigned, with a message naming
+  the path and the key.
+- `site/assets/app.js` dispatches routes with
+  `Object.prototype.hasOwnProperty.call(ROUTES, route.name)`.
+- `scripts/gen-examples.mjs` escapes `\` in `mdCell` first; `scripts/check-l4-status.mjs`
+  escapes all regular-expression metacharacters before building a target pattern;
+  `scripts/budget-readings.mjs` writes `[\w$.]` instead of the overlapping range.
+- The two-line shift in `gen-examples.mjs` moved a throw from line 251 to 253; the
+  gate-sites inventory was re-derived and carried all 120 throw annotations.
+
+**Falsification.** Red first: `trim.test.ts` and `site-navigation.test.ts` were
+written before the helpers and the route guard; the site test runs the shipped
+`app.js` in a `vm` with a minimal DOM and proves `#/__proto__`, `#/constructor` and
+`#/toString` all fall back to the overview. `transform.test.ts` refuses all three
+reserved path segments and asserts no property arrives on `Object.prototype`.
+`gates.test.ts` proves the lookbehind email pattern still matches after `(`.
+`export-surface-enumerated.test.ts` registers the new module and its three exports;
+the module-enumeration gates each add a case.
+
+### Readings
+
+> Ledger for `v3.184`.
+
+| item | value |
+| --- | --- |
+| the subject | 17 open CodeQL alerts across regex edges, a transform target path, two script escapes, a character class and the site's route table (finding 705) |
+| the string | `trimEdges`, `trimEndChars`, `trimStartChars` in `packages/core/src/util/trim.ts`; `setPath` in `transform/engine.ts`; `applyRoute` in `site/assets/app.js`; `mdCell`, regex escaping and character class in three scripts |
+| the assertion | edge trims are single-pass; the email pattern matches after punctuation; a reserved path segment throws and leaves `Object.prototype` clean; inherited route names render the overview; the inventory carries all 120 throw annotations |
+| `core` test suite | **274 files, 7,371 tests passed** (as of this commit) -- 9 in `trim.test.ts`, 5 in `site-navigation.test.ts`, 3 in `transform.test.ts`, 1 in `gates.test.ts`, 3 added by the module enumeration |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 196 tests passed** (as of this commit) |
+| repo test suite | **278 files, 7,567 tests passed** (as of this commit) |
+| new tests | **7,350 -> 7,371 core (+21)**, **196 -> 196 cli** |
+| test lines | **127,374 -> 127,563 core**, **3,540 -> 3,540 cli** |
+| `Tracked files` | **706 -> 709** -- one new source module, two new test files |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **103**, `Source lines` **37,131**, `Test files` **274 core + 4 cli**, `Test lines` **127,563 core + 3,540 cli**, `Tests` **7,371 core + 196 cli**, `Tracked files` **709**); `golden-master/doc-counts.json` refreshed (core 274/7,371, cli 4/196, repo 278/7,567); `golden-master/gate-sites.json` re-derived for the shifted throw; the open-list pin moved to v3.184 (279 rounds, 36 wrote none) |
+| CI | run `51280584266` on `a0eaef0`: **10 of 10 jobs success** -- recorded as the 73rd reading; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 705 added under "A rule target, a route name and an edge scan stay inside the string they own" |
+
+### What is not claimed
+
+That the 17 alerts close before the scan of the shipping commit; that caller-supplied
+`sensitivePatterns` are bounded; or that the zod 4, vitest 4, minimatch 11 and
+companion dependency alerts are addressed. No LLM call is added.

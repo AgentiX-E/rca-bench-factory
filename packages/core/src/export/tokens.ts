@@ -18,6 +18,8 @@
  * the name from `casePath`'s own output rather than from this file.
  */
 
+import { trimEdges } from '../util/trim.js';
+
 /**
  * Drop the characters a flat `-`-separated directory name cannot carry, and
  * keep the ones it can.
@@ -28,7 +30,7 @@
  * than emitting a nameless segment.
  */
 export function caseToken(raw: string): string {
-  const kept = raw.replace(/[^A-Za-z0-9-]/g, '').replace(/^-+|-+$/g, '');
+  const kept = trimEdges(raw.replace(/[^A-Za-z0-9-]/g, ''), '-');
   return kept === '' ? 'unnamed' : kept;
 }
 
@@ -43,6 +45,6 @@ export function caseToken(raw: string): string {
  * and `f3_1`.
  */
 export function faultToken(raw: string): string {
-  const kept = raw.replace(/[^A-Za-z0-9_-]/g, '').replace(/^[-_]+|[-_]+$/g, '');
+  const kept = trimEdges(raw.replace(/[^A-Za-z0-9_-]/g, ''), '-_');
   return kept === '' ? 'unnamed' : kept;
 }

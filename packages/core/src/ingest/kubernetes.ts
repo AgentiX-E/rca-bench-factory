@@ -58,6 +58,7 @@
 import { IR_VERSION, type EventPayload, type TelemetrySignal } from '../ir/types.js';
 import { telemetrySignalSchema } from '../ir/schema.js';
 import { timerRefusal } from '../util/time.js';
+import { trimEndChars } from '../util/trim.js';
 
 /** The list endpoint this module speaks, appended to the namespace path when there is one. */
 export const KUBERNETES_EVENTS_PATH = '/api/v1/events';
@@ -248,7 +249,7 @@ export async function pullKubernetesEvents(options: KubernetesPullOptions): Prom
   }
 
   const url = new URL(
-    `${baseUrl.replace(/\/+$/, '')}` +
+    `${trimEndChars(baseUrl, '/')}` +
       (namespace === undefined
         ? KUBERNETES_EVENTS_PATH
         : `/api/v1/namespaces/${encodeURIComponent(namespace)}/events`),

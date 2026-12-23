@@ -603,7 +603,7 @@
     },
     {
       "script": "scripts/gen-examples.mjs",
-      "line": 267,
+      "line": 268,
       "condition": "catch",
       "diagnostic": "${DATA_PATH} is missing - run \\",
       "status": "proved",
@@ -611,7 +611,7 @@
     },
     {
       "script": "scripts/gen-examples.mjs",
-      "line": 271,
+      "line": 272,
       "condition": "current !== rendered",
       "diagnostic": "${DATA_PATH} is stale - run \\",
       "status": "proved",
@@ -619,7 +619,7 @@
     },
     {
       "script": "scripts/gen-examples.mjs",
-      "line": 280,
+      "line": 281,
       "condition": "planned.size > 0",
       "diagnostic": "${[...planned.keys()].map((file) => file.replace(",
       "status": "proved",
@@ -1529,7 +1529,7 @@
       },
       {
         "script": "scripts/gen-examples.mjs",
-        "line": 251,
+        "line": 252,
         "disposition": "unguarded",
         "message": "fields marker '${ref}' does not match any documented file in ${spec.id}.md",
         "status": "proved",

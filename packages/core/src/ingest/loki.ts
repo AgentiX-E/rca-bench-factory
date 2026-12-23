@@ -55,6 +55,7 @@
 import { IR_VERSION, type LogPayload, type TelemetrySignal } from '../ir/types.js';
 import { telemetrySignalSchema } from '../ir/schema.js';
 import { timerRefusal } from '../util/time.js';
+import { trimEndChars } from '../util/trim.js';
 
 /** The Loki range-query endpoint this module speaks. */
 export const LOKI_QUERY_RANGE_PATH = '/loki/api/v1/query_range';
@@ -218,7 +219,7 @@ export async function pullLokiLogs(options: LokiPullOptions): Promise<LokiPullRe
     return { ok: false, error: `end (${end}) is before start (${start}), so the range is empty` };
   }
 
-  const url = new URL(`${baseUrl.replace(/\/+$/, '')}${LOKI_QUERY_RANGE_PATH}`);
+  const url = new URL(`${trimEndChars(baseUrl, '/')}${LOKI_QUERY_RANGE_PATH}`);
   url.searchParams.set('query', query);
   // Decimal strings, not numbers: Loki takes nanosecond timestamps, and a JSON
   // number could not have carried 19 digits in the first place.

@@ -487,14 +487,14 @@
       "baselineMs": 7597,
       "mutantMs": 13834,
       "witnesses": {
-        "scripts/gen-examples.mjs:267": "refuses --check when the data file does not exist at all",
-        "scripts/gen-examples.mjs:271": "refuses a stale data file and names the command that fixes it",
-        "scripts/gen-examples.mjs:280": "refuses --check when a doc block disagrees with the export behind it",
+        "scripts/gen-examples.mjs:268": "refuses --check when the data file does not exist at all",
+        "scripts/gen-examples.mjs:272": "refuses a stale data file and names the command that fixes it",
+        "scripts/gen-examples.mjs:281": "refuses --check when a doc block disagrees with the export behind it",
         "scripts/format-spec.mjs:66": "refuses a modality code the specification has no word for",
         "scripts/gen-examples.mjs:138": "refuses a specification naming a constant the package does not export",
         "scripts/gen-examples.mjs:209": "refuses an example that names a target the exporters do not produce",
         "scripts/gen-examples.mjs:211": "refuses an example naming a path the target does not export",
-        "scripts/gen-examples.mjs:251": "refuses a field marker that matches no documented file"
+        "scripts/gen-examples.mjs:252": "refuses a field marker that matches no documented file"
       }
     },
     "packages/core/test/gen-rcaeval-cases.test.ts": {

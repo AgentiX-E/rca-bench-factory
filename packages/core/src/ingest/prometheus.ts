@@ -35,6 +35,7 @@
 import { IR_VERSION, type MetricPayload, type TelemetrySignal } from '../ir/types.js';
 import { telemetrySignalSchema } from '../ir/schema.js';
 import { timerRefusal } from '../util/time.js';
+import { trimEndChars } from '../util/trim.js';
 
 /** The Prometheus range-query endpoint this module speaks. */
 export const PROMETHEUS_QUERY_PATH = '/api/v1/query_range';
@@ -167,7 +168,7 @@ export async function pullPrometheusMetrics(
     return { ok: false, error: `end (${end}) is before start (${start}), so the range is empty` };
   }
 
-  const url = new URL(`${baseUrl.replace(/\/+$/, '')}${PROMETHEUS_QUERY_PATH}`);
+  const url = new URL(`${trimEndChars(baseUrl, '/')}${PROMETHEUS_QUERY_PATH}`);
   url.searchParams.set('query', query);
   url.searchParams.set('start', String(start));
   url.searchParams.set('end', String(end));

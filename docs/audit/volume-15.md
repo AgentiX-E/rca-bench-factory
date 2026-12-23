@@ -2484,3 +2484,45 @@ that writes nothing.
 ordinal labels or more than two annotators, that the timeline computes anything beyond
 window ratios, or that the page calls a model. The renderer is static and the round
 adds no LLM call.
+
+
+## Finding 705 — seventeen CodeQL alerts: regex edges, a prototype path, two script escapes and a route name
+
+GitHub code scanning opened 17 alerts against the tree: eleven `js/polynomial-redos`
+on edge-trimming expressions and one default sensitive-data pattern, one
+`js/prototype-pollution-utility` in the transform engine, two
+`js/incomplete-sanitization` in build scripts, two `js/overly-large-range` on one
+regular-expression character class, and one `js/unvalidated-dynamic-method-call` on
+the site's route table.
+
+**The repair.** `packages/core/src/util/trim.ts` adds `trimEdges`, `trimEndChars`
+and `trimStartChars`, single passes from the edge that replace the regular
+expressions in `export/tokens.ts`, `fault/injector.ts`, `pack/archive.ts` and the six
+ingest pullers (`clickhouse`, `elasticsearch`, `jaeger`, `kubernetes`, `loki`,
+`prometheus`). The default email pattern in `DEFAULT_SENSITIVE_PATTERNS` now carries
+a negative lookbehind so a run of local-part characters can only start a match at
+its first position; the pattern still finds an address after punctuation. The
+transform engine refuses a target path that names `__proto__`, `constructor` or
+`prototype` before any assignment, instead of walking the prototype chain. The
+site's route lookup asks `Object.prototype.hasOwnProperty` before calling a
+renderer. `scripts/gen-examples.mjs` escapes backslashes before table separators,
+`scripts/check-l4-status.mjs` escapes every regular-expression metacharacter when it
+builds a target pattern from the registry, and `scripts/budget-readings.mjs` states
+its character class without the overlapping `A-Za-z_` range. The new module moves the
+`gen-examples.mjs` throw by two lines; the gate-sites inventory was re-derived with
+all 120 throw annotations carried by fingerprint.
+
+**Falsification.** Red first: `trim.test.ts` and `site-navigation.test.ts` could not
+exist before the helpers and the route guard, and the site test drives the shipped
+`app.js` in a `vm` context where `#/__proto__`, `#/constructor` and `#/toString` all
+fall back to the overview rather than throwing or rendering nothing. The transform
+test refuses all three reserved segments and checks that no property landed on
+`Object.prototype`. The gates test proves the lookbehind email pattern still flags an
+address after `(`. The remaining script edits are checked by the full suite, the
+documented shape gates and `examples:check`.
+
+**What is not claimed.** That the GitHub alerts are closed in this commit: they close
+on the scan of the commit that ships the repair. That custom `sensitivePatterns` are
+bounded — the caller owns those expressions. That the dependency major-version
+alerts are addressed: zod 4, vitest 4 and minimatch 11 remain open and require a
+separate migration.

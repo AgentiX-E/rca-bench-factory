@@ -56,6 +56,7 @@
 import { IR_VERSION, type LogPayload, type TelemetrySignal } from '../ir/types.js';
 import { telemetrySignalSchema } from '../ir/schema.js';
 import { timerRefusal } from '../util/time.js';
+import { trimEndChars, trimStartChars } from '../util/trim.js';
 
 /** The search endpoint this module speaks, appended to `/{index}`. */
 export const ELASTICSEARCH_SEARCH_PATH = '/_search';
@@ -334,7 +335,7 @@ export async function pullElasticsearchLogs(
     return { ok: false, error: `end (${end}) is before start (${start}), so the range is empty` };
   }
 
-  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/${index.replace(/^\/+/, '')}${ELASTICSEARCH_SEARCH_PATH}`);
+  const url = new URL(`${trimEndChars(baseUrl, '/')}/${trimStartChars(index, '/')}${ELASTICSEARCH_SEARCH_PATH}`);
   // The window is a range filter on the field the caller declared as the timestamp,
   // and the caller's own query is ANDed with it rather than replaced by it: the
   // reader owns the window, and the caller owns everything else.

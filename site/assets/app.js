@@ -969,7 +969,9 @@
 
   function applyRoute() {
     var route = currentRoute();
-    var render = ROUTES[route.name] || renderOverview;
+    // Own keys only: a hash such as `#/__proto__` or `#/toString` names an
+    // inherited member, not a renderer, and calling it would throw.
+    var render = Object.prototype.hasOwnProperty.call(ROUTES, route.name) ? ROUTES[route.name] : renderOverview;
     if (route.name === 'formats' && route.param) {
       var match = FORMATS.filter(function (f) {
         return f.id === route.param;

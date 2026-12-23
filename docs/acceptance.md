@@ -3725,3 +3725,32 @@ claim.
 - **What it does not claim.** That the page edits or persists a document, that kappa
   covers ordinal labels or more than two annotators, or that the page calls a model.
   (`v3.183`, finding 704)
+
+
+## A rule target, a route name and an edge scan stay inside the string they own
+
+- **Edge trimming without a regular expression.** `trimEdges`, `trimEndChars` and
+  `trimStartChars` in `packages/core/src/util/trim.ts` replace the trailing-slash,
+  hyphen and NUL edge expressions in the exporters, injector, archive reader and six
+  ingest pullers, each a single pass from the edge. (`v3.184`, finding 705)
+- **The email pattern cannot try every position.** The default email pattern in
+  `DEFAULT_SENSITIVE_PATTERNS` carries a negative lookbehind so a run of characters
+  can start a match only at its first position, while still finding an address that
+  follows punctuation. (`v3.184`, finding 705)
+- **A reserved path segment is refused.** `transformBatch` refuses a rule target path
+  naming `__proto__`, `constructor` or `prototype` before assigning, so no rule can
+  write through the prototype chain. (`v3.184`, finding 705)
+- **A route name is an own key or nothing.** The site's renderer lookup asks
+  `Object.prototype.hasOwnProperty` before calling a renderer, so `#/__proto__`,
+  `#/constructor` and `#/toString` fall back to the overview. (`v3.184`, finding 705)
+- **Scripts escape what they interpolate.** `gen-examples.mjs` escapes backslashes
+  before a Markdown cell separator, `check-l4-status.mjs` escapes every regular
+  expression metacharacter when building a target pattern, and `budget-readings.mjs`
+  states its character class without an overlapping range. (`v3.184`, finding 705)
+- **Red first and green after.** The trim and site-navigation tests start from a
+  missing helper and a route table that calls inherited members; the site test drives
+  the shipped `app.js` in a `vm` context, and the transform test checks that no
+  property lands on `Object.prototype`. (`v3.184`, finding 705)
+- **What it does not claim.** That the GitHub alerts are closed before the scan of
+  the shipping commit, that caller-supplied `sensitivePatterns` are bounded, or that
+  the zod 4 and vitest 4 dependency alerts are addressed. (`v3.184`, finding 705)

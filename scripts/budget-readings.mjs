@@ -467,7 +467,7 @@ function formattedTitlePattern(template) {
     if (ch === '$' && /[A-Za-z_$]/.test(template[i + 1] ?? '')) {
       source += '[\\s\\S]+?';
       hasVerb = true;
-      while (i + 1 < template.length && /[A-Za-z_$\w.]/.test(template[i + 1])) i += 1;
+      while (i + 1 < template.length && /[\w$.]/.test(template[i + 1])) i += 1;
       continue;
     }
     source += ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
