@@ -1706,10 +1706,10 @@ conditions and same proofs.
 | the subject | both retry loops passed an unread `Number(env)` to `setTimeout`, so a backoff that was not a wait retried a rate-limited host at once (finding 698) |
 | the string | `waitRefusal(name, raw, worstFactor)` in `scripts/retry-wait.mjs` is the one reader; bound `MAX_TIMER_MS = 2 ** 31 - 1` |
 | the assertion | `RCA_BENCH_INDEX_BACKOFF` `abc`, `-2000`, empty, `1073741824` and 400 digits exit 3 before any request, `1073741823` accepted; `RCA_BENCH_FETCH_BACKOFF` `abc`, `-1`, empty, `1073742` and 400 digits exit 1 before any request, `1073741` accepted |
-| `core` test suite | **268 files, 7,238 tests passed** (as of this commit) -- seven new tests |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,425 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,238 tests passed** (at v3.177) -- seven new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.177) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.177) |
+| repo test suite | **272 files, 7,425 tests passed** (at v3.177) |
 | new tests | **7,231 -> 7,238, +7**: five in `read-remote-index.test.ts` (two spawn, three on the reader) and two in `fetch-official.test.ts` |
 | test lines | **125,354 -> 125,455 core** |
 | `Tracked files` | **697 -> 698** -- one new tracked source module (`scripts/retry-wait.mjs`), two tracked scripts and three tracked test files edited |
@@ -1722,3 +1722,77 @@ conditions and same proofs.
 That the default delays changed (they did not -- 2000 ms and 1 s), that a sleep site changed (none
 did), or that the timer's range is this repository's number (it is the platform's, stated as such
 in `MAX_TIMER_MS`).
+
+## v3.178 — a flag that states a count is not whatever `Number` makes of it
+
+### The claim
+
+Two gates read a number an operator states with `Number(...)` and trust whatever
+comes out. `scripts/check-official.mjs` read `--heap-budget` as
+`Number(argValue('--heap-budget') ?? '') || heapLimitMb`;
+`scripts/verify-reader-against-backend.mjs` read `--timeout` and `--gone-timeout` as
+`Number(argValue(...) ?? default)`, and its `argValue` returned whatever followed the
+flag.
+
+### The observation
+
+`Number('abc')` is `NaN`, and `NaN || heapLimitMb` is the runner's own limit, so
+`--heap-budget abc` and `0` silently became the limit; the heap line then printed
+without `(declared by --heap-budget)`, so nothing said the operator's number had been
+dropped. `-5` and `Infinity` are truthy and were accepted: the share became negative
+or zero, `share >= 0.9` never fired, and the run went past the case that should have
+stopped it while the log said `-5 MB budget (declared by --heap-budget)`. The suffix
+was decided by equality with the limit, so a declared budget equal to the limit was
+printed as undeclared. On the reader, `--timeout abc` was `NaN`, so `Date.now() + NaN`
+was `NaN`, every wait loop ended at once, and the gate reported
+`nothing answered http://127.0.0.1:<port>/-/ready within NaN ms across three ports
+(no answer at all)`; `--prometheus --timeout 1000` passed `--timeout` to the path
+check and reported no binary found; a trailing `--timeout` returned `undefined` and
+the default won.
+
+### The repair
+
+One reader states the rule: `scripts/count-flag.mjs::countRefusal(flag, raw, unit)`
+accepts digits forming a positive safe integer and otherwise names the flag, the unit
+and the value. Both scripts' `argValue` accept an optional `check` and refuse a
+missing or unreadable value at one exit; `--timeout` and `--gone-timeout` are read
+once at the top, before the binary is sought or a server started, and `--heap-budget`
+is refused before any case is scored. The heap suffix follows whether the flag was
+passed, and the two dead `heapBudgetMb === 0` branches are gone.
+
+### Falsification
+
+Red first at both scripts: 4 failed of 87 -- the refusal cases returned status `0`
+and a `NaN ms` sentence, and `--prometheus` with no value reported a missing binary.
+Green after: 74 of 74 in `check-official-roundtrip.test.ts` (two spawn cases plus two
+direct cases on the reader) and 13 of 13 in `reader-against-backend.test.ts` (two
+spawn cases), with a declared budget equal to the limit and `9007199254740991`
+accepted. `scripts-are-classified` required the new data module; `derive-gate-sites`
+moved 176/156 to 177/157 (one exit in the reader's `argValue`; the check-official
+site kept its count and widened its condition); the sensitivity table gained one
+witness (262 to 263) and the affected keys were re-pointed.
+
+### Readings
+
+> Ledger for `v3.178`.
+
+| item | value |
+| --- | --- |
+| the subject | `--heap-budget`, `--timeout` and `--gone-timeout` were read by `Number(...)` and trusted, so a count that was not a count silently became a default, a negative share or a `NaN` deadline (finding 699) |
+| the string | `countRefusal(flag, raw, unit)` in `scripts/count-flag.mjs` is the one reader; digits only, a positive safe integer; `argValue` refuses a missing or unreadable value in both scripts |
+| the assertion | `--heap-budget` `abc`, `0`, `-5`, `1.5`, `1e3`, `Infinity`, empty and `9007199254740992` exit 1 before a case is scored and leave no report; a declared budget equal to the limit prints `(declared by --heap-budget)`; `--timeout`/`--gone-timeout` refuse the same spellings before a server starts; `--prometheus` with no value exits 1 with `requires a value`; `9007199254740991` accepted |
+| `core` test suite | **268 files, 7,244 tests passed** (as of this commit) -- six new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,431 tests passed** (as of this commit) |
+| new tests | **7,238 -> 7,244, +6**: four in `check-official-roundtrip.test.ts` (two spawn cases, two on the reader) and two in `reader-against-backend.test.ts` |
+| test lines | **125,455 -> 125,604 core** |
+| `Tracked files` | **698 -> 699** -- one new tracked source module (`scripts/count-flag.mjs`), two tracked scripts and five tracked test files edited |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Tracked files` **699**, `Test lines` **125,604**, `Tests` **7,244**); `golden-master/doc-counts.json` refreshed (core 7,244, cli 187, repo 7,431); `golden-master/gate-sites.json` re-derived (157 sites) and two site annotations re-added; `golden-master/sensitivity-costs.json` re-pointed (seven keys, one new witness, reader claims 2 -> 3); the open-list pin moved with the new round (273 rounds, 30 wrote none) |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 699 added under "A flag that states a count is read as a count or refused" |
+
+### What is not claimed
+
+That the default budgets changed (they did not -- 30 s and 10 s), that the heap refusal
+threshold changed (0.9), or that a valid budget or timeout behaves differently.

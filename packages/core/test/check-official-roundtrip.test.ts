@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { SCORE_TARGET_IDS } from '../src/score/score.js';
+import { countRefusal } from '../../../scripts/count-flag.mjs';
 
 /**
  * The budget every suite in this file states.
@@ -814,6 +815,102 @@ describe('scripts/check-official.mjs · what a run leaves behind when it dies', 
     // The case itself round-tripped, and the report says so: the refusal is about the
     // job's number and not about the case.
     expect(JSON.parse(readFileSync(reportPath, 'utf8')).summary.scored).toBe(1);
+  });
+
+  /**
+   * The budget a run was given is read as a count or refused before a case runs.
+   *
+   * `Number(argValue(...)) || heapLimitMb` made `abc` and `0` silently equal the runner's
+   * own heap limit, while `-5` and `Infinity` were accepted and turned the share into a
+   * negative or zero number that never reached the threshold -- a budget that declared a
+   * refusal and could not make one. Every spelling that is not a positive whole number of
+   * megabytes is now a sentence and exit 1, before the corpus is scored.
+   */
+  it('refuses a --heap-budget that is not a positive whole number, before scoring a case', async () => {
+    const root = freshRoot();
+    writeCase(root, 'RE2-ob/cpu_1');
+    const casesPath = join(scratch, 'bad-budget.json');
+    writeCases(casesPath, ['RE2-ob/cpu_1']);
+    const bad = ['abc', '0', '-5', '1.5', '1e3', 'Infinity', '', '9007199254740992'];
+    for (const [index, value] of bad.entries()) {
+      const reportPath = join(scratch, `bad-budget-report-${index}.json`);
+      const result = await run([
+        '--official-dir',
+        root,
+        '--cases',
+        casesPath,
+        '--heap-budget',
+        value,
+        '--report',
+        reportPath,
+      ]);
+      expect(result.status, value).toBe(1);
+      expect(result.stderr, value).toContain(
+        `error: --heap-budget must be a positive whole number of megabytes, written as digits; got '${value}'`,
+      );
+      expect(result.stdout, value).not.toContain('ROUNDTRIP PASS');
+      expect(existsSync(reportPath), value).toBe(false);
+    }
+  });
+
+  /**
+   * The suffix says the flag was passed, not that the number differs from the limit.
+   *
+   * The line used `heapBudgetMb !== heapLimitMb` to decide whether to add
+   * `(declared by --heap-budget)`, so a declared budget equal to the runner's own limit was
+   * printed as if the operator had not passed one at all.
+   */
+  it('says a declared budget was declared even when it equals the heap available', async () => {
+    const root = freshRoot();
+    writeCase(root, 'RE2-ob/cpu_1');
+    const casesPath = join(scratch, 'same-budget.json');
+    writeCases(casesPath, ['RE2-ob/cpu_1']);
+    const plain = await run(['--official-dir', root, '--cases', casesPath]);
+    expect(plain.status, plain.stdout + plain.stderr).toBe(0);
+    const line = /ROUNDTRIP heap (\d+) MB available, (\d+) MB budget/.exec(plain.stdout);
+    expect(line).not.toBeNull();
+    const same = await run([
+      '--official-dir',
+      root,
+      '--cases',
+      casesPath,
+      '--heap-budget',
+      line![2]!,
+    ]);
+    expect(same.status, same.stdout + same.stderr).toBe(0);
+    expect(same.stdout).toContain(
+      `ROUNDTRIP heap ${line![1]!} MB available, ${line![2]!} MB budget (declared by --heap-budget)`,
+    );
+  });
+});
+
+describe('scripts/count-flag.mjs · the rule flags that state a count are read by', { timeout: FILE_TIMEOUT_MS }, () => {
+  it('refuses every spelling that is not a positive whole number of digits', () => {
+    for (const bad of [
+      'abc',
+      '',
+      ' ',
+      '0',
+      '-5',
+      '+5',
+      '1.5',
+      '1e3',
+      '0x10',
+      'Infinity',
+      'NaN',
+      '9007199254740992',
+    ]) {
+      const refusal = countRefusal('--timeout', bad, 'milliseconds');
+      expect(refusal, bad).not.toBeNull();
+      expect(refusal, bad).toContain('--timeout');
+      expect(refusal, bad).toContain('milliseconds');
+      expect(refusal, bad).toContain(`'${bad}'`);
+    }
+  });
+
+  it('accepts a positive safe integer written as digits', () => {
+    expect(countRefusal('--timeout', '1', 'milliseconds')).toBeNull();
+    expect(countRefusal('--heap-budget', '9007199254740991', 'megabytes')).toBeNull();
   });
 });
 

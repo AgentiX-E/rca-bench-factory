@@ -93,6 +93,15 @@ const REGISTER: Record<string, Entry> = {
       'number or a delay above a timer\'s range into a one-millisecond wait -- a backoff that does not ' +
       'wait, against a host that just answered 429 -- and two copies of the rule would drift.',
   },
+  'count-flag.mjs': {
+    class: 'data',
+    why:
+      'The single reader of a flag that states a count, imported by `check-official.mjs` (`--heap-budget`) ' +
+      'and `verify-reader-against-backend.mjs` (`--timeout`, `--gone-timeout`). It exports a refusal ' +
+      'predicate and has no main and no exit, so the two scripts hold the exits. It exists because ' +
+      '`Number(...)` with no read turned `abc` and `0` into a silent default, and negative or infinite ' +
+      'values into a share or deadline that could never refuse. Two copies of that rule would drift.',
+  },
 
   'format-spec.mjs': {
     class: 'data',

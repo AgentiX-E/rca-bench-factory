@@ -80,6 +80,7 @@ import {
   SCORE_TARGET_IDS,
   scoreExport,
 } from '../packages/core/dist/index.js';
+import { countRefusal } from './count-flag.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
@@ -1025,12 +1026,18 @@ function compareCaseModalities({ entry, adapted, exported }) {
   return { verdicts, failures };
 }
 
-function argValue(flag) {
+function argValue(flag, check) {
   const index = process.argv.indexOf(flag);
   if (index === -1) return undefined;
   const value = process.argv[index + 1];
-  if (value === undefined || value.startsWith('--')) {
-    console.error(`error: ${flag} requires a value`);
+  const refusal =
+    value === undefined || value.startsWith('--')
+      ? `${flag} requires a value`
+      : check === undefined
+        ? null
+        : check(value);
+  if (refusal !== null) {
+    console.error(`error: ${refusal}`);
     process.exit(1);
   }
   return value;
@@ -1133,9 +1140,19 @@ if (!existsSync(casesPath)) {
  * `--heap-budget` exists so the refusal can be reached by a test, which is the same
  * reason `--bundle` exists further up: the branch it drives is otherwise reachable
  * only by building a corpus that nearly exhausts a real runner.
+ *
+ * The budget is read through `countRefusal`, so the flag cannot silently become
+ * something else: `abc` and `0` used to fall back to the runner's own limit while
+ * the log said a budget had been declared, and `-5` and `Infinity` gave a share
+ * that never reached the threshold (finding 699). The suffix on the heap line is
+ * decided by whether the flag was passed, not by whether the number equals the
+ * limit, so a declared budget is still reported as declared when it matches.
  */
 const heapLimitMb = Math.round(getHeapStatistics().heap_size_limit / 1048576);
-const heapBudgetMb = Number(argValue('--heap-budget') ?? '') || heapLimitMb;
+const heapBudgetArg = argValue('--heap-budget', (value) =>
+  countRefusal('--heap-budget', value, 'megabytes'),
+);
+const heapBudgetMb = heapBudgetArg === undefined ? heapLimitMb : Number(heapBudgetArg);
 
 const roundTripFailures = [];
 const descriptors = JSON.parse(readFileSync(casesPath, 'utf8'));
@@ -1239,7 +1256,7 @@ if (declared.length > 0) {
   // the first case rather than discovered at case 181 of 270 (finding 499).
   console.log(
     `ROUNDTRIP heap ${heapLimitMb} MB available, ${heapBudgetMb} MB budget` +
-      (heapBudgetMb === heapLimitMb ? '' : ' (declared by --heap-budget)'),
+      (heapBudgetArg === undefined ? '' : ' (declared by --heap-budget)'),
   );
 }
 
@@ -1738,7 +1755,7 @@ for (const [index, entry] of (descriptors.cases ?? []).entries()) {
      * the difference between a subset that is stated and a subset that stands in for the
      * whole.
      */
-    const share = heapBudgetMb === 0 ? 0 : peakMb / heapBudgetMb;
+    const share = peakMb / heapBudgetMb;
     if (share >= HEAP_REFUSAL_SHARE && heapPressure === null) {
       heapPressure =
         `the largest case used ${Math.round(peakMb)} MB, ${Math.round(share * 100)}% of the ` +
@@ -1950,7 +1967,7 @@ if (modalityComparisons.length > 0) {
  * without a log search.
  */
 if (caseCost.peakCase !== null) {
-  const share = heapBudgetMb === 0 ? 0 : caseCost.peakMb / heapBudgetMb;
+  const share = caseCost.peakMb / heapBudgetMb;
   console.log(
     `ROUNDTRIP cost ${declared.length} case(s) in ${(caseCost.totalMs / 60000).toFixed(1)} min; largest ` +
       `${Math.round(caseCost.peakMb)} MB of the ${heapBudgetMb} MB this run was given ` +

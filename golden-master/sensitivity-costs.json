@@ -198,11 +198,11 @@
       "baselineMs": 12183,
       "mutantMs": 7336,
       "witnesses": {
-        "scripts/check-official.mjs:1034": "rejects a flag with no value instead of reading the next flag as one",
-        "scripts/check-official.mjs:1095": "still prints its verdict and exits 1 when the failure list is non-empty",
-        "scripts/check-official.mjs:1114": "names the fetch command when the corpus directory is absent",
-        "scripts/check-official.mjs:1119": "names the generator when the descriptor file is absent",
-        "scripts/check-official.mjs:1989": "names the fields a case does not satisfy instead of crashing before the sentence"
+        "scripts/check-official.mjs:1041": "rejects a flag with no value instead of reading the next flag as one",
+        "scripts/check-official.mjs:1102": "still prints its verdict and exits 1 when the failure list is non-empty",
+        "scripts/check-official.mjs:1121": "names the fetch command when the corpus directory is absent",
+        "scripts/check-official.mjs:1126": "names the generator when the descriptor file is absent",
+        "scripts/check-official.mjs:2006": "names the fields a case does not satisfy instead of crashing before the sentence"
       }
     },
     "packages/core/test/check-open-list.test.ts": {
@@ -697,13 +697,14 @@
       }
     },
     "packages/core/test/reader-against-backend.test.ts": {
-      "claims": 2,
-      "runs": 3,
+      "claims": 3,
+      "runs": 4,
       "baselineMs": 10961,
       "mutantMs": 4593,
       "witnesses": {
-        "scripts/verify-reader-against-backend.mjs:250": "stops the server even when the reading fails",
-        "scripts/verify-reader-against-backend.mjs:420": "fails rather than telling a verdict while its server is still listening"
+        "scripts/verify-reader-against-backend.mjs:290": "stops the server even when the reading fails",
+        "scripts/verify-reader-against-backend.mjs:460": "fails rather than telling a verdict while its server is still listening",
+        "scripts/verify-reader-against-backend.mjs:81": "refuses a flag with no value instead of reading the next flag as one"
       }
     },
     "packages/core/test/readings-reconcile.test.ts": {

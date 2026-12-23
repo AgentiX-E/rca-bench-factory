@@ -344,6 +344,45 @@ describe(`scripts/${GATE} · a reader against a server this repository did not w
     }
   });
 
+  /**
+   * A flag without a value is refused rather than read as the next flag or the default.
+   *
+   * `argValue` returned `process.argv[at + 1]` whatever it was: `--timeout` at the end
+   * became `undefined` and the default won silently, and `--prometheus --timeout 1000`
+   * handed the next flag to a path check. Both are now one sentence and exit 1 before a
+   * server is started.
+   */
+  it('refuses a flag with no value instead of reading the next flag as one', () => {
+    for (const args of [['--prometheus'], ['--timeout'], ['--prometheus', '--timeout', '1000']]) {
+      const outcome = gate(args);
+      expect(outcome.status, args.join(' ')).toBe(1);
+      expect(outcome.stdout, args.join(' ')).not.toContain('starting ');
+      expect(outcome.stderr, args.join(' ')).toContain('requires a value');
+    }
+  });
+
+  /**
+   * A timeout that is not a positive whole number never becomes a deadline.
+   *
+   * `Number(...)` with no read made `abc` a `NaN`, so `Date.now() + budget` was `NaN` and
+   * every wait loop ended the moment it began -- the gate then reported that nothing
+   * answered within `NaN` ms. A negative value read the same way, `Infinity` made the
+   * loop unbounded, and `--gone-timeout` is read in the same place for the same reason.
+   */
+  it('refuses a timeout that is not a positive whole number, before starting a server', () => {
+    const server = standin();
+    for (const flag of ['--timeout', '--gone-timeout']) {
+      for (const bad of ['abc', '0', '-5', '1.5', '1e3', 'Infinity', '']) {
+        const outcome = gate(['--prometheus', server, flag, bad]);
+        expect(outcome.status, `${flag} ${bad}`).toBe(1);
+        expect(outcome.stderr, `${flag} ${bad}`).toContain(
+          `error: ${flag} must be a positive whole number of milliseconds, written as digits; got '${bad}'`,
+        );
+        expect(outcome.stdout, `${flag} ${bad}`).not.toContain('starting ');
+      }
+    }
+  });
+
   it('is reachable from a package script and from a workflow, not only by hand', () => {
     // Finding 148's rule, applied to a new script: one that no job names is a script nobody runs,
     // and this one exists precisely because nothing was running it.

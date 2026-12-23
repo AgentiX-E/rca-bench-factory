@@ -393,8 +393,12 @@ describe('the two baskets are a partition of the calls, not a remainder', { time
     // refusals the sites battery's table needed at its gate (v3.157), asked of the gate audit's
     // own table -- `--costs` beside a shard, a list or no path; a table that cannot be read; a
     // table that does not describe this inventory; and a run that did not measure every gate.
-    expect(calls).toBe(176);
-    expect(sites).toBe(156);
+    // 176/156 -> 177/157 in v3.178, again one call and one site: `verify-reader-against-backend
+    // .mjs`'s `argValue` grew the refusal of a missing or unreadable flag value, where it used
+    // to return whatever followed the flag. `check-official.mjs`'s `argValue` already had a
+    // site for the missing value; its condition now covers both refusals without adding a call.
+    expect(calls).toBe(177);
+    expect(sites).toBe(157);
     // Both were filed as `indirect` before v3.44: a real exit whose statement it is
     // not, and the one that carries `main()`'s verdict.
     expect(continuationSites).toEqual([

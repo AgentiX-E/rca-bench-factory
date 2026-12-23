@@ -1,6 +1,6 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 105,
+  "scanned": 106,
   "excluded": {
     "zero": 20
   },
@@ -333,15 +333,15 @@
     },
     {
       "script": "scripts/check-official.mjs",
-      "line": 1034,
-      "condition": "value === undefined || value.startsWith('--')",
-      "diagnostic": "error: ${flag} requires a value",
+      "line": 1041,
+      "condition": "refusal !== null",
+      "diagnostic": "error: ${refusal}",
       "status": "proved",
       "provedBy": "packages/core/test/check-official-roundtrip.test.ts"
     },
     {
       "script": "scripts/check-official.mjs",
-      "line": 1095,
+      "line": 1102,
       "condition": "failures.length > 0",
       "diagnostic": "- ${f}",
       "status": "proved",
@@ -349,7 +349,7 @@
     },
     {
       "script": "scripts/check-official.mjs",
-      "line": 1114,
+      "line": 1121,
       "condition": "!existsSync(officialDir)",
       "diagnostic": "Fetch the corpus first: node scripts/fetch-official.mjs --anchor rcaeval-re2 --out /tmp/official",
       "status": "proved",
@@ -357,7 +357,7 @@
     },
     {
       "script": "scripts/check-official.mjs",
-      "line": 1119,
+      "line": 1126,
       "condition": "!existsSync(casesPath)",
       "diagnostic": "Generate it first: node scripts/gen-rcaeval-cases.mjs --official-dir /tmp/official",
       "status": "proved",
@@ -365,7 +365,7 @@
     },
     {
       "script": "scripts/check-official.mjs",
-      "line": 1989,
+      "line": 2006,
       "condition": "roundTripFailures.length > 0",
       "diagnostic": "ROUNDTRIP ${roundTripped} of ${declared.length} declared case(s) round-tripped;",
       "status": "proved",
@@ -373,7 +373,7 @@
     },
     {
       "script": "scripts/check-official.mjs",
-      "line": 2023,
+      "line": 2040,
       "condition": "declared.length > 0 && !account.accounted",
       "diagnostic": "\\nROUNDTRIP FAILED\\nROUNDTRIP - ${account.gap}",
       "status": "exempt",
@@ -1095,14 +1095,22 @@
     },
     {
       "script": "scripts/verify-reader-against-backend.mjs",
-      "line": 250,
+      "line": 81,
+      "condition": "refusal !== null",
+      "diagnostic": "error: ${refusal}",
+      "status": "proved",
+      "provedBy": "packages/core/test/reader-against-backend.test.ts"
+    },
+    {
+      "script": "scripts/verify-reader-against-backend.mjs",
+      "line": 290,
       "diagnostic": "verify-reader-against-backend: FAILED -- ${note}",
       "status": "proved",
       "provedBy": "packages/core/test/reader-against-backend.test.ts"
     },
     {
       "script": "scripts/verify-reader-against-backend.mjs",
-      "line": 420,
+      "line": 460,
       "condition": "!(await stopServer(server, address))",
       "diagnostic": "verify-reader-against-backend: FAILED -- the server is still listening on ${address}",
       "status": "proved",

@@ -44,6 +44,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { countRefusal } from './count-flag.mjs';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 
@@ -54,10 +56,48 @@ const QUERY = 'prometheus_build_info';
 const WINDOW_SECONDS = 60;
 const STEP = '5s';
 
-function argValue(flag) {
+/**
+ * A flag's value, refused when there is none or when its reader rejects it.
+ *
+ * This used to return `process.argv[at + 1]` without checking it: `--timeout`
+ * at the end of the line became `undefined`, the default won silently, and
+ * `--timeout --prometheus` handed the next flag to `Number`, which turned it
+ * into `NaN` and from there into a deadline that had already passed. A value
+ * that is missing and a value that cannot be read are one refusal here, with
+ * one sentence each (finding 699).
+ */
+function argValue(flag, check) {
   const at = process.argv.indexOf(flag);
-  return at === -1 ? undefined : process.argv[at + 1];
+  if (at === -1) return undefined;
+  const value = process.argv[at + 1];
+  const refusal =
+    value === undefined || value.startsWith('--')
+      ? `${flag} requires a value`
+      : check === undefined
+        ? null
+        : check(value);
+  if (refusal !== null) {
+    console.error(`error: ${refusal}`);
+    process.exit(1);
+  }
+  return value;
 }
+
+/**
+ * The two waits this gate states, read and checked before any work starts.
+ *
+ * `--timeout` bounds "the server became usable"; `--gone-timeout` bounds the
+ * wait for a stopped server to stop answering. Both used `Number(...)` with no
+ * read: `NaN` made every wait end immediately, so the gate said nothing
+ * answered within `NaN` ms, and `Infinity` made the same loop never end. The
+ * refusal now arrives before the binary is looked for or a server is started.
+ */
+const timeoutArg = argValue('--timeout', (value) => countRefusal('--timeout', value, 'milliseconds'));
+const goneTimeoutArg = argValue('--gone-timeout', (value) =>
+  countRefusal('--gone-timeout', value, 'milliseconds'),
+);
+const budget = timeoutArg === undefined ? 30_000 : Number(timeoutArg);
+const goneTimeoutMs = goneTimeoutArg === undefined ? 10_000 : Number(goneTimeoutArg);
 
 /**
  * The binary to run, found on `PATH` rather than through a shell.
@@ -230,7 +270,7 @@ async function stopServer(child, url) {
   // Waited for rather than assumed. A server that is still listening when this script exits is a
   // server nobody stopped, and the guards' own tests would have to guess how long to wait before
   // asking -- which is how a leak becomes a flake instead of a failure.
-  return await waitForGone(url, Number(argValue('--gone-timeout') ?? 10_000));
+  return await waitForGone(url, goneTimeoutMs);
 }
 
 let server = null;
@@ -271,8 +311,8 @@ if (!existsSync(core)) {
 }
 
 // One budget for "the server became usable", spent in two phases, because the two phases fail for
-// different reasons and the message has to say which one ran out.
-const budget = Number(argValue('--timeout') ?? 30_000);
+// different reasons and the message has to say which one ran out. `budget` was read above, with
+// the rest of the flags.
 const deadline = Date.now() + budget;
 
 const work = mkdtempSync(join(tmpdir(), 'rca-bench-real-backend-'));

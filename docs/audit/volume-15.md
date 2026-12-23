@@ -2207,3 +2207,57 @@ until they did -- the table is keyed by `file:line`).
 **What is not claimed.** That the defaults changed (they did not -- 2000 ms and 1 s), that a
 sleep site changed (none did), or that the timer's range is this repository's number (it is the
 platform's, stated as such in `MAX_TIMER_MS`).
+
+## Finding 699 — a flag that states a count is not whatever `Number` makes of it
+
+**The claim.** Two gate scripts read a number an operator states with `Number(...)`
+and trust whatever comes out. `scripts/check-official.mjs` read `--heap-budget` as
+`Number(argValue('--heap-budget') ?? '') || heapLimitMb`, and
+`scripts/verify-reader-against-backend.mjs` read `--timeout` and `--gone-timeout` as
+`Number(argValue(...) ?? default)`; its `argValue` also returned `process.argv[at + 1]`
+without checking it.
+
+**The observation.** `Number('abc')` is `NaN`, and `NaN || heapLimitMb` is the
+runner's own heap limit, so `--heap-budget abc` and `--heap-budget 0` both silently
+used the limit while the heap line printed without `(declared by --heap-budget)` --
+the operator's number was dropped with no sentence. `-5` and `Infinity` are truthy and
+were accepted as a budget: the share became negative or zero, so `share >= 0.9` never
+fired and the run continued past the case that was supposed to stop it, while the log
+said `-5 MB budget (declared by --heap-budget)`. The suffix itself was decided by
+equality, so a budget that happened to equal the limit was printed as if no flag had
+been passed. On the reader, `--timeout abc` became `NaN`, `Date.now() + NaN` was
+`NaN`, every wait loop ended at once, and the gate reported
+`nothing answered http://127.0.0.1:<port>/-/ready within NaN ms across three ports
+(no answer at all)` -- a flag value reported as a server that never answered.
+`Infinity` made the same wait unbounded. `--prometheus --timeout 1000` handed
+`--timeout` to the path check and failed with `no prometheus binary was found`;
+a trailing `--timeout` returned `undefined` and the default won silently.
+
+**The repair.** One reader states the rule: `scripts/count-flag.mjs::countRefusal(flag,
+raw, unit)` returns the sentence refusing a value that is not a positive whole number
+written as digits, or `null` when it is. `0`, negatives, fractions, exponents,
+hexadecimals, `Infinity`, `NaN`, the empty string and values beyond
+`Number.MAX_SAFE_INTEGER` are all refused with the flag, the unit and the value.
+Both scripts' `argValue` accept an optional `check` and refuse a missing value or an
+unreadable one at the same exit; `--timeout` and `--gone-timeout` are read once at
+the top, before the binary is looked for or a server is started, and `--heap-budget`
+is refused before any case is scored. The heap line's suffix now follows whether the
+flag was passed, and the two dead `heapBudgetMb === 0` branches are gone because a
+zero budget can no longer exist.
+
+**Falsification.** Red first, at both scripts: 4 failed of 87. The new cases failed
+with status `0` and a `NaN ms` sentence where 1 and the refusal sentence were
+asserted, and `--prometheus` with no value read as a missing binary rather than
+`requires a value`. After the repair: 74 of 74 in `check-official-roundtrip.test.ts`
+(two spawn cases plus two direct cases on the reader), 13 of 13 in
+`reader-against-backend.test.ts` (two spawn cases). The new data module is registered
+for `scripts-are-classified`; `derive-gate-sites` moved 176/156 to 177/157 (one exit
+in the reader's `argValue`; the check-official `argValue` site kept its count and
+widened its condition), the two changed site annotations were re-added, and the
+sensitivity table gained one witness (262 to 263) with the affected site keys
+re-pointed. `--heap-budget 9007199254740991` and a declared budget equal to the
+limit are accepted.
+
+**What is not claimed.** That the default budgets changed (they did not -- 30 s and
+10 s), that the heap refusal threshold changed (none did -- 0.9), or that a valid
+budget or timeout behaves differently (it does not).

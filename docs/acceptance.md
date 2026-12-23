@@ -169,7 +169,7 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   the `sensitivity` job runs `verify-sites-are-sensitive.mjs`, which asks whether that
   file **notices** the exit's absence -- one run per claim with that site's code
   replaced by success, and a baseline run per file so a red claimant cannot be
-  credited with catching anything. Measured at **262 of 262** claim(s) across 69 file(s) -- two more
+  credited with catching anything. Measured at **263 of 263** claim(s) across 69 file(s) -- two more
   than v3.140's 232, because an attempt that does not exist and an attempt with no job in it are two
   refusals `measure-ci-baseline.mjs` did not have before, and each carries a proof; two more again
   at v3.144, because a recording that cannot say which measurement is the newest and a measurement
@@ -3585,3 +3585,23 @@ claim.
   re-derived line shifts only. (`v3.177`, finding 698)
 - **What it does not claim.** That the default delays changed (they did not), that a sleep site changed (none did),
   or that the timer's range is this repository's number (it is the platform's). (`v3.177`, finding 698)
+
+## A flag that states a count is read as a count or refused
+
+- **A numeric flag was read by `Number(...)` and trusted.** `check-official.mjs` read `--heap-budget` as
+  `Number(argValue(...) ?? '') || heapLimitMb`: `abc` and `0` silently fell back to the runner's limit and the heap
+  line printed without the declared suffix, `-5` and `Infinity` were accepted and made the refusal share negative or
+  zero so it never fired, and a declared budget equal to the limit was printed as undeclared. The reader's
+  `--timeout` and `--gone-timeout` became `NaN`, so every wait ended at once and the gate said nothing answered
+  within `NaN` ms; `--prometheus` with no value fell through to a path search instead of refusing. (`v3.178`, finding 699)
+- **One reader states the rule and both scripts call it before any work.** `countRefusal(flag, raw, unit)`
+  (`scripts/count-flag.mjs`) accepts only digits forming a positive safe integer and names the flag, unit and value
+  otherwise; `argValue` in both scripts refuses a missing value or an unreadable one; `--timeout` and
+  `--gone-timeout` are read once at the top, before the binary is looked for or a server started. The heap line's
+  suffix follows whether the flag was passed, and the dead `heapBudgetMb === 0` branches are gone. (`v3.178`, finding 699)
+- **Red first at both scripts and green after, with the boundary stated.** The refusal cases failed with status 0 and
+  `NaN ms`, and `--prometheus` with no value reported a missing binary; after the repair 74 of 74 and 13 of 13 pass,
+  including a declared budget equal to the limit and `9007199254740991` accepted. `scripts-are-classified` registered
+  the new data module; `derive-gate-sites` moved to 157 sites, and the sensitivity table to 263 witnesses. (`v3.178`, finding 699)
+- **What it does not claim.** That the default budgets changed (they did not -- 30 s and 10 s), that the heap
+  refusal threshold changed (0.9), or that a valid budget or timeout behaves differently. (`v3.178`, finding 699)
