@@ -152,7 +152,19 @@ afterAll(() => {
   for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('scripts/derive-openrca-archive.mjs', () => {
+/**
+ * The budget this suite states, and why it states one.
+ *
+ * Every case spawns the derivation script, and a spawn is charged by the scheduler:
+ * the slowest test read 383 ms alone on 2026-12-24 and 1 008 ms inside the coverage
+ * run of CI run 51386995323, which crossed the 1 000 ms floor the gate applies to a
+ * file that declares nothing. 4 000 ms is 4x the CI reading, and its half (2 000 ms)
+ * is 2x it -- the margin the gate asks for; no test here comes near the default
+ * timeout the declaration replaces.
+ */
+const SUITE_BUDGET_MS = 4_000;
+
+describe('scripts/derive-openrca-archive.mjs', { timeout: SUITE_BUDGET_MS }, () => {
   it('places one-kind rows, reads the answer-key row, and refuses the two that cannot be placed', () => {
     const archive = writeArchive(ROWS);
     const out = join(scratch(), 'corpus.json');

@@ -1841,10 +1841,10 @@ which was re-derived, and its witness key in `sensitivity-costs.json` moved with
 | the subject | the cited paper pinned by digest and the author block that names the vendor (finding 712); six of eighteen external-looking entries re-read (finding 711) |
 | the string | `paper` in `golden-master/cloud-opsbench-evaluator.json`; `vendor: 'The Chinese University of Hong Kong'`; `venue: 'arXiv preprint'`; `Checked at v3.190: **48** entries open` |
 | the assertion | the reference is `arXiv 2603.00468`; the paper is 2,009,758 bytes at the recorded digest; the vendor is a substring of the quoted author block and the page prints both; three entries leave the live list with their closures recorded |
-| `core` test suite | **275 files, 7,458 tests passed** (as of this commit) -- 4 paper cases, 1 new rendering case |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **279 files, 7,678 tests passed** (as of this commit) |
+| `core` test suite | **275 files, 7,458 tests passed** (at v3.190) -- 4 paper cases, 1 new rendering case |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.190) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.190) |
+| repo test suite | **279 files, 7,678 tests passed** (at v3.190) |
 | new tests | **7,453 -> 7,458 core (+5)**, **220 cli (+0)** |
 | test lines | **128,455 -> 128,530 core**, **4,089 cli** |
 | `Source lines` | **37,832**; `Source files` **104**; `Tracked files` **712** (no new file) |
@@ -1857,3 +1857,44 @@ That the venue is settled beyond the arXiv stamp, or that the author block attri
 work to one institution without remainder; or that the twelve entries still waiting are
 impossible from this box (`O-004`, `O-023` and `O-141` are named as internal work in finding
 711 and none is built here). No LLM call is added and the cost of this round is zero.
+
+## v3.191 — a spawn-heavy test crosses the budget floor with no declaration
+
+CI run `51386995323` read the slowest test of `derive-openrca-archive.test.ts` at
+**1 008 ms** inside the coverage run, 8 ms over the 1 000 ms floor that demands a stated
+budget from a file declaring none; the same test reads 383 ms alone. The gate was right:
+the file had been decided by vitest's 5 000 ms default on every run, and the reading that
+crossed the floor moved with what else was running.
+
+**What changed.** The suite states `SUITE_BUDGET_MS = 4_000` and passes it as the
+`describe` timeout, with the two readings in the comment (383 ms alone, 1 008 ms in CI).
+4 000 ms is 4x the CI reading and its half, 2 000 ms, is 2x it; `check-test-budgets` now
+reads 279 files, 46 with a budget, 17 with a test at or above 1 000 ms and nearest at 30%.
+`Test lines` moved 128,530 -> **128,542** core.
+
+**What is not claimed.** That the file's cost changed: the declaration states a budget, it
+does not make a test faster. No LLM call is added and the cost of this round is zero.
+
+### Readings
+
+> Ledger for `v3.191`.
+
+| item | value |
+| --- | --- |
+| the subject | a spawning test file with no stated budget, read at 1 008 ms by CI (finding 713) |
+| the string | `SUITE_BUDGET_MS = 4_000` on `derive-openrca-archive.test.ts`'s suite |
+| the assertion | the slowest test of the file is at most half the stated budget; 383 ms alone and 1 008 ms in the CI run are both recorded |
+| `core` test suite | **275 files, 7,458 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **279 files, 7,678 tests passed** (as of this commit) |
+| new tests | **7,458 core (+0)**, **220 cli (+0)** |
+| test lines | **128,530 -> 128,542 core**, **4,089 cli** |
+| `Source lines` | **37,832**; `Source files` **104**; `Tracked files` **712** (no new file) |
+| CI | run `51376975591`: **10 of 10 jobs success** -- recorded as the 79th reading; the run of the commit that ships this round is recorded next |
+| acceptance | finding 713 added under "A file that spawns the suite states the budget its slowest test is read against" |
+
+### What is not claimed
+
+That the declaration changes the reading. The gate's report against the shipped file is the
+verification. No LLM call is added.

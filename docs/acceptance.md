@@ -3913,3 +3913,15 @@ claim.
 - **What it does not claim.** That the other twelve wait on nothing: the table in finding 711
   states what each waits on. No cluster is started and no bulk endpoint is measured.
   (`v3.190`, finding 711)
+
+## A file that spawns the suite states the budget its slowest test is read against
+
+- **The floor is answered by a declaration, not by lowering it.** `derive-openrca-archive.test.ts`
+  states `SUITE_BUDGET_MS = 4_000` as its `describe` timeout after its slowest test read
+  **1 008 ms** in CI run `51386995323` against **383 ms** alone; 4 000 ms is 4x the CI reading
+  and its half is 2x it. (`v3.191`, finding 713)
+- **The gate reads it.** `check-test-budgets` against the coverage reports passes with 279
+  files, 46 stating a budget and 17 with a test at or above 1 000 ms; `Test lines` moves
+  128,530 -> 128,542 core. (`v3.191`, finding 713)
+- **What it does not claim.** That the file got faster, or that the declaration changes a
+  verdict: it makes the default the decision took explicit. (`v3.191`, finding 713)

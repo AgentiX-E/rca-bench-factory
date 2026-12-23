@@ -2769,3 +2769,21 @@ page prints the institution and keeps the citation in its own row.
 **What is not claimed.** That the venue is settled beyond the arXiv stamp, or that the
 seven-line author block attributes the work to one institution without remainder -- the
 note records the seventh author's institution beside the quote. No LLM call is added.
+
+## Finding 713 — a spawning test crossed the budget floor with no declaration
+
+CI run `51386995323` ran the coverage job's `check-test-budgets` and refused one file:
+`derive-openrca-archive.test.ts` read its slowest test at **1 008 ms**, eight milliseconds
+over the 1 000 ms floor the gate applies to a file that states no budget. The same test read
+**383 ms** alone. The file spawns the derivation script in all five cases, and what crossed
+the floor was the scheduler: the reading moves with what else the coverage run is doing.
+
+**The repair.** The suite states `SUITE_BUDGET_MS = 4_000` and passes it as the `describe`
+timeout, with both readings and their date in the comment beside it. 4 000 ms is 4x the CI
+reading and its half, **2 000 ms**, is 2x it -- the margin the gate asks for. Against the
+local report the gate now reads `279 file(s), 7678 test(s); 46 state a budget, 11 of them on
+the test that is slowest, 17 have a test at or above 1000 ms`.
+
+**What is not claimed.** That the reading changed: the declaration states a budget the test
+was already decided against by vitest's default, and makes the decision a stated one. No
+LLM call is added.
