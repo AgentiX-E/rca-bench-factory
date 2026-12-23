@@ -2609,3 +2609,34 @@ vocabulary, CLI reference, repository table and doc-counts snapshot were re-deri
 **What is not claimed.** That any team's HITL hours were really timed -- the fixtures
 prove the arithmetic and verdict, not a measured workflow -- that a trend forecasts a
 future run, or that the history is collected on a schedule. No LLM call is added.
+
+## Finding 708 — an approved proposal had no way to take effect, and a change could name one rule while carrying another
+
+`evolve` could propose, approve, reject and compute stale cases, and `isProductionReady`
+was a predicate only the mapping workbench read. Nothing took an approved proposal to a
+rule set: the "takes effect" link of M5's proposal -> approval -> effect -> rollback loop
+did not exist. In the same module `isValidRuleChange` never compared `change.ruleId` with
+the id inside its before/after payload, so a change could name `r1` while carrying an `r2`
+rule -- the reviewer would read one rule and an apply step would touch the other.
+
+**The repair.** `applyProposal(proposal, rules)` refuses anything that is not
+production-ready and names why, refuses two changes to one rule, refuses an add of an
+existing rule, refuses an update or remove when the rule is missing or the current rule
+is not the reviewed `before` (canonical JSON, so key order is not a change), applies
+updates in place and adds at the end, and never mutates the input array. `isValidRuleChange`
+now requires the payload ids to equal `change.ruleId`. `rca-bench evolve apply --input
+approved.json --rules rules.json [--output next.json]` parses the rule set through
+`parseRuleSet`, writes the next set or stdout, and exits 1 without writing on a refusal.
+
+**Falsification.** The seventeen new unit cases in `evolution.test.ts` failed first
+(fifteen for `applyProposal`, two for the rule-id mismatch the old predicate accepted).
+The five CLI end-to-end cases failed with `unknown evolve action 'apply'` until the core
+build was refreshed; the parser cases were written against the new action subset. The
+export enumeration, help vocabulary, CLI reference, repository table, doc-counts snapshot
+and the 76th CI reading (run `51333502691`, `lane-drift` eligible 26 -> 27) were
+re-derived; volume-23 crossed 200,000 bytes and the round opened volume-24.
+
+**What is not claimed.** That `transform` itself refuses an unapproved rule file -- it
+still executes the rule set it is given, and `evolve apply` is the producer of the next
+set, not a wrapper around the command -- that applying a proposal marks exported cases
+stale, or that this command commits the rule set to Git. No LLM call is added.

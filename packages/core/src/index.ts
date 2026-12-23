@@ -1191,6 +1191,7 @@ export type {
 } from './evolution/hitl-budget.js';
 
 export {
+  applyProposal,
   approveProposal,
   buildEvolutionProposal,
   computeRegression,

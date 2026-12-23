@@ -64,7 +64,7 @@ export type ExportTarget = (typeof EXPORT_TARGETS)[number];
  * per-action config and is inherently keyed; `satisfies Record<EvolveAction, …>`
  * is what keeps it exhaustive over the same vocabulary.
  */
-export const EVOLVE_ACTIONS = ['propose', 'approve', 'reject', 'stale'] as const;
+export const EVOLVE_ACTIONS = ['propose', 'approve', 'reject', 'apply', 'stale'] as const;
 
 /** The `evolve` actions. Derived from `EVOLVE_ACTIONS`. */
 export type EvolveAction = (typeof EVOLVE_ACTIONS)[number];
@@ -155,6 +155,7 @@ export type CliCommand =
   | { command: 'evolve'; action: 'propose'; input: string; output?: string }
   | { command: 'evolve'; action: 'approve'; input: string; note?: string; output?: string }
   | { command: 'evolve'; action: 'reject'; input: string; note?: string; output?: string }
+  | { command: 'evolve'; action: 'apply'; input: string; rules: string; output?: string }
   | { command: 'evolve'; action: 'stale'; input: string; cases: string };
 
 export type CliParseResult = { ok: true; command: CliCommand } | { ok: false; error: string };
@@ -598,12 +599,13 @@ const COMMAND_SPECS = {
     },
   },
   evolve: {
-    usage: 'rca-bench evolve <propose|approve|reject|stale> [options]',
-    description: 'Propose, approve, reject or roll back an evolution.',
+    usage: 'rca-bench evolve <propose|approve|reject|apply|stale> [options]',
+    description: 'Propose, approve, reject, apply or roll back an evolution.',
     flags: {
       input: { placeholder: '<file>', type: 'string', required: true, help: 'JSON file holding the evolution input' },
       output: { placeholder: '<file>', type: 'string', help: 'Write the result to a file instead of stdout' },
       note: { placeholder: '<text>', type: 'string', help: 'Reviewer note recorded on approve or reject' },
+      rules: { placeholder: '<file>', type: 'string', help: 'JSON file holding the transform rule set the proposal applies to' },
       cases: { placeholder: '<json>', type: 'string', help: 'Case list as inline JSON, used to compute staleness' },
     },
   },
@@ -652,6 +654,7 @@ const EVOLVE_ACTION_FLAGS = {
   propose: ['input', 'output'],
   approve: ['input', 'note', 'output'],
   reject: ['input', 'note', 'output'],
+  apply: ['input', 'rules', 'output'],
   stale: ['input', 'cases'],
 } as const satisfies Record<EvolveAction, readonly (keyof (typeof COMMAND_SPECS)['evolve']['flags'])[]>;
 
@@ -1179,6 +1182,32 @@ function parseEvolveReject(args: string[]): CliParseResult {
   };
 }
 
+function parseEvolveApply(args: string[]): CliParseResult {
+  const parsed = parseFlags(args, evolveFlagOptions('apply'));
+  if ('error' in parsed) return { ok: false, error: parsed.error };
+  const v = parsed.values;
+
+  const input = asNonBlank(v.input);
+  if (input === undefined || input === null) {
+    return { ok: false, error: 'evolve apply requires --input <proposal.json>' };
+  }
+  const rules = asNonBlank(v.rules);
+  if (rules === undefined || rules === null) {
+    return { ok: false, error: 'evolve apply requires --rules <rules.json>' };
+  }
+
+  return {
+    ok: true,
+    command: {
+      command: 'evolve',
+      action: 'apply',
+      input,
+      rules,
+      ...(v.output !== undefined ? { output: String(v.output) } : {}),
+    },
+  };
+}
+
 function parseEvolveStale(args: string[]): CliParseResult {
   const parsed = parseFlags(args, evolveFlagOptions('stale'));
   if ('error' in parsed) return { ok: false, error: parsed.error };
@@ -1240,7 +1269,7 @@ function parsePack(args: string[]): CliParseResult {
 function parseEvolve(args: string[]): CliParseResult {
   const [action, ...rest] = args;
   if (action === undefined) {
-    return { ok: false, error: 'evolve requires an action (propose|approve|reject|stale)' };
+    return { ok: false, error: 'evolve requires an action (propose|approve|reject|apply|stale)' };
   }
   if (!isOneOf(action, EVOLVE_ACTIONS)) {
     return { ok: false, error: `unknown evolve action '${action}' (expected ${EVOLVE_ACTIONS.join('|')})` };
@@ -1252,6 +1281,8 @@ function parseEvolve(args: string[]): CliParseResult {
       return parseEvolveApprove(rest);
     case 'reject':
       return parseEvolveReject(rest);
+    case 'apply':
+      return parseEvolveApply(rest);
     default:
       return parseEvolveStale(rest);
   }
@@ -1919,7 +1950,7 @@ export function formatHelp(): string {
     '  mapping    Render the mapping workbench: rule diff, sample preview and batch approval',
     '  annotation  Render the annotation workbench: timeline, causal chain, checkpoints and agreement',
     '  pack       Pack a directory into a reproducible tar.gz with a manifest',
-    '  evolve     Propose, approve, reject or roll back an evolution',
+    '  evolve     Propose, approve, reject, apply or roll back an evolution',
     '  help       Show this help text',
     '  version    Print the version',
     '',

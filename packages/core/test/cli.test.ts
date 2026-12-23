@@ -893,6 +893,15 @@ describe('parseCliArgs - evolve', () => {
     });
   });
 
+  it('parses an evolve apply command with rules and output', () => {
+    expect(
+      parseCliArgs(['evolve', 'apply', '--input', 'proposal.json', '--rules', 'rules.json', '--output', 'next.json']),
+    ).toEqual({
+      ok: true,
+      command: { command: 'evolve', action: 'apply', input: 'proposal.json', rules: 'rules.json', output: 'next.json' },
+    });
+  });
+
   it('parses an evolve stale command with cases', () => {
     expect(parseCliArgs(['evolve', 'stale', '--input', 'proposal.json', '--cases', '["case-001"]'])).toEqual({
       ok: true,
@@ -934,6 +943,27 @@ describe('parseCliArgs - evolve', () => {
     const result = parseCliArgs(['evolve', 'stale']);
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toMatch(/input/i);
+  });
+
+  it('requires --input for apply', () => {
+    const result = parseCliArgs(['evolve', 'apply', '--rules', 'rules.json']);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/input/i);
+  });
+
+  it('requires --rules for apply', () => {
+    const result = parseCliArgs(['evolve', 'apply', '--input', 'proposal.json']);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toMatch(/rules/i);
+  });
+
+  it('rejects an unknown flag for apply and refuses stale-only flags', () => {
+    const unknown = parseCliArgs(['evolve', 'apply', '--input', 'x', '--rules', 'r.json', '--bogus', 'z']);
+    expect(unknown.ok).toBe(false);
+    if (!unknown.ok) expect(unknown.error).toMatch(/bogus|unknown/i);
+    const cases = parseCliArgs(['evolve', 'apply', '--input', 'x', '--rules', 'r.json', '--cases', '[]']);
+    expect(cases.ok).toBe(false);
+    if (!cases.ok) expect(cases.error).toMatch(/cases/i);
   });
 
   it('requires --cases for stale', () => {
@@ -1438,6 +1468,7 @@ describe('help and parser cannot drift', () => {
       ['propose', ['--input', 'i.json', '--output', 'o.json']],
       ['approve', ['--input', 'i.json', '--note', 'n', '--output', 'o.json']],
       ['reject', ['--input', 'i.json', '--note', 'n', '--output', 'o.json']],
+      ['apply', ['--input', 'i.json', '--rules', 'r.json', '--output', 'o.json']],
       ['stale', ['--input', 'i.json', '--cases', '[]']],
     ];
     for (const [action, flags] of byAction) {

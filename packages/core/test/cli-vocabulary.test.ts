@@ -53,7 +53,7 @@ const DOCUMENTED_TIME_LAYOUTS = [
 ];
 
 /** What `docs/cli-reference.md` lists as the `evolve` actions, in its own order. */
-const DOCUMENTED_EVOLVE_ACTIONS = ['propose', 'approve', 'reject', 'stale'];
+const DOCUMENTED_EVOLVE_ACTIONS = ['propose', 'approve', 'reject', 'apply', 'stale'];
 
 /**
  * One sample per layout, all denoting the same instant.
@@ -184,13 +184,16 @@ describe('--format · every declared format is really implemented', () => {
 /**
  * The argv each action needs to be well-formed.
  *
- * `stale` takes `--cases` and the others reject it, so a single shape cannot
- * serve all four; a shared argv would either fail `stale` or be refused by the
- * rest, and the failure would say nothing about the action itself.
+ * `stale` takes `--cases` and `apply` takes `--rules`, while the others reject
+ * both, so a single shape cannot serve all five; a shared argv would either fail
+ * the two that need an extra flag or be refused by the rest, and the failure
+ * would say nothing about the action itself.
  */
 function evolveArgv(action: string): string[] {
   const argv = ['evolve', action, '--input', 'i.json'];
-  return action === 'stale' ? [...argv, '--cases', '[]'] : argv;
+  if (action === 'stale') return [...argv, '--cases', '[]'];
+  if (action === 'apply') return [...argv, '--rules', 'r.json'];
+  return argv;
 }
 
 describe('evolve · every documented action is reachable', () => {

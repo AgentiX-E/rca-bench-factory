@@ -3,6 +3,7 @@ import { dirname, join, resolve } from 'node:path';
 import { join as posixJoin } from 'node:path/posix';
 import {
   appendGateHistory,
+  applyProposal,
   approveProposal,
   assembleBundle,
   buildEvolutionProposal,
@@ -945,6 +946,20 @@ async function runEvolveReject(cmd: Extract<CliCommand, { command: 'evolve'; act
   return 0;
 }
 
+async function runEvolveApply(cmd: Extract<CliCommand, { command: 'evolve'; action: 'apply' }>, ctx: Ctx): Promise<number> {
+  const proposal = await readProposal(ctx.cwd, cmd.input);
+  const rawRules: unknown = JSON.parse(await readFile(resolve(ctx.cwd, cmd.rules), 'utf8'));
+  const rules = parseRuleSet(rawRules);
+  const next = applyProposal(proposal, rules);
+  const output = JSON.stringify(next, null, 2) + '\n';
+  if (cmd.output !== undefined) {
+    await writeFile(resolve(ctx.cwd, cmd.output), output);
+  } else {
+    ctx.stdout(output);
+  }
+  return 0;
+}
+
 async function runEvolveStale(cmd: Extract<CliCommand, { command: 'evolve'; action: 'stale' }>, ctx: Ctx): Promise<number> {
   const proposal = await readProposal(ctx.cwd, cmd.input);
   const cases = requireArray<string>(cmd.cases, '--cases');
@@ -961,6 +976,8 @@ async function runEvolve(cmd: Extract<CliCommand, { command: 'evolve' }>, ctx: C
       return await runEvolveApprove(cmd, ctx);
     case 'reject':
       return await runEvolveReject(cmd, ctx);
+    case 'apply':
+      return await runEvolveApply(cmd, ctx);
     default:
       return await runEvolveStale(cmd, ctx);
   }

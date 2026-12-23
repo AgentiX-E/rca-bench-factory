@@ -1534,6 +1534,123 @@ describe('evolve', () => {
   });
 });
 
+describe('evolve apply', () => {
+  const rule = (id: string, mapping: Record<string, string> = { ok: 'OK' }): Record<string, unknown> => ({
+    id,
+    kind: 'map',
+    from: 'status',
+    to: 'status_norm',
+    mapping,
+  });
+
+  const approved = (changes: Record<string, unknown>[]): string =>
+    JSON.stringify({
+      id: 'prop-1',
+      layer: 'L1',
+      hitlGate: 'H4',
+      trigger: { source: 'gate', violationCodes: ['MISSING_SIGNAL'] },
+      changes,
+      regression: { baselineScore: 80, candidateScore: 90, passed: true },
+      baseVersion: 'abc1234',
+      status: 'approved',
+    });
+
+  it('applies an approved proposal and writes the next rule set', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'rules.json'), JSON.stringify([rule('r1'), rule('r2')]));
+    await writeFile(
+      join(dir, 'approved.json'),
+      approved([{ ruleId: 'r3', kind: 'add', after: rule('r3', { ok: 'PASS' }) }]),
+    );
+    const code = await run(['evolve', 'apply', '--input', 'approved.json', '--rules', 'rules.json', '--output', 'next.json'], {
+      cwd: dir,
+    });
+    expect(code).toBe(0);
+    const next = JSON.parse(await readFile(join(dir, 'next.json'), 'utf8')) as Array<{ id: string }>;
+    expect(next.map((r) => r.id)).toEqual(['r1', 'r2', 'r3']);
+    const original = JSON.parse(await readFile(join(dir, 'rules.json'), 'utf8')) as Array<{ id: string }>;
+    expect(original.map((r) => r.id)).toEqual(['r1', 'r2']);
+  });
+
+  it('prints the next rule set to stdout when no --output is given', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'rules.json'), JSON.stringify([rule('r1')]));
+    await writeFile(
+      join(dir, 'approved.json'),
+      approved([{ ruleId: 'r1', kind: 'update', before: rule('r1'), after: rule('r1', { ok: 'PASS' }) }]),
+    );
+    const out: string[] = [];
+    const code = await run(['evolve', 'apply', '--input', 'approved.json', '--rules', 'rules.json'], {
+      cwd: dir,
+      stdout: (s) => out.push(s),
+    });
+    expect(code).toBe(0);
+    const next = JSON.parse(out.join('')) as Array<{ mapping: Record<string, string> }>;
+    expect(next[0]?.mapping).toEqual({ ok: 'PASS' });
+  });
+
+  it('refuses a pending proposal and writes no rule file', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'rules.json'), JSON.stringify([rule('r1')]));
+    await writeFile(
+      join(dir, 'pending.json'),
+      JSON.stringify({
+        id: 'prop-1',
+        layer: 'L1',
+        hitlGate: 'H4',
+        trigger: { source: 'gate' },
+        changes: [{ ruleId: 'r1', kind: 'remove', before: rule('r1') }],
+        regression: { baselineScore: 80, candidateScore: 90, passed: true },
+        baseVersion: 'abc1234',
+        status: 'pending',
+      }),
+    );
+    const err: string[] = [];
+    const code = await run(['evolve', 'apply', '--input', 'pending.json', '--rules', 'rules.json', '--output', 'next.json'], {
+      cwd: dir,
+      stderr: (s) => err.push(s),
+    });
+    expect(code).toBe(1);
+    expect(err.join('')).toContain("cannot be applied: status is pending");
+    await expect(readFile(join(dir, 'next.json'), 'utf8')).rejects.toThrow();
+  });
+
+  it('refuses a proposal whose before is no longer the current rule', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'rules.json'), JSON.stringify([rule('r1', { ok: 'OK' })]));
+    await writeFile(
+      join(dir, 'approved.json'),
+      approved([
+        { ruleId: 'r1', kind: 'update', before: rule('r1', { ok: 'STALE' }), after: rule('r1', { ok: 'PASS' }) },
+      ]),
+    );
+    const err: string[] = [];
+    const code = await run(['evolve', 'apply', '--input', 'approved.json', '--rules', 'rules.json', '--output', 'next.json'], {
+      cwd: dir,
+      stderr: (s) => err.push(s),
+    });
+    expect(code).toBe(1);
+    expect(err.join('')).toContain("updates rule 'r1' against a before that is not the current rule");
+    await expect(readFile(join(dir, 'next.json'), 'utf8')).rejects.toThrow();
+  });
+
+  it('refuses a rules file that is not a rule set', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'rules.json'), '{"not":"an array"}');
+    await writeFile(
+      join(dir, 'approved.json'),
+      approved([{ ruleId: 'r3', kind: 'add', after: rule('r3') }]),
+    );
+    const err: string[] = [];
+    const code = await run(['evolve', 'apply', '--input', 'approved.json', '--rules', 'rules.json'], {
+      cwd: dir,
+      stderr: (s) => err.push(s),
+    });
+    expect(code).toBe(1);
+    expect(err.join('')).toContain('rule set');
+  });
+});
+
 describe('official', () => {
   /** The repository root, so the shipped example bundle can be read as a real input. */
   const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');

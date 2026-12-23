@@ -81,17 +81,24 @@ export function computeRegression(baselineScore: number, candidateScore: number)
 /**
  * A change is structurally diff-able only when its before/after pair matches its
  * kind: `add` has only an after, `remove` has only a before, and `update` has
- * both pointing at the same rule id.
+ * both pointing at the same rule id. Every payload must also name the rule the
+ * change itself targets - a change that names `r1` while carrying an `r2` rule
+ * would have a reviewer read one rule and an apply step touch the other.
  */
 export function isValidRuleChange(change: RuleChange): boolean {
   if (change.kind === 'add') {
-    return change.before === undefined && change.after !== undefined;
+    return change.before === undefined && change.after !== undefined && change.after.id === change.ruleId;
   }
   if (change.kind === 'remove') {
-    return change.before !== undefined && change.after === undefined;
+    return change.before !== undefined && change.after === undefined && change.before.id === change.ruleId;
   }
   // 'update'
-  return change.before !== undefined && change.after !== undefined && change.before.id === change.after.id;
+  return (
+    change.before !== undefined &&
+    change.after !== undefined &&
+    change.before.id === change.after.id &&
+    change.before.id === change.ruleId
+  );
 }
 
 /** Assemble a pending proposal; its HITL gate is derived from the action kind. */
@@ -198,4 +205,109 @@ export function rejectProposal(proposal: EvolutionProposal, note?: string): Evol
 export function computeStaleCases(affectedCases: string[], proposal: EvolutionProposal): string[] {
   const rolledBack = !proposal.regression.passed || proposal.status === 'rejected';
   return rolledBack ? affectedCases : [];
+}
+
+/**
+ * Canonical JSON text of a rule, with object keys sorted at every depth.
+ *
+ * A `before` rule may have travelled through a JSON file (or a diff) whose key
+ * order differs from the one in the rule set; the same rule must still compare
+ * equal, while two different rules must never collide.
+ */
+function canonicalRule(value: unknown): string {
+  if (value === null) return 'null';
+  if (Array.isArray(value)) return `[${value.map(canonicalRule).join(',')}]`;
+  if (typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    const keys = Object.keys(record)
+      .filter((key) => record[key] !== undefined)
+      .sort();
+    return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalRule(record[key])}`).join(',')}}`;
+  }
+  return String(JSON.stringify(value));
+}
+
+/** Index a rule set by id, refusing the two shapes that cannot be keyed. */
+function indexRuleSet(rules: readonly TransformRule[]): Map<string, TransformRule> {
+  const byId = new Map<string, TransformRule>();
+  for (const rule of rules) {
+    if (rule.id === '') {
+      throw new Error('rule set contains a rule with an empty rule id');
+    }
+    if (byId.has(rule.id)) {
+      throw new Error(`rule set contains duplicate rule id '${rule.id}'`);
+    }
+    byId.set(rule.id, rule);
+  }
+  return byId;
+}
+
+/** Why a proposal may not take effect, or `undefined` when it may. */
+function whyNotApplicable(proposal: EvolutionProposal): string | undefined {
+  if (proposal.status !== 'approved') return `status is ${proposal.status}`;
+  if (!proposal.regression.passed) return 'its regression did not pass';
+  if (proposal.baseVersion === '') return 'it names no base version';
+  if (proposal.changes.length === 0) return 'it carries no changes';
+  if (!proposal.changes.every(isValidRuleChange)) return 'it carries a malformed rule change';
+  return undefined;
+}
+
+/**
+ * Apply an approved proposal to a rule set, returning the next rule set.
+ *
+ * This is the link between "approved" and "takes effect". Approval is necessary
+ * but not sufficient: the rule set may have moved since the proposal was
+ * reviewed, so every `before` is checked against the current rule before a
+ * change is applied. A conflict refuses the whole application - nothing is
+ * partial - and the input array is never mutated.
+ *
+ * Ordering is deterministic: an update replaces a rule in place, a remove
+ * deletes it, and an add appends in the order the proposal lists it. Two
+ * changes to the same rule are refused because the first would win silently and
+ * the review could not say which shape shipped.
+ */
+export function applyProposal(proposal: EvolutionProposal, rules: readonly TransformRule[]): TransformRule[] {
+  const refusal = whyNotApplicable(proposal);
+  if (refusal !== undefined) {
+    throw new Error(
+      `proposal '${proposal.id}' cannot be applied: ${refusal}; only an approved, passing proposal takes effect`,
+    );
+  }
+  const byId = indexRuleSet(rules);
+
+  const targets = new Set<string>();
+  for (const change of proposal.changes) {
+    if (targets.has(change.ruleId)) {
+      throw new Error(`proposal '${proposal.id}' changes rule '${change.ruleId}' more than once`);
+    }
+    targets.add(change.ruleId);
+  }
+
+  for (const change of proposal.changes) {
+    const current = byId.get(change.ruleId);
+    if (change.kind === 'add') {
+      if (current !== undefined) {
+        throw new Error(
+          `proposal '${proposal.id}' adds rule '${change.ruleId}' but the rule set already has it`,
+        );
+      }
+      byId.set(change.ruleId, change.after as TransformRule);
+      continue;
+    }
+    const verb = change.kind === 'update' ? 'updates' : 'removes';
+    if (current === undefined) {
+      throw new Error(`proposal '${proposal.id}' ${verb} rule '${change.ruleId}' but the rule set does not have it`);
+    }
+    if (canonicalRule(current) !== canonicalRule(change.before)) {
+      throw new Error(
+        `proposal '${proposal.id}' ${verb} rule '${change.ruleId}' against a before that is not the current rule`,
+      );
+    }
+    if (change.kind === 'update') {
+      byId.set(change.ruleId, change.after as TransformRule);
+    } else {
+      byId.delete(change.ruleId);
+    }
+  }
+  return [...byId.values()];
 }

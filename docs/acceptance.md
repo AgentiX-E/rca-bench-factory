@@ -3809,3 +3809,27 @@ claim.
   arithmetic and verdict only), that a trend predicts a later run, that the history is
   collected on a schedule, or that a trend reaches wider than the recorded reports.
   (`v3.186`, finding 707)
+
+## An approved evolution takes effect only against the rule set it was reviewed on
+
+- **An approved proposal has an effect step.** `applyProposal` applies an approved,
+  passing proposal's rule changes to a rule set (update in place, remove, append add) and
+  returns the next rule set; `rca-bench evolve apply --input approved.json --rules
+  rules.json [--output next.json]` writes it to a file or stdout. (`v3.187`, finding 708)
+- **Anything not production-ready is refused with a reason.** Pending, rejected, a failed
+  regression, an empty base version, no changes or a malformed change each refuse with a
+  message naming which condition failed, exit 1 and write nothing. (`v3.187`, finding 708)
+- **A rule that moved since the review is a conflict, not an overwrite.** Every `before`
+  is compared with the current rule by canonical JSON; a missing rule, a pre-existing
+  added rule, or two changes to one rule each refuse the whole application. The input
+  array is never mutated. (`v3.187`, finding 708)
+- **A change cannot name one rule and carry another.** `isValidRuleChange` now requires
+  `change.ruleId` to equal the id inside its before/after payload. (`v3.187`, finding 708)
+- **Red first and green after.** Seventeen unit cases failed before the implementation
+  (two of them the rule-id mismatch the old predicate accepted); the CLI end-to-end cases
+  failed with `unknown evolve action 'apply'` until the core build was refreshed. The
+  export enumeration, help vocabulary, CLI reference, repository table, doc-counts
+  snapshot and 76th CI reading were re-derived. (`v3.187`, finding 708)
+- **What it does not claim.** That `transform` refuses an unapproved rule file by itself,
+  that applying a proposal marks exported cases stale, or that `evolve apply` commits
+  anything to Git. (`v3.187`, finding 708)

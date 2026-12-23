@@ -26,7 +26,7 @@ and score an exported dataset.
 | `mapping` | Render the mapping workbench: rule diff, sample preview and batch approval |
 | `annotation` | Render the annotation workbench: timeline, causal chain, checkpoints and agreement |
 | `pack` | Pack a directory into a byte-reproducible `tar.gz` with a SHA-256 manifest |
-| `evolve` | Propose, approve, reject or roll back a self-evolution (HITL + red lines) |
+| `evolve` | Propose, approve, reject, apply or roll back a self-evolution (HITL + red lines) |
 
 ## Getting help
 
@@ -614,6 +614,7 @@ rca-bench pack --input <dir> --output <file.tar.gz> [--prefix <name>]
 rca-bench evolve propose --input draft.json [--output proposal.json]
 rca-bench evolve approve --input proposal.json [--note "reason"] [--output approved.json]
 rca-bench evolve reject  --input proposal.json [--note "reason"] [--output rejected.json]
+rca-bench evolve apply   --input approved.json --rules rules.json [--output next-rules.json]
 rca-bench evolve stale   --input proposal.json --cases '["case-001", ...]'
 ```
 
@@ -636,6 +637,15 @@ rca-bench evolve stale   --input proposal.json --cases '["case-001", ...]'
   allowed it. A proposal whose verdict was wrong is superseded by a **new**
   proposal, which keeps both decisions in the record. Re-deciding is not a repair
   path.
+- `apply` is the link between an approval and production: it applies an
+  approved proposal's rule changes to a rule set and writes the next rule set
+  (`--output` or stdout). It refuses anything that is not production-ready
+  (pending, rejected, a failed regression, no base version, no changes or a
+  malformed change), and it re-checks every `before` against the current rule
+  set — a rule that changed since the review is a conflict, not a silent
+  overwrite. Updates replace in place, removes delete, adds append in the
+  proposal's order, and two changes to one rule are refused. The input rule
+  file is never modified.
 - `stale` returns the affected cases to re-run when a proposal failed its
   regression or was rejected (red line 3: rollback); an approved, passing
   proposal returns nothing to roll back.

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { hitlGateFor } from '../src/evolution/hitl.js';
 import type { EvolutionActionKind } from '../src/evolution/hitl.js';
 import {
+  applyProposal,
   approveProposal,
   buildEvolutionProposal,
   computeRegression,
@@ -14,7 +15,7 @@ import {
   triggerFromScoreReport,
 } from '../src/evolution/proposal.js';
 import type { EvolutionProposal, RuleChange } from '../src/evolution/proposal.js';
-import type { MapRule } from '../src/transform/strategies.js';
+import type { MapRule, TransformRule } from '../src/transform/strategies.js';
 import type { QualityGateReport } from '../src/ir/types.js';
 import type { ScoreReport } from '../src/score/score.js';
 
@@ -120,6 +121,24 @@ describe('isValidRuleChange', () => {
 
   it('rejects an update without an after', () => {
     const change: RuleChange = { ruleId: 'r1', kind: 'update', before: mapRule('r1') };
+    expect(isValidRuleChange(change)).toBe(false);
+  });
+
+  it('rejects a change whose ruleId names a different rule than its payloads', () => {
+    // A change carries the id twice: once as the target (`ruleId`) and once
+    // inside the before/after rules. Nothing used to compare the two, so a
+    // proposal could name rule `r1` while carrying an `r2` payload -- the
+    // reviewer read one rule and an apply step would have touched the other.
+    const add: RuleChange = { ruleId: 'r1', kind: 'add', after: mapRule('r2') };
+    const remove: RuleChange = { ruleId: 'r1', kind: 'remove', before: mapRule('r2') };
+    const update: RuleChange = { ruleId: 'r1', kind: 'update', before: mapRule('r2'), after: mapRule('r2') };
+    expect(isValidRuleChange(add)).toBe(false);
+    expect(isValidRuleChange(remove)).toBe(false);
+    expect(isValidRuleChange(update)).toBe(false);
+  });
+
+  it('rejects an update whose before and after name different rules', () => {
+    const change: RuleChange = { ruleId: 'r1', kind: 'update', before: mapRule('r1'), after: mapRule('r2') };
     expect(isValidRuleChange(change)).toBe(false);
   });
 
@@ -296,5 +315,149 @@ describe('computeStaleCases', () => {
   it('returns nothing to roll back for an approved, passing proposal', () => {
     const proposal = validProposal({ status: 'approved' });
     expect(computeStaleCases(['case-001'], proposal)).toEqual([]);
+  });
+});
+
+/**
+ * `applyProposal` is the "takes effect" link of the evolution loop.
+ *
+ * Approval says a change may ship; it does not say the rule set still looks
+ * like the one the proposal was reviewed against. The apply step therefore
+ * re-checks every `before` against the rule set it is applied to, refuses a
+ * proposal whose review no longer matches reality, and leaves the input array
+ * untouched so a refused apply cannot half-write the caller's rules.
+ */
+describe('applyProposal', () => {
+  const rules: TransformRule[] = [mapRule('r1', 's1'), mapRule('r2', 's2')];
+  const approved = (changes: RuleChange[], overrides: Partial<EvolutionProposal> = {}): EvolutionProposal =>
+    validProposal({ status: 'approved', changes, ...overrides });
+
+  it('appends an added rule after the existing rules', () => {
+    const change: RuleChange = { ruleId: 'r3', kind: 'add', after: mapRule('r3', 's3') };
+    const next = applyProposal(approved([change]), rules);
+    expect(next.map((rule) => rule.id)).toEqual(['r1', 'r2', 'r3']);
+    expect(next[2]).toEqual(mapRule('r3', 's3'));
+  });
+
+  it('replaces an updated rule in place, keeping its position', () => {
+    const after = mapRule('r1', 'renamed');
+    const change: RuleChange = { ruleId: 'r1', kind: 'update', before: mapRule('r1', 's1'), after };
+    const next = applyProposal(approved([change]), rules);
+    expect(next.map((rule) => rule.id)).toEqual(['r1', 'r2']);
+    expect(next[0]).toEqual(after);
+  });
+
+  it('removes a rule without reordering the rest', () => {
+    const change: RuleChange = { ruleId: 'r1', kind: 'remove', before: mapRule('r1', 's1') };
+    const next = applyProposal(approved([change]), rules);
+    expect(next.map((rule) => rule.id)).toEqual(['r2']);
+  });
+
+  it('applies a mixed set of changes deterministically and leaves the input untouched', () => {
+    const changes: RuleChange[] = [
+      { ruleId: 'r3', kind: 'add', after: mapRule('r3', 's3') },
+      { ruleId: 'r1', kind: 'remove', before: mapRule('r1', 's1') },
+      { ruleId: 'r2', kind: 'update', before: mapRule('r2', 's2'), after: mapRule('r2', 's2-next') },
+    ];
+    const beforeIds = rules.map((rule) => rule.id);
+    const first = applyProposal(approved(changes), rules);
+    const second = applyProposal(approved(changes), rules);
+    expect(first.map((rule) => rule.id)).toEqual(['r2', 'r3']);
+    expect(JSON.stringify(first)).toBe(JSON.stringify(second));
+    expect(rules.map((rule) => rule.id)).toEqual(beforeIds);
+  });
+
+  it('compares a before by content, not by the order of its keys', () => {
+    const reordered = Object.fromEntries(Object.entries(mapRule('r1', 's1')).reverse()) as unknown as TransformRule;
+    const change: RuleChange = { ruleId: 'r1', kind: 'update', before: reordered, after: mapRule('r1', 's1-next') };
+    const next = applyProposal(approved([change]), rules);
+    expect(next[0]).toEqual(mapRule('r1', 's1-next'));
+  });
+
+  it('compares arrays and nulls inside a rule by content', () => {
+    const before = { ...mapRule('r1', 's1'), note: null, tags: [{ b: 1, a: 2 }] } as unknown as TransformRule;
+    const current = { ...mapRule('r1', 's1'), tags: [{ a: 2, b: 1 }], note: null } as unknown as TransformRule;
+    const change: RuleChange = { ruleId: 'r1', kind: 'update', before, after: mapRule('r1', 's1-next') };
+    const next = applyProposal(approved([change]), [current]);
+    expect(next[0]).toEqual(mapRule('r1', 's1-next'));
+  });
+
+  it('refuses a pending proposal and names the status', () => {
+    const change: RuleChange = { ruleId: 'r1', kind: 'remove', before: mapRule('r1', 's1') };
+    expect(() => applyProposal(validProposal({ changes: [change] }), rules)).toThrow(
+      /proposal 'prop-1' cannot be applied: status is pending/,
+    );
+  });
+
+  it('refuses a rejected proposal', () => {
+    const change: RuleChange = { ruleId: 'r1', kind: 'remove', before: mapRule('r1', 's1') };
+    expect(() => applyProposal(validProposal({ status: 'rejected', changes: [change] }), rules)).toThrow(
+      /cannot be applied: status is rejected/,
+    );
+  });
+
+  it('refuses an approved proposal whose regression failed', () => {
+    const change: RuleChange = { ruleId: 'r1', kind: 'remove', before: mapRule('r1', 's1') };
+    expect(() =>
+      applyProposal(
+        validProposal({ status: 'approved', changes: [change], regression: { baselineScore: 80, candidateScore: 70, passed: false } }),
+        rules,
+      ),
+    ).toThrow(/cannot be applied: its regression did not pass/);
+  });
+
+  it('refuses an approved proposal with no changes or no base version', () => {
+    expect(() => applyProposal(validProposal({ status: 'approved', changes: [] }), rules)).toThrow(
+      /cannot be applied: it carries no changes/,
+    );
+    expect(() => applyProposal(approved([{ ruleId: 'r1', kind: 'remove', before: mapRule('r1', 's1') }], { baseVersion: '' }), rules)).toThrow(
+      /cannot be applied: it names no base version/,
+    );
+  });
+
+  it('refuses an approved proposal carrying a malformed change', () => {
+    const bad: RuleChange = { ruleId: 'r1', kind: 'add', before: mapRule('r1', 's1'), after: mapRule('r1', 's1') };
+    expect(() => applyProposal(approved([bad]), rules)).toThrow(/cannot be applied: it carries a malformed rule change/);
+  });
+
+  it('refuses two changes that target the same rule', () => {
+    const changes: RuleChange[] = [
+      { ruleId: 'r3', kind: 'add', after: mapRule('r3', 's3') },
+      { ruleId: 'r3', kind: 'update', before: mapRule('r3', 's3'), after: mapRule('r3', 's4') },
+    ];
+    expect(() => applyProposal(approved(changes), rules)).toThrow(/changes rule 'r3' more than once/);
+  });
+
+  it('refuses to add a rule the set already has', () => {
+    const change: RuleChange = { ruleId: 'r1', kind: 'add', after: mapRule('r1', 's1') };
+    expect(() => applyProposal(approved([change]), rules)).toThrow(/adds rule 'r1' but the rule set already has it/);
+  });
+
+  it('refuses to update or remove a rule the set lacks', () => {
+    const update: RuleChange = { ruleId: 'r9', kind: 'update', before: mapRule('r9', 's9'), after: mapRule('r9', 's10') };
+    const remove: RuleChange = { ruleId: 'r9', kind: 'remove', before: mapRule('r9', 's9') };
+    expect(() => applyProposal(approved([update]), rules)).toThrow(/updates rule 'r9' but the rule set does not have it/);
+    expect(() => applyProposal(approved([remove]), rules)).toThrow(/removes rule 'r9' but the rule set does not have it/);
+  });
+
+  it('refuses to update or remove a rule whose current form is not the reviewed before', () => {
+    const update: RuleChange = { ruleId: 'r1', kind: 'update', before: mapRule('r1', 'stale'), after: mapRule('r1', 's2') };
+    const remove: RuleChange = { ruleId: 'r1', kind: 'remove', before: mapRule('r1', 'stale') };
+    expect(() => applyProposal(approved([update]), rules)).toThrow(
+      /updates rule 'r1' against a before that is not the current rule/,
+    );
+    expect(() => applyProposal(approved([remove]), rules)).toThrow(
+      /removes rule 'r1' against a before that is not the current rule/,
+    );
+  });
+
+  it('refuses a rule set with a duplicate or empty rule id', () => {
+    const change: RuleChange = { ruleId: 'r3', kind: 'add', after: mapRule('r3', 's3') };
+    expect(() => applyProposal(approved([change]), [mapRule('r1', 's1'), mapRule('r1', 's2')])).toThrow(
+      /rule set contains duplicate rule id 'r1'/,
+    );
+    expect(() => applyProposal(approved([change]), [{ ...mapRule('r1', 's1'), id: '' }])).toThrow(
+      /rule set contains a rule with an empty rule id/,
+    );
   });
 });

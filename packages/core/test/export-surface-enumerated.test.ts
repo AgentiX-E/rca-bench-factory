@@ -1031,6 +1031,7 @@ const TESTED = [
   'TARGET_REQUIREMENTS',
   'TIME_LAYOUTS',
   'applyExpr',
+  'applyProposal',
   'applyLookup',
   'applyMap',
   'applyRegex',
@@ -1218,6 +1219,7 @@ const TESTED = [
   'parseHitlTimings',
   'summarizeHitlBudget',
   // evolution/proposal.ts
+  'applyProposal',
   'approveProposal',
   'buildEvolutionProposal',
   'computeRegression',

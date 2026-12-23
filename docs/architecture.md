@@ -183,6 +183,12 @@ red lines are enforced as pure predicates:
 3. A failed or rejected proposal marks its affected cases stale for re-run
    (`computeStaleCases`).
 
+Approval alone does not touch a rule set: `applyProposal` is the link that
+takes an approved, passing proposal to the next rule set. It re-checks every
+change's `before` against the rules it is applied to, so a rule that moved
+after the review is refused rather than silently overwritten, and it never
+mutates the input array. `evolve apply` is the CLI face of that step.
+
 Human-in-the-loop checkpoints (H1–H6) gate the riskiest transitions:
 
 1. **H1** — approve cold-start rules (after rule generation).

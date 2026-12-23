@@ -237,6 +237,10 @@ The candidate regressed, so `regression.passed` is `false` and the proposal stay
 3. a failed or rejected proposal marks its affected cases **stale** for re-run
    (`evolve stale --cases '["case-001"]'`).
 
+An approved proposal takes effect through `evolve apply --input approved.json
+--rules rules.json`: the changes are applied only while each `before` still
+matches the current rule set, and the result is the next rule set.
+
 Checkpoints — the authoritative list is `ACTION_TO_GATE` in
 `packages/core/src/evolution/hitl.ts`:
 
