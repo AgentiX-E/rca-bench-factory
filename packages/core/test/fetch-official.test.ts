@@ -723,6 +723,39 @@ describe('scripts/fetch-official.mjs · the digest pin', { timeout: FILE_TIMEOUT
     for (const dir of outputs) rmSync(dir, { recursive: true, force: true });
   });
 
+  it('refuses a backoff that is not a wait, before the first request', async () => {
+    // The retry waits 2^attempt * 1000 * BACKOFF ms, so the longest wait it states
+    // is 2000x the setting. A setting that is not a number, is negative, is empty
+    // or whose longest wait overflows a 32-bit timer would otherwise become a
+    // one-millisecond wait: three attempts fired at a rate-limited host with no
+    // pause between them, reported as retries.
+    const registry = writeFixtureRegistry(scratch);
+    for (const bad of ['abc', '-1', '', '1073742', '9'.repeat(400)]) {
+      const out = makeOut();
+      const before = hits;
+      const result = await runScriptAsync(
+        ['--anchor', 'rcaeval-re2', '--out', out, '--registry', registry],
+        { RCA_BENCH_FETCH_BACKOFF: bad },
+      );
+      expect(result.status, `${bad}: ${result.stderr}`).toBe(1);
+      expect(result.stderr).toContain('RCA_BENCH_FETCH_BACKOFF');
+      expect(hits, bad).toBe(before);
+    }
+  });
+
+  it('accepts the largest backoff every attempt can wait out', async () => {
+    // 1073741 seconds: 2^1 * 1000 * 1073741 = 2147482000 ms, under the largest
+    // delay a timer holds. No retry is queued, so nothing is waited for.
+    const registry = writeFixtureRegistry(scratch);
+    const out = makeOut();
+    const result = await runScriptAsync(
+      ['--anchor', 'rcaeval-re2', '--out', out, '--registry', registry],
+      { RCA_BENCH_FETCH_BACKOFF: '1073741' },
+    );
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(join(out, 'fixture-asset'), 'utf8')).toBe(PAYLOAD);
+  });
+
   it('downloads real bytes and reports them as UNPINNED when no digest is recorded', async () => {
     const registry = writeFixtureRegistry(scratch);
     const out = makeOut();

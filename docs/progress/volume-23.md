@@ -1641,10 +1641,10 @@ package's index (the new names are module-level).
 | the subject | a patience above a timer's range became an instant abort, and a malformed one was paid for per sample as a transport failure (finding 697) |
 | the string | `patienceRefusal(timeoutMs)` is the one reader: `requestSignal` throws its sentence, `createLlmProvider` returns it; the bound is `MAX_TIMER_MS = 2 ** 31 - 1` |
 | the assertion | `requestSignal` refuses `2 ** 31`, `3e9` and `MAX_SAFE_INTEGER`; the registry refuses NaN, 0, -5, infinity and `2 ** 31` for every provider; the script exits 1 with the sentence and writes no artefact |
-| `core` test suite | **268 files, 7,231 tests passed** (as of this commit) -- six new tests |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
-| repo test suite | **272 files, 7,418 tests passed** (as of this commit) |
+| `core` test suite | **268 files, 7,231 tests passed** (at v3.176) -- six new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.176) |
+| `cli` test suite | **4 files, 187 tests passed** (at v3.176) |
+| repo test suite | **272 files, 7,418 tests passed** (at v3.176) |
 | new tests | **7,225 -> 7,231, +6**: four in `llm-timeout.test.ts` (two signal, two registry) and two script cases in `fault-extraction-scripts.test.ts` |
 | test lines | **125,284 -> 125,354 core** |
 | `Tracked files` | **697**, unchanged -- two tracked source modules and three tracked test files edited, no new source |
@@ -1658,3 +1658,67 @@ That a default patience exists (none does -- no slow-but-valid completion has be
 one, `O-149`), that a request is sent for a refused value (it is not -- the throw is before the
 fetch), or that the timer's range is this repository's number (it is the platform's, and the test
 states it as the platform's).
+
+## v3.177 — a backoff that is not a wait is a retry with no pause
+
+### The claim
+
+Both retry loops pause by a number an operator may state: `read-remote-index.mjs` sleeps
+`BACKOFF_MS * (attempt + 1)` after a 429 or 5xx, `fetch-official.mjs` sleeps
+`2 ** attempt * 1000 * BACKOFF` after a failed attempt. Each read the setting with `Number(...)`
+and passed the product straight to `setTimeout`, and neither read it again.
+
+### The observation
+
+`setTimeout` does not refuse a delay it cannot wait for. Measured: `NaN` -> 1.5 ms, `-2000` ->
+1.4 ms, `Infinity` and `2 ** 31` -> 1.9 ms with `TimeoutOverflowWarning: ... does not fit into a
+32-bit signed integer. Timeout duration was set to 1.` So the loop retried at once while its log
+said it waited: `RCA_BENCH_INDEX_BACKOFF=abc` against a host answering 429 once returned **0**
+(the retry succeeded immediately) where the new test expects refusal; `RCA_BENCH_FETCH_BACKOFF=abc`
+downloaded where the run must be refused before any request. `Number('')` is `0`, so an empty
+setting meant *no wait*; and a value that fits a timer alone (`1073741824`) overflows once the
+loop doubles it.
+
+### The repair
+
+One reader, `scripts/retry-wait.mjs::waitRefusal(name, raw, worstFactor)`: the setting must be a
+non-negative number written as digits (zero allowed -- the suite states it to skip a wait) and
+`value * worstFactor` must fit `MAX_TIMER_MS = 2 ** 31 - 1`. `read-remote-index.mjs` exits **3**
+with `worstFactor = MAX_ATTEMPTS - 1` (largest accepted 1073741823); `fetch-official.mjs` exits
+**1** with `worstFactor = 2 ** (MAX_ATTEMPTS - 2) * 1000` (largest accepted 1073741). Sleep sites
+and defaults unchanged.
+
+### Falsification
+
+Red first at both scripts: the refusal cases failed with status **0** where 3 and 1 were asserted
+and the server had been asked. Green after: 13 of 13 in `read-remote-index.test.ts` (two spawn
+cases plus three direct cases on the reader) and 45 of 45 in `fetch-official.test.ts`, including
+the largest accepted value and `1073742` refused. `scripts-are-classified` required the new data
+module registered; `derive-gate-sites` re-derived **156** sites with line shifts only, same
+conditions and same proofs.
+
+### Readings
+
+> Ledger for `v3.177`.
+
+| item | value |
+| --- | --- |
+| the subject | both retry loops passed an unread `Number(env)` to `setTimeout`, so a backoff that was not a wait retried a rate-limited host at once (finding 698) |
+| the string | `waitRefusal(name, raw, worstFactor)` in `scripts/retry-wait.mjs` is the one reader; bound `MAX_TIMER_MS = 2 ** 31 - 1` |
+| the assertion | `RCA_BENCH_INDEX_BACKOFF` `abc`, `-2000`, empty, `1073741824` and 400 digits exit 3 before any request, `1073741823` accepted; `RCA_BENCH_FETCH_BACKOFF` `abc`, `-1`, empty, `1073742` and 400 digits exit 1 before any request, `1073741` accepted |
+| `core` test suite | **268 files, 7,238 tests passed** (as of this commit) -- seven new tests |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 187 tests passed** (as of this commit) |
+| repo test suite | **272 files, 7,425 tests passed** (as of this commit) |
+| new tests | **7,231 -> 7,238, +7**: five in `read-remote-index.test.ts` (two spawn, three on the reader) and two in `fetch-official.test.ts` |
+| test lines | **125,354 -> 125,455 core** |
+| `Tracked files` | **697 -> 698** -- one new tracked source module (`scripts/retry-wait.mjs`), two tracked scripts and three tracked test files edited |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Tracked files` **698**, `Test lines` **125,455**, `Tests` **7,238**); `golden-master/doc-counts.json` refreshed (core 7,238, cli 187, repo 7,425); `golden-master/gate-sites.json` re-derived (line shifts only) and the five affected site keys in `golden-master/sensitivity-costs.json` re-pointed; the open-list pin moved with the new round (272 rounds, 29 wrote none) |
+| CI | run `46018087375` on `491b19e`: **10 of 10 jobs success** -- the newest green run the recording holds and the one this round reads against; the run of the commit that ships this round is the one that closes this row |
+| acceptance | finding 698 added under "A backoff that is not a wait is a retry with no pause" |
+
+### What is not claimed
+
+That the default delays changed (they did not -- 2000 ms and 1 s), that a sleep site changed (none
+did), or that the timer's range is this repository's number (it is the platform's, stated as such
+in `MAX_TIMER_MS`).

@@ -2165,3 +2165,45 @@ package's index, and `export-surface-enumerated` required both in its `TESTED` l
 has been measured for one, `O-149`), that a request is sent for a refused value (it is not), or
 that the timer's range is this repository's number (it is the platform's, and the test states it as
 such rather than through an export of ours).
+
+## Finding 698 — a backoff that is not a wait is a retry with no pause
+
+**The claim.** Two retry loops pause by a number an operator may state:
+`scripts/read-remote-index.mjs` sleeps `BACKOFF_MS * (attempt + 1)` after a 429 or 5xx, and
+`scripts/fetch-official.mjs` sleeps `2 ** attempt * 1000 * BACKOFF` after a failed attempt. Both
+read the setting with `Number(process.env[...])` and hand the result straight to `setTimeout`, and
+neither reads it again.
+
+**The observation.** `setTimeout` does not refuse a delay it cannot wait for. Measured on this
+machine: `NaN` -> 1.5 ms, `-2000` -> 1.4 ms, `Infinity` and `2**31` -> 1.9 ms with
+`TimeoutOverflowWarning: ... does not fit into a 32-bit signed integer. Timeout duration was set to
+1.` The retry loop therefore retires at once while its log says it waited: `RCA_BENCH_INDEX_BACKOFF=abc`
+against a host answering 429 once returned **0** (the retry succeeded immediately) where the new
+test expects **3**, and `RCA_BENCH_FETCH_BACKOFF=abc` downloaded where the new test expects the
+run to be refused before any request. `Number('')` is `0`, so an empty setting silently means *no
+wait at all*; and a value that fits a timer alone can still overflow once the loop multiplies it
+(`1073741824 * 2`), which is why the bound is on the longest wait the loop states, not on a timer
+alone.
+
+**The repair.** One reader, `scripts/retry-wait.mjs::waitRefusal(name, raw, worstFactor)`: the
+setting must be a non-negative number written as digits (zero is allowed -- the suite states it to
+skip a wait) and `value * worstFactor` must fit `MAX_TIMER_MS = 2 ** 31 - 1`. Both scripts call
+it before their first request and refuse with the sentence, naming the setting, the value and the
+bound: `read-remote-index.mjs` exits **3** with the longest wait at `2x` the setting
+(`MAX_ATTEMPTS - 1`; 1073741823 is the largest accepted), `fetch-official.mjs` exits **1** with the
+longest wait at `2000x` (`2 ** (MAX_ATTEMPTS - 2) * 1000`; 1073741 is the largest accepted). The
+sleep sites are unchanged.
+
+**Falsification.** Red first in both files: `refuses a backoff that is not a wait` failed for `abc`
+with status **0** where **3** and **1** are asserted and the host had been asked (`hits` rose). Green
+after: 13 of 13 in `read-remote-index.test.ts` (the spawn cases plus three direct cases on the
+reader), 45 of 45 in `fetch-official.test.ts`, including the boundary accepting the largest value
+and the overflow `1073742` refused. `scripts-are-classified` required the new data module registered,
+and `derive-gate-sites` re-derived the table with line shifts only (156 sites, same conditions,
+same proofs); the four `fetch-official.mjs` and one `read-remote-index.mjs` site keys in
+`golden-master/sensitivity-costs.json` moved with those lines (its own test failed on the stale keys
+until they did -- the table is keyed by `file:line`).
+
+**What is not claimed.** That the defaults changed (they did not -- 2000 ms and 1 s), that a
+sleep site changed (none did), or that the timer's range is this repository's number (it is the
+platform's, stated as such in `MAX_TIMER_MS`).

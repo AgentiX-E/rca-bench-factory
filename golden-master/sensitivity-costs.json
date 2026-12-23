@@ -401,11 +401,11 @@
       "baselineMs": 28877,
       "mutantMs": 5360,
       "witnesses": {
-        "scripts/fetch-official.mjs:131": "refuses an absolute --out inside the repository",
-        "scripts/fetch-official.mjs:1002": "refuses an extraction the destination cannot hold, and names both numbers",
-        "scripts/fetch-official.mjs:1012": "fails when the recorded digest does not match the bytes served",
-        "scripts/fetch-official.mjs:1022": "reports an archive that verifies but will not unpack as its own failure class",
-        "scripts/fetch-official.mjs:1031": "retries a short transfer and then reports it as unreachable, not as a pin problem"
+        "scripts/fetch-official.mjs:143": "refuses an absolute --out inside the repository",
+        "scripts/fetch-official.mjs:1014": "refuses an extraction the destination cannot hold, and names both numbers",
+        "scripts/fetch-official.mjs:1024": "fails when the recorded digest does not match the bytes served",
+        "scripts/fetch-official.mjs:1034": "reports an archive that verifies but will not unpack as its own failure class",
+        "scripts/fetch-official.mjs:1043": "retries a short transfer and then reports it as unreachable, not as a pin problem"
       }
     },
     "packages/core/test/gate-costs.test.ts": {
@@ -693,7 +693,7 @@
       "baselineMs": 1376,
       "mutantMs": 1021,
       "witnesses": {
-        "scripts/read-remote-index.mjs:66": "exits 1 when the host keeps refusing, and writes nothing"
+        "scripts/read-remote-index.mjs:76": "exits 1 when the host keeps refusing, and writes nothing"
       }
     },
     "packages/core/test/reader-against-backend.test.ts": {

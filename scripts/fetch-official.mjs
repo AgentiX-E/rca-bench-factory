@@ -56,7 +56,9 @@
  * ## Exit codes
  *
  *   0  every selected asset was fetched, verified and (if an archive) unpacked
- *   1  an asset could not be obtained: transport, or a URL that no longer serves it
+ *   1  an asset could not be obtained: transport, or a URL that no longer serves it;
+ *      also an invocation or retry setting this run cannot read, refused before any
+ *      request is made
  *   2  an asset's bytes do not match the registry pin -- the transfer completed
  *   3  the destination cannot hold the corpus; nothing was written for that asset
  *   4  an asset verified and then could not be unpacked -- the file is not the
@@ -90,6 +92,8 @@ import {
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { waitRefusal } from './retry-wait.mjs';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 
@@ -113,7 +117,15 @@ const MAX_ATTEMPTS = 3;
  * of a 16.45 s suite, all of it sleeping. Production keeps the real delay, and
  * the override only changes how long we wait -- never what counts as a failure.
  */
-const BACKOFF = Number(process.env.RCA_BENCH_FETCH_BACKOFF ?? '1');
+const BACKOFF_RAW = process.env.RCA_BENCH_FETCH_BACKOFF ?? '1';
+// The loop sleeps `2^attempt * 1000 * BACKOFF` ms and only on attempts that have
+// another one after them: the largest factor it applies is `2^(MAX_ATTEMPTS - 2) * 1000`.
+// Without this reading a setting that is not a number, is negative, is empty or
+// overflows a timer becomes a one-millisecond wait -- three attempts at a
+// rate-limited host with no pause between them (see retry-wait.mjs).
+const backoffRefusal = waitRefusal('RCA_BENCH_FETCH_BACKOFF', BACKOFF_RAW, 2 ** (MAX_ATTEMPTS - 2) * 1000);
+if (backoffRefusal !== null) fail(backoffRefusal);
+const BACKOFF = Number(BACKOFF_RAW);
 
 /**
  * The chunk `sha256Of` reads at a time: 8 MiB.

@@ -6,6 +6,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
+import { MAX_TIMER_MS, waitRefusal } from '../../../scripts/retry-wait.mjs';
+
 /**
  * `scripts/read-remote-index.mjs`, driven against a real archive over a real socket.
  *
@@ -43,10 +45,10 @@ interface Outcome {
   stderr: string;
 }
 
-function run(args: string[]): Promise<Outcome> {
+function run(args: string[], env: Record<string, string> = {}): Promise<Outcome> {
   return new Promise((resolvePromise) => {
     const child = spawn(process.execPath, [SCRIPT, ...args], {
-      env: { ...process.env, RCA_BENCH_INDEX_BACKOFF: '0' },
+      env: { ...process.env, RCA_BENCH_INDEX_BACKOFF: '0', ...env },
     });
     let stdout = '';
     let stderr = '';
@@ -67,9 +69,12 @@ function run(args: string[]): Promise<Outcome> {
  * sends under load, and the reader retries it rather than reporting an archive that is not
  * there.
  */
+let asked = 0;
+
 function serve(body: Buffer, queue: number[] = []): Promise<string> {
   const pending = [...queue];
   const server = createServer((request, response) => {
+    asked += 1;
     const forced = pending.shift();
     if (forced !== undefined) {
       response.writeHead(forced, { 'retry-after': '0' });
@@ -136,6 +141,29 @@ function zip64Marker(): Buffer {
 
 const MAILBOX = buildZip(scratch);
 
+describe('scripts/retry-wait.mjs · the rule both retry loops read', () => {
+  it('refuses every value that is not a wait, naming the setting and the value', () => {
+    for (const bad of ['abc', '', ' ', '-1', '-2000', '1e3', '0x10']) {
+      const refusal = waitRefusal('RCA_BENCH_TEST_BACKOFF', bad, 2);
+      expect(refusal, bad).not.toBeNull();
+      expect(refusal).toContain('RCA_BENCH_TEST_BACKOFF');
+      expect(refusal).toContain(`'${bad}'`);
+    }
+  });
+
+  it('accepts zero, which the suite states to skip a wait', () => {
+    expect(waitRefusal('RCA_BENCH_TEST_BACKOFF', '0', 2)).toBeNull();
+  });
+
+  it('bounds the setting by the longest wait the loop states, not by a timer alone', () => {
+    const most = Math.floor(MAX_TIMER_MS / 2);
+    expect(waitRefusal('X', String(most), 2)).toBeNull();
+    const over = waitRefusal('X', String(most + 1), 2);
+    expect(over).toContain(String(most));
+    expect(over).toContain(String(MAX_TIMER_MS));
+  });
+});
+
 describe('read-remote-index.mjs', () => {
   it('lists the archive’s entries from its central directory and nothing else', async () => {
     const url = await serve(MAILBOX);
@@ -179,6 +207,34 @@ describe('read-remote-index.mjs', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('did not serve');
     expect(existsSync(out)).toBe(false);
+  });
+
+  it('refuses a backoff that is not a wait, before asking the host', async () => {
+    // 429 is queued so a script that accepted the bad value would retry -- which
+    // is the behaviour being refused: with NaN, a negative number or a delay a
+    // timer cannot hold, `setTimeout` waits about a millisecond and the host that
+    // just said 429 is asked again at once. The refusal happens before any request.
+    for (const bad of ['abc', '-2000', '', '1073741824', '9'.repeat(400)]) {
+      const url = await serve(MAILBOX, [429]);
+      const before = asked;
+      const out = join(scratch, `backoff-${String(bad.length)}-${bad.slice(0, 4)}.json`);
+      const result = await run(['--url', url, '--out', out], { RCA_BENCH_INDEX_BACKOFF: bad });
+      expect(result.status, `${bad}: ${result.stderr}`).toBe(3);
+      expect(result.stderr).toContain('RCA_BENCH_INDEX_BACKOFF');
+      expect(asked, bad).toBe(before);
+      expect(existsSync(out)).toBe(false);
+    }
+  });
+
+  it('accepts the largest backoff every attempt can wait out', async () => {
+    // The second attempt waits twice the first, so the largest writable value is
+    // half a timer's range: 1073741823. No retry is queued, so nothing is waited
+    // for -- this is the boundary the refusal must not cross.
+    const url = await serve(MAILBOX);
+    const out = join(scratch, 'largest-backoff.json');
+    const result = await run(['--url', url, '--out', out], { RCA_BENCH_INDEX_BACKOFF: '1073741823' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(existsSync(out)).toBe(true);
   });
 
   it('exits 2 on bytes that are not a zip archive', async () => {

@@ -3566,3 +3566,22 @@ claim.
   largest delay a timer holds accepted and not aborted. (`v3.176`, finding 697)
 - **What it does not claim.** That a default patience exists (none does), that a request is sent for a refused
   value (it is not), or that the timer's range is this repository's number (it is the platform's). (`v3.176`, finding 697)
+
+## A backoff that is not a wait is a retry with no pause
+
+- **Both retry loops read a backoff with `Number(env)` and passed it to `setTimeout` unchecked.** Measured: `NaN`
+  -> 1.5 ms, `-2000` -> 1.4 ms, `Infinity` and `2 ** 31` -> 1.9 ms with `TimeoutOverflowWarning ... Timeout duration
+  was set to 1`; `Number('')` is `0`. `RCA_BENCH_INDEX_BACKOFF=abc` against a host answering 429 once returned 0 (the
+  retry succeeded at once) where refusal is now asserted, and `RCA_BENCH_FETCH_BACKOFF=abc` downloaded where the run
+  must be refused before any request. (`v3.177`, finding 698)
+- **One reader states the rule and both scripts call it before their first request.** `waitRefusal(name, raw,
+  worstFactor)` (`scripts/retry-wait.mjs`) accepts a non-negative number written as digits (zero allowed, the suite
+  states it to skip a wait) and refuses a value whose longest stated wait exceeds `MAX_TIMER_MS = 2 ** 31 - 1`;
+  `read-remote-index.mjs` exits 3 at `2x` (largest 1073741823), `fetch-official.mjs` exits 1 at `2000x` (largest
+  1073741). The sleep sites and the defaults are unchanged. (`v3.177`, finding 698)
+- **Red first at the scripts and green after, with the boundary both ways.** The refusal cases failed with status 0
+  where 3 and 1 are asserted; after the repair 13 of 13 and 45 of 45 pass, including the largest accepted value and
+  the overflow refused; the new data module is registered for `scripts-are-classified`, and `derive-gate-sites`
+  re-derived line shifts only. (`v3.177`, finding 698)
+- **What it does not claim.** That the default delays changed (they did not), that a sleep site changed (none did),
+  or that the timer's range is this repository's number (it is the platform's). (`v3.177`, finding 698)

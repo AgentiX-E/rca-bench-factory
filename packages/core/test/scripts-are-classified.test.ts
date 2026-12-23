@@ -83,6 +83,17 @@ interface Entry {
 
 const REGISTER: Record<string, Entry> = {
   // --- Data: imported by other scripts, never run directly ---
+  'retry-wait.mjs': {
+    class: 'data',
+    why:
+      'The single reader of a stated retry backoff, imported by `read-remote-index.mjs` and ' +
+      '`fetch-official.mjs`. It exports a bound and a refusal predicate and has no main and no exit, so ' +
+      'there is no site to enumerate; the two scripts hold the exits and their tests drive the refusal. ' +
+      'It exists because `Number(process.env...)` followed by `setTimeout` turns `NaN`, a negative ' +
+      'number or a delay above a timer\'s range into a one-millisecond wait -- a backoff that does not ' +
+      'wait, against a host that just answered 429 -- and two copies of the rule would drift.',
+  },
+
   'format-spec.mjs': {
     class: 'data',
     why:

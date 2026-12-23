@@ -43,7 +43,8 @@
  *   0  an index was read and written
  *   1  the archive could not be reached, or the host refused the request after retrying
  *   2  the bytes are not a zip archive this reader can parse
- *   3  the destination is inside the repository, or the flag value is missing
+ *   3  the destination is inside the repository, the flag value is missing, or the
+ *      backoff setting is not a wait
  *
  *   node scripts/read-remote-index.mjs --url <archive-url> --out /tmp/re2-ob.index.json
  */
@@ -52,12 +53,21 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { waitRefusal } from './retry-wait.mjs';
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..');
 
 const USER_AGENT = 'rca-bench-factory-index/0.1 (+https://github.com/AgentiX-E/rca-bench-factory)';
 const MAX_ATTEMPTS = 3;
-const BACKOFF_MS = Number(process.env.RCA_BENCH_INDEX_BACKOFF ?? '2000');
+const BACKOFF_RAW = process.env.RCA_BENCH_INDEX_BACKOFF ?? '2000';
+// The loop sleeps `BACKOFF_MS * (attempt + 1)` and never on the last attempt: the
+// largest multiple it applies is `MAX_ATTEMPTS - 1`. A value that is not a number,
+// is negative, is empty or would overflow a timer would otherwise become a
+// one-millisecond wait and retry a rate-limited host at once (see retry-wait.mjs).
+const backoffRefusal = waitRefusal('RCA_BENCH_INDEX_BACKOFF', BACKOFF_RAW, MAX_ATTEMPTS - 1);
+if (backoffRefusal !== null) fail(3, backoffRefusal);
+const BACKOFF_MS = Number(BACKOFF_RAW);
 /** Enough to hold an end-of-central-directory record and the longest comment it allows. */
 const TAIL_BYTES = 65558;
 
