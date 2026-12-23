@@ -192,6 +192,7 @@ const ENUMERATED_MODULES = [
   'pack/archive.ts',
   'pack/example.ts',
   'report/dashboard.ts',
+  'report/mapping.ts',
   'report/html.ts',
   'transform/engine.ts',
   'transform/strategies.ts',
@@ -462,6 +463,8 @@ function nonTestSources(): Array<{ file: string; text: string }> {
  * the checks below verify. It is not a claim about call sites.
  */
 const TESTED = [
+  'batchApproveProposals',
+  'diffRuleSets',
   'DEFAULT_TOP_REASONS',
   // ingest/backends.ts -- the T2 registry. Named here because `index.ts` re-exports it,
   // which is what "some module outside test/ mentions this identifier" means.
@@ -1089,6 +1092,9 @@ const TESTED = [
   'normalizePackEntries',
   'parseAnthropicResponse',
   'parseGateHistory',
+  'parseProposals',
+  'parseRuleSet',
+  'parseSamples',
   'parseCliArgs',
   'parseCsvObjects',
   'parseCsvRows',
@@ -1112,6 +1118,7 @@ const TESTED = [
   'renderExampleReadme',
   'renderExampleRunScript',
   'renderGateDashboard',
+  'renderMappingWorkbench',
   'renderGates',
   'renderJson',
   'renderPackManifest',
@@ -1121,6 +1128,7 @@ const TESTED = [
   'resolveLlmProviderConfig',
   'rulegenLayoutFields',
   'summarizeGateReports',
+  'previewSamples',
   'safeJson',
   'sha256Bytes',
   'transformBatch',

@@ -1228,3 +1228,27 @@ export type {
   GateReasonRow,
   GateRunRow,
 } from './report/dashboard.js';
+
+export {
+  batchApproveProposals,
+  diffRuleSets,
+  parseProposals,
+  parseRuleSet,
+  parseSamples,
+  previewSamples,
+  renderMappingWorkbench,
+} from './report/mapping.js';
+export type {
+  BatchApproveResult,
+  BatchApproveSkip,
+  MappingWorkbenchInput,
+  RuleDiffEntry,
+  RuleDiffStatus,
+  RuleFieldChange,
+  RuleSetDiff,
+  SamplePreview,
+  SamplePreviewFailure,
+  SamplePreviewQuarantinedRow,
+  SamplePreviewRow,
+  SamplePreviewTransformedRow,
+} from './report/mapping.js';

@@ -3660,3 +3660,32 @@ claim.
 - **What it does not claim.** That V1 or V2 exist, that a trend is wider than the history a caller
   recorded, that a pass rate is per case unless per-case reports are supplied, or that anything
   collects reports on a schedule. (`v3.181`, finding 702)
+
+## A rule change is read before a human approves it
+
+- **Cold-start review had no reader.** `transformBatch` ran rules over records, `proposal.ts`
+  decided one proposal at a time and nothing compared two rule sets or rendered the pair, so
+  the V1 mapping workbench (`M26`) existed only on paper. (`v3.182`, finding 703)
+- **Rule diff matches by id and compares by value.** `diffRuleSets` reports added, removed,
+  changed and unchanged rules in id order; a changed rule lists each differing field with the
+  JSON text of its before and after value, object key order is never a change, and an absent
+  field is `null`. A duplicate or empty rule id is refused. (`v3.182`, finding 703)
+- **Sample preview runs the production engine.** `previewSamples` calls `transformBatch`, lists
+  transformed rows first and quarantined rows after with rule id, code and message, and carries
+  id misses and duplicate ids through unchanged. (`v3.182`, finding 703)
+- **Batch approval reuses the one state machine.** `batchApproveProposals` approves pending
+  submittable proposals, skips a regression-failing proposal as `not-submittable` and a decided
+  one as `already-decided`, never mutates its input, and refuses two proposals sharing an id.
+  (`v3.182`, finding 703)
+- **Decoded files are validated, not trusted.** `parseRuleSet`, `parseSamples` and
+  `parseProposals` refuse a malformed input with the path of the first offending field, unknown
+  keys included, before anything is rendered or written. (`v3.182`, finding 703)
+- **The CLI exposes it as a preview.** `rca-bench mapping --before --after --samples
+  [--id-field] [--proposals] [--title] [--output]` renders an escaped static page; it approves
+  nothing, and approval still flows through `rca-bench evolve approve`. (`v3.182`, finding 703)
+- **Red first and green after.** The new suite started from a missing module and then two wrong
+  expectations (sorted-key JSON and the diff cell's status class); it now holds the diff cases, the unchanged/added/removed rows,
+  the preview order and numbers, the batch skips, the parser refusals, the page's empty states,
+  the batch outcomes and the escaping of every rule, sample and proposal value. (`v3.182`, finding 703)
+- **What it does not claim.** That V2 or the V3 trend exists, that the page collects anything
+  or calls a model, that a preview approves, or that a stored proposal is changed. (`v3.182`, finding 703)

@@ -1903,3 +1903,99 @@ describe('run - dashboard renders a recorded gate history', () => {
     await expect(readFile(join(dir, 'out.html'), 'utf8')).rejects.toThrow();
   });
 });
+
+describe('run - mapping renders the mapping workbench', () => {
+  const before = [{ id: 'r-time', kind: 'time', from: 'ts', layout: 'unix_s' }];
+  const after = [{ id: 'r-time', kind: 'time', from: 'ts', layout: 'iso8601' }];
+  const samples = [
+    { id: 'a', ts: '2026-01-01T00:00:00Z' },
+    { id: 'b', ts: 'nope' },
+  ];
+
+  it('prints the workbench for two rule versions and a sample', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'before.json'), JSON.stringify(before));
+    await writeFile(join(dir, 'after.json'), JSON.stringify(after));
+    await writeFile(join(dir, 'samples.json'), JSON.stringify(samples));
+    const out: string[] = [];
+
+    const code = await run(
+      ['mapping', '--before', 'before.json', '--after', 'after.json', '--samples', 'samples.json', '--id-field', 'id'],
+      { cwd: dir, stdout: (s) => out.push(s) },
+    );
+
+    expect(code).toBe(0);
+    const html = out.join('');
+    expect(html).toContain('<h1>rca-bench mapping</h1>');
+    expect(html).toContain('1 rule(s) before, 1 rule(s) after: 0 added, 0 removed, 1 changed, 0 unchanged.');
+    expect(html).toContain('Before: 2 in, 0 out, 2 quarantined');
+    expect(html).toContain('After: 2 in, 1 out, 1 quarantined');
+    expect(html).toContain('BAD_TIMESTAMP in rule r-time');
+  });
+
+  it('writes the page to --output with --title and lists the proposals', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'before.json'), JSON.stringify(before));
+    await writeFile(join(dir, 'after.json'), JSON.stringify(after));
+    await writeFile(join(dir, 'samples.json'), JSON.stringify(samples));
+    await writeFile(
+      join(dir, 'proposals.json'),
+      JSON.stringify([
+        {
+          id: 'p-1',
+          layer: 'L1',
+          hitlGate: 'H1',
+          trigger: { source: 'gate', violationCodes: ['G1'] },
+          changes: [{ ruleId: 'r-time', kind: 'update', before: before[0], after: after[0] }],
+          regression: { baselineScore: 0.6, candidateScore: 0.7, passed: true },
+          baseVersion: 'v1',
+          status: 'pending',
+        },
+      ]),
+    );
+    const out: string[] = [];
+
+    const code = await run(
+      [
+        'mapping',
+        '--before',
+        'before.json',
+        '--after',
+        'after.json',
+        '--samples',
+        'samples.json',
+        '--proposals',
+        'proposals.json',
+        '--title',
+        'Cold start',
+        '--output',
+        'out.html',
+      ],
+      { cwd: dir, stdout: (s) => out.push(s) },
+    );
+
+    expect(code).toBe(0);
+    expect(out.join('')).toBe('');
+    const html = await readFile(join(dir, 'out.html'), 'utf8');
+    expect(html).toContain('<h1>Cold start</h1>');
+    expect(html).toContain('<td>p-1</td>');
+    expect(html).toContain('would approve');
+  });
+
+  it('refuses a malformed rule file and writes nothing', async () => {
+    const dir = await makeDir();
+    await writeFile(join(dir, 'before.json'), JSON.stringify({ rules: before }));
+    await writeFile(join(dir, 'after.json'), JSON.stringify(after));
+    await writeFile(join(dir, 'samples.json'), JSON.stringify(samples));
+    const err: string[] = [];
+
+    const code = await run(
+      ['mapping', '--before', 'before.json', '--after', 'after.json', '--samples', 'samples.json', '--output', 'out.html'],
+      { cwd: dir, stderr: (s) => err.push(s) },
+    );
+
+    expect(code).toBe(1);
+    expect(err.join('')).toMatch(/invalid rule set at \(root\)/);
+    await expect(readFile(join(dir, 'out.html'), 'utf8')).rejects.toThrow();
+  });
+});

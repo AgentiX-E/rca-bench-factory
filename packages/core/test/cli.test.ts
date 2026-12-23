@@ -69,6 +69,7 @@ describe('parseCliArgs - per-command help', () => {
       'official',
       'report',
       'dashboard',
+      'mapping',
       'pack',
       'evolve',
     ]) {
@@ -1117,10 +1118,77 @@ describe('parseCliArgs - dashboard', () => {
   });
 });
 
+describe('parseCliArgs - mapping', () => {
+  it('parses the required three inputs', () => {
+    expect(parseCliArgs(['mapping', '--before', 'b.json', '--after', 'a.json', '--samples', 's.json'])).toEqual({
+      ok: true,
+      command: { command: 'mapping', before: 'b.json', after: 'a.json', samples: 's.json' },
+    });
+  });
+
+  it('parses the optional id field, proposals, title and output', () => {
+    expect(
+      parseCliArgs([
+        'mapping',
+        '--before',
+        'b.json',
+        '--after',
+        'a.json',
+        '--samples',
+        's.json',
+        '--id-field',
+        'id',
+        '--proposals',
+        'p.json',
+        '--title',
+        'Review',
+        '--output',
+        'm.html',
+      ]),
+    ).toEqual({
+      ok: true,
+      command: {
+        command: 'mapping',
+        before: 'b.json',
+        after: 'a.json',
+        samples: 's.json',
+        idField: 'id',
+        proposals: 'p.json',
+        title: 'Review',
+        output: 'm.html',
+      },
+    });
+  });
+
+  it('names the missing input it requires first', () => {
+    expect(parseCliArgs(['mapping'])).toEqual({
+      ok: false,
+      error: 'mapping requires --before <rules.json>',
+    });
+    expect(parseCliArgs(['mapping', '--before', 'b.json'])).toEqual({
+      ok: false,
+      error: 'mapping requires --after <rules.json>',
+    });
+    expect(parseCliArgs(['mapping', '--before', 'b.json', '--after', 'a.json'])).toEqual({
+      ok: false,
+      error: 'mapping requires --samples <samples.json>',
+    });
+  });
+
+  it('refuses a blank required path and an unknown flag', () => {
+    expect(parseCliArgs(['mapping', '--before', ' ', '--after', 'a.json', '--samples', 's.json'])).toEqual({
+      ok: false,
+      error: 'mapping requires --before <rules.json>',
+    });
+    const unknown = parseCliArgs(['mapping', '--before', 'b.json', '--after', 'a.json', '--samples', 's.json', '--bogus', 'z']);
+    expect(unknown.ok).toBe(false);
+  });
+});
+
 describe('formatHelp and formatVersion', () => {
   it('lists every command in the help text', () => {
     const help = formatHelp();
-    for (const cmd of ['source', 'transform', 'case', 'gate', 'export', 'score', 'official', 'report', 'dashboard', 'pack', 'evolve', 'help', 'version']) {
+    for (const cmd of ['source', 'transform', 'case', 'gate', 'export', 'score', 'official', 'report', 'dashboard', 'mapping', 'pack', 'evolve', 'help', 'version']) {
       expect(help).toContain(cmd);
     }
   });
@@ -1252,6 +1320,7 @@ describe('help and parser cannot drift', () => {
       ['gate', ['--input', 'i.json', '--target', 'rca100', '--gate-run-id', 'g1']],
       ['report', ['--input', 'i.json', '--title', 't', '--target', 'rca100', '--output', 'o.html']],
       ['dashboard', ['--input', 'i.json', '--title', 't', '--top', '5', '--output', 'o.html']],
+      ['mapping', ['--before', 'b.json', '--after', 'a.json', '--samples', 's.json', '--id-field', 'id', '--proposals', 'p.json', '--title', 't', '--output', 'o.html']],
       ['pack', ['--input', 'd', '--output', 'a.tar.gz', '--prefix', 'p']],
     ];
     for (const [topic, flags] of cases) {

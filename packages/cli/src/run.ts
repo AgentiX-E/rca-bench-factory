@@ -23,6 +23,9 @@ import {
   parseCliArgs,
   parseDelimited,
   parseGateHistory,
+  parseProposals,
+  parseRuleSet,
+  parseSamples,
   parseJsonArray,
   parseJsonl,
   pullClickHouseLogs,
@@ -33,6 +36,7 @@ import {
   pullPrometheusMetrics,
   rejectProposal,
   renderGateDashboard,
+  renderMappingWorkbench,
   renderPackManifest,
   renderPage,
   runAllGates,
@@ -463,6 +467,31 @@ async function runDashboard(cmd: Extract<CliCommand, { command: 'dashboard' }>, 
     title: cmd.title ?? 'rca-bench dashboard',
     reports: history,
     ...(cmd.top === undefined ? {} : { topN: cmd.top }),
+  });
+
+  const output = html + '\n';
+  if (cmd.output !== undefined) {
+    await writeFile(resolve(ctx.cwd, cmd.output), output);
+  } else {
+    ctx.stdout(output);
+  }
+  return 0;
+}
+
+async function runMapping(cmd: Extract<CliCommand, { command: 'mapping' }>, ctx: Ctx): Promise<number> {
+  const readJson = async (file: string): Promise<unknown> => JSON.parse(await readFile(resolve(ctx.cwd, file), 'utf8'));
+  const before = parseRuleSet(await readJson(cmd.before));
+  const after = parseRuleSet(await readJson(cmd.after));
+  const samples = parseSamples(await readJson(cmd.samples));
+  const proposals = cmd.proposals === undefined ? undefined : parseProposals(await readJson(cmd.proposals));
+
+  const html = renderMappingWorkbench({
+    title: cmd.title ?? 'rca-bench mapping',
+    before,
+    after,
+    samples,
+    ...(cmd.idField === undefined ? {} : { idField: cmd.idField }),
+    ...(proposals === undefined ? {} : { proposals }),
   });
 
   const output = html + '\n';
@@ -933,6 +962,8 @@ export async function run(argv: string[], options: RunOptions = {}): Promise<num
         return await runReport(parsed.command, ctx);
       case 'dashboard':
         return await runDashboard(parsed.command, ctx);
+      case 'mapping':
+        return await runMapping(parsed.command, ctx);
       case 'pack':
         return await runPack(parsed.command, ctx);
       case 'evolve':

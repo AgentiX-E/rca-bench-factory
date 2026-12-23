@@ -215,6 +215,7 @@ const DOCUMENTED_HELP_TOPICS = [
   'official',
   'report',
   'dashboard',
+  'mapping',
   'pack',
   'evolve',
 ];

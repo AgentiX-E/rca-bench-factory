@@ -216,7 +216,7 @@ digest printed on the site is worth verifying against your download.
 | [Acceptance](docs/acceptance.md) | L0–L5 acceptance layers, mutation matrix, Golden Master, Definition of Done |
 | [Progress](docs/progress.md) | Per-layer status with the evidence for each line, including the state of the fourth acceptance anchor |
 | [Audit](docs/audit.md) | Per-pass findings, each with the measurement that reproduced it, plus the claims this project retracted |
-| [CLI reference](docs/cli-reference.md) | `rca-bench` command surface (`source` / `transform` / `case` / `gate` / `export` / `score` / `report` / `dashboard` / `evolve`) |
+| [CLI reference](docs/cli-reference.md) | `rca-bench` command surface (`source` / `transform` / `case` / `gate` / `export` / `score` / `report` / `dashboard` / `mapping` / `evolve`) |
 | [Contributing](CONTRIBUTING.md) | Workflow, TDD, coverage rules, commit conventions |
 
 ## Supported target formats (v0.1)

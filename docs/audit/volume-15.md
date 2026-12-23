@@ -2383,3 +2383,53 @@ file is the 270th core test file.
 reports a caller recorded, so its trend is only as wide as that history; a
 report is the unit of a pass rate, so per-case rates require per-case reports;
 and the renderer is a static page, with no server or scheduled collection.
+
+## Finding 703 — the V1 mapping workbench was three readers that did not exist
+
+Cold-start rules reach a reviewer as a proposal under H1. Reviewing them needs
+three answers: which rules differ between two versions, what those rules do to
+a sample of real rows, and which proposals can be approved in one batch. None
+was reachable. `transformBatch` ran rules over records but did not compare two
+rule sets; `proposal.ts` decided one proposal at a time; nothing rendered either
+as a page. The V1 workbench (`M26 ui/mapping`) was therefore 0% like V3 was.
+
+**The repair.** `packages/core/src/report/mapping.ts` adds a pure diff
+(`diffRuleSets`), a preview (`previewSamples`), a batch decision
+(`batchApproveProposals`) and a renderer (`renderMappingWorkbench`).
+
+- The diff matches rules by id, because id is what quarantine records and field
+  provenance key on. A set with a duplicate id or an empty id is refused rather
+  than letting one rule shadow another. Changed rules list each differing field
+  with the JSON text of its before and after value, compared by value so object
+  key order is never a change; an absent field is `null`.
+- The preview calls `transformBatch` rather than a look-alike loop: a preview
+  that disagreed with the engine would be a second implementation of the rules.
+  Ids, misses and duplicate ids are carried through unchanged; transformed rows
+  are listed first, quarantined rows after with rule id, code and message.
+- Batch approval reuses the proposal state machine. A proposal failing the
+  regression anchor or already decided is skipped with its reason instead of
+  failing the batch or disappearing; two entries sharing an id are refused.
+- Three strict readers (`parseRuleSet`, `parseSamples`, `parseProposals`) refuse
+  a decoded file with the path of the first offending field, unknown keys
+  included.
+- The CLI gains `rca-bench mapping --before --after --samples [--id-field]
+  [--proposals] [--title] [--output]`; the page is a preview, and approval
+  still flows through `rca-bench evolve approve`.
+
+**Falsification.** Red first: the new `mapping-workbench.test.ts` could not
+import the module. After the first draft 2 of 17 failed on expectations the
+test had wrong: the stable JSON sorts keys, and the diff cell carries its status
+class. The repaired suite holds the diff for identical, added, removed, changed
+and kind-changed rules, key-order insensitivity, absent fields, the two id
+refusals; the preview order, counts, provenance, quarantine reasons, misses and
+duplicates; the batch approve with its two skip reasons, note handling, input
+immutability and duplicate refusal; the three parser refusals and accepted
+shapes; and the page's three empty states, diff and preview rows, batch outcome
+and escaping of every rule, sample and proposal value. The CLI holds parsing,
+each missing required input, the end-to-end page, `--output` with `--title` and
+proposals, and a malformed rule file that writes nothing.
+
+**What is not claimed.** That V2 or the V3 trend exists; that the page collects
+anything or talks to a model; that a preview approves; or that an approval
+written by this round changes a stored proposal. The renderer is static and the
+round adds no LLM call.

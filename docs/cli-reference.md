@@ -22,6 +22,7 @@ and score an exported dataset.
 | `official` | Run the published metric of a target against an export: oracle + mutation grid |
 | `report` | Render coverage, gates and score into a self-contained HTML report |
 | `dashboard` | Render a quality-gate dashboard across recorded gate reports |
+| `mapping` | Render the mapping workbench: rule diff, sample preview and batch approval |
 | `pack` | Pack a directory into a byte-reproducible `tar.gz` with a SHA-256 manifest |
 | `evolve` | Propose, approve, reject or roll back a self-evolution (HITL + red lines) |
 
@@ -458,6 +459,34 @@ rca-bench dashboard --input history.json [--title "Dashboard"] [--top 10] [--out
   first offending field, and nothing is written.
 - All report-supplied strings (run ids, case ids, codes, field paths, messages,
   title) are HTML-escaped before interpolation.
+
+### `rca-bench mapping`
+
+```text
+rca-bench mapping --before old.json --after new.json --samples samples.json \
+  [--id-field id] [--proposals proposals.json] [--title "Review"] [--output workbench.html]
+```
+
+- Renders the V1 mapping workbench for a cold-start rule review (H1): **rule diff**,
+  **sample preview** and **batch approval**.
+- `--before` and `--after` are JSON arrays of transform rules, matched by rule id.
+  A duplicated or empty id is refused. The diff reports added, removed, changed and
+  unchanged rules; a changed rule lists each differing field with the JSON text of
+  its before and after value (object keys compared by value, so key order is never a
+  change). An absent field is shown as `null`.
+- `--samples` is a JSON array of source records. Both rule sets are run over it with
+  the production transform engine (`transformBatch`) and shown side by side:
+  transformed records first, then quarantined records with their rule id, error code
+  and message. `--id-field` selects the id column; misses and duplicate ids are
+  reported as they are by the engine.
+- `--proposals` is a JSON array of the evolution proposals `rca-bench evolve` writes.
+  Each is listed with its gate, status, change count and the batch outcome:
+  `would approve`, `skip: not submittable` (regression anchor failed) or
+  `skip: already decided` (a HITL decision is final). The page is a preview: it does
+  not approve anything, and approval still flows through `rca-bench evolve approve`.
+- A malformed rule, sample or proposal file is refused with the path of the first
+  offending field, and nothing is written.
+- All values that came from a rule, a sample or a proposal are HTML-escaped.
 
 ### `rca-bench pack`
 

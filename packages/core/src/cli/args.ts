@@ -148,6 +148,7 @@ export type CliCommand =
   | { command: 'case'; input: string; output?: string }
   | { command: 'report'; input: string; title?: string; target?: ScoreTargetId; output?: string }
   | { command: 'dashboard'; input: string; title?: string; top?: number; output?: string }
+  | { command: 'mapping'; before: string; after: string; samples: string; idField?: string; proposals?: string; title?: string; output?: string }
   | { command: 'pack'; input: string; output: string; prefix?: string }
   | { command: 'evolve'; action: 'propose'; input: string; output?: string }
   | { command: 'evolve'; action: 'approve'; input: string; note?: string; output?: string }
@@ -551,6 +552,19 @@ const COMMAND_SPECS = {
       input: { placeholder: '<file>', type: 'string', required: true, help: 'JSON array of gate reports recorded by `rca-bench gate`' },
       title: { placeholder: '<text>', type: 'string', help: 'Dashboard title' },
       top: { placeholder: '<n>', type: 'string', help: 'How many quarantine causes to show (1..100, default 10)' },
+      output: { placeholder: '<file>', type: 'string', help: 'Write the HTML to a file instead of stdout' },
+    },
+  },
+  mapping: {
+    usage: 'rca-bench mapping --before <rules.json> --after <rules.json> --samples <samples.json> [options]',
+    description: 'Render the mapping workbench: rule diff, sample preview and batch approval.',
+    flags: {
+      before: { placeholder: '<file>', type: 'string', required: true, help: 'JSON array of transform rules before the change' },
+      after: { placeholder: '<file>', type: 'string', required: true, help: 'JSON array of transform rules after the change' },
+      samples: { placeholder: '<file>', type: 'string', required: true, help: 'JSON array of source records to preview' },
+      'id-field': { placeholder: '<field>', type: 'string', help: 'Field used to identify a sample record' },
+      proposals: { placeholder: '<file>', type: 'string', help: 'JSON array of evolution proposals to show' },
+      title: { placeholder: '<text>', type: 'string', help: 'Workbench title' },
       output: { placeholder: '<file>', type: 'string', help: 'Write the HTML to a file instead of stdout' },
     },
   },
@@ -1005,6 +1019,39 @@ function parseDashboard(args: string[]): CliParseResult {
   };
 }
 
+function parseMapping(args: string[]): CliParseResult {
+  const parsed = parseFlags(args, flagOptions('mapping'));
+  if ('error' in parsed) return { ok: false, error: parsed.error };
+  const v = parsed.values;
+
+  const before = asNonBlank(v.before);
+  if (before === undefined || before === null) {
+    return { ok: false, error: 'mapping requires --before <rules.json>' };
+  }
+  const after = asNonBlank(v.after);
+  if (after === undefined || after === null) {
+    return { ok: false, error: 'mapping requires --after <rules.json>' };
+  }
+  const samples = asNonBlank(v.samples);
+  if (samples === undefined || samples === null) {
+    return { ok: false, error: 'mapping requires --samples <samples.json>' };
+  }
+
+  return {
+    ok: true,
+    command: {
+      command: 'mapping',
+      before,
+      after,
+      samples,
+      ...(v['id-field'] !== undefined ? { idField: String(v['id-field']) } : {}),
+      ...(v.proposals !== undefined ? { proposals: String(v.proposals) } : {}),
+      ...(v.title !== undefined ? { title: String(v.title) } : {}),
+      ...(v.output !== undefined ? { output: String(v.output) } : {}),
+    },
+  };
+}
+
 function parseEvolvePropose(args: string[]): CliParseResult {
   const parsed = parseFlags(args, evolveFlagOptions('propose'));
   if ('error' in parsed) return { ok: false, error: parsed.error };
@@ -1202,6 +1249,8 @@ export function parseCliArgs(argv: string[]): CliParseResult {
       return parseReport(rest);
     case 'dashboard':
       return parseDashboard(rest);
+    case 'mapping':
+      return parseMapping(rest);
     case 'pack':
       return parsePack(rest);
     case 'evolve':
@@ -1800,6 +1849,7 @@ export function formatHelp(): string {
     '  official   Run the official-metric oracle and mutation regression',
     '  report     Render coverage, gates and score into an HTML report',
     '  dashboard  Render a quality-gate dashboard from recorded gate reports',
+    '  mapping    Render the mapping workbench: rule diff, sample preview and batch approval',
     '  pack       Pack a directory into a reproducible tar.gz with a manifest',
     '  evolve     Propose, approve, reject or roll back an evolution',
     '  help       Show this help text',

@@ -1982,10 +1982,10 @@ core test file.
 | the subject | the gate history had no reader across runs: M4/V3 had no pass rate, ranked cause list or drill-down (finding 702) |
 | the string | `summarizeGateReports`, `renderGateDashboard`, `parseGateHistory` and `DEFAULT_TOP_REASONS` in `packages/core/src/report/dashboard.ts`; CLI `dashboard` with `--top` bounded 1..100 |
 | the assertion | run ordering by `runAt` then run id; causes ranked by affected reports with one count per report; top-N cut and hidden count; blocked rows carry gate, code, field path and message; every report-supplied string escaped; malformed history refused with its field path; refused history writes nothing |
-| `core` test suite | **270 files, 7,277 tests passed** (as of this commit) -- 16 in the new `gate-dashboard.test.ts` and 5 in `cli.test.ts` plus 4 from parameterised topic lists |
-| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 190 tests passed** (as of this commit) |
-| repo test suite | **274 files, 7,467 tests passed** (as of this commit) |
+| `core` test suite | **270 files, 7,277 tests passed** (at v3.181) -- 16 in the new `gate-dashboard.test.ts` and 5 in `cli.test.ts` plus 4 from parameterised topic lists |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.181) |
+| `cli` test suite | **4 files, 190 tests passed** (at v3.181) |
+| repo test suite | **274 files, 7,467 tests passed** (at v3.181) |
 | new tests | **7,252 -> 7,277 core (+25)**, **187 -> 190 cli (+3)** |
 | test lines | **125,762 -> 126,104 core**, **3,242 -> 3,321 cli** |
 | `Tracked files` | **700 -> 702** -- one new source file and one new test file |
@@ -1999,3 +1999,70 @@ That V1 or V2 exist, that the trend is wider than the history a caller recorded,
 that a pass rate is per case unless per-case reports are supplied, or that
 anything collects reports on a schedule. The dashboard is a static page; no
 server, no polling and no new dependency.
+
+## v3.182 — the V1 mapping workbench reads a rule change before a human approves it
+
+### The claim
+
+The mapping workbench (M26) is the H1 review surface for cold-start rules. A
+reviewer needs three answers: which rules changed between two versions, what the
+rules do to a sample of real rows, and which proposals can be approved in one
+batch. None of the three had a reader.
+
+### The observation
+
+The pieces existed separately. `transformBatch` runs a rule set over records,
+`proposal.ts` decides one proposal at a time, and `isValidRuleChange` checks a
+change's shape. Nothing compared two rule sets, nothing showed a sample before
+and after, and nothing grouped a set of proposals into one decision.
+
+### The repair
+
+`packages/core/src/report/mapping.ts` adds `diffRuleSets`, `previewSamples`,
+`batchApproveProposals`, `renderMappingWorkbench` and three strict readers
+(`parseRuleSet`, `parseSamples`, `parseProposals`). The diff matches by rule id
+and refuses duplicate or empty ids; changed rules list each differing field as
+JSON text compared by value. The preview calls the production engine, and the
+batch decision reuses the proposal state machine, skipping a failing or decided
+proposal with its reason. The CLI gains `rca-bench mapping` with `--before`,
+`--after`, `--samples`, `--id-field`, `--proposals`, `--title` and `--output`;
+the page is a preview and approval still goes through `rca-bench evolve approve`.
+
+### Falsification
+
+Red first: the new suite could not import the module. After the first draft 2 of
+17 failed on expectations the test had wrong -- the stable JSON sorts keys and
+the diff cell carries its status class. The repaired 21 tests hold the diff
+statuses, key-order insensitivity, the two id refusals, the preview order and
+counts, quarantine reasons, misses and duplicates, the two batch skip reasons,
+input immutability, the duplicate refusal, the three parser refusals and
+accepted shapes, the page's empty states, batch outcomes and escaping of every
+rule, sample and proposal value. The CLI tests hold parsing, each missing input,
+the end-to-end page, `--title` with `--output` and proposals, and a malformed
+rule file that writes nothing.
+
+### Readings
+
+> Ledger for `v3.182`.
+
+| item | value |
+| --- | --- |
+| the subject | the V1 mapping workbench had no reader for a rule diff, a sample preview or a batch approval (finding 703) |
+| the string | `diffRuleSets`, `previewSamples`, `batchApproveProposals`, `renderMappingWorkbench`, `parseRuleSet`, `parseSamples`, `parseProposals` in `packages/core/src/report/mapping.ts`; CLI `mapping` |
+| the assertion | diff statuses and field-level JSON values; key order is not a change; absent field is `null`; duplicate/empty rule id refused; preview uses the production engine and reports misses/duplicates; batch skips failing/decided with reason and refuses duplicate ids; malformed files refused with field path and write nothing; every value escaped |
+| `core` test suite | **271 files, 7,310 tests passed** (as of this commit) -- 25 in the new `mapping-workbench.test.ts` and 8 in `cli.test.ts` |
+| coverage | core **99.98 / 99.95 / 100 / 99.98**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 193 tests passed** (as of this commit) |
+| repo test suite | **275 files, 7,503 tests passed** (as of this commit) |
+| new tests | **7,277 -> 7,310 core (+33)**, **190 -> 193 cli (+3)** |
+| test lines | **126,104 -> 126,531 core**, **3,321 -> 3,417 cli** |
+| `Tracked files` | **702 -> 704** -- one new source file and one new test file |
+| what was re-derived, not grown | `docs/progress.md` repository table re-derived (`Source files` **101**, `Source lines` **35,903**, `Test files` **271 core + 4 cli**, `Test lines` **126,531 core + 3,417 cli**, `Tests` **7,310 core + 193 cli**, `Tracked files` **704**); `golden-master/doc-counts.json` refreshed (core 271/7,310, cli 4/193, repo 275/7,503); the open-list pin moved to v3.182 with the count unchanged at 51 |
+| CI | run `51273700483` on `27051ed`: **10 of 10 jobs success** -- recorded as the 72nd reading; the run of this commit closes the row |
+| acceptance | finding 703 added under "A rule change is read before a human approves it" |
+
+### What is not claimed
+
+That V2 or the V3 trend exists; that the page collects anything or calls a model;
+that a preview approves; or that an approval written by this round changes a
+stored proposal. The renderer is static and the round adds no LLM call.
