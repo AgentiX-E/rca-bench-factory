@@ -3470,3 +3470,69 @@ three were stale: the header has been `instruction_id,query,occurrence_window` s
 was replaced by the half-hour window, the prediction's onset is checked against that window, and the
 rule now requires the criterion beside its scored value (finding 755). The four lines were corrected.
 
+## Finding 758 — the 93rd reading, and `lane-drift` eligible 43 -> 44
+
+Run `51545818799` (commit `e348b741ce6e47338e002748dcedea9b5781df17`, **10 of 10 jobs success**, 96 steps,
+2 of 10 jobs carrying a machine line) is the **93rd** reading in `golden-master/ci-readings.json`. Both
+machine lines report 4 CPUs: `sensitivity` at load 0.62 with 16,366,600 kB of memory and `batteries` at
+load 1.78 with 16,366,596 kB. `lane-drift` now prices 44 eligible readings (50..93), and
+`lane-drift.test.ts` asserts 44.
+
+## Finding 759 — a slice can keep its telemetry under a cluster directory
+
+OpenRCA's Market system splits into two clusters, and the shard layout keeps upstream's path:
+`Market/cloudbed-1/telemetry/<date>`, where Telecom and Bank are `<System>/telemetry/<date>`. Both OpenRCA
+scripts assumed the one-level shape: `gen-openrca-cases.mjs` looked for a directory with a `telemetry`
+child at depth one and refused the Market slice with `holds 0 system(s) with a telemetry directory`, and
+`openrca-roundtrip.mjs` joined `<system>/telemetry` directly.
+
+`gen-openrca-cases.mjs` now finds the telemetry root at depth one or two, keeps the first component as the
+`system`, writes `slice.telemetryRoot` into the descriptor and builds the case id from the full root slug
+(`market-cloudbed-1-2022_03_20-0909`), so two clusters that fault in the same minute cannot share one id.
+`openrca-roundtrip.mjs` reads `slice.telemetryRoot` (falling back to `<system>` for older descriptors) and
+refuses a root that resolves outside the slice. Three tests in `gen-openrca-cases.test.ts` (one new, two
+moved from `system(s)` to `telemetry root(s)`) and two in `openrca-roundtrip.test.ts` drive the new shape
+and both refusals.
+
+## Finding 760 — a trace span with no source component quarantined the case
+
+The first round trip over `telecom-dates-late` failed 7 of 29 cases with
+`N row(s) quarantined, first at trace/trace_span.csv line ...: missing service name`. The rows are real
+and have no identity: Telecom's late dates carry spans whose `callType` is `CSF` or `FlyRemote` and whose
+`cmdb_id` and `dsName` are both empty. `openrca-roundtrip.mjs` wrote them with an empty `service`, and the
+ingest refuses a trace signal with no service.
+
+The slicer now drops a trace row whose `cmdb_id` is empty and counts it per table as `dropped`, so the
+report states `total = kept + dropped` instead of the row vanishing. Naming it after a placeholder would
+invent an entity. One test was written red first: a slice with one good span and one `CSF` row with an
+empty `cmdb_id` still scores 1.00, its table reads `{ total: 2, kept: 1, dropped: 1 }`, and only the good
+row is written. Across the slice **197** rows were dropped (184 on 2020_05_27, 13 on 2020_05_28) of
+60,063,997 read.
+
+## Finding 761 — the Telecom corpus round-trips completely: 51 of 51 cases at oracle=1.00
+
+`telecom-dates-late` (six dates, 1,166,565,675 bytes verified) holds **29** of the 51 Telecom label rows,
+0 refused; with `telecom-dates-early`'s 22 that is all 51. After findings 759-760 the slice round-tripped
+**29 of 29 at `oracle=1.00`**, 0 failed: **22,808,039 signals**, 174 case files, 60,063,997 table rows
+read / 22,805,114 kept / 197 dropped, peak heap 3,608 MB (`telecom-2020_05_27-0539`), slowest case 19.6 s
+(same case), 417.2 s of case work inside 9 min 44 s wall time. The two Telecom slices together are
+**51 of 51 at `oracle=1.00`**. `docs/target-formats.md`'s L4 row now says so.
+
+## Finding 762 — the three OpenRCA 1.0 systems do not share a telemetry schema
+
+Running the round trip on the next slice found that the script's table adapter is Telecom's alone. The
+headers, read from the pinned revision `7a29a7c3600cc07b7760a6c5097d36ac8573f039`:
+
+| system | metric tables | trace columns |
+| --- | --- | --- |
+| Telecom | wide `metric_app.csv` (`serviceName,startTime,avg_time,num,succee_num,succee_rate`) and long `metric_{container,middleware,node,service}.csv` (`itemid,name,bomc_id,timestamp,value,cmdb_id`) | `callType,startTime,elapsedTime,success,traceId,id,pid,cmdb_id,dsName,serviceName` |
+| Market | long `metric_{container,mesh,node,runtime}.csv` (`timestamp,cmdb_id,kpi_name,value`) and wide `metric_service.csv` (`service,timestamp,rr,sr,mrt,count`); no `metric_app.csv` | `timestamp,cmdb_id,span_id,trace_id,duration,type,status_code,operation_name,parent_span` |
+| Bank | wide `metric_app.csv` (`timestamp,rr,sr,cnt,mrt,tc`, where `tc` holds `ServiceTest1`-style names) and long `metric_container.csv` | `timestamp,cmdb_id,parent_id,span_id,trace_id,duration` -- no span name and no status column |
+
+`openrca-roundtrip.mjs` failed the first Market slice with `2022_03_20/trace_span.csv: no 'startTime'
+column`. The four Market and Bank slices hold 70 + 78 + 80 + 56 = **284** label rows (all inside their
+dates) and have not been round-tripped; Market and Bank also ship `log/` tables (up to 3.2 GB a date for
+Market's `log_proxy.csv`) that the adapter does not read. Bank's trace has no span name or status column,
+so writing those two IR fields is a decision about what the corpus says, not a column rename. O-149
+records the limit; O-001's bracket is unchanged.
+

@@ -75,6 +75,9 @@ interface FixtureOptions {
   traceRows?: string[];
   cases?: Array<Record<string, unknown>>;
   dateDirs?: string[];
+  root?: string;
+  system?: string;
+  telemetryRoot?: string;
 }
 
 function fixture(options: FixtureOptions = {}): { slice: string; cases: string; report: string; dir: string } {
@@ -82,8 +85,9 @@ function fixture(options: FixtureOptions = {}): { slice: string; cases: string; 
   temps.push(dir);
   const slice = join(dir, 'slice');
   const dateDirs = options.dateDirs ?? ['2020_04_11'];
+  const root = options.root ?? 'Telecom';
   for (const date of dateDirs) {
-    const base = join(slice, 'Telecom', 'telemetry', date);
+    const base = join(slice, ...root.split('/'), 'telemetry', date);
     mkdirSync(join(base, 'metric'), { recursive: true });
     mkdirSync(join(base, 'trace'), { recursive: true });
     writeFileSync(
@@ -106,7 +110,8 @@ function fixture(options: FixtureOptions = {}): { slice: string; cases: string; 
     cases,
     `${JSON.stringify({
       schema: 'rca-bench-openrca-cases/1',
-      system: 'Telecom',
+      system: options.system ?? 'Telecom',
+      slice: { telemetryRoot: options.telemetryRoot ?? root },
       cases: options.cases ?? [descriptor()],
     })}\n`,
   );
@@ -129,8 +134,8 @@ describe('openrca-roundtrip', { timeout: FILE_TIMEOUT_MS }, () => {
     expect(payload.summary.scored).toBe(1);
     expect(payload.summary.failed).toBe(0);
     expect(payload.summary.oracle).toEqual({ min: 1, max: 1, mean: 1, distribution: { '1': 1 } });
-    expect(payload.summary.tables['2020_04_11/metric_app.csv']).toEqual({ total: 1, kept: 1 });
-    expect(payload.summary.tables['2020_04_11/trace_span.csv']).toEqual({ total: 1, kept: 1 });
+    expect(payload.summary.tables['2020_04_11/metric_app.csv']).toEqual({ total: 1, kept: 1, dropped: 0 });
+    expect(payload.summary.tables['2020_04_11/trace_span.csv']).toEqual({ total: 1, kept: 1, dropped: 0 });
     expect(payload.cases[0]).toMatchObject({
       caseId: 'telecom-2020_04_11-1005',
       status: 'scored',
@@ -166,11 +171,28 @@ describe('openrca-roundtrip', { timeout: FILE_TIMEOUT_MS }, () => {
     expect(result.status).toBe(0);
     const payload = JSON.parse(readFileSync(report, 'utf8'));
     expect(payload.summary.scored).toBe(2);
-    expect(payload.summary.tables['2020_04_11/metric_app.csv']).toEqual({ total: 2, kept: 2 });
+    expect(payload.summary.tables['2020_04_11/metric_app.csv']).toEqual({ total: 2, kept: 2, dropped: 0 });
     const first = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1005', 'metric_app.csv'), 'utf8');
     const second = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1035', 'metric_app.csv'), 'utf8');
     expect(first).not.toContain(String(later));
     expect(second).not.toContain(`${AT},`);
+  });
+
+  it('drops a trace row that names no source component, counts it, and still scores the case', () => {
+    const { slice, cases, report, dir } = fixture({
+      traceRows: [
+        `http,${AT},15,True,trace1,span1,span0,adservice,,adservice`,
+        `CSF,${AT},25,True,trace1,span2,span0,,,`,
+      ],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(0);
+    const payload = JSON.parse(readFileSync(report, 'utf8'));
+    expect(payload.summary.tables['2020_04_11/trace_span.csv']).toEqual({ total: 2, kept: 1, dropped: 1 });
+    expect(payload.summary.scored).toBe(1);
+    expect(payload.cases[0].signals).toBe(6);
+    const work = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1005', 'trace_span.csv'), 'utf8');
+    expect(work.trim().split('\n')).toHaveLength(2);
   });
 
   it('fails a case when the slice holds no directory for its date', () => {
@@ -281,6 +303,31 @@ describe('openrca-roundtrip', { timeout: FILE_TIMEOUT_MS }, () => {
     ]);
     expect(noTelemetryRun.status).toBe(1);
     expect(noTelemetryRun.stderr).toContain('does not exist; is --slice the extracted slice root?');
+  });
+
+  it('reads the telemetry of a cluster slice from the root the descriptor names', () => {
+    const { slice, cases, report, dir } = fixture({
+      root: 'Market/cloudbed-1',
+      system: 'Market',
+      cases: [
+        descriptor({
+          caseId: 'market-cloudbed-1-2020_04_11-1005',
+          system: 'Market',
+        }),
+      ],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain(
+      'OPENRCA PASS market-cloudbed-1-2020_04_11-1005 signals=6 files=3 oracle=1.00',
+    );
+  });
+
+  it('refuses a telemetry root that escapes the slice directory', () => {
+    const { slice, cases, report, dir } = fixture({ telemetryRoot: '../outside' });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("telemetry root '../outside' is outside the slice");
   });
 
   it('declares the script it drives', () => {

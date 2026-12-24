@@ -149,6 +149,11 @@ before the layer above it is meaningful.
 | `answer-key-isolated` requires the criterion beside its scored value | v3.205 |
 | OpenRCA 1.0 round-trips 22 of 22 cases at `oracle=1.00` on the early Telecom slice | v3.205 |
 | The OpenRCA 1.0 contract page names the window header and the current rule | v3.205 |
+| The 93rd reading moves `lane-drift` to 44 | v3.206 |
+| A slice may keep its telemetry under a cluster directory | v3.206 |
+| A trace span with no source component is dropped and counted | v3.206 |
+| OpenRCA 1.0 Telecom round-trips all 51 cases at `oracle=1.00` | v3.206 |
+| The three OpenRCA 1.0 systems do not share a telemetry schema | v3.206 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4333,4 +4338,34 @@ claim.
 - **`occurrence_window`, not `occurrence_datetime`.** The `query-header` check, the prediction onset
   note and the `answer-key-isolated` description in `docs/targets/openrca-1.0.md` match the exporter
   and scorer. (`v3.205`, finding 757)
+
+### The 93rd reading moves `lane-drift` to 44 (v3.206)
+
+- **Reading 93 is recorded.** Run `51545818799` (commit `e348b741ce6e…`, 10 of 10 jobs, 96 steps, 2 of 10
+  machine lines) is the 93rd entry in `golden-master/ci-readings.json`, and `lane-drift` prices 44 eligible
+  readings. (`v3.206`, finding 758)
+
+### A slice may keep its telemetry under a cluster directory (v3.206)
+
+- **Market's `Market/cloudbed-1/telemetry` is found, named and bounded.** `gen-openrca-cases.mjs` finds the
+  telemetry root at depth one or two, writes `slice.telemetryRoot` and builds the case id from the full root
+  slug; `openrca-roundtrip.mjs` reads it and refuses a root outside the slice. (`v3.206`, finding 759)
+
+### A trace span with no source component is dropped and counted (v3.206)
+
+- **Zero quarantine, `total = kept + dropped`.** A trace row whose `cmdb_id` is empty is not written; the
+  table counts it as `dropped` (197 across `telecom-dates-late`), and a slice with one good span and one
+  `CSF` row still scores 1.00. (`v3.206`, finding 760)
+
+### OpenRCA 1.0 Telecom round-trips all 51 cases at `oracle=1.00` (v3.206)
+
+- **22 early + 29 late = 51 of 51.** `telecom-dates-late` scored 29 of 29 (22,808,039 signals, 60,063,997
+  rows read, peak heap 3,608 MB); the two Telecom slices together cover every Telecom label row.
+  (`v3.206`, finding 761)
+
+### The three OpenRCA 1.0 systems do not share a telemetry schema (v3.206)
+
+- **Market and Bank are O-149.** Their metric and trace columns differ from Telecom's (Bank's trace has no
+  span name or status column); the four slices hold 284 label rows and have not been round-tripped.
+  (`v3.206`, finding 762)
 

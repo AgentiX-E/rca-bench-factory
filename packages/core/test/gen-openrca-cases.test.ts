@@ -88,7 +88,7 @@ describe('gen-openrca-cases', { timeout: FILE_TIMEOUT_MS }, () => {
     expect(document.system).toBe('Telecom');
     expect(document.labels.rows).toBe(1);
     expect(document.labels.blankRows).toBe(0);
-    expect(document.slice).toEqual({ dates: ['2020_04_11'], selected: 1 });
+    expect(document.slice).toEqual({ telemetryRoot: 'Telecom', dates: ['2020_04_11'], selected: 1 });
     expect(document.cases).toHaveLength(1);
     const one = document.cases[0];
     expect(one.caseId).toBe('telecom-2020_04_11-1005');
@@ -200,16 +200,44 @@ describe('gen-openrca-cases', { timeout: FILE_TIMEOUT_MS }, () => {
     expect(result.stderr).toContain("case id 'telecom-2020_04_11-1005' is already taken");
   });
 
-  it('refuses a slice with no telemetry system or with two', () => {
+  it('reads a slice whose telemetry sits under a cluster directory and names the cluster in the case id', () => {
+    const instruction = 'Locate the fault from 09:00 to 09:30 on 20, 2022 in the service telemetry.';
+    const { slice, labels, out } = fixture({
+      systems: ['Market/cloudbed-1'],
+      sliceDates: ['2022_03_20'],
+      queryText: `${QUERY_HEADER}\n${queryRow('task_7', instruction)}\n`,
+      recordText: `${RECORD_HEADER}\n${recordRow('shippingservice-1', 'cpu', '2022-03-20 09:09:06')}\n`,
+    });
+    const result = run(['--slice', slice, '--labels', labels, '--out', out]);
+    expect(result.status).toBe(0);
+    const document = JSON.parse(readFileSync(out, 'utf8'));
+    expect(document.system).toBe('Market');
+    expect(document.slice).toEqual({
+      telemetryRoot: 'Market/cloudbed-1',
+      dates: ['2022_03_20'],
+      selected: 1,
+    });
+    expect(document.cases[0].caseId).toBe('market-cloudbed-1-2022_03_20-0909');
+    expect(document.cases[0].system).toBe('Market');
+  });
+
+  it('refuses a slice with no telemetry root or with two', () => {
     const empty = fixture({ systems: [] });
     const none = run(['--slice', empty.slice, '--labels', empty.labels, '--out', empty.out]);
     expect(none.status).toBe(1);
-    expect(none.stderr).toContain('holds 0 system(s) with a telemetry directory');
+    expect(none.stderr).toContain('holds 0 telemetry root(s)');
 
     const two = fixture({ systems: ['Telecom', 'Bank'] });
     const both = run(['--slice', two.slice, '--labels', two.labels, '--out', two.out]);
     expect(both.status).toBe(1);
-    expect(both.stderr).toContain('holds 2 system(s) with a telemetry directory (Bank, Telecom)');
+    expect(both.stderr).toContain('holds 2 telemetry root(s) (Bank, Telecom)');
+
+    const clusters = fixture({
+      systems: ['Market/cloudbed-1', 'Market/cloudbed-2'],
+    });
+    const ambiguous = run(['--slice', clusters.slice, '--labels', clusters.labels, '--out', clusters.out]);
+    expect(ambiguous.status).toBe(1);
+    expect(ambiguous.stderr).toContain('holds 2 telemetry root(s) (Market/cloudbed-1, Market/cloudbed-2)');
   });
 
   it('refuses a slice that holds no date directory, and labels that match none of its dates', () => {

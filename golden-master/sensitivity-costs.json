@@ -554,8 +554,8 @@
       "baselineMs": 3329,
       "mutantMs": 3307,
       "witnesses": {
-        "scripts/openrca-roundtrip.mjs:64": "requires --slice, --cases, --report and a valid --heap-budget",
-        "scripts/openrca-roundtrip.mjs:551": "fails a case when no row falls inside its window"
+        "scripts/openrca-roundtrip.mjs:68": "requires --slice, --cases, --report and a valid --heap-budget",
+        "scripts/openrca-roundtrip.mjs:582": "fails a case when no row falls inside its window"
       }
     },
     "packages/core/test/pack-verify-script.test.ts": {

@@ -50,7 +50,7 @@ described as *already replayed* while the registry lists its telemetry as unreac
 
 | Format | L4 fetchability | L4 reading | Note |
 | --- | --- | --- | --- |
-| `openrca-1.0` | pinned | `openrca-roundtrip.mjs` | **22 of 22 at `oracle=1.00`** on `telecom-dates-early` (5 dates, 51,861,093 rows read / 18,137,752 kept, 18,139,951 signals; finding 756); the other five slices have not been run |
+| `openrca-1.0` | pinned | `openrca-roundtrip.mjs` | **51 of 51 at `oracle=1.00`** on the two Telecom slices (22 early + 29 late; 111,925,090 rows read / 40,942,866 kept / 197 dropped, 40,947,990 signals; findings 756, 761); the four Market and Bank slices have not been run -- they use different telemetry schemas (O-149, finding 762) |
 | `openrca-2.0` | unfetchable | — | PAVE annotations are not published as a bulk archive |
 | `rcaeval-re1` | pinned | `official-data.yml` | 253 of 375 at `oracle=1.00`; the other 122 were one `NaN` family, fixed and measured on five cases, one per faulted component |
 | `rcaeval-re2` | pinned | `official-data.yml` | **270 of 270 at `oracle=1.00`** (run `40400190945`), all three pins measured and agreeing |

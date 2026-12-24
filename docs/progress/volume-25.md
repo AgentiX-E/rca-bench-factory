@@ -969,10 +969,10 @@ eligible 42 -> **43**. The live list still reads **10** entries open and **138**
 | the subject | one real-corpus reading for OpenRCA 1.0 and the defect it exposed: 22 of 22 cases at `oracle=1.00`, and `answer-key-isolated` now requires the criterion beside its scored value (findings 754-757) |
 | the string | `10 job(s) and 96 step(s) from run 51531477605; the history holds 92 reading(s)` |
 | the assertion | 92 readings in the ledger; `lane-drift` eligible 43; 10 entries open; 140 acceptance clauses indexed; all gates green |
-| `core` test suite | **279 files, 7,553 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **283 files, 7,773 tests passed** (as of this commit) |
+| `core` test suite | **279 files, 7,553 tests passed** (at v3.205) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.205) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.205) |
+| repo test suite | **283 files, 7,773 tests passed** (at v3.205) |
 | new tests | **7,526 -> 7,553 core (+27)**, **220 cli (+0)** |
 | test lines | **129,534 -> 130,147 core**, **4,089 cli** |
 | `Source lines` | **37,963 -> 37,984**; `Source files` **104**; `Tracked files` **719 -> 723** |
@@ -985,6 +985,75 @@ That the other five OpenRCA 1.0 slices have been round-tripped (only `telecom-da
 five remaining score targets are fetchable here (O-001 stays open), or that the workflow fetches the
 labels or runs this round trip on a runner yet. That `oracle=1.00` says a solver was right: the answer key
 is derived from the descriptor, so 1.00 says the export is scorable against real telemetry. That a green
+`docs:check` on a dirty tree proves the numbers equal the eventual commit. No LLM call is made and the
+cost is zero.
+
+## v3.206 — OpenRCA 1.0's Telecom system round-trips all 51 cases, and the next slice shows the three systems do not share a schema
+
+The fourth anchor now covers every Telecom case OpenRCA 1.0 publishes, and the attempt to move on found
+two more product-level gaps: a slice can put its telemetry under a cluster directory, and the corpus has
+trace spans with no source component.
+
+**Finding 758 — the 93rd reading.** Run `51545818799` (commit `e348b741ce6e…`, 10 of 10 jobs, 96 steps,
+2 of 10 machine lines; `sensitivity` load 0.62, `batteries` load 1.78, 16,366,600 kB) is recorded in
+`golden-master/ci-readings.json`, and `lane-drift` now prices **44** eligible readings (50..93).
+
+**Finding 759 — a slice can keep its telemetry under a cluster directory.** Market splits into
+`Market/cloudbed-1` and `Market/cloudbed-2`, and the shard archive keeps upstream's path. Both scripts
+assumed `<System>/telemetry`: `gen-openrca-cases.mjs` now finds the telemetry root at depth one or two,
+writes `slice.telemetryRoot` and builds the case id from the full root slug; `openrca-roundtrip.mjs`
+reads the field (falling back to `<system>`) and refuses a root outside the slice. Three gen tests and
+two roundtrip tests drive the shape and both refusals.
+
+**Finding 760 — a trace span with no source component quarantined the case.** The first round trip over
+`telecom-dates-late` failed 7 of 29 cases with `missing service name`: Telecom's late dates carry `CSF`
+and `FlyRemote` spans whose `cmdb_id` and `dsName` are both empty. The slicer now drops a trace row with
+an empty `cmdb_id` and counts it per table as `dropped`, so `total = kept + dropped` (197 dropped across
+the slice, 184 on 2020_05_27 and 13 on 2020_05_28); the test written red first still scores 1.00 and
+reads `{ total: 2, kept: 1, dropped: 1 }`.
+
+**Finding 761 — Telecom is complete.** `telecom-dates-late` holds 29 of the 51 Telecom label rows, 0
+refused; it round-tripped **29 of 29 at `oracle=1.00`** with **22,808,039 signals**, 174 case files,
+60,063,997 rows read / 22,805,114 kept, peak heap 3,608 MB (`telecom-2020_05_27-0539`), slowest case
+19.6 s, 417.2 s of case work inside 9 min 44 s wall time. With `telecom-dates-early`'s 22 that is **51 of
+51 cases at `oracle=1.00`**; `docs/target-formats.md`'s L4 row says so.
+
+**Finding 762 — the three systems do not share a telemetry schema.** The next slice failed with
+`2022_03_20/trace_span.csv: no 'startTime' column`. Market's metrics are `timestamp,cmdb_id,kpi_name,value`
+plus a wide `service,timestamp,rr,sr,mrt,count` and its trace is
+`timestamp,cmdb_id,span_id,trace_id,duration,type,status_code,operation_name,parent_span`; Bank's
+`metric_app.csv` is `timestamp,rr,sr,cnt,mrt,tc` and its trace is
+`timestamp,cmdb_id,parent_id,span_id,trace_id,duration` with no span name and no status column. The four
+Market and Bank slices hold 284 label rows and have not been run; **O-149** records the limit, and
+O-001's bracket (the five remaining score targets) is unchanged. The live list reads **11** entries open
+and **138** closures (149 = 11 + 138).
+
+### Readings
+
+> Ledger for `v3.206`.
+
+| item | value |
+| --- | --- |
+| the subject | OpenRCA 1.0's Telecom system complete at 51 of 51 cases, the cluster-root and empty-service defects the next slices exposed, and the schema divergence behind the four remaining slices (findings 758-762) |
+| the string | `10 job(s) and 96 step(s) from run 51545818799; the history holds 93 reading(s)` |
+| the assertion | 93 readings in the ledger; `lane-drift` eligible 44; 11 entries open; 145 acceptance clauses indexed; all gates green |
+| `core` test suite | **279 files, 7,557 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **283 files, 7,777 tests passed** (as of this commit) |
+| new tests | **7,553 -> 7,557 core (+4)**, **220 cli (+0)** |
+| test lines | **130,147 -> 130,223 core**, **4,089 cli** |
+| `Source lines` | **37,984**; `Source files` **104**; `Tracked files` **723** |
+| CI | run `51545818799`: **10 of 10 jobs success** -- recorded as the 93rd reading; `lane-drift` eligible 43 -> **44**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 758-762 added under five clauses; 140 -> 145 clauses |
+
+### What is not claimed
+
+That the four Market and Bank slices have been round-tripped (O-149: their telemetry uses different table
+schemas, and Bank's trace has no span name or status column), that Market and Bank's `log/` tables are
+read by the adapter (they are not), that the five remaining score targets are fetchable here (O-001 stays
+open), or that the workflow fetches the labels or runs this round trip on a runner yet. That
+`oracle=1.00` says a solver was right: the answer key is derived from the descriptor. That a green
 `docs:check` on a dirty tree proves the numbers equal the eventual commit. No LLM call is made and the
 cost is zero.
 

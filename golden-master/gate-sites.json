@@ -695,14 +695,14 @@
     },
     {
       "script": "scripts/openrca-roundtrip.mjs",
-      "line": 64,
+      "line": 68,
       "diagnostic": "error: ${message}",
       "status": "proved",
       "provedBy": "packages/core/test/openrca-roundtrip.test.ts"
     },
     {
       "script": "scripts/openrca-roundtrip.mjs",
-      "line": 551,
+      "line": 582,
       "diagnostic": "OPENRCA FAIL ${one.caseId}: ${one.reason}",
       "status": "proved",
       "provedBy": "packages/core/test/openrca-roundtrip.test.ts"

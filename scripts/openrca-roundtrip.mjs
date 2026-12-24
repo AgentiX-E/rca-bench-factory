@@ -23,6 +23,10 @@
  *
  * ## What it checks, and what it refuses
  *
+ *  - **Counted drops.** A trace row with no source component (`cmdb_id`) is
+ *    not written: the IR's trace signal requires a service, and the ingest
+ *    quarantines such a row. Those rows are counted per table as `dropped` so
+ *    `total = kept + dropped` stays visible in the report (finding 760).
  *  - **Zero loss.** The rows kept from each table are counted while slicing, and
  *    the signals the ingest reports must equal them: one signal per adapted
  *    metric row (the wide `metric_app` row is written out as its four readings,
@@ -42,7 +46,7 @@
 
 import { createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { getHeapStatistics } from 'node:v8';
@@ -100,7 +104,24 @@ const cases = Array.isArray(document.cases) ? document.cases : [];
 if (cases.length === 0) fail(`'${casesPath}' lists no cases, so the round trip would score nothing`);
 const system = document.system;
 if (typeof system !== 'string' || system === '') fail(`'${casesPath}' names no system`);
-const telemetryDir = join(sliceDir, system, 'telemetry');
+/**
+ * Where the telemetry lives inside the slice, relative to its root.
+ *
+ * The descriptor carries it because a slice is not always `<System>/telemetry`:
+ * Market keeps its two clusters at `Market/cloudbed-1/telemetry` (finding 758),
+ * and the round trip should not have to guess which one a label table belongs
+ * to. Descriptors written before the field existed fall back to `<System>`, and
+ * a path that climbs out of the slice is refused rather than read.
+ */
+const rootField = document.slice?.telemetryRoot;
+const telemetryRoot =
+  typeof rootField === 'string' && rootField !== '' ? rootField : system;
+const telemetryBase = resolve(sliceDir, telemetryRoot);
+const inside = relative(sliceDir, telemetryBase);
+if (inside === '..' || inside.startsWith(`..${sep}`) || isAbsolute(inside)) {
+  fail(`telemetry root '${telemetryRoot}' is outside the slice '${sliceDir}'`);
+}
+const telemetryDir = join(telemetryBase, 'telemetry');
 if (!existsSync(telemetryDir)) fail(`'${telemetryDir}' does not exist; is --slice the extracted slice root?`);
 
 const workArg = argValue('--work');
@@ -190,7 +211,7 @@ async function sliceDate(date, dateCases) {
     const wide = file === 'metric_app.csv';
     const table = file;
     const timeColumn = wide ? 'startTime' : 'timestamp';
-    const rows = { total: 0, kept: 0 };
+    const rows = { total: 0, kept: 0, dropped: 0 };
     const rl = createInterface({ input: createReadStream(join(metricDir, file)), crlfDelay: Infinity });
     let index = null;
     let timeIndex = -1;
@@ -230,7 +251,7 @@ async function sliceDate(date, dateCases) {
   const traceDir = join(dateDir, 'trace');
   const traceFiles = existsSync(traceDir) ? readdirSync(traceDir).filter((name) => name.endsWith('.csv')).sort() : [];
   for (const file of traceFiles) {
-    const rows = { total: 0, kept: 0 };
+    const rows = { total: 0, kept: 0, dropped: 0 };
     const rl = createInterface({ input: createReadStream(join(traceDir, file)), crlfDelay: Infinity });
     let index = null;
     let timeIndex = -1;
@@ -249,6 +270,16 @@ async function sliceDate(date, dateCases) {
       if (!Number.isFinite(ts)) continue;
       const hit = windows.find((one) => ts >= one.startMs && ts < one.endMs);
       if (hit === undefined) continue;
+      // A span without a source component has no entity to attribute it to: the
+      // IR's trace signal requires a service, and the ingest quarantines the row
+      // that has none. The corpus has such spans -- Telecom's `CSF` and
+      // `FlyRemote` rows carry an empty `cmdb_id` and no `dsName` -- so they are
+      // dropped here and counted, rather than written and quarantined later
+      // (finding 761). Naming them after a placeholder would invent an entity.
+      if ((row[indexOf(index, 'cmdb_id')] ?? '') === '') {
+        rows.dropped += 1;
+        continue;
+      }
       rows.kept += 1;
       const callType = row[indexOf(index, 'callType')] ?? '';
       const dsName = row[indexOf(index, 'dsName')] ?? '';

@@ -139,27 +139,53 @@ for (const path of [queryPath, recordPath]) {
 }
 
 /**
- * The one system the slice holds.
+ * The one telemetry root the slice holds, as a path relative to the slice root.
  *
- * A slice is one system's dates, so the slice root has exactly one directory
+ * A slice is one system's dates, so the slice root holds exactly one directory
  * with a `telemetry` child. Two would mean the caller passed a tree that is not
  * a slice, and choosing one silently would derive descriptors for a system whose
  * labels may be the other's.
+ *
+ * The depth is one or two: Telecom and Bank write `<System>/telemetry`, while
+ * Market splits its two clusters one level down as `<System>/<cluster>/telemetry`
+ * (the shard layout of finding 751 keeps upstream's path, `Market/cloudbed-1/...`;
+finding 759).
+ * The system is always the first component, and the cluster stays in the case id
+ * so two clusters that fault in the same minute cannot share one id.
  */
-const systems = readdirSync(sliceDir, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && existsSync(join(sliceDir, entry.name, 'telemetry')))
-  .map((entry) => entry.name)
-  .sort();
-if (systems.length !== 1) {
+function telemetryRoots(root) {
+  const found = [];
+  for (const first of readdirSync(root, { withFileTypes: true })) {
+    if (!first.isDirectory()) continue;
+    const direct = join(root, first.name, 'telemetry');
+    if (existsSync(direct) && statSync(direct).isDirectory()) {
+      found.push(first.name);
+      continue;
+    }
+    for (const second of readdirSync(join(root, first.name), { withFileTypes: true })) {
+      if (!second.isDirectory()) continue;
+      const nested = join(root, first.name, second.name, 'telemetry');
+      if (existsSync(nested) && statSync(nested).isDirectory()) {
+        found.push(`${first.name}/${second.name}`);
+      }
+    }
+  }
+  return found.sort();
+}
+
+const roots = telemetryRoots(sliceDir);
+if (roots.length !== 1) {
   fail(
-    `--slice '${sliceDir}' holds ${systems.length} system(s) with a telemetry directory` +
-      (systems.length === 0 ? '' : ` (${systems.join(', ')})`) +
-      '. A slice is one system; pass the directory the archive extracted to.',
+    `--slice '${sliceDir}' holds ${roots.length} telemetry root(s)` +
+      (roots.length === 0 ? '' : ` (${roots.join(', ')})`) +
+      '. A slice is one system under one cluster; pass the directory the archive extracted to.',
   );
 }
-const system = systems[0];
+const telemetryRoot = roots[0];
+const system = telemetryRoot.split('/')[0];
+const slug = telemetryRoot.split('/').join('-').toLowerCase();
 
-const telemetryDir = join(sliceDir, system, 'telemetry');
+const telemetryDir = join(sliceDir, telemetryRoot, 'telemetry');
 const sliceDates = new Set(
   readdirSync(telemetryDir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
@@ -227,7 +253,7 @@ for (let index = 0; index < queries.length; index += 1) {
     continue;
   }
 
-  const caseId = `${system.toLowerCase()}-${clock.date}-${clock.clock}`;
+  const caseId = `${slug}-${clock.date}-${clock.clock}`;
   if (seen.has(caseId)) {
     refused.push(`row ${row}: case id '${caseId}' is already taken by an earlier row`);
     continue;
@@ -278,7 +304,7 @@ const document = {
     rows: queries.length,
     blankRows: queryBlank + recordBlank,
   },
-  slice: { dates: [...sliceDates].sort(), selected: cases.length },
+  slice: { telemetryRoot, dates: [...sliceDates].sort(), selected: cases.length },
   cases,
 };
 

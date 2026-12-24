@@ -448,8 +448,8 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,984 |
 | Test files | 279 core + 4 cli |
-| Test lines | 130,147 core + 4,089 cli |
-| Tests | 7,553 core + 220 cli |
+| Test lines | 130,223 core + 4,089 cli |
+| Tests | 7,557 core + 220 cli |
 | Tracked files | 723 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.205: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.206: **11** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -603,18 +603,19 @@ which is why this list is longer rather than shorter, and the newest round's rec
 is a row about rather than paraphrase one that no `grep` will find.
 
 - O-001 · **Anchor 4 is closed for the three RCAEval anchors and for OpenRCA 1.0's
-  first slice, and only once a real-corpus run has been recorded.** The 17
+  Telecom system, and only once a real-corpus run has been recorded.** The 17
   fetchable assets cover `rcaeval-re1`, `rcaeval-re2`, `rcaeval-re3` and the six
   OpenRCA 1.0 shard releases, which `fetch-official.mjs` verifies and unpacks
   (finding 751). `gen-openrca-cases.mjs` joins upstream's label tables to a slice
-  and `openrca-roundtrip.mjs` slices, ingests, exports and scores it: the
-  `telecom-dates-early` slice round-tripped **22 of 22 cases at `oracle=1.00`**
-  (finding 756), and the other five slices have not been run yet. The other five
-  score targets — OpenRCA 2.0, RCA100, AIOps2025, Cloud-OpsBench and ITBench —
-  have public endpoints that were verified (finding 753) but no fetch mode here
-  reads them, so for those targets the fourth anchor still rests on the synthetic
-  path in `anchor-roundtrip.yml` and nothing more. That is a smaller claim than
-  "the fourth anchor is closed" and it is the accurate one.
+  and `openrca-roundtrip.mjs` slices, ingests, exports and scores it: the two
+  Telecom slices round-tripped **all 51 cases at `oracle=1.00`** (22 early, finding
+  756; 29 late, finding 761), and the four Market and Bank slices have not been
+  run because their telemetry uses different table schemas (finding 762, `O-149`).
+  The other five score targets — OpenRCA 2.0, RCA100, AIOps2025, Cloud-OpsBench and
+  ITBench — have public endpoints that were verified (finding 753) but no fetch mode
+  here reads them, so for those targets the fourth anchor still rests on the
+  synthetic path in `anchor-roundtrip.yml` and nothing more. That is a smaller claim
+  than "the fourth anchor is closed" and it is the accurate one.
   `[open: the five remaining score targets -- OpenRCA 2.0, RCA100, AIOps2025, Cloud-OpsBench and ITBench -- have verified public endpoints but no fetch mode here reads them, so for them the fourth anchor rests on the synthetic path alone]`
 
 - O-007 · **`glm-embedding-3` benchmark scheduling** is out of scope for this package;
@@ -751,6 +752,16 @@ is a row about rather than paraphrase one that no `grep` will find.
   runs, so the next cut inside the battery is fewer injections or a runner that can be aimed at several files at
   once, which this battery cannot be while every injection needs the tree to itself]`
 
+- O-149 · **The OpenRCA 1.0 round trip reads Telecom's telemetry schema only.** The three systems share
+  neither metric nor trace columns (finding 762): Market writes `timestamp,cmdb_id,kpi_name,value` metrics
+  plus a wide `service,timestamp,rr,sr,mrt,count` and a trace of
+  `timestamp,cmdb_id,span_id,trace_id,duration,type,status_code,operation_name,parent_span`; Bank writes a
+  wide `timestamp,rr,sr,cnt,mrt,tc` `metric_app.csv` and a trace of
+  `timestamp,cmdb_id,parent_id,span_id,trace_id,duration` with no span name and no status column. The four
+  Market and Bank slices hold 284 label rows and have not been round-tripped; Market and Bank also ship
+  `log/` tables the adapter does not read.
+  `[open: the four Market and Bank slices need a per-system table adapter -- and Bank's trace has no span name or status column, so what to write for those two fields is a decision about what the corpus says, not a column rename]`
+
 ## Pass log
 
 The rounds are recorded in the volumes below, in the order they were run. They were one
@@ -792,7 +803,7 @@ and this table.
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
 | [volume-24.md](progress/volume-24.md) | 25 | v3.164 | v3.188 |
-| [volume-25.md](progress/volume-25.md) | 17 | v3.189 | v3.205 |
+| [volume-25.md](progress/volume-25.md) | 18 | v3.189 | v3.206 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round
