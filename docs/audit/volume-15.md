@@ -3043,3 +3043,44 @@ paper name beside its token and category, and `census-corpus` prints the name be
 token because upstream's loader reads the `{service}_{fault_type}` directory grammar and has no
 field for prose. The names reach a reader through the taxonomy and the census, and the target
 contract is token-shaped by measurement rather than omission.
+
+## Finding 728 — the `terms` map stays a map, its two triggers measured absent (O-016)
+
+Re-measured against the entry's own conditions: every key the aggregate reads has one producer in
+`score/official.ts` (`la`, `ta` and `evidenceHits` from the per-case scorer), the one key computed
+twice (`explainability`) is a rate beside a pooled ratio rather than two answers to one question,
+and `official.test.ts` asserts `report.breakdown.evidenceHits` on a real export. No second target
+reads a key another writes; the summed `?? 0` is kept because absent in a sum is `NaN` where absent
+beside a comparison is the same `false`. The cast-free rewrites -- a total generic record or nine
+per-target builders -- rewrite the module every published number passes through for a branch a
+test already covers, and are rejected on that measurement.
+
+## Finding 729 — the 203 rounds with no closing reading stay unnamed (O-088)
+
+The entry closes on its own arithmetic: naming a run nobody wrote down would be writing a recording
+from memory. The decision is that the gap is the record -- the green line states how many rounds
+back it compares, `R11` is scoped to the newest round -- and the reading history now holds 87
+readings. Nothing is reconstructed for the 203 rows.
+
+## Finding 730 — five ledger rows stay one behind the count they state (O-092)
+
+`v3.116`..`v3.120` counted the `vX.YY` numbers before their heading existed, and the rule that
+refuses the shape arrived at v3.121. The decision is not to rewrite frozen rows to satisfy a later
+rule; the asymmetry -- five rows before, every row after -- is the same one the coverage-row rule
+lives with (30 of the first 54 ledgers carry none) and is stated in the acceptance record.
+
+## Finding 731 — a closure written before the split lives in its round's record (O-094)
+
+The thirty struck entries written in `### Left open` before v3.111 stay in the round that wrote
+them. A closure has one home -- the one live when it was written -- and the record of closures is
+scoped to post-split closures; `check-open-list` refuses a struck entry in the live list and an
+unstruck one in the closure record, and the population line states the thirty where they live. No
+frozen record is edited to move them.
+
+## Finding 732 — the workflow reader keeps one spelling as its contract (O-134)
+
+Since v3.149 a step at eight spaces, a key at seven or a bound at six is named by the floor rather
+than skipped. The decision is that the indentation stays a contract with the floor as its
+enforcement: an indentation-aware parser would rewrite the reader every gate but one depends on,
+and the floor already turns a differently indented workflow into a named line rather than a
+silence.

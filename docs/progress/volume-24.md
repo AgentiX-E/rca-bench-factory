@@ -2324,10 +2324,10 @@ unchanged.
 | the subject | five closures: default raised to the floor, each bound's middle printed, exemption table retired, heading separators normalized, fault names shown already exported (findings 723-727) |
 | the string | `2.4x \`batteries / Narrow\`, 86x \`batteries / Wide\``; `### One · ...` across the volumes; `readCorpusFault('f3')?.name === 'Missing Function Call'` |
 | the assertion | synthetic fixtures for the absent level; two fixtures for the middle list; the stricter export rule; 380 headings in one separator; names exported and printed |
-| `core` test suite | **277 files, 7,512 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,732 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,512 tests passed** (at v3.199) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.199) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.199) |
+| repo test suite | **281 files, 7,732 tests passed** (at v3.199) |
 | new tests | **7,511 -> 7,512 core (+1)**, **220 cli (+0)** |
 | test lines | **129,426 -> 129,335 core**, **4,089 cli** |
 | `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
@@ -2339,3 +2339,66 @@ unchanged.
 That the other 35 entries are decisions: they are external waits, frozen numbers a round may
 not rewrite, or instruments nobody has built. That the 244 heading changes touch content: only
 the separator and the section numeral spelling moved. No LLM call is made and the cost is zero.
+
+
+## v3.200 — five decisions recorded, and the reading of the round that made them
+
+The previous round's closures had five entries with a measured answer waiting: two of them are
+questions a round may decide rather than wait on, and three are histories whose decision is that
+the record as written is the record. This round decides them, records the reading of the round
+that shipped v3.199, and leaves the remaining thirty to the external conditions they name.
+
+**O-016 (finding 728) — the `terms` map stays a map.** Re-measured against the entry's own two
+triggers: every key the aggregate reads has one producer in `score/official.ts`, the one key
+computed twice (`explainability`) is a rate beside a pooled ratio, and `official.test.ts` pins
+`report.breakdown.evidenceHits` on a real export. No second target reads a key another writes; the
+summed `?? 0` is kept and both cast-free rewrites are rejected on that measurement.
+
+**O-088 (finding 729) — the 203 rows with no closing reading stay unnamed.** Naming a run nobody
+wrote down would be writing a recording from memory; the gap stays a distance printed at every
+run, and `R11` remains scoped to the newest round.
+
+**O-092 (finding 730) — the five rows one behind stay as written.** The rule arrived at v3.121
+and reads only the round that can still be written; the five rows (`v3.116`..`v3.120`) are not
+rewritten to satisfy it, and the asymmetry is stated in the acceptance record.
+
+**O-094 (finding 731) — a closure lives in the record live when it was written.** The thirty
+struck entries in rounds' `### Left open` before the v3.111 split stay there; the record of
+closures covers post-split closures and the population line says where the thirty live.
+
+**O-134 (finding 732) — the workflow reader keeps one indentation contract.** The floor added at
+v3.149 names a step, key or bound at another indent instead of skipping it; an indentation-aware
+parser would rewrite the reader every gate depends on and is not taken.
+
+**The reading.** Run `51491646272` (commit `29ec9bad`, **10 of 10 jobs success**, 2 of 10 with a
+machine line) is recorded as the **87th** reading: 10 jobs and 96 steps, `sensitivity` at load
+1.02 and `batteries` at load 1.28; longest jobs `batteries` at 339 s of 3 600 s and `sensitivity`
+at 314 s of 3 240 s. `lane-drift` eligible 37 -> **38**. The live list reads **30** entries open;
+**118** closures in the record (148 = 30 + 118). Core tests 7,512 (+0), cli 220 (+0), repo 7,732;
+`Test lines` 129,335 -> **129,336** core. All gates green; coverage unchanged.
+
+### Readings
+
+> Ledger for `v3.200`.
+
+| item | value |
+| --- | --- |
+| the subject | five closures decided and recorded: terms map kept, gap left as distance, frozen rows left as written, pre-split closures kept in their rounds, one indentation contract (findings 728-732) |
+| the string | `10 job(s) and 96 step(s) from run 51491646272; the history holds 87 reading(s)` |
+| the assertion | 87 readings in the ledger; `lane-drift` eligible 38; 30 entries open; all gates green; coverage unchanged |
+| `core` test suite | **277 files, 7,512 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,732 tests passed** (as of this commit) |
+| new tests | **7,512 core (+0)**, **220 cli (+0)** |
+| test lines | **129,335 -> 129,336 core**, **4,089 cli** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51491646272`: **10 of 10 jobs success** -- recorded as the 87th reading; `lane-drift` eligible 37 -> **38**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 728-732 added under five clauses |
+
+### What is not claimed
+
+That the thirty remaining entries are all that a complete product would close: twelve are
+external waits, nine are frozen history, six wait on evidence and three wait on a structural
+rewrite none of this round makes. That a decision is a code change: four of these five changed no
+code, and the fifth changed one test's comment count. No LLM call is made and the cost is zero.

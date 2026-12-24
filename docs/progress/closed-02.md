@@ -393,6 +393,14 @@
 
 - O-086 · ~~**One volume writes its sections two ways, and the form is the only thing a reader could key on.**~~ `volume-17.md` held **44** headings spelled `### One · …` and **42** spelled `### 1. …`; v3.118 unified the Han-numeral headings into each volume's separator, which left the volumes internally consistent only where that pass reached and four spellings across the log. **Closed by finding 726.** The decision is to unfreeze the form: the separator is punctuation, not a record of measurement, so the numbered section headings of every progress volume were normalized to `### Word · …` in one pass -- **244** headings in eight volumes (volumes 08–12 and 14 kept `: `, ` — ` or ` -- `, two of them mixing two forms in one file) -- and a test now holds the corpus to one separator. No number, finding or heading level moved.
 
+- O-088 · ~~**Two hundred and three rounds before this one carry no closing reading, and 12 of 215 do.**~~ The
+  entry's own arithmetic is what closes it: the 203 rows would each have to name a run nobody wrote down, and
+  a row written from memory is the one thing a recording may never do. **Closed by finding 729.** The
+  decision is that the gap is the record -- the green line states how many rounds back the row it compares
+  against sits, and `R11` is scoped to the newest round, which is the only row a round can still write. The
+  reading history is now **87** readings (`golden-master/ci-readings.json`) and the distance is printed at
+  every run rather than reconstructed for the rounds that did not record one.
+
 - O-091 · ~~**The summaries of the other gates name their nouns, and nothing compares them.**~~ The entry said
   the nine remaining guards "print counts under nouns no other guard shares". Measured by the gate it asked
   for, the first half is false: **9 nouns are printed by two or more gates** -- `file(s)` 4, `row(s)` 4,
@@ -410,6 +418,15 @@
   relation is arithmetic got it (finding 606): `67 of the 474 file(s) the source walk reads`, with the
   denominator derived and rule 6 refusing to print an `of` whose inclusion has stopped holding. What the
   closure leaves behind is the relations the census names but does not compute, which is `O-096`.
+
+- O-092 · ~~**Five ledger rows state a count of the log that is one behind it.**~~ The five rows
+  (`v3.116`..`v3.120`) counted the `vX.YY` numbers before their own heading was written, and `v3.120`'s row
+  prints the contradiction (`94 in v2, 120 in v3 (v3.00..v3.120)` names a range of 121). **Closed by finding
+  730.** The decision is that the rows are not rewritten: the rule arrived at v3.121 and reads only the round
+  that can still be written, and rewriting a frozen count to satisfy a later rule would make the log's
+  provenance unreadable. The asymmetry -- five rows before the rule, every row after it -- is the same shape
+  the coverage-row rule lives with (`30` of the first `54` ledgers carry none), and it is stated in the
+  acceptance record rather than repaired.
 
 - O-093 · ~~**`batteries` holds 108 minutes of step bounds inside a 25 minute ceiling.**~~ `R6` was the only
   rule about a job's budget and it refused a **narrower** one, so nothing asked whether the bounds inside a
@@ -430,6 +447,14 @@
   (**finding 604**): `bounds total 327 min in 8 ceiling(s)`, the closest ceiling named with the day it was
   measured against. What the closure leaves behind is the day between twice the slowest and the sum, which is
   `O-095`.
+
+- O-094 · ~~**Thirty closures live in rounds' records, and the record of closures does not hold them.**~~ The
+  thirty struck entries written before the split at v3.111 (`volume-02`, `volume-03`, `volume-05`..`volume-09`)
+  are history restated in the round that closed them. **Closed by finding 731.** The decision is that the
+  round's `### Left open` record is their home: a closure has one home, the one live when it was written, and
+  the record of closures is scoped to closures written after the split. `check-open-list` refuses a struck
+  entry in the live list and an unstruck entry in the closure record, and the population line states the
+  thirty as living in round records; no frozen record is edited to move them.
 
 - O-095 · ~~**The ceiling is twice the slowest day, and a day slower than that still dies unnamed.**~~
   `R12` refused a ceiling under twice a job's slowest recorded day, and said nothing about the space between twice
@@ -1045,6 +1070,14 @@
   reading of this file can say what ran, and the step is refused whether it states its own `timeout-minutes`
   or inherits the job's. The refusal is a fixture with `uses: ./tools/gate` in both shapes; a remote action
   with a version still prices as before, and nothing in the workflow uses a local action today.
+
+- O-134 · ~~**The reader is a line scanner for one spelling, so a workflow written another way is refused
+  rather than read.**~~ Since v3.149 a step at eight spaces, a key at seven or a bound at six is named by the
+  floor instead of being skipped, and the contract is that indentation rather than a guess. **Closed by
+  finding 732.** The decision is that one spelling stays the contract: every gate but one depends on the
+  reader, an indentation-aware parser would rewrite it, and the floor already turns a workflow written another
+  way into a named line rather than a silent skip. A repository that re-indents its workflow finds its reader
+  wrong by a sentence that says so, which is the accounting this tree can hold today.
 
 - O-135 · ~~**A reading cannot say whether it measured a slow program or a slow machine.**~~ The entry was
   raised on the sites battery's second shard, and its own two numbers were both wrong: the shard spent **881 s**

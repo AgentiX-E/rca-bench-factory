@@ -75,6 +75,18 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
   claimant, a `claims` count that no longer matches the inventory, seconds that are not positive
   integers, and a table whose provenance fields are missing.
 
+- O-016 · ~~**A record's terms are a map of strings to numbers, so nothing can say which keys a rule writes.**~~ Both
+  readings of `terms` were measured again against the two triggers the entry named: every key the aggregate
+  reads has one producer in `score/official.ts` -- `la`, `ta` and `evidenceHits` are written by the same
+  per-case scorer (`:1808`), `evidenceHits` is read only by the pooled sum (`:1973`), and the one term computed
+  twice (`explainability`) is a rate beside a pooled ratio rather than two answers to one question -- so no
+  second target reads a key another writes, and `official.test.ts` pins `report.breakdown.evidenceHits` on a
+  real export, so a producer that stopped writing it fails a test today.
+  **Closed by finding 728.** The decision stands: the `?? 0` on the summed read is kept because absent in a sum
+  is `NaN` while absent beside a comparison is the same `false`; the cast-free rewrites (a total generic table
+  or nine per-target builders) rewrite the module every published number comes from for a branch a test
+  already covers.
+
 - O-018 · ~~**A case that states no level publishes a default beside a floor that may outrank it.**~~ `difficulty` carried the documented `unset -> medium` row, so an unannotated three-step case printed `medium` beside a `difficulty_floor` of `hard`: two words that disagreed with nothing saying which was which. **Closed by finding 723.** The decision among the three repairs is the first: the default is the higher of `medium` and the floor. `projectDifficulty` leaves a stated level alone (a level below the floor is refused by the corpus guard first) and raises an absent one to the floor when the floor is higher; the pair therefore never disagrees, the vocabulary keeps three words, and no case is refused for an annotation it never wrote. The shipped corpus has **0 of 34** such cases, so the fixture is synthetic: a three-step unannotated case with a `hard` floor now projects `hard / hard`, a thin unannotated case stays `medium / easy`, and a stated `L4` above an `easy` floor stays `hard / easy`.
 
 - O-020 · ~~**Cloud-OpsBench has no established vendor.**~~ The field held `arXiv 2603.00468`, which is a

@@ -4061,3 +4061,29 @@ claim.
 
 - **The target writes the token.** `RCAEVAL_CORPUS_FAULTS` and `readCorpusFault` export all five names, the
   census prints them, and the RCAEval target keeps the upstream directory grammar. (`v3.199`, finding 727)
+
+## A case record's `terms` stays a string-keyed map
+
+- **One producer per key.** Every key the official aggregate reads is written by the per-case scorer
+  and no second target reads another target's key; the summed `?? 0` is a guard for a sum, not a
+  comparison. (`v3.200`, finding 728)
+
+## A reading history gap is stated as a distance, not reconstructed
+
+- **No recording from memory.** Rounds before the rule that require a closing reading keep no row;
+  the green line states how many rounds back it compares. (`v3.200`, finding 729)
+
+## A ledger count stays as written when the rule arrived later
+
+- **Rules apply forward.** The five rows (`v3.116`..`v3.120`) that counted the log one behind stay
+  as written; later rows are held by the rule. (`v3.200`, finding 730)
+
+## A closure lives in the record that was live when it was written
+
+- **One home per closure.** Closures written in a round's `### Left open` before v3.111 stay there;
+  the record of closures covers post-split closures. (`v3.200`, finding 731)
+
+## The workflow reader holds one indentation contract
+
+- **The floor names what it cannot place.** A step, key or bound at another indent is refused by a
+  sentence naming the line, not skipped. (`v3.200`, finding 732)

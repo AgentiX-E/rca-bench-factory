@@ -448,7 +448,7 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,916 |
 | Test files | 277 core + 4 cli |
-| Test lines | 129,335 core + 4,089 cli |
+| Test lines | 129,336 core + 4,089 cli |
 | Tests | 7,512 core + 220 cli |
 | Tracked files | 716 |
 
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.199: **35** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.200: **30** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -767,28 +767,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   the risk sat: the guard fed G5 **one case per bundle**, so even a working pairwise arm would have
   been silent, and the ten identical copies in `check-fault-cases.test.ts` passed for that reason.
 
-- O-016 · **A record's terms are a map of strings to numbers, so nothing can say which keys a rule writes.**
-  The aggregate reads `evidenceHits` and `la` out of `OfficialCaseScore.terms` with index access,
-  and `noUncheckedIndexedAccess` therefore hands it `number | undefined` for a key that target's
-  producer writes every time. One of the two reads keeps a `?? 0` because of it -- the summed one,
-  where absent would be `NaN` -- and the other lost its fallback at v3.83, when the measurement said
-  that absent and `0` answer the same comparison (finding 518).
-  **Decided at v3.94 (finding 544), and still open.** Both cast-free designs were derived and both are
-  a rewrite rather than an annotation. A generic record plus a `{[K in ScoreTargetId]: Aggregator<K>}`
-  table is total by construction, but the dispatch indexes it with a target of the *union* type, so the
-  value is a union of function types and calling one requires the argument to satisfy every member --
-  one `as` at the lookup is the only way through. A discriminated report narrows correctly, but only
-  when the `{ target, cases }` pair is *constructed* inside the arm: assembled from a union-typed
-  target and an `A[] | B[]` array the correlation is gone, so the cast-free version collapses the case
-  scorer, the aggregator and the report assembly into one per-target builder, nine times over. That is
-  a rewrite of the module every published number comes from, for one branch -- the summed `?? 0` at
-  `official.ts:1973` -- and the risk is already covered at run time: `official.test.ts` asserts
-  `report.breakdown.evidenceHits` on a real export, so a producer that stopped writing the key fails
-  a test today. What the type would add is that it fails at build time instead.
-  `[open: one of the two things that would make the price worth paying -- a second target reading a key
-  another target writes, which is the shape where a wrong key silently answers 0 and no report test
-  pins it, or a `?? 0` in a sum whose 0 is a wrong answer rather than a no-op]`
-
 - O-017 · **A window can still outlive the sentence that describes it, when the sentence is prose.** The two
   repairs in v3.73 were each pointed at the right number by a *string*: a log body reading
   `degradation window 09:12-09:30 UTC` and a checkpoint description reading "the two hours between the
@@ -863,15 +841,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   the two historical reds left their words in a transcript the report does not reproduce, so the next one has to
   be read at the terminal -- `failureReport` names the step, the directory, the command and the exit code, and
   nothing the step wrote]`
-- O-088 · **Two hundred and three rounds before this one carry no closing reading, and 12 of 215 do.**
-  `R7` refuses a recording older than the run the ledger's newest `| CI |` row reports, and the ledger's
-  newest row sat under `v3.54` for **65 rounds** (`volume-11.md:1464`), so a recording from any run newer than
-  `42160224254` passed -- including one **three CI runs behind** the tree. `R11` is the repair: the newest
-  round's section must carry a row that names a run and states `**<n> of <m> jobs success**`, with `m` equal
-  to `ci.yml`'s job count, and the green line prints how many rounds back the row it compares against sits.
-  `[open: the other 203 rows would each have to name a run nobody wrote down here, and a row written from
-  memory is the one thing a recording may never do -- the gap is stated as a distance, and the rule is about
-  the present]`
 - O-089 · **The install step's spread is 52x and a bound can only sit above it.**
   `apt-get install prometheus` measured **17 s** on a warm runner and **888 s** on `44516888528`; the 16-minute
   bound was **1.08x** that day, and the multiple is two. It is **30** minutes now (2.0x) and the `backend`
@@ -889,27 +858,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   `[open: the ratio is against a number the machine decides, and no declaration of intent can turn it into
   a property of the test -- what would is a budget taken from the isolated reading, which is a different
   question (a file measured alone is sized for a machine this one is never run on)]`
-- O-092 · **Five ledger rows state a count of the log that is one behind it.**
-  `v3.116`..`v3.120` each counted the `vX.YY` numbers before their own heading was written -- **210**, **211**,
-  **212**, **212 -> 213**, **213 -> 214** against **211**, **212**, **213**, **214**, **215** -- and `v3.120`'s
-  row prints its own contradiction: `94 in v2, 120 in v3 (v3.00..v3.120)`, a range of **121** numbers. The
-  rule added in v3.121 reads only the round that can still be written, so those five stay as they were
-  written (finding 601).
-  `[open: correcting them would be editing frozen records to satisfy a rule invented after them, which is the
-  asymmetry the coverage row already lives with -- 30 of the log's first 54 ledgers carry none -- so the five
-  are stated in the round that found them rather than rewritten]`
-- O-094 · **Thirty closures live in rounds' records, and the record of closures does not hold them.**
-  The two lists were split at v3.111 so that history had one home, and the split's two refusals are
-  `kind`-scoped: a struck entry in the live list is refused, an unstruck entry in the record of closures is
-  refused. Nothing refuses a struck entry inside a **round's record** -- the `### Left open` a round closes
-  with -- and 30 of them are there, nine in `volume-02`, eleven in `volume-03` and ten across `volume-05` to
-  `volume-09`, every one of them written before the split at v3.111, each a closure the record of closures cannot name.
-  v3.122 counted them for the first time, because the population line now says where each number came from;
-  until then they were the last 30 of a `627 entry(ies)` whose `30 closed` did not say which list held them.
-  `[open: what the entries mean is decided -- they are history restated in the round that closed them, and
-  the round is frozen -- but which of the two homes a closure has when the round that closes it also
-  restates it is not decided anywhere, and the answer decides whether 30 records are corrected or the rule
-  is scoped; neither can be done by a round that is not allowed to edit a frozen record]`
 - O-105 · **The acceptance file is 40 clauses of case law, and a reader who wants the rules must read all of it.**
   The index added at v3.134 makes the file navigable and does not make it shorter: **40** clauses across
   **31** rounds, **2,247 lines at v3.135**, each a judgement with the case that decided it. A reader who
@@ -985,18 +933,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   `v3.146` measured it once more: at the same derived three workers the full suite was **7,007 of 7,007**
   green in 92 s, so the four failures a round are intermittent rather than necessary -- which is why the
   entry is not closed: a rule that fires one run in four is not answered by a run in which it did not.
-- O-134 · **The reader is a line scanner for one spelling, so a workflow written another way is refused
-  rather than read.**
-  A step at eight spaces, a key at seven, a bound at six: since `v3.149` each is named by the floor instead of
-  being skipped, which is the repair -- but the repair for a *day* is still "this file cannot be read", and a
-  repository that one day indents its steps differently would find its history unseedable rather than its
-  reader wrong. The reader is a scanner for one indent because every gate but one depends on it, and the
-  question the floor makes visible is whether that is a contract or a limitation.
-  `[open: whether the reader should become an indentation-aware parser, which reads any consistent spelling
-  and can then say which lines it still cannot place, or whether one spelling should stay the contract with
-  the floor as the enforcement of it -- the second is what this tree can hold to account today, and the first
-  is a rewrite of the reader every gate but one depends on]`
-
 - O-136 · **A claim's run still pays the fixed cost of a run and every test before its first red, and the
   inventory names no test.**
   The premise this entry was raised on was half wrong, and `v3.153` measured it: the price was not "claims
@@ -1094,7 +1030,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 36 | v3.164 | v3.199 |
+| [volume-24.md](progress/volume-24.md) | 37 | v3.164 | v3.200 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round
