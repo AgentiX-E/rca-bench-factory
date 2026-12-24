@@ -70,6 +70,7 @@
  *
  *   node scripts/fetch-official.mjs --anchor rcaeval-re2 --out /tmp/official
  *   node scripts/fetch-official.mjs --anchor rcaeval-re2 --out /tmp/official --report-pins /tmp/pins.json
+ *   node scripts/fetch-official.mjs --anchor openrca-1.0 --asset openrca-telecom-dates-early --out /tmp/slice
  *   node scripts/fetch-official.mjs --list
  */
 
@@ -886,12 +887,38 @@ const outDir = resolve(argValue('--out') ?? resolve(process.env.TMPDIR ?? '/tmp'
 assertOutsideRepo(outDir);
 mkdirSync(outDir, { recursive: true });
 
-const selected = registry.assets.filter((a) => a.anchor === anchor);
+let selected = registry.assets.filter((a) => a.anchor === anchor);
 if (selected.length === 0) {
   const known = [...new Set(registry.assets.map((a) => a.anchor))].sort();
   const notFetchable = registry.notFetchable.find((n) => n.anchor === anchor);
   const because = notFetchable === undefined ? '' : `\n  reason: ${notFetchable.reason}`;
   fail(`no fetchable asset is anchored to '${anchor}'.\n  fetchable anchors: ${known.join(', ')}${because}`);
+}
+
+/**
+ * Narrow the anchor to one of its assets, when `--asset` names one.
+ *
+ * An anchor is the unit a round trip measures, and it was also the only unit
+ * this script could fetch. The six OpenRCA 1.0 shard releases are one anchor
+ * with six assets totalling 7.8 GB compressed and about 34 GB extracted, which
+ * no runner can hold; a round trip on one slice needs one asset. Naming it is
+ * therefore a first-class selection rather than a registry edit that has to be
+ * made and reverted around every run.
+ *
+ * The refusal names the assets the anchor does hold, because "no such asset"
+ * with nothing beside it is the sentence that sends a reader to the registry to
+ * find a spelling they could have been shown.
+ */
+const assetId = argValue('--asset');
+if (assetId !== undefined) {
+  const one = selected.filter((a) => a.id === assetId);
+  if (one.length === 0) {
+    fail(
+      `no asset '${assetId}' is anchored to '${anchor}'.\n  assets under this anchor: ` +
+        `${selected.map((a) => a.id).join(', ')}`,
+    );
+  }
+  selected = one;
 }
 
 console.log(`Fetching ${selected.length} asset(s) for '${anchor}' into ${outDir}\n`);

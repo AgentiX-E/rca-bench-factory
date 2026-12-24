@@ -208,6 +208,11 @@
       "files": 2,
       "lines": 2231
     },
+    "gen-openrca-cases.mjs": {
+      "ms": 3628,
+      "files": 2,
+      "lines": 1602
+    },
     "gen-rcaeval-cases.mjs": {
       "ms": 11186,
       "files": 5,
@@ -242,6 +247,11 @@
       "ms": 4937,
       "files": 7,
       "lines": 4432
+    },
+    "openrca-roundtrip.mjs": {
+      "ms": 3307,
+      "files": 2,
+      "lines": 1642
     },
     "probe-agreement-baseline.mjs": {
       "ms": 1630,

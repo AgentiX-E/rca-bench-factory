@@ -508,7 +508,7 @@ window.RBF_DATA = {
               "type": "string",
               "required": true,
               "source": "localTime(FaultCase.injectTime)",
-              "notes": "UTC+8 `YYYY-MM-DD HH:MM:SS`; must equal `occurrence_datetime` in query.csv."
+              "notes": "UTC+8 `YYYY-MM-DD HH:MM:SS`; must fall inside `occurrence_window` in query.csv."
             },
             {
               "name": "prediction[\"1\"][\"root cause component\"]",

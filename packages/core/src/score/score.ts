@@ -185,43 +185,29 @@ export function checkOpenRcaStructure(files: Record<string, string>): StructureR
     ),
   );
 
-  const queryContent = queryFiles.map((p) => files[p]!).join('\n');
   // The answer key lives in record.csv as the `prediction` JSON with the
   // `root cause component` / `root cause reason` / `root cause occurrence
   // datetime` keys. A task description may legitimately say "find the root
-  // cause", so only those concrete key names are treated as leakage.
-  const isolated = !/root cause component|root cause reason|root cause occurrence/i.test(queryContent);
-  checks.push(
-    check('answer-key-isolated', isolated, isolated ? 'query.csv carries no answer key' : 'query.csv leaks the answer key'),
-  );
-
-  // A phrase check cannot see a column.
+  // cause" -- and upstream OpenRCA's own instructions say more than that: "Your
+  // task is to identify the root cause reason for the failure during this
+  // period." Naming the criterion is what a task does; the leak is the name
+  // beside the value that criterion scores.
   //
-  // `answer-key-isolated` above greps the task file for the literal tokens
-  // `root cause component`, `root cause reason` and `root cause occurrence`, which
-  // catches a hand-written `query` cell that spells one out. It does not catch a
-  // *structured* leak, and this exporter had one for as long as it existed:
-  // `query.csv` carried `occurrence_datetime = localTime(injectTime)`, the same
-  // instant to the second that `record.csv` submits as the answer, while the file
-  // was documented as "safe to hand to the agent". The header said
-  // `occurrence_datetime`, the tokens said nothing, and the check passed.
+  // The phrase rule used to read the name alone as leakage, and the real corpus
+  // found it: every one of the 51 Telecom instructions carries one of the three
+  // names, so the slice round trip failed this check on all of them (finding
+  // 755). The rule is now what the comment always said it was -- the key *and*
+  // its value -- and the value list is the one the scored-value check below
+  // already reads from `record.csv`.
   //
-  // The check below is not a spelling rule. It reads the answer key this export
-  // already carries, collects every value the scorer awards credit for, and
-  // requires that no cell of the task file *be* one of them. Three consequences
-  // are deliberate:
+  // A phrase check cannot see a column, which is the other half of this pair.
+  // `task-carries-no-scored-value` below compares whole cells and reads the
+  // answer key the export carries; `answer-key-isolated` catches the same value
+  // embedded in prose beside the key name. Neither substitutes for the other,
+  // and the structured leak this exporter once had -- `occurrence_datetime =
+  // localTime(injectTime)` in a column with no key name anywhere -- is the
+  // scored-value check's job.
   //
-  //  - Only whole cells are compared. Whole-word matching in the `query` prose
-  //    would flag "the order service became slow" when the component is `order`,
-  //    which is how every incident report a human writes is phrased; the leak this
-  //    exists for is a field that holds the answer, not a sentence that mentions
-  //    it.
-  //  - The comparison is against the *exported* key, not against a template. If a
-  //    future exporter writes the onset into a column under a new name, this check
-  //    follows it without being told.
-  //  - A row with no matching key row is skipped rather than failed. `row-alignment`
-  //    already owns "these files describe the same cases", and a second, differently
-  //    worded verdict on the same fact is how two checks start disagreeing.
   // `parseCsvObjects` fills a short row with empty strings rather than leaving
   // holes, so every cell below is a string. `??` guards here would be branches no
   // input can take -- dead code that a coverage number would report as uncovered
@@ -239,6 +225,41 @@ export function checkOpenRcaStructure(files: Record<string, string>): StructureR
       scoredByCase.set(id, values);
     }
   }
+
+  const KEY_PHRASE = /root cause (?:component|reason|occurrence(?:\s+(?:datetime|time))?)/i;
+  let phraseLeaks = 0;
+  for (const path of queryFiles) {
+    for (const row of parseCsvObjects(files[path]!)) {
+      const scored = scoredByCase.get(row['instruction_id']!.trim());
+      if (scored === undefined) continue;
+      for (const cell of Object.values(row)) {
+        if (!KEY_PHRASE.test(cell)) continue;
+        const lower = cell.toLowerCase();
+        if (scored.some((value) => lower.includes(value.toLowerCase()))) phraseLeaks += 1;
+      }
+    }
+  }
+  const isolated = phraseLeaks === 0;
+  checks.push(
+    check('answer-key-isolated', isolated, isolated ? 'query.csv carries no answer key' : 'query.csv leaks the answer key'),
+  );
+
+  // The check below is not a spelling rule. It reads the answer key this export
+  // already carries, collects every value the scorer awards credit for, and
+  // requires that no cell of the task file *be* one of them. Three consequences
+  // are deliberate:
+  //
+  //  - Only whole cells are compared. Whole-word matching in the `query` prose
+  //    would flag "the order service became slow" when the component is `order`,
+  //    which is how every incident report a human writes is phrased; the leak this
+  //    exists for is a field that holds the answer, not a sentence that mentions
+  //    it.
+  //  - The comparison is against the *exported* key, not against a template. If a
+  //    future exporter writes the onset into a column under a new name, this check
+  //    follows it without being told.
+  //  - A row with no matching key row is skipped rather than failed. `row-alignment`
+  //    already owns "these files describe the same cases", and a second, differently
+  //    worded verdict on the same fact is how two checks start disagreeing.
 
   const leakedCells: string[] = [];
   for (const path of queryFiles) {

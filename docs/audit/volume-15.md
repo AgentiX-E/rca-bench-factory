@@ -3398,3 +3398,75 @@ the entry stays open rather than being called external:
 OpenRCA 1.0 is no longer in this list: finding 751 made it fetchable. What remains for O-001 is a
 fetch mode for non-archive shapes (Hugging Face trees, object listings) and an L4 round trip per target.
 
+## Finding 754 — the 92nd reading, and `lane-drift` eligible 42 -> 43
+
+Run `51531477605` (commit `1455e3af42e13e83960018845543015d33226102`, **10 of 10 jobs success**,
+96 steps, 2 of 10 jobs carrying a machine line) is the **92nd** reading in
+`golden-master/ci-readings.json`. Both machine lines report 4 CPUs: `sensitivity` at load 1.64 and
+`batteries` at load 1.65, with 16,366,604 kB of memory. `lane-drift` now prices 43 eligible readings
+(50..92) instead of 42, and `lane-drift.test.ts` asserts 43; the reading of the commit that ships this
+round is recorded next.
+
+## Finding 755 — `answer-key-isolated` rejected upstream's own task text
+
+The first round trip over a real OpenRCA 1.0 slice failed the structural contract with
+`answer-key-isolated (query.csv leaks the answer key)`. The rule was a phrase test:
+`/root cause component|root cause reason|root cause occurrence/i` over the whole `query.csv`. Upstream
+writes every one of its 51 Telecom task instructions with one of those three phrases -- *"identify the
+root cause reason"* -- because the task names the criterion it asks for. The rule therefore refused
+**51 of 51** real tasks: it had only ever been exercised on this repository's own queries, which avoid
+the phrases.
+
+The rule is now the conjunction it always meant: a cell leaks only when it names a criterion **and**
+carries the value that criterion scores in the same cell. The structured whole-cell comparison
+(`task-carries-no-scored-value`) is unchanged. Two tests were written first: one accepts an upstream-style
+task that names the criterion it asks for (`"Your task is to identify the root cause reason for the
+failure during this period."`), and one fails a prose cell that puts the phrase beside the scored value
+(`"The root cause component is order"`); the existing `"root cause component: order"` test still fails.
+The `fixture-does-not-answer-itself.test.ts` note was updated to say its fixture is stricter than the
+structural rule, and the target page was corrected separately (finding 757).
+
+## Finding 756 — OpenRCA 1.0 round trip: 22 of 22 cases at `oracle=1.00` on the early Telecom slice
+
+`scripts/fetch-official.mjs --asset <id>` now selects one asset of an anchor (the six slices total
+7.8 GB compressed and ~34 GB extracted, which no single runner holds); two tests pin the selection and
+the refusal naming the anchor's other assets. A real fetch of `openrca-telecom-dates-early` verified
+1,037,283,986 bytes and extracted 5.6 GB.
+
+Two scripts complete the path for a corpus whose telemetry is one table per date and whose labels are two
+unkeyed CSV tables:
+
+- **`scripts/gen-openrca-cases.mjs`** joins upstream's `query.csv` and `record.csv` by row order and
+  refuses any pair the text itself contradicts: the task's two `HH:MM` readings must equal
+  `openRcaTimePeriod(record.datetime)`, the task must name the record's day and year, and the case id
+  must be unique. It found **22** cases of 51 label rows inside the slice's five dates
+  (`2020_04_11`, `05_22`, `05_23`, `05_24`, `05_25`), **0 refused**. Fourteen tests drive the success
+  path and each refusal.
+- **`scripts/openrca-roundtrip.mjs`** slices each date's metric and trace tables in one pass per table,
+  normalises the wide `metric_app.csv` into four long readings per row, ingests with zero quarantine,
+  checks the ingest signal count against the rows kept, exports to `openrca-1.0`, runs the fourteen
+  structural checks and scores with the pinned official rule. Nine tests drive a small slice, the
+  two-case single-pass slicing, and each failure branch. Its own `argValue` initially ignored
+  `countRefusal`'s returned sentence, so `--heap-budget abc` became `NaN`; the flag test caught it and
+  the reader now matches `check-official.mjs`'s.
+
+The measured run: **22 of 22 cases** at `oracle=1.00`, **0 failed**, **18,139,951 signals**, 131 case
+files, 51,861,093 table rows read and 18,137,752 kept (the 2,199-signal difference is the 733 kept wide
+`metric_app` rows expanded to four readings), peak heap 3,837 MB (`telecom-2020_05_24-0147`), slowest
+case 21.3 s (`telecom-2020_05_23-0152`), 346.7 s of case work inside 8 min 4 s wall time. Both scripts
+are registered `gate`; `gate-sites.json` moves 157 -> 160 sites and 177 -> 180 calls, and the
+`sensitivity-costs.json` witness lines for `fetch-official.mjs` move with it.
+
+What is not claimed: the other five slices have not been run, the workflow does not fetch the labels or
+run this round trip on a runner yet, and `oracle=1.00` says the export is scorable against real
+telemetry, not that a solver was right.
+
+## Finding 757 — the OpenRCA 1.0 contract page still described the onset column and the old phrase rule
+
+The page `docs/targets/openrca-1.0.md` listed `query-header` as
+`instruction_id,query,occurrence_datetime`, said the prediction's onset "must equal
+`occurrence_datetime` in query.csv", and described `answer-key-isolated` as a literal-token check. All
+three were stale: the header has been `instruction_id,query,occurrence_window` since the onset column
+was replaced by the half-hour window, the prediction's onset is checked against that window, and the
+rule now requires the criterion beside its scored value (finding 755). The four lines were corrected.
+

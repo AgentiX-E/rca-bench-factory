@@ -49,10 +49,12 @@ at 23:30 UTC+8 and is observed into the next day still lands in a single directo
 ### `{system}/query.csv`
 
 Task input. One row per case. Must never contain the root-cause answer, and two checks
-hold that: `answer-key-isolated` rejects the export if any of the literal tokens
-`root cause component`, `root cause reason` or `root cause occurrence` appear here (the
-phrase "find the root cause" is legitimate and does **not** trip it), and
-`task-carries-no-scored-value` compares every cell against the values `record.csv` submits.
+hold that: `answer-key-isolated` rejects the export when a cell names one of the criteria
+(`root cause component`, `root cause reason`, `root cause occurrence`) **beside the value
+that criterion scores** — the way upstream's own task text names the criterion it asks for
+without answering it, so "identify the root cause reason" is legitimate and does **not**
+trip it — and `task-carries-no-scored-value` compares every cell against the values
+`record.csv` submits.
 
 The second check exists because the first cannot see a column. This file used to carry
 `occurrence_datetime = localTime(injectTime)` — the same instant, to the second, that the
@@ -85,7 +87,7 @@ given the task without the label. `prediction` is RFC 4180-escaped JSON.
 | --- | --- | --- | --- | --- |
 | `instruction_id` | string | yes | `FaultCase.caseId` | Same join key as `query.csv`. |
 | `prediction` | string (JSON) | yes | `buildPredictionJson(FaultCase)` | Escaped JSON object keyed by `"1"`. |
-| `prediction["1"]["root cause occurrence datetime"]` | string | yes | `localTime(FaultCase.injectTime)` | UTC+8 `YYYY-MM-DD HH:MM:SS`; must equal `occurrence_datetime` in query.csv. |
+| `prediction["1"]["root cause occurrence datetime"]` | string | yes | `localTime(FaultCase.injectTime)` | UTC+8 `YYYY-MM-DD HH:MM:SS`; must fall inside `occurrence_window` in query.csv. |
 | `prediction["1"]["root cause component"]` | string | yes | `GroundTruth.rootCauseComponent` | The scored component token, e.g. `order`. |
 | `prediction["1"]["root cause reason"]` | string | yes | `GroundTruth.rootCauseReason` | Free-text reason; the official scorer is lenient about wording. |
 <!-- /fields -->
@@ -214,13 +216,13 @@ rca-bench score --target openrca-1.0 --dir ./out
 | --- | --- |
 | `query-csv` | at least one `query.csv` exists |
 | `record-csv` | at least one `record.csv` exists |
-| `query-header` | header is exactly `instruction_id,query,occurrence_datetime` |
+| `query-header` | header is exactly `instruction_id,query,occurrence_window` |
 | `record-header` | header is exactly `instruction_id,prediction` |
 | `groundtruth-csv` | at least one `groundtruth.csv` (the official `-q` artefact) exists |
 | `groundtruth-header` | header is exactly `task_index,instruction,scoring_points` |
 | `scoring-points-present` | every row carries a `scoring_points` block the official regexes can read |
 | `row-alignment` | `query.csv`, `record.csv` and `groundtruth.csv` have the same row count, which is what the official evaluator requires |
-| `answer-key-isolated` | `query.csv` carries no answer-key tokens |
+| `answer-key-isolated` | no cell of `query.csv` names a criterion beside the value it scores |
 | `task-carries-no-scored-value` | no cell of `query.csv` *equals* a value the answer key scores, read from `record.csv` |
 | `telemetry-present` | at least one metric / log / trace file |
 | `metric-header` | header is exactly `timestamp,cmdb_id,kpi_name,value` |
@@ -269,7 +271,7 @@ the CSVs, which are fetched outside the tree.
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| `answer-key-isolated` fails | the authored `query` quotes the component or reason | rewrite `FaultCase.query`; keep the label in `groundTruth` only |
+| `answer-key-isolated` fails | the authored `query` names a criterion beside the component, reason or onset it scores | rewrite `FaultCase.query`; keep the label in `groundTruth` only |
 | Telemetry missing entirely | case has no signals in `bundle.signals[caseId]` | attach signals, or accept the documented skip |
 | Timestamps off by 8 hours | a downstream reader assumed UTC | the file is UTC+8 by contract; convert on read |
 

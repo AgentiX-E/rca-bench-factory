@@ -1,6 +1,6 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 108,
+  "scanned": 110,
   "excluded": {
     "zero": 20
   },
@@ -564,14 +564,14 @@
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 143,
+      "line": 144,
       "diagnostic": "error: ${message}",
       "status": "proved",
       "provedBy": "packages/core/test/fetch-official.test.ts"
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 1045,
+      "line": 1072,
       "condition": "noRoom.length > 0",
       "diagnostic": "\\nno room for '${asset.id}' at '${directory}': ${claim} ${bytesWithUnits(needBytes)}",
       "status": "proved",
@@ -579,7 +579,7 @@
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 1055,
+      "line": 1082,
       "condition": "pinMismatches.length > 0",
       "diagnostic": "\\n${pinMismatches.length} of ${results.length} asset(s) downloaded a file that does not",
       "status": "proved",
@@ -587,7 +587,7 @@
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 1065,
+      "line": 1092,
       "condition": "unpackFailures.length > 0",
       "diagnostic": "\\n${unpackFailures.length} of ${results.length} asset(s) matched their pin and could not be",
       "status": "proved",
@@ -595,7 +595,7 @@
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 1074,
+      "line": 1101,
       "condition": "unreachable.length > 0",
       "diagnostic": "\\n${unreachable.length} of ${results.length} asset(s) could not be reached.",
       "status": "proved",
@@ -624,6 +624,13 @@
       "diagnostic": "${[...planned.keys()].map((file) => file.replace(",
       "status": "proved",
       "provedBy": "packages/core/test/gen-examples.test.ts"
+    },
+    {
+      "script": "scripts/gen-openrca-cases.mjs",
+      "line": 59,
+      "diagnostic": "error: ${message}",
+      "status": "proved",
+      "provedBy": "packages/core/test/gen-openrca-cases.test.ts"
     },
     {
       "script": "scripts/gen-rcaeval-cases.mjs",
@@ -685,6 +692,20 @@
       "diagnostic": "measure-doc-counts: FAILED",
       "status": "proved",
       "provedBy": "packages/core/test/probe-built-module-guards.test.ts"
+    },
+    {
+      "script": "scripts/openrca-roundtrip.mjs",
+      "line": 64,
+      "diagnostic": "error: ${message}",
+      "status": "proved",
+      "provedBy": "packages/core/test/openrca-roundtrip.test.ts"
+    },
+    {
+      "script": "scripts/openrca-roundtrip.mjs",
+      "line": 551,
+      "diagnostic": "OPENRCA FAIL ${one.caseId}: ${one.reason}",
+      "status": "proved",
+      "provedBy": "packages/core/test/openrca-roundtrip.test.ts"
     },
     {
       "script": "scripts/probe-agreement-baseline.mjs",

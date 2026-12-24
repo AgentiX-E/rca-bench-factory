@@ -1,0 +1,283 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+
+/**
+ * The scripts this file executes. Rule 7 of `gate-sites-are-proven.test.ts`
+ * reconciles this declaration against the spawn calls below.
+ */
+const DRIVES = ['scripts/openrca-roundtrip.mjs'];
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const SCRIPT = resolve(ROOT, 'scripts', 'openrca-roundtrip.mjs');
+
+/** Suite budget: one test spawns the script over a fixture and reaches 1.2 s. */
+const FILE_TIMEOUT_MS = 30_000;
+
+interface Outcome {
+  status: number;
+  stdout: string;
+  stderr: string;
+}
+
+function run(args: string[]): Outcome {
+  const result = spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd: ROOT });
+  return { status: result.status ?? -1, stdout: result.stdout ?? '', stderr: result.stderr ?? '' };
+}
+
+const APP_HEADER = 'serviceName,startTime,avg_time,num,succee_num,succee_rate';
+const SERVICE_HEADER = 'itemid,name,bomc_id,timestamp,value,cmdb_id';
+const TRACE_HEADER =
+  'callType,startTime,elapsedTime,success,traceId,id,pid,cmdb_id,dsName,serviceName';
+
+const AT = Date.parse('2020-04-11T02:05:00.000Z');
+
+interface CaseOptions {
+  caseId?: string;
+  date?: string;
+  component?: string;
+  faultType?: string;
+  injectTime?: string;
+  windowStart?: string;
+  windowEnd?: string;
+  query?: string;
+}
+
+function descriptor(overrides: CaseOptions = {}): Record<string, unknown> {
+  return {
+    caseId: overrides.caseId ?? 'telecom-2020_04_11-1005',
+    system: 'Telecom',
+    date: overrides.date ?? '2020_04_11',
+    level: 'service',
+    component: overrides.component ?? 'adservice',
+    faultType: overrides.faultType ?? 'cpu',
+    occurrence: '2020-04-11 10:05:00',
+    injectTime: overrides.injectTime ?? '2020-04-11T02:05:00.000Z',
+    window: {
+      start: overrides.windowStart ?? '2020-04-11T02:00:00.000Z',
+      end: overrides.windowEnd ?? '2020-04-11T02:30:00.000Z',
+    },
+    taskIndex: 'task_7',
+    query:
+      overrides.query ?? 'Locate the fault from 10:00 to 10:30 on 11, 2020 in the service telemetry.',
+    scoringPoints: 'The only predicted root cause component is adservice',
+  };
+}
+
+const temps: string[] = [];
+
+interface FixtureOptions {
+  appRows?: string[];
+  serviceRows?: string[];
+  traceRows?: string[];
+  cases?: Array<Record<string, unknown>>;
+  dateDirs?: string[];
+}
+
+function fixture(options: FixtureOptions = {}): { slice: string; cases: string; report: string; dir: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'openrca-roundtrip-'));
+  temps.push(dir);
+  const slice = join(dir, 'slice');
+  const dateDirs = options.dateDirs ?? ['2020_04_11'];
+  for (const date of dateDirs) {
+    const base = join(slice, 'Telecom', 'telemetry', date);
+    mkdirSync(join(base, 'metric'), { recursive: true });
+    mkdirSync(join(base, 'trace'), { recursive: true });
+    writeFileSync(
+      join(base, 'metric', 'metric_app.csv'),
+      `${APP_HEADER}\n${(options.appRows ?? [`adservice,${AT},12.5,100,99,0.99`]).join('\n')}\n`,
+    );
+    writeFileSync(
+      join(base, 'metric', 'metric_service.csv'),
+      `${SERVICE_HEADER}\n${(options.serviceRows ?? [`1,service_metric,node1,${AT},42.0,adservice`]).join('\n')}\n`,
+    );
+    writeFileSync(
+      join(base, 'trace', 'trace_span.csv'),
+      `${TRACE_HEADER}\n${(options.traceRows ?? [
+        `http,${AT},15,True,trace1,span1,span0,adservice,,adservice`,
+      ]).join('\n')}\n`,
+    );
+  }
+  const cases = join(dir, 'cases.json');
+  writeFileSync(
+    cases,
+    `${JSON.stringify({
+      schema: 'rca-bench-openrca-cases/1',
+      system: 'Telecom',
+      cases: options.cases ?? [descriptor()],
+    })}\n`,
+  );
+  return { slice, cases, report: join(dir, 'report.json'), dir };
+}
+
+afterAll(() => {
+  for (const dir of temps) rmSync(dir, { recursive: true, force: true });
+});
+
+describe('openrca-roundtrip', { timeout: FILE_TIMEOUT_MS }, () => {
+  it('slices, ingests, exports and scores a small slice at oracle 1.00', () => {
+    const { slice, cases, report, dir } = fixture();
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('OPENRCA PASS telecom-2020_04_11-1005 signals=6 files=3 oracle=1.00');
+    const payload = JSON.parse(readFileSync(report, 'utf8'));
+    expect(payload.schema).toBe('rca-bench-openrca-scores/1');
+    expect(payload.summary.declared).toBe(1);
+    expect(payload.summary.scored).toBe(1);
+    expect(payload.summary.failed).toBe(0);
+    expect(payload.summary.oracle).toEqual({ min: 1, max: 1, mean: 1, distribution: { '1': 1 } });
+    expect(payload.summary.tables['2020_04_11/metric_app.csv']).toEqual({ total: 1, kept: 1 });
+    expect(payload.summary.tables['2020_04_11/trace_span.csv']).toEqual({ total: 1, kept: 1 });
+    expect(payload.cases[0]).toMatchObject({
+      caseId: 'telecom-2020_04_11-1005',
+      status: 'scored',
+      score: 1,
+      signals: 6,
+      files: 3,
+    });
+    // The wide metric_app row became four long readings, one per metric.
+    const work = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1005', 'metric_app.csv'), 'utf8');
+    expect(work.trim().split('\n')).toHaveLength(5);
+  });
+
+  it('slices two cases of one date from a single pass, each keeping only its own window', () => {
+    const later = Date.parse('2020-04-11T02:35:00.000Z');
+    const { slice, cases, report, dir } = fixture({
+      appRows: [`adservice,${AT},12.5,100,99,0.99`, `adservice,${later},11.0,100,99,0.99`],
+      serviceRows: [`1,service_metric,node1,${AT},42.0,adservice`, `2,service_metric,node1,${later},43.0,adservice`],
+      traceRows: [
+        `http,${AT},15,True,trace1,span1,span0,adservice,,adservice`,
+        `http,${later},16,True,trace2,span2,span0,adservice,,adservice`,
+      ],
+      cases: [
+        descriptor(),
+        descriptor({
+          caseId: 'telecom-2020_04_11-1035',
+          injectTime: '2020-04-11T02:35:00.000Z',
+          windowStart: '2020-04-11T02:30:00.000Z',
+          windowEnd: '2020-04-11T03:00:00.000Z',
+        }),
+      ],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(0);
+    const payload = JSON.parse(readFileSync(report, 'utf8'));
+    expect(payload.summary.scored).toBe(2);
+    expect(payload.summary.tables['2020_04_11/metric_app.csv']).toEqual({ total: 2, kept: 2 });
+    const first = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1005', 'metric_app.csv'), 'utf8');
+    const second = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1035', 'metric_app.csv'), 'utf8');
+    expect(first).not.toContain(String(later));
+    expect(second).not.toContain(`${AT},`);
+  });
+
+  it('fails a case when the slice holds no directory for its date', () => {
+    const { slice, cases, report, dir } = fixture({
+      cases: [descriptor({ date: '2020_04_13', caseId: 'telecom-2020_04_13-1005' })],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('the slice holds no 2020_04_13 directory');
+  });
+
+  it('fails a case when no row falls inside its window', () => {
+    const { slice, cases, report, dir } = fixture({
+      cases: [
+        descriptor({
+          windowStart: '2020-04-11T05:00:00.000Z',
+          windowEnd: '2020-04-11T05:30:00.000Z',
+        }),
+      ],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('no rows fell inside the window');
+  });
+
+  it('fails a case when a row is quarantined and names the file and line', () => {
+    const { slice, cases, report, dir } = fixture({
+      serviceRows: [`1,service_metric,node1,${AT},abc,adservice`],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('1 row(s) quarantined, first at metric/metric_service.csv line 2');
+  });
+
+  it('fails a case when the export leaks the answer key beside the criterion it names', () => {
+    const { slice, cases, report, dir } = fixture({
+      cases: [descriptor({ query: 'The root cause component is adservice; find it.' })],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('does not match openrca-1.0\'s field contract');
+    expect(result.stdout).toContain('answer-key-isolated');
+  });
+
+  it('requires --slice, --cases, --report and a valid --heap-budget', () => {
+    const { slice, cases, report, dir } = fixture();
+    expect(run(['--cases', cases, '--report', report]).stderr).toContain('--slice is required');
+    expect(run(['--slice', slice, '--report', report]).stderr).toContain('--cases is required');
+    expect(run(['--slice', slice, '--cases', cases]).stderr).toContain('--report is required');
+    expect(
+      run(['--slice', slice, '--cases', cases, '--report', report, '--heap-budget', 'abc']).stderr,
+    ).toContain('--heap-budget');
+    expect(
+      run(['--slice', join(dir, 'absent'), '--cases', cases, '--report', report]).stderr,
+    ).toContain('does not exist');
+    expect(
+      run(['--slice', slice, '--cases', join(dir, 'absent'), '--report', report]).stderr,
+    ).toContain('does not exist');
+  });
+
+  it('refuses a cases file with no cases or no system, and a slice without telemetry', () => {
+    const empty = fixture({ cases: [] });
+    expect(
+      run([
+        '--slice',
+        empty.slice,
+        '--cases',
+        empty.cases,
+        '--report',
+        empty.report,
+        '--work',
+        join(empty.dir, 'work'),
+      ]).stderr,
+    ).toContain('lists no cases');
+
+    const noSystem = fixture();
+    writeFileSync(noSystem.cases, `${JSON.stringify({ cases: [descriptor()] })}\n`);
+    expect(
+      run([
+        '--slice',
+        noSystem.slice,
+        '--cases',
+        noSystem.cases,
+        '--report',
+        noSystem.report,
+        '--work',
+        join(noSystem.dir, 'work'),
+      ]).stderr,
+    ).toContain('names no system');
+
+    const noTelemetry = fixture();
+    rmSync(join(noTelemetry.slice, 'Telecom', 'telemetry'), { recursive: true, force: true });
+    expect(
+      run([
+        '--slice',
+        noTelemetry.slice,
+        '--cases',
+        noTelemetry.cases,
+        '--report',
+        noTelemetry.report,
+        '--work',
+        join(noTelemetry.dir, 'work'),
+      ]).stderr,
+    ).toContain('does not exist; is --slice the extracted slice root?');
+  });
+
+  it('declares the script it drives', () => {
+    expect(DRIVES).toEqual(['scripts/openrca-roundtrip.mjs']);
+  });
+});

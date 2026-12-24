@@ -288,7 +288,7 @@
         "scripts/measure-ci-baseline.mjs:292": "records nothing when it is given no token or no run, and says how to call it",
         "scripts/measure-ci-baseline.mjs:301": "refuses to be given a measurement, because it measures nothing",
         "scripts/measure-ci-baseline.mjs:322": "refuses a run that holds no job of that name, and a run the API will not answer",
-        "scripts/measure-ci-baseline.mjs:414": "refuses a seed whose day\u2019s workflow does not parse, for the same reason a missing one is refused",
+        "scripts/measure-ci-baseline.mjs:414": "refuses a seed whose day’s workflow does not parse, for the same reason a missing one is refused",
         "scripts/measure-ci-baseline.mjs:589": "refuses a history it cannot parse, and one with no reading in it",
         "scripts/measure-ci-baseline.mjs:597": "refuses a history it cannot parse, and one with no reading in it",
         "scripts/measure-ci-baseline.mjs:614": "refuses a commit whose workflow cannot be read, naming the run that records it",
@@ -401,11 +401,11 @@
       "baselineMs": 28877,
       "mutantMs": 5360,
       "witnesses": {
-        "scripts/fetch-official.mjs:143": "refuses an absolute --out inside the repository",
-        "scripts/fetch-official.mjs:1045": "refuses an extraction the destination cannot hold, and names both numbers",
-        "scripts/fetch-official.mjs:1055": "fails when the recorded digest does not match the bytes served",
-        "scripts/fetch-official.mjs:1065": "reports an archive that verifies but will not unpack as its own failure class",
-        "scripts/fetch-official.mjs:1074": "retries a short transfer and then reports it as unreachable, not as a pin problem"
+        "scripts/fetch-official.mjs:144": "refuses an absolute --out inside the repository",
+        "scripts/fetch-official.mjs:1072": "refuses an extraction the destination cannot hold, and names both numbers",
+        "scripts/fetch-official.mjs:1082": "fails when the recorded digest does not match the bytes served",
+        "scripts/fetch-official.mjs:1092": "reports an archive that verifies but will not unpack as its own failure class",
+        "scripts/fetch-official.mjs:1101": "retries a short transfer and then reports it as unreachable, not as a pin problem"
       }
     },
     "packages/core/test/gate-costs.test.ts": {
@@ -497,6 +497,15 @@
         "scripts/gen-examples.mjs:252": "refuses a field marker that matches no documented file"
       }
     },
+    "packages/core/test/gen-openrca-cases.test.ts": {
+      "claims": 1,
+      "runs": 2,
+      "baselineMs": 3901,
+      "mutantMs": 3628,
+      "witnesses": {
+        "scripts/gen-openrca-cases.mjs:59": "requires the three flags and a label directory that exists"
+      }
+    },
     "packages/core/test/gen-rcaeval-cases.test.ts": {
       "claims": 1,
       "runs": 2,
@@ -537,6 +546,16 @@
       "mutantMs": 1528,
       "witnesses": {
         "scripts/measure-doc-counts.mjs:182": "prints the diagnosis and no stack trace"
+      }
+    },
+    "packages/core/test/openrca-roundtrip.test.ts": {
+      "claims": 2,
+      "runs": 3,
+      "baselineMs": 3329,
+      "mutantMs": 3307,
+      "witnesses": {
+        "scripts/openrca-roundtrip.mjs:64": "requires --slice, --cases, --report and a valid --heap-budget",
+        "scripts/openrca-roundtrip.mjs:551": "fails a case when no row falls inside its window"
       }
     },
     "packages/core/test/pack-verify-script.test.ts": {

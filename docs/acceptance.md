@@ -145,6 +145,10 @@ before the layer above it is meaningful.
 | The shard repositories publish the slice as a release artifact | v3.204 |
 | All five Chaos Mesh kinds inject on a kind cluster | v3.204 |
 | The other five targets have verified public endpoints, and O-001 stays open | v3.204 |
+| The 92nd reading moves `lane-drift` to 43 | v3.205 |
+| `answer-key-isolated` requires the criterion beside its scored value | v3.205 |
+| OpenRCA 1.0 round-trips 22 of 22 cases at `oracle=1.00` on the early Telecom slice | v3.205 |
+| The OpenRCA 1.0 contract page names the window header and the current rule | v3.205 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -235,7 +239,7 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   the `sensitivity` job runs `verify-sites-are-sensitive.mjs`, which asks whether that
   file **notices** the exit's absence -- one run per claim with that site's code
   replaced by success, and a baseline run per file so a red claimant cannot be
-  credited with catching anything. Measured at **263 of 263** claim(s) across 69 file(s) -- two more
+  credited with catching anything. Measured at **266 of 266** claim(s) across 71 file(s) -- two more
   than v3.140's 232, because an attempt that does not exist and an attempt with no job in it are two
   refusals `measure-ci-baseline.mjs` did not have before, and each carries a proof; two more again
   at v3.144, because a recording that cannot say which measurement is the newest and a measurement
@@ -4303,3 +4307,30 @@ claim.
   OSS v1.1, AIOps2025 on GitLab (18 daily `.tar.gz`), Cloud-OpsBench on Hugging Face `LLM4Ops`, and
   ITBench-Lite on Hugging Face are verified; none is one archive the current fetch accepts.
   (`v3.204`, finding 753)
+
+### The 92nd reading moves `lane-drift` to 43 (v3.205)
+
+- **Reading 92 is recorded.** Run `51531477605` (commit `1455e3af42e1…`, 10 of 10 jobs, 96 steps, 2 of
+  10 machine lines) is the 92nd entry in `golden-master/ci-readings.json`, and `lane-drift` prices 43
+  eligible readings. (`v3.205`, finding 754)
+
+### `answer-key-isolated` requires the criterion beside its scored value (v3.205)
+
+- **Upstream's own task text passes; a leaked value still fails.** A query cell naming `root cause
+  component`, `root cause reason` or `root cause occurrence` trips the check only when it also carries
+  the value that criterion scores; all 51 upstream Telecom instructions passed the first real-slice
+  round trip after the change, and the leaked-value tests stay red-first. (`v3.205`, finding 755)
+
+### OpenRCA 1.0 round-trips 22 of 22 cases at `oracle=1.00` on the early Telecom slice (v3.205)
+
+- **22 of 22 scored, 0 failed, 18,139,951 signals.** `gen-openrca-cases.mjs` derived 22 cases from the
+  51 label rows inside `telecom-dates-early`'s five dates and `openrca-roundtrip.mjs` sliced, ingested,
+  exported and scored them at `oracle=1.00` (51,861,093 rows read, 18,137,752 kept, peak heap
+  3,837 MB); `fetch-official.mjs --asset` selects one slice of an anchor. (`v3.205`, finding 756)
+
+### The OpenRCA 1.0 contract page names the window header and the current rule (v3.205)
+
+- **`occurrence_window`, not `occurrence_datetime`.** The `query-header` check, the prediction onset
+  note and the `answer-key-isolated` description in `docs/targets/openrca-1.0.md` match the exporter
+  and scorer. (`v3.205`, finding 757)
+

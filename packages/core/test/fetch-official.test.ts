@@ -784,6 +784,52 @@ describe('scripts/fetch-official.mjs · the digest pin', { timeout: FILE_TIMEOUT
     expect(result.stdout).toContain('VERIFIED');
   });
 
+  // One anchor, several assets, and a round trip that can only hold one of them:
+  // the six OpenRCA 1.0 shard releases are 7.8 GB compressed and ~34 GB extracted
+  // under one anchor, so `--asset` is what lets a runner fetch the slice it means.
+  it('fetches the one asset --asset names and leaves the anchor\'s others alone', async () => {
+    const path = join(scratch, 'two-assets.json');
+    const asset = (id: string) => ({
+      id,
+      anchor: 'rcaeval-re2',
+      url: `${origin}/data`,
+      license: 'MIT',
+      licenseSource: 'https://example.invalid/LICENSE',
+      fetchable: true,
+      sha256: null,
+      bytes: null,
+      extractsTo: null,
+    });
+    writeFileSync(
+      path,
+      JSON.stringify({
+        schema: 'rca-bench-official-assets/1',
+        note: '',
+        assets: [asset('fixture-first'), asset('fixture-second')],
+        notFetchable: [],
+      }),
+    );
+    const out = makeOut();
+    const result = await runScriptAsync([
+      '--anchor', 'rcaeval-re2', '--asset', 'fixture-second', '--out', out, '--registry', path,
+    ]);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('fixture-second');
+    expect(result.stdout).not.toContain('fixture-first');
+    expect(existsSync(join(out, 'fixture-second'))).toBe(true);
+    expect(existsSync(join(out, 'fixture-first'))).toBe(false);
+  });
+
+  it('refuses an --asset the anchor does not hold, and names the ones it does', async () => {
+    const registry = writeFixtureRegistry(scratch);
+    const result = await runScriptAsync([
+      '--anchor', 'rcaeval-re2', '--asset', 'nope', '--out', makeOut(), '--registry', registry,
+    ]);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/no asset 'nope' is anchored to 'rcaeval-re2'/);
+    expect(result.stderr).toMatch(/fixture-asset/);
+  });
+
   // The pin is the whole reason the registry records a digest. Without this the
   // digest would be documentation, and a substituted download would flow
   // straight into the round trip.

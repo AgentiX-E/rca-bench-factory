@@ -226,7 +226,10 @@ describe('the witness behind each claim', () => {
     // 256 -> 262 in v3.161: the new file proves six claims -- four exits of
     // `verify-gates-are-testable.mjs` and the two throws of `gateShardPlan` -- and every one of
     // them is in the table with a witness, which is the property this count is a count of.
-    expect(named).toBe(263);
+    // 263 -> 266 in v3.205: two new gate scripts, `gen-openrca-cases.mjs` (one exit) and
+    // `openrca-roundtrip.mjs` (its `fail()` and its computed verdict exit), each with a
+    // witness named in its new test file.
+    expect(named).toBe(266);
   });
 
   // What this file cannot check, and why it is not checked badly instead.

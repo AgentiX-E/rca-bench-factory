@@ -397,8 +397,14 @@ describe('the two baskets are a partition of the calls, not a remainder', { time
     // .mjs`'s `argValue` grew the refusal of a missing or unreadable flag value, where it used
     // to return whatever followed the flag. `check-official.mjs`'s `argValue` already had a
     // site for the missing value; its condition now covers both refusals without adding a call.
-    expect(calls).toBe(177);
-    expect(sites).toBe(157);
+    // 177/157 -> 180/160 in v3.205, the first pair that moves by three: two scripts that read
+    // OpenRCA 1.0's own labels and slice its telemetry. `gen-openrca-cases.mjs` spends one
+    // `fail()`; `openrca-roundtrip.mjs` spends `fail()` plus its computed verdict exit, which
+    // is a site because its argument is not the literal zero. The three calls and three sites
+    // are a line through the origin again, and the reason is the same one as v3.157's: both
+    // scripts put every refusal through one `fail()` rather than giving each guard its own exit.
+    expect(calls).toBe(180);
+    expect(sites).toBe(160);
     // Both were filed as `indirect` before v3.44: a real exit whose statement it is
     // not, and the one that carries `main()`'s verdict.
     expect(continuationSites).toEqual([

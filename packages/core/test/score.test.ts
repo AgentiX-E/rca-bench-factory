@@ -75,6 +75,26 @@ describe('checkOpenRcaStructure', () => {
     expect(report.checks.find((c) => c.id === 'answer-key-isolated')?.passed).toBe(false);
   });
 
+  it('accepts a task that names the criterion it asks for, the way upstream writes one', () => {
+    // Upstream OpenRCA's own task text: "Your task is to identify the root cause
+    // reason for the failure during this period." The key name is what the task
+    // asks for; the answer is the value beside it. The phrase rule used to read
+    // the name alone as leakage, so the real corpus could not pass the guard.
+    const files = openrcaFiles();
+    files['order-prod/query.csv'] =
+      'instruction_id,query,occurrence_window\ncase-001,"Your task is to identify the root cause reason for the failure during this period.",2026-09-06 08:00:00 to 2026-09-06 08:30:00\n';
+    const report = checkOpenRcaStructure(files);
+    expect(report.checks.find((c) => c.id === 'answer-key-isolated')?.passed).toBe(true);
+  });
+
+  it('still fails when the phrase sits beside the value it scores, even in prose', () => {
+    const files = openrcaFiles();
+    files['order-prod/query.csv'] =
+      'instruction_id,query,occurrence_window\ncase-001,"The root cause component is order",2026-09-06 08:00:00 to 2026-09-06 08:30:00\n';
+    const report = checkOpenRcaStructure(files);
+    expect(report.checks.find((c) => c.id === 'answer-key-isolated')?.passed).toBe(false);
+  });
+
   /**
    * The two isolation checks see different things, and the difference is the
    * whole finding: `answer-key-isolated` reads words, `task-carries-no-scored-value`

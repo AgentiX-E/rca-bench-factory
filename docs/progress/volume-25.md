@@ -910,10 +910,10 @@ longest jobs `sensitivity` 302 s of 3 240 s and `sensitivity-shard` 312 s of 2 4
 | the subject | two closures and one kept open: the six shard slices are release artifacts the fetch reads, all five Chaos Mesh kinds inject on a kind cluster, and the other five targets have verified endpoints (findings 751-753) |
 | the string | `10 job(s) and 96 step(s) from run 51511467613; the history holds 91 reading(s)` |
 | the assertion | 91 readings in the ledger; `lane-drift` eligible 42; 10 entries open; 136 acceptance clauses indexed; all gates green |
-| `core` test suite | **277 files, 7,526 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,746 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,526 tests passed** (at v3.204) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.204) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.204) |
+| repo test suite | **281 files, 7,746 tests passed** (at v3.204) |
 | new tests | **7,519 -> 7,526 core (+7)**, **220 cli (+0)** |
 | test lines | **129,408 -> 129,534 core**, **4,089 cli** |
 | `Source lines` | **37,916 -> 37,963**; `Source files` **104**; `Tracked files` **716 -> 719** |
@@ -927,3 +927,64 @@ not their fetch), or that the six shard round trips have been run (only the fetc
 the cluster workflow runs on every push: it is `workflow_dispatch` only, and its five kinds passed on
 run `51519114893`. That a green `docs:check` on a dirty tree proves the numbers equal the eventual
 commit. No LLM call is made and the cost is zero.
+
+## v3.205 — OpenRCA 1.0 round-trips 22 of 22 at oracle 1.00, and the phrase rule stops refusing upstream's own tasks
+
+The fourth anchor now has a real-corpus reading for OpenRCA 1.0 as well as the three RCAEval anchors: the
+early Telecom slice was fetched, sliced, ingested, exported and scored end to end, and the first run
+exposed a product defect in the structural contract that only real upstream task text could find.
+
+**Finding 754 — the 92nd reading.** Run `51531477605` (commit `1455e3af42e1…`, 10 of 10 jobs, 96 steps,
+2 of 10 machine lines; `sensitivity` load 1.64, `batteries` load 1.65, 16,366,604 kB) is recorded in
+`golden-master/ci-readings.json`, and `lane-drift` now prices **43** eligible readings (50..92).
+
+**Finding 755 — `answer-key-isolated` refused 51 of 51 upstream tasks.** The check was a whole-cell phrase
+match on `root cause component|reason|occurrence`, and upstream names the criterion it asks for in every
+instruction (*"identify the root cause reason"*). It now requires the criterion **and** its scored value
+in the same cell, with two tests written red first (an upstream-style task passes; `"The root cause
+component is order"` still fails). `docs/targets/openrca-1.0.md` was corrected with it (finding 757: it
+still named `occurrence_datetime` and the old phrase rule).
+
+**Finding 756 — the round trip.** `fetch-official.mjs --asset <id>` selects one slice of an anchor (two
+tests); a real fetch of `openrca-telecom-dates-early` verified 1,037,283,986 bytes and extracted 5.6 GB.
+`gen-openrca-cases.mjs` (14 tests) pairs upstream's unkeyed `query.csv`/`record.csv` by row order and
+refuses any pair whose task text contradicts the record's clock or day: **22** cases of 51 label rows in
+the slice's five dates, 0 refused. `openrca-roundtrip.mjs` (9 tests) slices each date's tables in one
+pass, expands the wide `metric_app.csv` into four readings, ingests with zero quarantine, checks zero
+loss, runs the 14 structural checks and scores with the official rule: **22 of 22 at `oracle=1.00`**, 0
+failed, **18,139,951 signals**, 131 case files, 51,861,093 rows read / 18,137,752 kept, peak heap
+3,837 MB, slowest case 21.3 s, 346.7 s of case work inside 8 min 4 s. Both scripts are registered
+`gate`; `gate-sites.json` moves 157 -> 160 sites and 177 -> 180 calls; the `sensitivity-costs.json`
+witness lines for `fetch-official.mjs` moved with it and the two new test files were priced.
+
+**The reading.** Run `51531477605` is the **92nd** reading (10 of 10 jobs, 96 steps); `lane-drift`
+eligible 42 -> **43**. The live list still reads **10** entries open and **138** closures (148 = 10 + 138).
+
+### Readings
+
+> Ledger for `v3.205`.
+
+| item | value |
+| --- | --- |
+| the subject | one real-corpus reading for OpenRCA 1.0 and the defect it exposed: 22 of 22 cases at `oracle=1.00`, and `answer-key-isolated` now requires the criterion beside its scored value (findings 754-757) |
+| the string | `10 job(s) and 96 step(s) from run 51531477605; the history holds 92 reading(s)` |
+| the assertion | 92 readings in the ledger; `lane-drift` eligible 43; 10 entries open; 140 acceptance clauses indexed; all gates green |
+| `core` test suite | **279 files, 7,553 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **283 files, 7,773 tests passed** (as of this commit) |
+| new tests | **7,526 -> 7,553 core (+27)**, **220 cli (+0)** |
+| test lines | **129,534 -> 130,138 core**, **4,089 cli** |
+| `Source lines` | **37,963 -> 37,984**; `Source files` **104**; `Tracked files` **719 -> 723** |
+| CI | run `51531477605`: **10 of 10 jobs success** -- recorded as the 92nd reading; `lane-drift` eligible 42 -> **43**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 754-757 added under four clauses; 136 -> 140 clauses |
+
+### What is not claimed
+
+That the other five OpenRCA 1.0 slices have been round-tripped (only `telecom-dates-early` was), that the
+five remaining score targets are fetchable here (O-001 stays open), or that the workflow fetches the
+labels or runs this round trip on a runner yet. That `oracle=1.00` says a solver was right: the answer key
+is derived from the descriptor, so 1.00 says the export is scorable against real telemetry. That a green
+`docs:check` on a dirty tree proves the numbers equal the eventual commit. No LLM call is made and the
+cost is zero.
+

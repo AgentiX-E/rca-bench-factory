@@ -1,141 +1,141 @@
 {
-  "run": 51511467613,
+  "run": 51531477605,
   "attempt": 1,
-  "commit": "d60dce3cc48ce8dc9ec644b1fc2e262e1b66f216",
+  "commit": "1455e3af42e13e83960018845543015d33226102",
   "measured": "2026-12-24",
   "jobs": {
     "verify": {
       "name": "build / typecheck / lint",
       "timeoutMinutes": 32,
-      "total": 162,
+      "total": 231,
       "steps": {
-        "Check out": 3,
-        "Set up Node.js": 1,
+        "Check out": 5,
+        "Set up Node.js": 0,
         "Set up pnpm": 1,
-        "Install dependencies": 1,
-        "Install the shells the suite cross-checks against": 9,
-        "Build (core then cli; cli resolves core's dist)": 4,
-        "Type-check": 6,
-        "Lint (no mock / no secrets / no vendored data / registry / absolute paths / scorer stability / site proofs)": 132
+        "Install dependencies": 2,
+        "Install the shells the suite cross-checks against": 14,
+        "Build (core then cli; cli resolves core's dist)": 6,
+        "Type-check": 10,
+        "Lint (no mock / no secrets / no vendored data / registry / absolute paths / scorer stability / site proofs)": 187
       }
     },
     "coverage": {
       "name": "coverage / published counts / per-test budgets",
       "timeoutMinutes": 31,
-      "total": 171,
+      "total": 180,
       "steps": {
-        "Check out": 3,
-        "Set up Node.js": 1,
-        "Set up pnpm": 0,
+        "Check out": 4,
+        "Set up Node.js": 3,
+        "Set up pnpm": 1,
         "Install dependencies": 1,
-        "Install the shells the suite cross-checks against": 11,
-        "Build (core then cli; cli resolves core's dist)": 4,
-        "Test with coverage (core + cli, ≥95% per dimension, 100% functions)": 144,
+        "Install the shells the suite cross-checks against": 8,
+        "Build (core then cli; cli resolves core's dist)": 5,
+        "Test with coverage (core + cli, ≥95% per dimension, 100% functions)": 148,
         "Published suite counts, read from that run rather than taken again": 0,
-        "Mutation suite (gate + export, 100% interception)": 2,
-        "Every test's cost against the budget it declares": 1
+        "Mutation suite (gate + export, 100% interception)": 1,
+        "Every test's cost against the budget it declares": 2
       }
     },
     "backend": {
       "name": "a backend this repository did not write, and a reader against it",
       "timeoutMinutes": 36,
-      "total": 43,
+      "total": 52,
       "steps": {
         "Check out": 2,
-        "Set up Node.js": 0,
-        "Set up pnpm": 2,
+        "Set up Node.js": 3,
+        "Set up pnpm": 1,
         "Install dependencies": 1,
-        "Build (core then cli; cli resolves core's dist)": 6,
-        "Install a backend this repository did not write": 21,
-        "A reader, against that backend": 7
+        "Build (core then cli; cli resolves core's dist)": 5,
+        "Install a backend this repository did not write": 30,
+        "A reader, against that backend": 6
       }
     },
     "sensitivity": {
       "name": "battery lane 5 of 5 (the queue's steps, placed by golden-master/battery-lanes.json)",
       "timeoutMinutes": 54,
-      "total": 305,
+      "total": 313,
       "steps": {
-        "Check out": 4,
-        "Set up Node.js": 0,
+        "Check out": 3,
+        "Set up Node.js": 1,
         "Set up pnpm": 1,
         "Install dependencies": 1,
-        "Install the shells the suite cross-checks against": 12,
-        "Build (core then cli; cli resolves core's dist)": 4,
-        "Every proved exit can disappear without a word": 110,
-        "Every exemption's claim can be made false": 19,
-        "Fetch-official retry battery (no survivors)": 138,
-        "Fault-extraction workflow battery (no survivors, negative control)": 7,
+        "Install the shells the suite cross-checks against": 10,
+        "Build (core then cli; cli resolves core's dist)": 5,
+        "Every proved exit can disappear without a word": 118,
+        "Every exemption's claim can be made false": 21,
+        "Fetch-official retry battery (no survivors)": 135,
+        "Fault-extraction workflow battery (no survivors, negative control)": 8,
         "M1-ceiling probe test battery (no survivors, no inert mutations)": 6
       }
     },
     "sensitivity-shard": {
       "name": "battery lane 3 of 5 (the queue's steps, placed by golden-master/battery-lanes.json)",
       "timeoutMinutes": 40,
-      "total": 318,
+      "total": 212,
       "steps": {
         "Check out": 3,
         "Set up Node.js": 1,
-        "Set up pnpm": 1,
-        "Install dependencies": 2,
+        "Set up pnpm": 0,
+        "Install dependencies": 1,
         "Install the shells the suite cross-checks against": 10,
-        "Build (core then cli; cli resolves core's dist)": 6,
-        "Every gate can be shown to fail": 195,
-        "Backend-support battery (no survivors, no inert, no misattributed mutations)": 94
+        "Build (core then cli; cli resolves core's dist)": 4,
+        "Every gate can be shown to fail": 132,
+        "Backend-support battery (no survivors, no inert, no misattributed mutations)": 57
       }
     },
     "batteries": {
       "name": "battery lane 4 of 5 (the queue's steps, placed by golden-master/battery-lanes.json)",
       "timeoutMinutes": 60,
-      "total": 243,
+      "total": 271,
       "steps": {
-        "Check out": 3,
-        "Set up Node.js": 4,
+        "Check out": 4,
+        "Set up Node.js": 0,
         "Set up pnpm": 1,
         "Install dependencies": 2,
-        "Install the shells the suite cross-checks against": 19,
-        "Build (core then cli; cli resolves core's dist)": 4,
-        "Gate-test battery (each gate's test provably fails when its guard is removed)": 74,
+        "Install the shells the suite cross-checks against": 12,
+        "Build (core then cli; cli resolves core's dist)": 5,
+        "Gate-test battery (each gate's test provably fails when its guard is removed)": 88,
         "Publish the gate-test battery report": 3,
         "Upload the gate-test battery report": 1,
-        "Fault-extraction scoring battery (no survivors)": 10,
-        "Component rule battery (no survivors, no inert mutations)": 5,
-        "M1-ceiling probe battery (no survivors, no inert mutations)": 1,
+        "Fault-extraction scoring battery (no survivors)": 11,
+        "Component rule battery (no survivors, no inert mutations)": 7,
+        "M1-ceiling probe battery (no survivors, no inert mutations)": 0,
         "Scorer-stability probe battery (the stability gate refuses a broken scorer)": 0,
-        "Every proved exit can disappear without a word (shard 2 of 2)": 109
+        "Every proved exit can disappear without a word (shard 2 of 2)": 134
       }
     },
     "gates-audit": {
       "name": "battery lane 2 of 5 (the queue's steps, placed by golden-master/battery-lanes.json)",
       "timeoutMinutes": 29,
-      "total": 211,
+      "total": 317,
       "steps": {
         "Check out": 3,
-        "Set up Node.js": 0,
+        "Set up Node.js": 1,
         "Set up pnpm": 1,
-        "Install dependencies": 1,
+        "Install dependencies": 2,
         "Install the shells the suite cross-checks against": 9,
-        "Build (core then cli; cli resolves core's dist)": 4,
-        "Every gate can be shown to fail (shard 2 of 2)": 125,
-        "Doc-count shape battery (no survivors, no inert, no misattributed mutations)": 59,
-        "Scorer stability battery (no survivors, no inert mutations)": 4
+        "Build (core then cli; cli resolves core's dist)": 6,
+        "Every gate can be shown to fail (shard 2 of 2)": 190,
+        "Doc-count shape battery (no survivors, no inert, no misattributed mutations)": 93,
+        "Scorer stability battery (no survivors, no inert mutations)": 8
       }
     },
     "artefacts": {
       "name": "golden master / official metric / examples / documents",
       "timeoutMinutes": 15,
-      "total": 66,
+      "total": 72,
       "steps": {
         "Check out": 4,
         "Set up Node.js": 1,
         "Set up pnpm": 1,
         "Install dependencies": 1,
-        "Install the shells the suite cross-checks against": 15,
-        "Build (core then cli; cli resolves core's dist)": 4,
+        "Install the shells the suite cross-checks against": 10,
+        "Build (core then cli; cli resolves core's dist)": 6,
         "Golden Master verification": 1,
-        "Official-metric regression on the shipped example": 5,
-        "Examples and site data are up to date": 5,
-        "Documentation guards are satisfied": 18,
-        "Example pack is up to date": 6,
+        "Official-metric regression on the shipped example": 7,
+        "Examples and site data are up to date": 7,
+        "Documentation guards are satisfied": 24,
+        "Example pack is up to date": 7,
         "Example pack is readable by tar and matches the repository": 0,
         "Example pack verifies against its own manifest": 0
       }
@@ -143,13 +143,13 @@
     "cold-tree": {
       "name": "cold tree / no build / every precondition declared",
       "timeoutMinutes": 20,
-      "total": 40,
+      "total": 26,
       "steps": {
         "Check out": 4,
-        "Set up Node.js": 3,
+        "Set up Node.js": 0,
         "Set up pnpm": 1,
-        "Install dependencies": 1,
-        "Install the shells the suite cross-checks against": 20,
+        "Install dependencies": 2,
+        "Install the shells the suite cross-checks against": 11,
         "Documentation guards that read no build artefact": 2,
         "Lint guards that read no build artefact": 1,
         "The rule that decides which scripts may run here": 1
@@ -158,16 +158,16 @@
     "batteries-heavy": {
       "name": "battery lane 1 of 5 (the queue's steps, placed by golden-master/battery-lanes.json)",
       "timeoutMinutes": 33,
-      "total": 305,
+      "total": 367,
       "steps": {
-        "Check out": 4,
-        "Set up Node.js": 0,
+        "Check out": 3,
+        "Set up Node.js": 1,
         "Set up pnpm": 1,
-        "Install dependencies": 1,
-        "Install the shells the suite cross-checks against": 12,
-        "Build (core then cli; cli resolves core's dist)": 5,
-        "Type-miss probe battery (no survivors, no inert, no blind mutations)": 236,
-        "Round-trip record battery (no survivors, no inert, no misattributed mutations)": 43
+        "Install dependencies": 2,
+        "Install the shells the suite cross-checks against": 16,
+        "Build (core then cli; cli resolves core's dist)": 6,
+        "Type-miss probe battery (no survivors, no inert, no blind mutations)": 280,
+        "Round-trip record battery (no survivors, no inert, no misattributed mutations)": 53
       }
     }
   },
@@ -177,11 +177,11 @@
     "backend": null,
     "sensitivity": {
       "cpus": 4,
-      "load1": 0.68,
-      "load5": 0.17,
-      "load15": 0.06,
-      "memTotalKb": 16365584,
-      "memAvailableKb": 14747092,
+      "load1": 1.64,
+      "load5": 0.44,
+      "load15": 0.15,
+      "memTotalKb": 16366604,
+      "memAvailableKb": 14947856,
       "cpuQuota": null,
       "cpuPeriod": null,
       "nrPeriods": 0,
@@ -191,11 +191,11 @@
     "sensitivity-shard": null,
     "batteries": {
       "cpus": 4,
-      "load1": 1.75,
-      "load5": 0.94,
-      "load15": 0.4,
-      "memTotalKb": 16077508,
-      "memAvailableKb": 14524192,
+      "load1": 1.65,
+      "load5": 0.93,
+      "load15": 0.38,
+      "memTotalKb": 16366604,
+      "memAvailableKb": 14834600,
       "cpuQuota": null,
       "cpuPeriod": null,
       "nrPeriods": 0,

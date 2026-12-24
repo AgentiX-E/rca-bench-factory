@@ -124,9 +124,11 @@ function leaks(one: CaseLike): string[] {
     if (query.includes(form)) found.push(`the onset as '${form}'`);
   }
 
-  // The structural check's own phrase rule, asserted here too: a fixture that
-  // tripped it would make every export example fail `answer-key-isolated`, and the
-  // failure would surface as an export test rather than as a sentence somebody wrote.
+  // Stricter than the structural rule, deliberately. The check now needs a scored
+  // value beside the key name -- upstream's own task text names the key to ask for
+  // it, and the real corpus found the old rule flagging all 51 of its instructions
+  // (finding 755) -- while a fixture here is held to the plain phrase rule, so no
+  // example in the tree ever reads like a leak.
   if (/root cause component|root cause reason|root cause occurrence/i.test(query)) {
     found.push('an answer-key token');
   }
