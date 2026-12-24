@@ -3084,3 +3084,50 @@ than skipped. The decision is that the indentation stays a contract with the flo
 enforcement: an indentation-aware parser would rewrite the reader every gate but one depends on,
 and the floor already turns a differently indented workflow into a named line rather than a
 silence.
+
+## Finding 733 — the attempts before the tip field stay unnamed, and the lag is stated (O-008)
+
+The five historical attempts name no tip because no row wrote a commit; filling one in would invent
+the fact the field exists to report. The attempt carrying a push cannot record itself in the push it
+carries. The decision: the field is filled from the next attempt on, the five stay `rev: null`, and
+`publish-readings` prints how many attempts name a tip beside the count so the predating history is
+a stated distance rather than a backfill.
+
+## Finding 734 — the currency stamp counts, and the reading is attested by closures (O-013)
+
+The header stamp is arithmetic over the entries and the guard recomputes it; a count cannot prove a
+round read any entry. The decision is that the stamp is not asked to: what a round attests is the
+closures it writes, each resolved through `Closed by finding N` against the audit by
+`check-open-list`, and its ledger row. The count stays checked and the reading stays attested by the
+citations a rule could not forge.
+
+## Finding 735 — entries do not carry the round that raised them (O-084)
+
+The live list holds the current state; a round's effect exists in its ledger row and its diff; the
+owner of a residual is recorded when it stops being open (`Closed by finding N`). The decision is
+that no round field is added to entries: adding one would rewrite the format of the live list for
+an inference the ledger already supports.
+
+## Finding 736 — a digit-move cannot reach an assertion's subject (O-085)
+
+v3.118 mutated all 240 digit-leading assertion literals and all 240 went red; finding 589's
+assertion survived that substitution while still counting the wrong subject. The decision is that
+the subject is a fact about the sentence and not the literal: the subpopulation a substitution can
+measure is empty, finding 589's assertion was repaired one assertion at a time, and no mechanical
+rule claims the rest.
+
+## Finding 737 — a silence sentence is a judgement the census checks both ways it can (O-119)
+
+One noun carries a silence sentence (`budget(s)`). The gate already refuses the state where the
+sentence stops being true -- a silent noun printed again -- and every green run names the silent
+nouns on its line; a noun committed with neither a sentence nor a print is refused as drift. The
+decision is that the sentence stays a reason, not a deadline: counting rounds a noun has been
+absent would turn it into a clock, and the two states a census can see are the two it checks.
+
+## Finding 738 — a measured span is the record, the count that contradicts it is repaired (O-125)
+
+Five repairs took their direction from `git log -S`, and for three the offending number was written
+by a later round. The decision is one rule rather than a per-row history: the span came from a
+measurement and the count that contradicts it is the side to repair; a refusal names both numbers
+and states that measured side. The snapshot keeps counts and the history stays in git; no commit
+field is added to ledger rows.

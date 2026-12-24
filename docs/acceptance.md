@@ -79,6 +79,22 @@ before the layer above it is meaningful.
 | A run pays for the claim it makes, and the compile nobody read | v3.154 |
 | An audit reports what each subject cost, and a job is split on the number | v3.155 |
 | A cost table says which tree it priced, and every run reads its own half against it | v3.162 |
+| An absent difficulty level defaults to the higher of `medium` and the floor | v3.199 |
+| Every bound prints its multiple over its own command's middle | v3.199 |
+| An exported function of a data module is taken by a test that imports it | v3.199 |
+| Numbered section headings in the progress log use one separator | v3.199 |
+| The five code-level fault names reach the taxonomy and the census | v3.199 |
+| A case record's `terms` stays a string-keyed map | v3.200 |
+| A reading history gap is stated as a distance, not reconstructed | v3.200 |
+| A ledger count stays as written when the rule arrived later | v3.116 |
+| A closure lives in the record that was live when it was written | v3.200 |
+| The workflow reader holds one indentation contract | v3.200 |
+| An attempt's tip is recorded from the next attempt on | v3.201 |
+| The open-list stamp counts and closures attest the reading | v3.201 |
+| An entry names no raising round | v3.201 |
+| A digit substitution cannot test which subject a count names | v3.201 |
+| A silence sentence is a judgement the census checks in both visible states | v3.201 |
+| A measured span is the record against a contradicting count | v3.201 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4034,7 +4050,7 @@ claim.
   path (`./`, `../`, `/`) whether it states its own `timeout-minutes` or inherits the job's; a remote
   action still prices by repository and version. (`v3.197`, finding 722)
 
-## An absent difficulty level defaults to the higher of `medium` and the floor
+### An absent difficulty level defaults to the higher of `medium` and the floor (v3.199)
 
 - **The default never disagrees with the floor.** `projectDifficulty` leaves a stated level alone and raises an
   absent one to the floor when the floor is higher; the published pair therefore satisfies
@@ -4042,48 +4058,78 @@ claim.
 - **What it does not claim.** That a stated level below the floor is repaired here: the corpus guard refuses it
   before any export exists. (`v3.199`, finding 723)
 
-## Every bound prints its multiple over its own command's middle
+### Every bound prints its multiple over its own command's middle (v3.199)
 
 - **The log is self-contained.** The middle clause lists every bound's multiple, nearest first, in the range's
   own precision; a bound whose command's middle is `0 s` has no multiple and stays out. (`v3.199`, finding 724)
 
-## An exported function of a data module is taken by a test that imports it
+### An exported function of a data module is taken by a test that imports it (v3.199)
 
 - **No exemption route.** The exemption table and its proxy predicate are retired; `FORMERLY_EXCUSED` records the
   nine names the table once excused, and every one is still taken by a test. (`v3.199`, finding 725)
 
-## Numbered section headings in the progress log use one separator
+### Numbered section headings in the progress log use one separator (v3.199)
 
 - **Punctuation is not a record.** The frozen volumes were normalized to `### Word · …` and the test holds all
   380 numbered section headings to that form; no number, finding or heading level moved. (`v3.199`, finding 726)
 
-## The five code-level fault names reach the taxonomy and the census
+### The five code-level fault names reach the taxonomy and the census (v3.199)
 
 - **The target writes the token.** `RCAEVAL_CORPUS_FAULTS` and `readCorpusFault` export all five names, the
   census prints them, and the RCAEval target keeps the upstream directory grammar. (`v3.199`, finding 727)
 
-## A case record's `terms` stays a string-keyed map
+### A case record's `terms` stays a string-keyed map (v3.200)
 
 - **One producer per key.** Every key the official aggregate reads is written by the per-case scorer
   and no second target reads another target's key; the summed `?? 0` is a guard for a sum, not a
   comparison. (`v3.200`, finding 728)
 
-## A reading history gap is stated as a distance, not reconstructed
+### A reading history gap is stated as a distance, not reconstructed (v3.200)
 
 - **No recording from memory.** Rounds before the rule that require a closing reading keep no row;
   the green line states how many rounds back it compares. (`v3.200`, finding 729)
 
-## A ledger count stays as written when the rule arrived later
+### A ledger count stays as written when the rule arrived later (v3.116)
 
 - **Rules apply forward.** The five rows (`v3.116`..`v3.120`) that counted the log one behind stay
   as written; later rows are held by the rule. (`v3.200`, finding 730)
 
-## A closure lives in the record that was live when it was written
+### A closure lives in the record that was live when it was written (v3.200)
 
 - **One home per closure.** Closures written in a round's `### Left open` before v3.111 stay there;
   the record of closures covers post-split closures. (`v3.200`, finding 731)
 
-## The workflow reader holds one indentation contract
+### The workflow reader holds one indentation contract (v3.200)
 
 - **The floor names what it cannot place.** A step, key or bound at another indent is refused by a
   sentence naming the line, not skipped. (`v3.200`, finding 732)
+
+### An attempt's tip is recorded from the next attempt on (v3.201)
+
+- **No invented commits.** The five attempts before the field keep `rev: null`; `publish-readings`
+  states how many attempts name a tip, and an attempt never records the push that carries it. (`v3.201`, finding 733)
+
+### The open-list stamp counts and closures attest the reading (v3.201)
+
+- **Two different claims.** The stamp is recomputed arithmetic; the evidence a round read the list is
+  the closure it writes, resolved through `Closed by finding N`. (`v3.201`, finding 734)
+
+### An entry names no raising round (v3.201)
+
+- **The ledger and the diff carry the change.** The residual's owner is recorded when it stops being
+  open; entries keep their id and reason only. (`v3.201`, finding 735)
+
+### A digit substitution cannot test which subject a count names (v3.201)
+
+- **The subject is the sentence.** All 240 digit-leading assertions move red; the semantic half is
+  repaired one assertion at a time and no mechanical rule claims it. (`v3.201`, finding 736)
+
+### A silence sentence is a judgement the census checks in both visible states (v3.201)
+
+- **A reason is not a deadline.** A silent noun printed again is refused; a noun with neither print
+  nor sentence is refused; rounds absent are not counted. (`v3.201`, finding 737)
+
+### A measured span is the record against a contradicting count (v3.201)
+
+- **Repair the count, not the span.** A refusal names both numbers and the measured side; history
+  stays in git, not in a per-row commit field. (`v3.201`, finding 738)

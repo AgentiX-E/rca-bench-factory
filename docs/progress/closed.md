@@ -57,6 +57,14 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
 
 - O-005 · ~~**The corpus's label table reached two call sites, and the product's front door was not one of them.**~~ The table named the eleven corpus faults and two paths read it; the open sentence said the five code-level names reached no target and nothing exported a fault's name. **Closed by finding 727.** The second half of that sentence was already false and the first asked the target to carry what the taxonomy exports: `RCAEVAL_CORPUS_FAULTS` and `readCorpusFault` are exported from the package index, each entry carries the paper's name beside its token and category, and `census-corpus` prints the name (`Missing Function Call`, asserted in `census-corpus-script.test.ts`). The RCAEval target writes the token, because upstream's loader reads `{service}_{fault_type}` and has no field for the prose name; the name reaches a reader through the taxonomy and the census.
 
+- O-008 · ~~**The attempts recorded before v3.57 name no tip, and the file is one attempt behind.**~~ The five
+  rows carry `rev: null` because nothing wrote a commit in them, and the attempt carrying a push is appended
+  after the ref has moved, so it lands in the tree one push later. **Closed by finding 733.** The decision is
+  that the field is filled from the next attempt on and the five stay null: a reader that filled one in would
+  invent the fact the field exists to report, and an attempt cannot record itself in the push that carries it.
+  `publish-readings` prints how many attempts name a tip beside the count, so the history that predates the
+  field is stated as a distance rather than repaired from memory.
+
 - O-011 · ~~**The sensitivity shards are cut by file count, not by cost.**~~ Both held 25 claimant files, and
   the step that does the work measured **439 s** in shard 1 against **199 s** in shard 2 on run
   `466` -- and **248 s** against **387 s**, the other way round, on the run that split them
@@ -74,6 +82,14 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
   and its staleness rule are `checkShardCosts`: it refuses a claimant with no row, a row with no
   claimant, a `claims` count that no longer matches the inventory, seconds that are not positive
   integers, and a table whose provenance fields are missing.
+
+- O-013 · ~~**The currency line proves a round counted the list, not that it read it.**~~ The stamp is
+  arithmetic over the entries below it and the guard recomputes it; a count cannot prove that a round read
+  any entry. **Closed by finding 734.** The decision is that the stamp is not asked to prove a reading: what a
+  round attests is the closures it writes, each resolved through `Closed by finding N` against the audit by
+  `check-open-list`, and its ledger row. The count stays checked and the reading stays attested by what the
+  round decided -- a sentence the rule could not forge is the closure's own citation, not a second sentence
+  in the header.
 
 - O-016 · ~~**A record's terms are a map of strings to numbers, so nothing can say which keys a rule writes.**~~ Both
   readings of `terms` were measured again against the two triggers the entry named: every key the aggregate

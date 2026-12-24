@@ -391,6 +391,23 @@
   narrower: the arm cannot see what a round **changed**, so the rule it would take is one the corpus cannot hold
   (`O-084`).
 
+- O-084 · ~~**The arm cannot see what a round changed, so a round that raises an entry writes no record and
+  nothing says so.**~~ The live list holds the current state, and a round's effect exists in its ledger row
+  and its diff; a closure names the round through its finding, an entry names none. **Closed by finding 735.**
+  The decision is that entries do not carry the round that raised them: the residual's owner is recorded when
+  it stops being open (`Closed by finding N`), and a round's opening is visible in its ledger row and the
+  diff the commit carries. Adding a round field to every entry would rewrite the format of the live list for
+  an inference the ledger already supports.
+
+- O-085 · ~~**The suite's counting assertions are censused, and none of them is empty, and the question a
+  census cannot ask is whether the number belongs to the subject the sentence names.**~~ v3.118 mutated the
+  literal of every assertion whose argument begins with a digit -- **240** assertions, **240** red -- and
+  finding 589's assertion survived the substitution while still counting the wrong subject. **Closed by
+  finding 736.** The decision is that a substitution cannot reach the subject: which list a number counts is
+  a fact about the sentence, not about the literal, and 240 of 240 red is the whole population a digit-move
+  can measure. Finding 589's assertion was repaired one assertion at a time, and no mechanical rule claims
+  the remaining population.
+
 - O-086 · ~~**One volume writes its sections two ways, and the form is the only thing a reader could key on.**~~ `volume-17.md` held **44** headings spelled `### One · …` and **42** spelled `### 1. …`; v3.118 unified the Han-numeral headings into each volume's separator, which left the volumes internally consistent only where that pass reached and four spellings across the log. **Closed by finding 726.** The decision is to unfreeze the form: the separator is punctuation, not a record of measurement, so the numbered section headings of every progress volume were normalized to `### Word · …` in one pass -- **244** headings in eight volumes (volumes 08–12 and 14 kept `: `, ` — ` or ` -- `, two of them mixing two forms in one file) -- and a test now holds the corpus to one separator. No number, finding or heading level moved.
 
 - O-088 · ~~**Two hundred and three rounds before this one carry no closing reading, and 12 of 215 do.**~~ The
@@ -847,6 +864,15 @@
   the question worried about. **Twelve mutations, 20 reds**, no survivors; the one that survived the
   first pass printed a *different* sentence from the one the fixture refused, which is why the fixture
   now names both. The residue is `O-120`: the individual middles are still printed by nothing.
+- O-119 · ~~**A silence sentence never has to stop being true.**~~ One noun carries a silence sentence
+  (`budget(s)` in `golden-master/unit-nouns.json`), and the gate already refuses the state where it stops
+  being true: a silent noun printed again is refused (`is printed again, and the record already says when it
+  can be silent`), and every green run names the silent nouns on its line. **Closed by finding 737.** The
+  decision is that the sentence stays a judgement rather than a machine-checked claim: it says why a round
+  can print none, not a duration, and counting the rounds a noun has been absent would turn a reason into a
+  deadline. The census checks both states it can see -- the noun present with a sentence, and the noun
+  committed with neither a sentence nor a print.
+
 - O-120 · ~~**A range over the middles prints two numbers, and thirty-six bounds' middles are printed by nothing.**~~ v3.141 compressed the population of middles to its ends -- `2.4x` to `86x` -- and the individual multiple was derivable from `golden-master/ci-readings.json` but printed by nothing. **Closed by finding 724.** The decision is that the summary is what a CI log carries, and a reader of the log may not hold the tree: the clause now prints every bound's own multiple over its command's middle, nearest first, in the same precision as the range (and still excludes a bound whose middle is 0 s, which has no multiple). The shipped summary prints the full list beside `2.4x` to `180x`; two fixtures hold the list order and the zero-middle exclusion.
 - O-121 · ~~**The noise floor is one pair on one tree, and every bound is sized without it.**~~
   Attempts 1 and 2 of run `45351350110` differ by up to **151 s** on one step and **141 s** on
@@ -895,6 +921,13 @@
   two report lines as well, so a recording of attempt 2 says `from run … attempt 2`. **Sixteen
   mutations, 40 reds**, no survivors, measured on the green tree. The residue is `O-127`: the
   recorder still records a run that failed, and a step that expired spends exactly its bound.
+- O-125 · ~~**The rule can refuse a contradiction but not say which side is the record.**~~ Five repairs
+  took their direction from `git log -S`, and for three the commit that wrote the number was a later round's.
+  **Closed by finding 738.** The decision is one rule rather than a history: a span is a measured record and
+  the count that contradicts it is the side to repair -- a reader who corrects the span turns the gate green
+  while making the record worse. No per-row commit field is added; the snapshot holds counts, the history is
+  in git, and a refusal names both numbers with the measured side the rule already fixes.
+
 - O-126 · ~~**A bound sized in one mode of a bimodal step.**~~ The entry asked whether a step whose cost is
   dominated by a cache state should **declare** the state, so that `R10`'s denominator could be read per mode
   rather than across them. **Closed by finding 654**, and the answer is the one the entry's second candidate

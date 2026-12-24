@@ -2386,10 +2386,10 @@ at 314 s of 3 240 s. `lane-drift` eligible 37 -> **38**. The live list reads **3
 | the subject | five closures decided and recorded: terms map kept, gap left as distance, frozen rows left as written, pre-split closures kept in their rounds, one indentation contract (findings 728-732) |
 | the string | `10 job(s) and 96 step(s) from run 51491646272; the history holds 87 reading(s)` |
 | the assertion | 87 readings in the ledger; `lane-drift` eligible 38; 30 entries open; all gates green; coverage unchanged |
-| `core` test suite | **277 files, 7,512 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,732 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,512 tests passed** (at v3.200) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.200) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.200) |
+| repo test suite | **281 files, 7,732 tests passed** (at v3.200) |
 | new tests | **7,512 core (+0)**, **220 cli (+0)** |
 | test lines | **129,335 -> 129,336 core**, **4,089 cli** |
 | `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
@@ -2402,3 +2402,76 @@ That the thirty remaining entries are all that a complete product would close: t
 external waits, nine are frozen history, six wait on evidence and three wait on a structural
 rewrite none of this round makes. That a decision is a code change: four of these five changed no
 code, and the fifth changed one test's comment count. No LLM call is made and the cost is zero.
+
+
+## v3.201 — six decisions recorded, the currency line and the span rule settled, and reading 88
+
+The previous round's decisions left six entries whose answer is a rule rather than an external input:
+two are the currency line and the span a ledger row measures against, three are a history that must be
+told as a distance or a judgement rather than repaired, and one is a census that already checks both
+states it can see. This round decides them, repairs the acceptance headings the earlier rounds left
+unindexed, and records the reading of the round that shipped v3.200.
+
+**O-008 (finding 733) — attempts before the tip field keep `rev: null`.** The recorder fills the tip
+from the next attempt on; the attempt that carries a push cannot name it, and `publish-readings` prints
+how many attempts name a tip beside the count. No backfill.
+
+**O-013 (finding 734) — the stamp counts, closures attest the reading.** The header stamp is arithmetic
+the guard recomputes; a round's act of reading is attested by the closures it writes, each resolved
+through `Closed by finding N` against the audit, and by its ledger row.
+
+**O-084 (finding 735) — entries name no raising round.** The live list holds the present; a round's
+opening is visible in its ledger row and its diff, and the owner of a residual is recorded when it stops
+being open. No round field is added to entries.
+
+**O-085 (finding 736) — a digit-move cannot reach an assertion's subject.** All 240 digit-leading
+assertion literals move red; the semantic half (finding 589's assertion counted the wrong list) is
+repaired one assertion at a time and no mechanical rule claims the remaining population.
+
+**O-119 (finding 737) — a silence sentence is a judgement the census checks in both visible states.**
+A silent noun printed again is refused (`is printed again, and the record already says when it can be
+silent`); a committed noun with neither print nor sentence is refused. Counting rounds absent would turn
+a reason into a deadline and is not added.
+
+**O-125 (finding 738) — a measured span is the record, the count that contradicts it is repaired.** No
+per-row commit history is stored; a refusal names both numbers and the measured side the rule fixes.
+
+**The acceptance index.** The clauses v3.199 through v3.200 appended were written as `##` headings, which
+the shape gate reads as a section close rather than a clause; this round rewrote the sixteen as
+`### <title> (vX.YY)` with their finding address, so the file now indexes **86 clauses across 55 rounds**,
+`v3.62` to `v3.201`, and all sixteen are held by the same address-and-round rule as the first seventy.
+
+**The reading.** Run `51494043600` (commit `8b4146f9`, **10 of 10 jobs success**, 2 of 10 with a machine
+line) is recorded as the **88th** reading: 10 jobs and 96 steps, `sensitivity` at load 0.79 and
+`batteries` at load 1.35; longest jobs `batteries` at 335 s of 3 600 s and `sensitivity` at 296 s of
+3 240 s, `cold-tree` 36 s of 1 200 s the widest multiple under its bound at 33.3x. `lane-drift`
+eligible 38 -> **39**. The live list reads **24** entries open; **124** closures (148 = 24 + 124). Core
+tests 7,512 (+0), cli 220 (+0), repo 7,732; `Test lines` 129,336 -> **129,337** core. All gates green;
+coverage unchanged.
+
+### Readings
+
+> Ledger for `v3.201`.
+
+| item | value |
+| --- | --- |
+| the subject | six decisions closed: attempt tips from the next attempt, stamp counts and closures attest, no raising round on entries, digit-move reaches no subject, silence sentence checked both visible ways, measured span is the record (findings 733-738) |
+| the string | `10 job(s) and 96 step(s) from run 51494043600; the history holds 88 reading(s)` |
+| the assertion | 88 readings in the ledger; `lane-drift` eligible 39; 24 entries open; 86 acceptance clauses indexed; all gates green; coverage unchanged |
+| `core` test suite | **277 files, 7,512 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,732 tests passed** (as of this commit) |
+| new tests | **7,512 core (+0)**, **220 cli (+0)** |
+| test lines | **129,336 -> 129,337 core**, **4,089 cli** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51494043600`: **10 of 10 jobs success** -- recorded as the 88th reading; `lane-drift` eligible 38 -> **39**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 733-738 added under six clauses; sixteen earlier clauses re-headed into the indexed form (86 clauses, 55 rounds) |
+
+### What is not claimed
+
+That the twenty-four remaining entries are all a complete product would leave open: twelve are external
+waits, four wait on evidence or a measurement, and eight wait on a structural decision or rewrite this
+round does not take. That the sixteen re-headed clauses changed a rule: only the heading level, the
+round and the index entry changed; their text is as the rounds wrote it. No LLM call is made and the
+cost is zero.

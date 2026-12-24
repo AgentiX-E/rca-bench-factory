@@ -448,7 +448,7 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,916 |
 | Test files | 277 core + 4 cli |
-| Test lines | 129,336 core + 4,089 cli |
+| Test lines | 129,337 core + 4,089 cli |
 | Tests | 7,512 core + 220 cli |
 | Tracked files | 716 |
 
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.200: **30** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.201: **24** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -692,14 +692,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   scheduling a benchmark against a hosted embedding model belongs to whichever package
   owns the model rather than to this one]`
 
-- O-008 · **The attempts recorded before v3.57 name no tip, and the file is one attempt behind.** All five
-  carry `rev: null`, because their rows never named a commit and a reader that filled one in would
-  be inventing the fact the field exists to report. The attempt that carries this round's push is
-  appended after the ref has moved, so it lands in the tree one push later.
-  `[open: the field is written from the next attempt on, so the count the summary prints --
-  `0 with a named tip` -- is the measure of how much of the history predates it; and an attempt
-  cannot record itself in the push that carries it, so the file is always its own last reader]`
-
 - O-009 · **P13: a mutation is one substitution.** Every mutation battery in this repository makes a
   single edit, so a rule that is only wrong when two edits are made together is covered by
   none of them. v3.57 measured the prediction instead of restating it: every **pair** of its
@@ -719,13 +711,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   they are two histories that carry the same trees. That is why a record's `the remote tip is <sha>`
   line names a commit no local command can print.
   `[open: convergence means rewriting the remote's history, and this channel refuses to move a ref backwards by design -- a force push is the one ref update it will not make, so the two histories stay two]`
-
-- O-013 · **The currency line proves a round counted the list, not that it read it.** The stamp at the top of
-  this section -- fifteen entries open, read at v3.65 -- is arithmetic over the entries below it, and the guard recomputes it. A number
-  computed from the guard cannot disagree with the guard, so the stamp is sharp about the count and
-  silent about whether a round looked at any entry -- and v3.63 and v3.64 each printed a number that
-  was wrong about the thing it stood for.
-  `[open: the one sentence a round cannot fake is an entry's headline saying what closed it, and that shape is required of a struck entry only -- a round's reading of the entries it leaves open is still a count, which is the half this stamp cannot check]`
 
 - O-014 · **The base search reads one remote tip per branch this checkout does not have.** `locateBaseAmongRefs`
   walks every remote head whose commit is not in the local ancestry and asks the transport for its
@@ -809,24 +794,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   this suite.
   `[open: one full-suite run on nine or more usable CPUs, with the same harness and the same report]`
 
-- O-084 · **The arm cannot see what a round changed, so a round that raises an entry writes no record and nothing
-  says so.** The live list holds the current state, and a round's effect on it exists only in git: eleven of the
-  seventeen rounds that wrote no record **opened** at least one entry, by their own ledger rows, and the arm reads
-  neither the row nor the diff. The corpus has a name for the round on a closure ("Closed by finding N", which
-  resolves to a round through the finding) and none on an entry, so the owner of a residual is a fact recorded at
-  the moment it stops being open rather than at the moment it starts.
-  `[open: an entry that named the round that raised it would make "this round opened something and wrote no record" a rule; the entry carries an id and a reason and no round, and adding one is a change to the format every round writes]`
-
-- O-085 · **The suite's counting assertions are censused, and none of them is empty, and the question a census
-  cannot ask is whether the number belongs to the subject the sentence names.** Finding 589 opened this with
-  `toContain('0 closed by a finding')`, satisfied by `30 closed by a finding`, and the assertion had been read as a
-  claim about the wrong subject for as long as it existed. v3.118 measured the population: **240** assertions whose
-  literal argument begins with a digit, each one mutated by prefixing a `9`, and **240** of them go red -- so no
-  assertion in this suite is satisfied by a number it does not read. What a substitution cannot reach is the other
-  half: finding 589's assertion survives the substitution and is still wrong, because its subject was the live list
-  and the line counts the index and its volumes (finding 594).
-  `[open: 240 assertions whose literal begins with a digit, all of them red when the digit moves; finding 589's assertion passed that test and was still wrong, because its subject was the live list and the line counts the index and its volumes -- one assertion at a time, and no substitution reaches it]`
-
 - O-087 · **The local rehearsal's fourth step failed twice at a settled tree, and five rehearsals of the same
   sequence have not produced a third.**
   The entry used to end `the aggregate prints nothing when it exits 1`, and that is false as a general claim.
@@ -878,17 +845,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   willing to measure" like their neighbours and they are also a quarter of an hour of a suite -- and
   whether a step whose cost is a suite should ever be inside the aggregate whose name says static
   scan]`
-- O-119 · **A silence sentence never has to stop being true.**
-  `budget(s)` carries the first one: a reason why a round can print none. Nothing asks whether the
-  branch that stopped being taken still exists, whether the gate that printed the noun is still in
-  `docs:check`, or whether the sentence has described a state the tree left several rounds ago. A
-  stale sentence is the same failure as a missing one from the other side -- a record asserting
-  something about a gate nobody has looked at -- and the corpus has one such entry, which is why the
-  question has no population to be measured on yet.
-  `[open: whether a noun silent for many rounds should be asked about -- a sentence is a bet that the
-  branch will be taken again, and no round has yet seen one lose -- and whether the question is a count
-  of rounds the noun has been absent or a comparison with the gate's own source]`
-
 - O-123 · **A span says how large the suite is and not which suite.**
   A round's `new tests` row states the size before and after, and **70** of the **72** spans about the
   suite end at its `core` count while one ends at its `repo` count -- v3.54's, whose ledger was
@@ -910,16 +866,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   thirty-one numbers nobody measured, and the round that wrote them had the number in the table above
   -- and whether a file's own count could be read at all, since it would take counting the cases in
   that file rather than reading a ledger]`
-- O-125 · **The rule can refuse a contradiction but not say which side is the record.**
-  Five rounds were repaired and the direction came from `git log -S`: for three of them the commit
-  that wrote the number was a later round's. The gate sees two numbers and no history, so a sixth
-  round meeting the same state would have to do the archaeology again -- and a reader who "repairs"
-  the span instead of the count turns the gate green while making the record worse.
-  `[open: whether the corpus should record which commit wrote a ledger row, so a repair has a side to
-  take without git -- the snapshot that holds the counts is rewritten every round, so the question is
-  whether the place for it is a history rather than a snapshot; and whether the refusal could name the
-  round whose count the offending number belongs to, since the number is usually one of the spans the
-  corpus already publishes]`
 - O-129 · **The worker cap is derived from the CPU count, and this container's derived count makes four files fail per run.**
   `workerCount` reads the cgroup quota and leaves one CPU for the main process, so a 4-CPU container runs
   three workers. On this box three consecutive full runs each failed four or five *different* files with
@@ -1030,7 +976,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 37 | v3.164 | v3.200 |
+| [volume-24.md](progress/volume-24.md) | 38 | v3.164 | v3.201 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round
