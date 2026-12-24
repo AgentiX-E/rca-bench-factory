@@ -15,6 +15,9 @@ const DRIVES = ['scripts/gen-openrca-cases.mjs'];
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const SCRIPT = resolve(ROOT, 'scripts', 'gen-openrca-cases.mjs');
 
+/** Suite budget: one test spawns the script over a fixture and passes 1 s on CI. */
+const FILE_TIMEOUT_MS = 30_000;
+
 interface Outcome {
   status: number;
   stdout: string;
@@ -75,7 +78,7 @@ afterAll(() => {
   for (const dir of temps) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('gen-openrca-cases', () => {
+describe('gen-openrca-cases', { timeout: FILE_TIMEOUT_MS }, () => {
   it('derives one descriptor per label row inside the slice, with the window the record clock names', () => {
     const { slice, labels, out } = fixture();
     const result = run(['--slice', slice, '--labels', labels, '--out', out]);

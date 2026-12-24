@@ -448,7 +448,7 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,984 |
 | Test files | 279 core + 4 cli |
-| Test lines | 130,138 core + 4,089 cli |
+| Test lines | 130,147 core + 4,089 cli |
 | Tests | 7,553 core + 220 cli |
 | Tracked files | 723 |
 

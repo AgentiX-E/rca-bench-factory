@@ -217,64 +217,70 @@ describe('openrca-roundtrip', { timeout: FILE_TIMEOUT_MS }, () => {
 
   it('requires --slice, --cases, --report and a valid --heap-budget', () => {
     const { slice, cases, report, dir } = fixture();
-    expect(run(['--cases', cases, '--report', report]).stderr).toContain('--slice is required');
-    expect(run(['--slice', slice, '--report', report]).stderr).toContain('--cases is required');
-    expect(run(['--slice', slice, '--cases', cases]).stderr).toContain('--report is required');
-    expect(
-      run(['--slice', slice, '--cases', cases, '--report', report, '--heap-budget', 'abc']).stderr,
-    ).toContain('--heap-budget');
-    expect(
-      run(['--slice', join(dir, 'absent'), '--cases', cases, '--report', report]).stderr,
-    ).toContain('does not exist');
-    expect(
-      run(['--slice', slice, '--cases', join(dir, 'absent'), '--report', report]).stderr,
-    ).toContain('does not exist');
+    const missingSlice = run(['--cases', cases, '--report', report]);
+    expect(missingSlice.status).toBe(1);
+    expect(missingSlice.stderr).toContain('--slice is required');
+    const missingCases = run(['--slice', slice, '--report', report]);
+    expect(missingCases.status).toBe(1);
+    expect(missingCases.stderr).toContain('--cases is required');
+    const missingReport = run(['--slice', slice, '--cases', cases]);
+    expect(missingReport.status).toBe(1);
+    expect(missingReport.stderr).toContain('--report is required');
+    const badBudget = run(['--slice', slice, '--cases', cases, '--report', report, '--heap-budget', 'abc']);
+    expect(badBudget.status).toBe(1);
+    expect(badBudget.stderr).toContain('--heap-budget');
+    const missingSliceDir = run(['--slice', join(dir, 'absent'), '--cases', cases, '--report', report]);
+    expect(missingSliceDir.status).toBe(1);
+    expect(missingSliceDir.stderr).toContain('does not exist');
+    const missingCasesFile = run(['--slice', slice, '--cases', join(dir, 'absent'), '--report', report]);
+    expect(missingCasesFile.status).toBe(1);
+    expect(missingCasesFile.stderr).toContain('does not exist');
   });
 
   it('refuses a cases file with no cases or no system, and a slice without telemetry', () => {
     const empty = fixture({ cases: [] });
-    expect(
-      run([
-        '--slice',
-        empty.slice,
-        '--cases',
-        empty.cases,
-        '--report',
-        empty.report,
-        '--work',
-        join(empty.dir, 'work'),
-      ]).stderr,
-    ).toContain('lists no cases');
+    const noCases = run([
+      '--slice',
+      empty.slice,
+      '--cases',
+      empty.cases,
+      '--report',
+      empty.report,
+      '--work',
+      join(empty.dir, 'work'),
+    ]);
+    expect(noCases.status).toBe(1);
+    expect(noCases.stderr).toContain('lists no cases');
 
     const noSystem = fixture();
     writeFileSync(noSystem.cases, `${JSON.stringify({ cases: [descriptor()] })}\n`);
-    expect(
-      run([
-        '--slice',
-        noSystem.slice,
-        '--cases',
-        noSystem.cases,
-        '--report',
-        noSystem.report,
-        '--work',
-        join(noSystem.dir, 'work'),
-      ]).stderr,
-    ).toContain('names no system');
+    const noSystemRun = run([
+      '--slice',
+      noSystem.slice,
+      '--cases',
+      noSystem.cases,
+      '--report',
+      noSystem.report,
+      '--work',
+      join(noSystem.dir, 'work'),
+    ]);
+    expect(noSystemRun.status).toBe(1);
+    expect(noSystemRun.stderr).toContain('names no system');
 
     const noTelemetry = fixture();
     rmSync(join(noTelemetry.slice, 'Telecom', 'telemetry'), { recursive: true, force: true });
-    expect(
-      run([
-        '--slice',
-        noTelemetry.slice,
-        '--cases',
-        noTelemetry.cases,
-        '--report',
-        noTelemetry.report,
-        '--work',
-        join(noTelemetry.dir, 'work'),
-      ]).stderr,
-    ).toContain('does not exist; is --slice the extracted slice root?');
+    const noTelemetryRun = run([
+      '--slice',
+      noTelemetry.slice,
+      '--cases',
+      noTelemetry.cases,
+      '--report',
+      noTelemetry.report,
+      '--work',
+      join(noTelemetry.dir, 'work'),
+    ]);
+    expect(noTelemetryRun.status).toBe(1);
+    expect(noTelemetryRun.stderr).toContain('does not exist; is --slice the extracted slice root?');
   });
 
   it('declares the script it drives', () => {

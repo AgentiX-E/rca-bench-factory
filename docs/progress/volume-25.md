@@ -974,7 +974,7 @@ eligible 42 -> **43**. The live list still reads **10** entries open and **138**
 | `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
 | repo test suite | **283 files, 7,773 tests passed** (as of this commit) |
 | new tests | **7,526 -> 7,553 core (+27)**, **220 cli (+0)** |
-| test lines | **129,534 -> 130,138 core**, **4,089 cli** |
+| test lines | **129,534 -> 130,147 core**, **4,089 cli** |
 | `Source lines` | **37,963 -> 37,984**; `Source files` **104**; `Tracked files` **719 -> 723** |
 | CI | run `51531477605`: **10 of 10 jobs success** -- recorded as the 92nd reading; `lane-drift` eligible 42 -> **43**; the run of the commit that ships this round is recorded next |
 | acceptance | findings 754-757 added under four clauses; 136 -> 140 clauses |
