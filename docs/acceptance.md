@@ -3990,3 +3990,16 @@ claim.
 - **What it does not claim.** That the count is a verdict on any bound: `R10` is unchanged, and the
   narrowest bound is still the one the clause before it names. `O-140` leaves the live list, which reads
   **44**. (`v3.195`, finding 717)
+
+## A stated suite budget covers every job that spawns the file
+
+- **A budget read from one job does not bound the other.** `derive-openrca-archive.test.ts` declares
+  `SUITE_BUDGET_MS = 30_000`; its comment records the 383 ms standalone, 1 008 ms coverage-job and the
+  timeout at 4 000 ms in the lint job of run `51469301925`, where `verify-site-proofs` spawns five claimant
+  files at a time. (`v3.196`, finding 718)
+- **The gate reads the other side.** `check-test-budgets` holds the file's slowest test to at most half the
+  stated budget, and the file's five cases run green under the raised declaration with no test case
+  changed. (`v3.196`, finding 718)
+- **What it does not claim.** That the budget makes the test faster or that the runner was idle; the red
+  run is not recorded in `ci-readings.json` because the recorder refuses a conclusion other than success.
+  (`v3.196`, finding 718)

@@ -2929,3 +2929,23 @@ eligible 33 -> 34.
 
 **What is not claimed.** That the count is a verdict on any bound: the rule `R10` holds is unchanged,
 and the narrowest bound is still the one the clause before it names.
+
+## Finding 718 — a stated suite budget was sized from one CI job and read past in the other job that spawns the same file
+
+The v3.195 commit's CI run `51469301925` was **9 of 10 jobs success**: `build / typecheck / lint` failed
+inside `verify-site-proofs`, where `derive-openrca-archive.test.ts` timed out at its 4 000 ms suite budget
+(`Error: Test timed out in 4000ms`). The coverage job in the same run was green, and every local run read
+the slowest test at about 400 ms. The file is spawned in two places: the coverage job runs the suite
+directly, and the lint job spawns it through `verify-site-proofs`, five claimant files at a time. A budget
+sized from the first job's 1 008 ms reading did not cover the second.
+
+**The repair.** `SUITE_BUDGET_MS` is `30_000` -- the ceiling the other spawning suites declare and the
+battery's per-claim budget -- and the comment now names the reading that crossed 4 000 ms beside the
+earlier 383 ms standalone and 1 008 ms coverage-job readings. No test case changed.
+
+**Falsification.** The repair is read by the same gate from the other side: `check-test-budgets` holds the
+file's slowest test (397 ms here) to at most half the stated budget, and the file's own five cases run
+green under the raised declaration; the red run is not recorded in `ci-readings.json`, because the
+recorder refuses a conclusion other than success.
+
+**What is not claimed.** That 30 000 ms makes the test faster or that the runner was idle.

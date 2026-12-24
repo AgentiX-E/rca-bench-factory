@@ -2104,10 +2104,10 @@ and `lane-drift` eligible 33 -> 34. `Tests` 7,496 -> 7,499 core; `Test lines` 12
 | the subject | the margin clause counts the bounds whose movement exceeds half their denominator, naming the widest share (finding 717; O-140) |
 | the string | `2 of the 22 bound(s) whose step moved carry a movement of more than half the denominator their bound divides by (the widest ...: 1 s of its 1 s, 100%)` |
 | the assertion | strictly more than half; zero printed too; the named bound is the widest share of a denominator, not the widest difference |
-| `core` test suite | **277 files, 7,499 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,719 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,499 tests passed** (at v3.195) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.195) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.195) |
+| repo test suite | **281 files, 7,719 tests passed** (at v3.195) |
 | new tests | **7,496 -> 7,499 core (+3)**, **220 cli (+0)** |
 | test lines | **129,205 -> 129,255 core**, **4,089 cli** |
 | `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
@@ -2120,3 +2120,49 @@ That the count is a verdict on any bound: it is a reading of the denominator the
 rule `R10` holds has not changed. That the two bounds over half are the only ones whose headroom is thin:
 the count is a share of the denominator, and the narrowest bound is still the one the previous clause names.
 No LLM call is added and the cost of this round is zero.
+
+## v3.196 — the suite budget was sized from one job and another job spawns the file too
+
+The v3.195 commit's CI run `51469301925` came back **9 of 10 jobs success**: `build / typecheck / lint`
+failed inside `verify-site-proofs`, where `derive-openrca-archive.test.ts` timed out at its **4 000 ms**
+suite budget on the case that runs `--check` five times (`Error: Test timed out in 4000ms`). The coverage
+job in the same run was green and every local run read the slowest test at about 400 ms. The file is
+spawned in two places: the coverage job runs the suite directly, and the lint job spawns it through
+`verify-site-proofs` **five claimant files at a time**, so a reading taken from one job did not bound the
+other.
+
+**What changed.** `SUITE_BUDGET_MS` is `30_000` -- the ceiling the other spawning suites declare and the
+battery's per-claim budget -- and its comment now names the reading that crossed 4 000 ms (the lint job of
+run `51469301925`) beside the earlier 383 ms standalone and 1 008 ms coverage-job readings. No test case
+changed and no new test was added: the file's five cases run green under the raised budget and
+`check-test-budgets` still holds the slowest test (397 ms here) to half of it.
+
+**The reading.** The live list holds **44** entries still -- no closure this round. `Test lines` 129,255 ->
+129,260 core; tests unchanged, coverage unchanged. The red run is not recorded in `ci-readings.json`: the
+recorder refuses a conclusion other than success, and a red run is not a closing reading. The run of the
+commit that ships this repair is recorded next.
+
+### Readings
+
+> Ledger for `v3.196`.
+
+| item | value |
+| --- | --- |
+| the subject | a stated suite budget sized from the coverage job was exceeded in the lint job that spawns the same file (finding 718) |
+| the string | `const SUITE_BUDGET_MS = 30_000;` with the reading that crossed 4 000 ms in its comment |
+| the assertion | the file's cases pass under 30 000 ms; `check-test-budgets` holds the slowest test to half the stated budget |
+| `core` test suite | **277 files, 7,499 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,719 tests passed** (as of this commit) |
+| new tests | **7,499 -> 7,499 core (+0)**, **220 cli (+0)** |
+| test lines | **129,255 -> 129,260 core**, **4,089 cli** |
+| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51464960939`: **10 of 10 jobs success** -- recorded as the 83rd reading; the run of the commit that ships this repair is recorded next |
+| acceptance | finding 718 added under "A stated suite budget covers every job that spawns the file" |
+
+### What is not claimed
+
+That the 30 000 ms budget makes the test fast or that the machine was idle: the reading records a timeout
+at 4 000 ms under the lint job's concurrent spawns, and 30 000 ms is the ceiling the other spawning suites
+already declare. No LLM call is added and the cost of this round is zero.

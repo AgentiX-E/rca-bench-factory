@@ -158,11 +158,15 @@ afterAll(() => {
  * Every case spawns the derivation script, and a spawn is charged by the scheduler:
  * the slowest test read 383 ms alone on 2026-12-24 and 1 008 ms inside the coverage
  * run of CI run 51386995323, which crossed the 1 000 ms floor the gate applies to a
- * file that declares nothing. 4 000 ms is 4x the CI reading, and its half (2 000 ms)
- * is 2x it -- the margin the gate asks for; no test here comes near the default
- * timeout the declaration replaces.
+ * file that declares nothing -- so the suite declared 4 000 ms. That 4 000 ms was
+ * read past in the lint job of run 51469301925, which spawns this file through
+ * `verify-site-proofs` five claimant files at a time, not through the coverage run:
+ * the same test timed out at 4 000 ms there while the coverage job stayed green.
+ * 30 000 ms is the ceiling the other spawning suites declare (the battery's
+ * per-claim budget), 7.5x the reading that crossed 4 000 ms, and its half is far
+ * above every reading this file has.
  */
-const SUITE_BUDGET_MS = 4_000;
+const SUITE_BUDGET_MS = 30_000;
 
 describe('scripts/derive-openrca-archive.mjs', { timeout: SUITE_BUDGET_MS }, () => {
   it('places one-kind rows, reads the answer-key row, and refuses the two that cannot be placed', () => {

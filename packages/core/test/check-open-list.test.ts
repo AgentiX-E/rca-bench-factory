@@ -1373,11 +1373,12 @@ describe('docs · a section that is only entries is a record, whatever its headi
     // sixteenth and v3.177 the seventeenth: eight closed nothing, records held and `wrote none`
     // rose each time.
     // v3.195 moved the round count and `wrote none` for the same reason: its write-up carries no
-    // `### Left open` heading, so the corpus holds one more round and no record under it.
+    // `### Left open` heading, so the corpus holds one more round and no record under it, and
+    // v3.196 repeated the move in the same direction.
     const shipped = spawnSync('node', [SCRIPT], { cwd: ROOT, encoding: 'utf8' });
     expect(shipped.status, shipped.stdout + shipped.stderr).toBe(0);
     expect(shipped.stdout).toContain(
-      '269 record(s): 244 under a round and 25 under none; 290 `vX.YY` round(s) + 1 addendum(s), 47 of them wrote none',
+      '269 record(s): 244 under a round and 25 under none; 291 `vX.YY` round(s) + 1 addendum(s), 48 of them wrote none',
     );
     // One corpus, two readers, one number. `check-progress-volumes` counts these same rounds to
     // print the population beside its heading count, and the agreement between the two is the only
