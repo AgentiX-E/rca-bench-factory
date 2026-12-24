@@ -1089,6 +1089,18 @@
   `two readings of one tree timed that step 141 s apart, 44% of the 319 s between its ends` for the tightest
   bound -- so a reader of a green run can see which part of a spread is measurement and which part is a state
   nobody read twice. **Twelve mutations, 54 reds**, no survivor, measured on the green tree.
+- O-140 · ~~**The margin clause reports the workflow's narrowest bound, not the bounds whose own movement is
+  more than half their reading.**~~ **Closed by finding 717.** The entry asked whether the summary should
+  print the count of bounds whose movement exceeds half the denominator their bound divides by, with the
+  widest one named as a share of the denominator rather than of the range. It now does: `budgetSummary`
+  counts, among the bounds whose step moved, those whose movement is strictly more than half the
+  denominator `R10` divides by, and names the widest share with the seconds it came from -- on the shipped
+  tree **2 of the 22** moved bounds, the widest `batteries / M1-ceiling probe battery (no survivors, no
+  inert mutations)`: 1 s of its 1 s, 100%. A movement equal to half the denominator is not counted (`>=`
+  would put it in a class named for exceeding it), and a bound whose step did not move or was not read
+  twice is outside the population for the reason the existing clause names it. Three cases in
+  `ci-budget.test.ts` hold the count, the strict boundary, and the share-of-denominator choice (two bounds
+  over half whose widest difference is not the widest share).
 - O-141 · ~~**A reading records no evidence of the machine's state, so the state is inferred from the
   series.**~~ The entry said what was missing: a step that prints a machine line beside its own
   output, so the recorder can attach the box's state to the reading, and an absence that reads as

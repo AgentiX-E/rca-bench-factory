@@ -3975,3 +3975,18 @@ claim.
 - **What it does not claim.** That the line explains a difference between two readings, or that
   every measured step prints it: only the sites battery does, and every other job is `null`.
   `O-141` leaves the live list, which reads **45**. (`v3.194`, finding 716)
+
+## The margin clause counts the bounds whose movement is more than half their denominator
+
+- **The population is printed, not left to be assembled.** `budgetSummary` counts the bounds whose step
+  moved by strictly more than half the denominator their bound divides by, and prints the count in both
+  states -- on the shipped tree `2 of the 22 bound(s) whose step moved` -- with the widest share named as
+  the seconds it moved of the seconds it divides by. (`v3.195`, finding 717)
+- **Strictly more than half.** A movement equal to half the denominator is not counted: `>=` would put it
+  in a class named for exceeding it. (`v3.195`, finding 717)
+- **A share of the denominator, not of the range.** Two bounds both over half -- 300 s of 400 s and 100 s
+  of 100 s -- name the second, so a clause naming the widest difference fails the assertion. (`v3.195`,
+  finding 717)
+- **What it does not claim.** That the count is a verdict on any bound: `R10` is unchanged, and the
+  narrowest bound is still the one the clause before it names. `O-140` leaves the live list, which reads
+  **44**. (`v3.195`, finding 717)

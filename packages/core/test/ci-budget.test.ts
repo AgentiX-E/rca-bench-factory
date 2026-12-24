@@ -5179,6 +5179,53 @@ describe("a bound's margin over the movement one tree has already shown", { time
     expect(summary).not.toContain('by at least Infinity');
   });
 
+  it('counts the bounds whose movement is more than half the denominator, and names the widest', () => {
+    // `400 s then 100 s` is 300 s of movement against the 400 s denominator `R10` divides by:
+    // more than half of it, so the bound's headroom is worth fewer than two movements and the
+    // summary has to say so about the population rather than only about the tightest bound.
+    const summary = summaryOf(15, 400, 100);
+    expect(summary).toContain(
+      '1 of the 1 bound(s) whose step moved carry a movement of more than half the denominator ' +
+        'their bound divides by (the widest `batteries / Slow battery`: 300 s of its 400 s, 75%)',
+    );
+  });
+
+  it('does not count a movement that is exactly half the denominator', () => {
+    // `400 s then 200 s` is exactly half: "more than half" is a strict comparison, and a `>=`
+    // would put an equal-to-half step into a class named for exceeding it.
+    const summary = summaryOf(15, 400, 200);
+    expect(summary).toContain(
+      'none of the 1 bound(s) whose step moved carry a movement of more than half the ' +
+        'denominator their bound divides by',
+    );
+    expect(summary).not.toContain('(the widest');
+  });
+
+  it('names the widest share of a denominator among the bounds over half, not the widest difference', () => {
+    // Two bounds, both over half: `Slow` moved 300 s of 400 s (75%) and `Other` moved 100 s of
+    // 100 s (100%). The widest **difference** is Slow's, and the widest **share** is Other's: the
+    // sentence prints a share of the bound rather than of the range, so Other is the one named.
+    const OTHER = 'node scripts/inject-other-battery.mjs';
+    const summary = budgetSummary(
+      oneJob([...step('Slow battery', 15, COMMAND), ...step('Other battery', 15, OTHER)], 30),
+      recordingOf(
+        { batteries: { steps: { 'Slow battery': 400, 'Other battery': 100 } } },
+        { run: 200, commit: 'e'.repeat(40) },
+      ),
+      null,
+      null,
+      {
+        readings: [
+          { run: 100, attempt: 1, commit: 'd'.repeat(40), measured: '2026-11-24', jobs: { batteries: { 'Slow battery': { seconds: 400, command: COMMAND }, 'Other battery': { seconds: 100, command: OTHER } } } },
+          { run: 100, attempt: 2, commit: 'd'.repeat(40), measured: '2026-11-24', jobs: { batteries: { 'Slow battery': { seconds: 100, command: COMMAND }, 'Other battery': { seconds: 0, command: OTHER } } } },
+          { run: 200, attempt: 1, commit: 'e'.repeat(40), measured: '2026-11-24', jobs: { batteries: { 'Slow battery': { seconds: 400, command: COMMAND }, 'Other battery': { seconds: 100, command: OTHER } } } },
+        ],
+      },
+    );
+    expect(summary).toContain('2 of the 2 bound(s) whose step moved carry a movement of more than half');
+    expect(summary).toContain('(the widest `batteries / Other battery`: 100 s of its 100 s, 100%)');
+  });
+
   it('says how many bounds no second reading has measured, instead of leaving them out', () => {
     // A step only one of the two readings timed has no movement, and a bound whose step has never
     // been read twice is not a bound with a margin of zero -- it is one the question was not asked

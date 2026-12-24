@@ -448,8 +448,8 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,907 |
 | Test files | 277 core + 4 cli |
-| Test lines | 129,205 core + 4,089 cli |
-| Tests | 7,496 core + 220 cli |
+| Test lines | 129,255 core + 4,089 cli |
+| Tests | 7,499 core + 220 cli |
 | Tracked files | 716 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.194: **45** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.195: **44** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -1094,16 +1094,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   is a fact about a mutation that has to be measured first -- or whether the 9 s a run still pays is a price
   worth paying for an inventory that is derived rather than recorded]`
 
-- O-140 · **The margin clause reports the workflow's narrowest bound, not the bounds whose own movement is
-  more than half their reading.**
-  Two of the 38 rest on a step that moved by more than half its own reading -- `sites`' second shard among
-  them -- and a reader who wanted the list has to assemble it from 38 sentences that are not printed. The
-  summary prints the share of the range for the tightest step (`v3.151`), which answers the question for one
-  bound and not for the population.
-  `[open: whether `budgetSummary` should print the count of bounds whose movement exceeds half their
-  denominator, with the widest one named -- a share of the bound rather than of the range -- or whether the
-  share printed for the tightest step is the whole of what a reader needs]`
-
 - O-142 · **A round can run the whole gate on a tree the commit will not contain, and nothing says otherwise.**
   `check-repository-table` now refuses a path that is not in the index, in both of its modes, because one row is
   cut from `git ls-files` and five are read off the filesystem. The general case is untouched: a tracked file
@@ -1188,7 +1178,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 31 | v3.164 | v3.194 |
+| [volume-24.md](progress/volume-24.md) | 32 | v3.164 | v3.195 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

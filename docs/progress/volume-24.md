@@ -2051,10 +2051,10 @@ recorded and `lane-drift` eligible 32 -> 33.
 | the subject | a reading records the box its steps ran on, and a missing line reads as not measured (finding 716; O-141) |
 | the string | the `RCA-MACHINE` line the sites battery prints, parsed into `machine` beside the seconds |
 | the assertion | printer and parser share one field list; a missing file is `unknown`/`null`, never zero; a job without a line stores `null` |
-| `core` test suite | **277 files, 7,496 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,716 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,496 tests passed** (at v3.194) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.194) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.194) |
+| repo test suite | **281 files, 7,716 tests passed** (at v3.194) |
 | new tests | **7,489 -> 7,496 core (+7)**, **220 cli (+0)** |
 | test lines | **129,027 -> 129,205 core**, **4,089 cli** |
 | `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** (`scripts/machine-state.mjs`, `packages/core/test/machine-state.test.ts`) |
@@ -2067,3 +2067,56 @@ That the machine state explains a difference between two readings: the line reco
 said when the step started, and the series inference stays an inference. Nor that every measured
 step prints it: only the sites battery does today, and every other job is recorded as `null`,
 which is not measured rather than a quiet machine. No LLM call is added and the cost is zero.
+
+## v3.195 — the margin clause counts the bounds whose movement is more than half the denominator
+
+O-140 said the margin clause names the workflow's narrowest bound -- the smallest ratio of headroom to
+movement -- while the share of a range is printed for the tightest step only (`v3.151`), so a reader asking
+which bounds rest on a step that moved by more than half the denominator their bound divides by had to
+assemble the list from sentences that are not printed. Two of the 38 at that round qualified.
+
+**What changed.** `budgetSummary` in `scripts/ci-budget.mjs` counts, among the bounds whose step moved,
+those whose movement is strictly more than half the denominator the bound divides by, and names the widest
+share of a denominator with the seconds it came from. A movement equal to half the denominator is not
+counted: `more than half` is a strict comparison, and `>=` would put an equal-to-half step in a class named
+for exceeding it. The count is printed in both states -- zero included -- so a reader of a green run cannot
+read a missing clause as a class with no members. On the shipped tree the sentence reads
+`2 of the 22 bound(s) whose step moved carry a movement of more than half the denominator their bound
+divides by (the widest `batteries / M1-ceiling probe battery (no survivors, no inert mutations)`: 1 s of
+its 1 s, 100%)`.
+
+**The tests.** Three cases in `ci-budget.test.ts` were written first and failed against the shipped script:
+`400 s then 100 s` is 300 s of movement against the 400 s denominator (75%) and is counted; `400 s then
+200 s` is exactly half and gets the `none of the 1` sentence; two bounds over half -- `Slow` at 300 s of
+400 s (75%) and `Other` at 100 s of 100 s (100%) -- name `Other`, so a sentence that printed the widest
+*difference* would fail the assertion.
+
+**The reading.** `O-140` closes -- **44** open. The 83rd reading (run `51464960939`, commit `fc0a65ab`) is
+recorded with the machine line on 2 of 10 jobs (`sensitivity` and `batteries` both run the sites battery),
+and `lane-drift` eligible 33 -> 34. `Tests` 7,496 -> 7,499 core; `Test lines` 129,205 -> 129,255 core.
+
+### Readings
+
+> Ledger for `v3.195`.
+
+| item | value |
+| --- | --- |
+| the subject | the margin clause counts the bounds whose movement exceeds half their denominator, naming the widest share (finding 717; O-140) |
+| the string | `2 of the 22 bound(s) whose step moved carry a movement of more than half the denominator their bound divides by (the widest ...: 1 s of its 1 s, 100%)` |
+| the assertion | strictly more than half; zero printed too; the named bound is the widest share of a denominator, not the widest difference |
+| `core` test suite | **277 files, 7,499 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,719 tests passed** (as of this commit) |
+| new tests | **7,496 -> 7,499 core (+3)**, **220 cli (+0)** |
+| test lines | **129,205 -> 129,255 core**, **4,089 cli** |
+| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51464960939`: **10 of 10 jobs success** -- recorded as the 83rd reading; `lane-drift` eligible 33 -> **34**; the run of the commit that ships this round is recorded next |
+| acceptance | finding 717 added under "The margin clause counts the bounds whose movement is more than half their denominator" |
+
+### What is not claimed
+
+That the count is a verdict on any bound: it is a reading of the denominator the margin divides by, and the
+rule `R10` holds has not changed. That the two bounds over half are the only ones whose headroom is thin:
+the count is a share of the denominator, and the narrowest bound is still the one the previous clause names.
+No LLM call is added and the cost of this round is zero.

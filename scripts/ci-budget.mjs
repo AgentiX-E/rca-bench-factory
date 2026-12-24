@@ -2285,6 +2285,16 @@ export function budgetSummary(workflow, baseline, ledger = null, declarations = 
   let boundStill = 0;
   let boundUnchecked = 0;
   let narrowestMargin = { name: '', ratio: Infinity, headroom: 0, difference: 0 };
+  // The bounds whose own movement is more than half the denominator their bound divides by
+  // (`O-140`). The margin sentence names the narrowest bound -- the smallest ratio of headroom to
+  // movement -- and a reader wanting the bounds whose movement is large *against the reading the
+  // bound divides by* had to assemble that list from the sentences that are not printed. A share
+  // of the denominator is a different question from the share of the range the tightest sentence
+  // prints: two readings of a command can straddle a third without moving that far from either.
+  // The count is printed whether it is zero or not, and the widest share is named with the
+  // seconds it came from, for the reason every superlative here names its coordinate.
+  let overHalf = { name: '', share: -1, movement: 0, denominator: 0 };
+  let overHalfCount = 0;
 
   for (const job of jobsOf(workflow)) {
     const record = recorded[job.id];
@@ -2435,6 +2445,20 @@ export function budgetSummary(workflow, baseline, ledger = null, declarations = 
               headroom,
               difference: moved.seconds,
             };
+          }
+          // Strictly more than half: a movement equal to half its denominator is not in a class
+          // named for exceeding it, and `>=` would put it there.
+          if (moved.seconds * 2 > denominator) {
+            overHalfCount += 1;
+            const share = moved.seconds / denominator;
+            if (share > overHalf.share) {
+              overHalf = {
+                name: `${job.id} / ${step.name}`,
+                share,
+                movement: moved.seconds,
+                denominator,
+              };
+            }
           }
         }
       }
@@ -2732,8 +2756,19 @@ export function budgetSummary(workflow, baseline, ledger = null, declarations = 
           `least ${at(narrowestMargin.ratio)}x the widest difference that step has shown (the ` +
           `narrowest \`${narrowestMargin.name}\` ${marginClause()})`,
       );
-      if (boundStill > 0) parts.push(`${String(boundStill)} did not move at all`);
     }
+    if (boundChecked > 0) {
+      const over =
+        overHalfCount === 0
+          ? `none of the ${String(boundChecked)} bound(s) whose step moved carry a movement of more ` +
+            'than half the denominator their bound divides by'
+          : `${String(overHalfCount)} of the ${String(boundChecked)} bound(s) whose step moved carry ` +
+            'a movement of more than half the denominator their bound divides by (the widest ' +
+            `\`${overHalf.name}\`: ${String(overHalf.movement)} s of its ` +
+            `${String(overHalf.denominator)} s, ${String(Math.round(100 * overHalf.share))}%)`;
+      parts.push(over);
+    }
+    if (boundStill > 0) parts.push(`${String(boundStill)} did not move at all`);
     if (boundUnchecked > 0) {
       parts.push(`${String(boundUnchecked)} have no second reading to measure a difference from`);
     }

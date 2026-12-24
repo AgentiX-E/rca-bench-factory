@@ -2901,3 +2901,31 @@ what the box said at that moment, and the series inference is still an inference
 measured step prints it: only the sites battery does, and every other job is recorded as `null`,
 which reads as not measured.
 
+## Finding 717 — the margin clause named one bound's share of a range and no bound's share of its denominator
+
+O-140 said the margin sentence prints the share of the range for the tightest bound only (`v3.151`)
+and that the bounds resting on a step whose movement is more than half the denominator their bound
+divides by are a population the summary does not count. At that round two of the 38 bounds qualified.
+The summary named one bound's share of a range and no bound's share of its denominator.
+
+**The repair.** `budgetSummary` in `scripts/ci-budget.mjs` tracks, among the bounds whose step moved,
+those whose movement is strictly more than half the denominator `R10` divides by, and names the widest
+share of that denominator with the seconds it came from. On the shipped tree the sentence reads:
+
+`2 of the 22 bound(s) whose step moved carry a movement of more than half the denominator their bound divides by (the widest `batteries / M1-ceiling probe battery (no survivors, no inert mutations)`: 1 s of its 1 s, 100%)`
+
+A movement equal to half the denominator is not counted: `>=` would put it in a class named for
+exceeding it. The count is printed in both states, zero included, so a green run cannot be read as a
+class with no members. A bound whose step did not move or was never read twice stays in the clauses
+that already name it, and the population is taken from among the bounds that moved.
+
+**Falsification.** Three cases in `ci-budget.test.ts` were written first and failed against the
+shipped script: `400 s then 100 s` is 300 s of movement against a 400 s denominator and is counted
+at 75%; `400 s then 200 s` is exactly half and gets the `none of the 1` sentence; two bounds over
+half -- `Slow` at 300 s of 400 s (75%) and `Other` at 100 s of 100 s (100%) -- name `Other`, so a
+clause naming the widest difference would fail. O-140 is closed and the live list reads **44**. The
+83rd reading (run `51464960939`) is recorded with machine lines on 2 of 10 jobs, and `lane-drift`
+eligible 33 -> 34.
+
+**What is not claimed.** That the count is a verdict on any bound: the rule `R10` holds is unchanged,
+and the narrowest bound is still the one the clause before it names.
