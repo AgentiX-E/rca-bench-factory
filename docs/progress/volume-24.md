@@ -2210,10 +2210,10 @@ unchanged, `Test lines` 129,260 -> **129,425** core. All gates green; coverage u
 | the subject | four internal entries closed in one round: in-row shell `#`, a record one directory down, a table found by its four columns, and a local action refused a bound (findings 719-722) |
 | the string | `echo hi  # why` is a shell comment; `archive/closed-03.md` refused one directory down; a reordered four-column header refused; `uses: ./tools/gate` refused a bound |
 | the assertion | fixtures red before each change and green after; 12 new tests; remote action still priced; census still sums |
-| `core` test suite | **277 files, 7,511 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,731 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,511 tests passed** (at v3.197) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.197) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.197) |
+| repo test suite | **281 files, 7,731 tests passed** (at v3.197) |
 | new tests | **7,499 -> 7,511 core (+12)**, **220 cli (+0)** |
 | test lines | **129,260 -> 129,425 core**, **4,089 cli** |
 | `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
@@ -2226,3 +2226,50 @@ That the four entries were the only ones of their kind: the remaining 40 are eit
 or decisions with no population in this tree, and each names its own condition. That the shell
 reader parses every shell: it reads the one comment rule every POSIX shell shares, and a block of
 another language still gets only the row-leading mark. No LLM call is added and the cost is zero.
+
+## v3.198 — the reading of the round that closed four entries, and what is left
+
+This round records the run of the commit that shipped v3.197 and writes nothing else: after the
+four closures, every entry still on the live list is either an external wait or a question the
+corpus has no population to decide.
+
+**The reading.** Run `51477062869` (commit `f2cdb3b9`, **10 of 10 jobs success**) is recorded as
+the **85th** reading: 10 jobs and 96 steps, **2 of 10** printed a machine line (`sensitivity` at
+load 0.91 and `batteries` at load 1.4), and the rest are recorded as not measured. The longest
+jobs were `sensitivity` at 357 s and `batteries` at 346 s; every job finished well inside its
+bound, the narrowest margin being `gates-audit` at 283 s of a 29-minute bound. `lane-drift`
+eligible 35 -> **36**.
+
+**The live list.** It still reads **40** entries open, 108 closures in the record. Twelve name an
+external dependency (O-001, O-002, O-003, O-007, O-010, O-012, O-014, O-015, O-022, O-089, O-090,
+O-143); nine are frozen history a later round may not rewrite (O-008, O-013, O-085, O-086, O-088,
+O-092, O-094, O-123, O-124); six wait on evidence this tree does not have (O-005, O-006, O-009,
+O-017, O-018, O-087); and thirteen wait on a decision about structure or scope (O-016, O-019,
+O-025, O-084, O-105, O-108, O-119, O-120, O-125, O-129, O-134, O-136, O-142). None of the forty is
+a defect a round can fix against the tree and its rules, and this round does not pretend one is.
+
+### Readings
+
+> Ledger for `v3.198`.
+
+| item | value |
+| --- | --- |
+| the subject | the reading of run `51477062869` and the standing of the remaining 40 entries |
+| the string | `10 job(s) and 96 step(s) from run 51477062869; the history holds 85 reading(s)` |
+| the assertion | the ledger holds 85 readings; `lane-drift` eligible 36; all gates green; coverage unchanged |
+| `core` test suite | **277 files, 7,511 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,731 tests passed** (as of this commit) |
+| new tests | **7,511 core (+0)**, **220 cli (+0)** |
+| test lines | **129,425 -> 129,426 core**, **4,089 cli** |
+| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51477062869`: **10 of 10 jobs success** -- recorded as the 85th reading; `lane-drift` eligible 35 -> **36**; the run of the commit that ships this round is recorded next |
+| acceptance | no clause added |
+
+### What is not claimed
+
+That the 40 remaining entries are all that a complete product would close: thirty-one of them are
+questions this repository's rules leave open by design, and the twelve external waits are waits.
+That this round measured anything new about the tree: it records a run whose tree is the one
+v3.197 shipped. No LLM call is made and the cost is zero.
