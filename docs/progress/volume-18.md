@@ -1205,7 +1205,7 @@ leaves at the front of a skeleton row is a number:
 
 ```
 ### 一、an absence and an omission are the same bytes
-### Two: the five cases that looked like they had a line
+### Two · the five cases that looked like they had a line
 ```
 
 The first row holds **one** Han character. The second holds none. Neither can be a run of eight, so

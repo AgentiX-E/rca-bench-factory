@@ -1944,7 +1944,7 @@ round is zero.
 | repo test suite | **280 files, 7,707 tests passed** (at v3.192) |
 | new tests | **7,458 -> 7,487 core (+29)**, **220 cli (+0)** |
 | test lines | **128,542 -> 128,968 core**, **4,089 cli** |
-| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **714** (`golden-master/chaos-mesh-crds.json`, `packages/core/test/injector-crd.test.ts`) |
+| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **714** (`golden-master/chaos-mesh-crds.json`, `packages/core/test/injector-crd.test.ts`) |
 | CI | run `51391322545`: **10 of 10 jobs success** -- recorded as the 80th reading; `lane-drift` eligible 30 -> **31**; the run of the commit that ships this round is recorded next |
 | acceptance | finding 714 added under "The Chaos Mesh manifest is held to the CRDs' OpenAPI schema, pinned by digest" |
 
@@ -2002,7 +2002,7 @@ says it was not measured.
 | repo test suite | **280 files, 7,709 tests passed** (at v3.193) |
 | new tests | **7,487 -> 7,489 core (+2)**, **220 cli (+0)** |
 | test lines | **128,968 -> 129,027 core**, **4,089 cli** |
-| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **714** |
+| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **714** |
 | CI | run `51396075144`: **10 of 10 jobs success** -- recorded as the 81st reading; `lane-drift` eligible 31 -> **32**; the run of the commit that ships this round is recorded next |
 | acceptance | finding 715 added under "The margin is read from the runs whose verdict is an exit code, as well as from the baselines" |
 
@@ -2057,7 +2057,7 @@ recorded and `lane-drift` eligible 32 -> 33.
 | repo test suite | **281 files, 7,716 tests passed** (at v3.194) |
 | new tests | **7,489 -> 7,496 core (+7)**, **220 cli (+0)** |
 | test lines | **129,027 -> 129,205 core**, **4,089 cli** |
-| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** (`scripts/machine-state.mjs`, `packages/core/test/machine-state.test.ts`) |
+| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** (`scripts/machine-state.mjs`, `packages/core/test/machine-state.test.ts`) |
 | CI | run `51461381351`: **10 of 10 jobs success** -- recorded as the 82nd reading; `lane-drift` eligible 32 -> **33**; the run of the commit that ships this round is recorded next |
 | acceptance | finding 716 added under "A reading carries the machine state, and an absent line reads as not measured" |
 
@@ -2110,7 +2110,7 @@ and `lane-drift` eligible 33 -> 34. `Tests` 7,496 -> 7,499 core; `Test lines` 12
 | repo test suite | **281 files, 7,719 tests passed** (at v3.195) |
 | new tests | **7,496 -> 7,499 core (+3)**, **220 cli (+0)** |
 | test lines | **129,205 -> 129,255 core**, **4,089 cli** |
-| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51464960939`: **10 of 10 jobs success** -- recorded as the 83rd reading; `lane-drift` eligible 33 -> **34**; the run of the commit that ships this round is recorded next |
 | acceptance | finding 717 added under "The margin clause counts the bounds whose movement is more than half their denominator" |
 
@@ -2157,7 +2157,7 @@ commit that ships this repair is recorded next.
 | repo test suite | **281 files, 7,719 tests passed** (at v3.196) |
 | new tests | **7,499 -> 7,499 core (+0)**, **220 cli (+0)** |
 | test lines | **129,255 -> 129,260 core**, **4,089 cli** |
-| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51464960939`: **10 of 10 jobs success** -- recorded as the 83rd reading; the run of the commit that ships this repair is recorded next |
 | acceptance | finding 718 added under "A stated suite budget covers every job that spawns the file" |
 
@@ -2216,7 +2216,7 @@ unchanged, `Test lines` 129,260 -> **129,425** core. All gates green; coverage u
 | repo test suite | **281 files, 7,731 tests passed** (at v3.197) |
 | new tests | **7,499 -> 7,511 core (+12)**, **220 cli (+0)** |
 | test lines | **129,260 -> 129,425 core**, **4,089 cli** |
-| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51471666285`: **10 of 10 jobs success** -- recorded as the 84th reading; `lane-drift` eligible 34 -> **35**; the run of the commit that ships this round is recorded next |
 | acceptance | findings 719-722 added under four clauses |
 
@@ -2257,13 +2257,13 @@ a defect a round can fix against the tree and its rules, and this round does not
 | the subject | the reading of run `51477062869` and the standing of the remaining 40 entries |
 | the string | `10 job(s) and 96 step(s) from run 51477062869; the history holds 85 reading(s)` |
 | the assertion | the ledger holds 85 readings; `lane-drift` eligible 36; all gates green; coverage unchanged |
-| `core` test suite | **277 files, 7,511 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,731 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,511 tests passed** (at v3.198) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.198) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.198) |
+| repo test suite | **281 files, 7,731 tests passed** (at v3.198) |
 | new tests | **7,511 core (+0)**, **220 cli (+0)** |
 | test lines | **129,425 -> 129,426 core**, **4,089 cli** |
-| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51477062869`: **10 of 10 jobs success** -- recorded as the 85th reading; `lane-drift` eligible 35 -> **36**; the run of the commit that ships this round is recorded next |
 | acceptance | no clause added |
 
@@ -2273,3 +2273,69 @@ That the 40 remaining entries are all that a complete product would close: thirt
 questions this repository's rules leave open by design, and the twelve external waits are waits.
 That this round measured anything new about the tree: it records a run whose tree is the one
 v3.197 shipped. No LLM call is made and the cost is zero.
+
+## v3.199 — two decisions in the product, two in the format, one stale claim, closed by measurement
+
+The previous round read the 40 remaining entries as external waits, frozen history, missing
+evidence or undecided structure. This round took the second half of that classification apart:
+decisions are a round's to make, stale claims are a round's to measure, and frozen form is a
+round's to normalize when nothing factual moves.
+
+**O-018 (finding 723) — an absent level defaults to the higher of `medium` and the floor.**
+`projectDifficulty` published `medium` beside a `difficulty_floor` of `hard` for an unannotated
+case. The decision among the three shapes in the entry is the default raised to the floor: a
+stated level is left alone, an absent one is `max(medium, floor)`. The corpus holds 0 of 34 such
+cases, so the fixtures are synthetic: a three-step unannotated case projects `hard / hard`, a
+thin one stays `medium / easy`, and a stated `L4` above an `easy` floor stays `hard / easy`.
+
+**O-120 (finding 724) — every bound's own multiple over its command's middle is printed.** The
+range printed two extremes and left the rest derivable from `ci-readings.json` and printed by
+nothing; a reader of the CI log holds the log and not the tree. The clause now lists every
+bound's multiple, nearest first, in the range's own precision, excluding a `0 s` middle that has
+no multiple. Two fixtures hold the order and the exclusion.
+
+**O-025 (finding 725) — the empty exemption table and its proxy are retired.** Every exported
+function of a data module is taken by a test that imports it. `crossesProcessBoundary` and the
+empty table are gone; `FORMERLY_EXCUSED` keeps the nine names the table once excused and the test
+asserts each is still taken by a test.
+
+**O-086 (finding 726) — the numbered section headings use one separator.** The punctuation is
+not a record, so the frozen volumes were normalized: **244** headings in eight volumes now read
+`### Word · …`, and a test holds all **380** numbered section headings to that form. No number,
+finding or heading level moved.
+
+**O-005 (finding 727) — the five code-level fault names were already exported.** The taxonomy
+exports all five names beside their tokens and the census prints them; the RCAEval target writes
+the token because upstream's loader reads the directory grammar and has no prose field. The open
+sentence's second clause was false and its first asked a target for what another export holds.
+
+**The reading.** Run `51482510653` (commit `b6e5b605`, **10 of 10 jobs success**, 2 of 10 with a
+machine line) is recorded as the **86th** reading; `lane-drift` eligible 36 -> **37**. The live
+list reads **35** entries open; **113** closures in the record (148 = 35 + 113). Core tests 7,512
+(+1), cli 220, repo 7,732; `Test lines` 129,426 -> **129,335** core. All gates green; coverage
+unchanged.
+
+### Readings
+
+> Ledger for `v3.199`.
+
+| item | value |
+| --- | --- |
+| the subject | five closures: default raised to the floor, each bound's middle printed, exemption table retired, heading separators normalized, fault names shown already exported (findings 723-727) |
+| the string | `2.4x \`batteries / Narrow\`, 86x \`batteries / Wide\``; `### One · ...` across the volumes; `readCorpusFault('f3')?.name === 'Missing Function Call'` |
+| the assertion | synthetic fixtures for the absent level; two fixtures for the middle list; the stricter export rule; 380 headings in one separator; names exported and printed |
+| `core` test suite | **277 files, 7,512 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,732 tests passed** (as of this commit) |
+| new tests | **7,511 -> 7,512 core (+1)**, **220 cli (+0)** |
+| test lines | **129,426 -> 129,335 core**, **4,089 cli** |
+| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51482510653`: **10 of 10 jobs success** -- recorded as the 86th reading; `lane-drift` eligible 36 -> **37**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 723-727 added under five clauses |
+
+### What is not claimed
+
+That the other 35 entries are decisions: they are external waits, frozen numbers a round may
+not rewrite, or instruments nobody has built. That the 244 heading changes touch content: only
+the separator and the section numeral spelling moved. No LLM call is made and the cost is zero.

@@ -1,6 +1,6 @@
 ## v3.21 — the slice that exists for logs and traces, and the export that carried neither
 
-### One: the number that was right for the wrong reason
+### One · the number that was right for the wrong reason
 
 The fourth anchor scored 735 cases at `oracle=1.00`. Every one of its 90 RE3 cases exported a `logs.csv`
 and a `traces.csv` holding **a header and no rows**, and no job, guard or document noticed -- because the
@@ -18,7 +18,7 @@ it wrote for it:
 `adaptCase` returned a file map with one entry -- the metric table. The two files were written and never
 read. Finding 315.
 
-### Two: the reader was wrong about three of the corpus's decisions
+### Two · the reader was wrong about three of the corpus's decisions
 
 Feeding the tables in was not a one-line change, and the measuring was the reason:
 
@@ -37,7 +37,7 @@ Two columns had no route into the IR at all. `pod_name` and `node_name` are RE3'
 resource attributes, while `RCAEVAL_UNFILLED_COLUMNS['logs/RE3']` was **empty** -- the export claimed six
 of six while no file-fed case could fill two of them.
 
-### Three: the status column was not OTel's
+### Three · the status column was not OTel's
 
 `traces.statusCode` was documented, coded and tested as OpenTelemetry's `0`/`1`/`2`. The corpus's values
 over one case's 164 920 spans:
@@ -56,7 +56,7 @@ which in this column is gRPC `CANCELLED`.
 The column is now empty and named in `RCAEVAL_UNFILLED_COLUMNS.traces`, and the test that used to assert
 the mapping asserts the opposite with the corpus's numbers in its comment.
 
-### Four: the comparison found a bug in the reader, then one in the corpus
+### Four · the comparison found a bug in the reader, then one in the corpus
 
 On its first real run the comparison failed on two log rows of `adservice_f3/2`, and the cause was
 `parseTimestamp`:
@@ -77,7 +77,7 @@ columns disagree.** So `time` is compared against the *instant* rather than agai
 of it: the exported cell must be the minute of the corpus's instant, and the corpus's disagreements are
 counted. A `time` an hour out still fails.
 
-### Five: what the anchor can now say
+### Five · what the anchor can now say
 
 ```
 ROUNDTRIP modalities 60 table(s) over 2 modality(ies): 2 095 206 of 2 095 206 log row(s),
@@ -106,7 +106,7 @@ difference -- one byte per row -- and it is the only anchor this round re-signed
 the one kind of change a reader cannot audit from the diff alone, so it is stated here rather than
 left to `git show`.
 
-### Six: the stopwatch fired, and it was this round's own tests
+### Six · the stopwatch fired, and it was this round's own tests
 
 The first full run after the change failed with **no failing test**:
 
@@ -158,7 +158,7 @@ Raising the budget was the other direction and the wrong one. The budget is a st
 one file may block, and it was correct; what was wrong was how many processes competed for the allowance
 it is spent against.
 
-### Seven: the commit carried the change and not the file the change generates
+### Seven · the commit carried the change and not the file the change generates
 
 The commit that made RE3's export carry its log and trace tables also moved two things that are
 generated from it -- the `statusCode` note in the export spec, and the example `traces.csv` rows whose
@@ -191,7 +191,7 @@ distinguish from a mutation, which is the record working. The tree was checked a
 the abandoned journal removed, and the amend made; restoring from it would have published the child's
 test counts inside the parent.
 
-### Eight: what this round did not do
+### Eight · what this round did not do
 
 It did not read RE2's tables. RE2's log table is nine columns, four of which the IR has no field for and
 one of which -- `level` -- feeds a closed severity vocabulary that no RE2 archive in this tree has been
@@ -252,7 +252,7 @@ Two of the eight items the convergence plan put in this round: **RE2's two table
 commit stream as findings 319 and 320, reported in v3.21's readings) and **the synthetic corpus's empty
 modalities**, which is this section.
 
-### One: the gap was one line of the exporter, and the entry said it was a corpus round
+### One · the gap was one line of the exporter, and the entry said it was a corpus round
 
 v3.21 left this open:
 
@@ -281,7 +281,7 @@ export RE1 30 case(s) written · RE2 30 case(s) written, logs in 11 of 30, trace
 RE3 5 case(s) written, logs in 2 of 5, traces in 1 of 5, 25 skipped
 ```
 
-### Two: what the empty file was holding up
+### Two · what the empty file was holding up
 
 The count was a symptom. The reason it mattered is that the exporter's own output satisfied
 `checkRcaEvalStructure`'s `modality-set` check, which exists to ask *which modalities a case carries* and
@@ -298,7 +298,7 @@ clothes of an invariant. With the tables written only when filled, the same stri
 `modality-set` and costs the export its score, and the test asserts both directions -- unmoved for a
 modality a target does not declare (nine targets), dropped for one the three RCAEval suites do.
 
-### Three: the second statement of the same modality set
+### Three · the second statement of the same modality set
 
 `TARGET_REQUIREMENTS['rcaeval-re2']` said `['metric', 'log']` while `checkRcaEvalStructure` required
 `logs.csv` **and** `traces.csv` for the same suite. Two places, one fact, and the coverage report was the
@@ -306,7 +306,7 @@ lenient one: a dataset with metrics and logs and no spans was reported `ready` f
 would then fail its own structure contract. v3.21's measurement settled which was right -- one case of
 `RE2-OB` holds 171 322 log rows and 391 997 span rows -- so the row gained `trace`.
 
-### Four: three fixtures that would have read as the writer losing a cell
+### Four · three fixtures that would have read as the writer losing a cell
 
 Four existing tests built a bundle out of one log signal or one span and asserted on the exported CSV.
 Those bundles have no metric, so the case is now skipped and the file is absent; the assertions would
@@ -320,7 +320,7 @@ longer produce is a constant zero in a branch no input reaches -- finding 285's 
 script. The invariant moved to `export.test.ts`, which builds four bundles (one modality, the other,
 both, neither) and asserts which files exist for each; the corpus guard keeps only what it can move.
 
-### Five: the anchor's RE2 case was RE2 in name
+### Five · the anchor's RE2 case was RE2 in name
 
 The first push turned `Anchor round trip` red at step 11, on the case the anchor exists for:
 
@@ -406,7 +406,7 @@ log checkpoint's entity with the line's author since finding 286. Ten lines belo
 in the same file, the log branch refused two entities as "a different component". One reference kind
 was checked and the other was decoration.
 
-### One: the rule is containment, and the corpus decided that rather than the author
+### One · the rule is containment, and the corpus decided that rather than the author
 
 Measured before writing anything, over the 73 series checkpoints the corpus carries: **12 of them name
 an entity that does not carry the reading**, and all 12 are the same legitimate shape -- a container's
@@ -426,7 +426,7 @@ beside the type so the four refusals cannot collapse into "does not resolve", an
 guard tests cover every arm -- including the sibling replica, which is the one the *strict* rule gets
 right and the loose one gets wrong.
 
-### Two: one metric on two entities was a name the file refused
+### Two · one metric on two entities was a name the file refused
 
 The same defect's other face. The signals file refused two series with one metric name, and the
 refusal was correct given that a reference resolved to whichever came first -- but it was not a defect
@@ -442,7 +442,7 @@ only when exactly one entity carries the metric, and two carriers is a refusal n
 reference an evaluation reports is the pair, recorded where it resolved -- `collectReferences`, the
 second walk of the tree, is deleted.
 
-### Three: the corpus case that asked for it, and what it cost
+### Three · the corpus case that asked for it, and what it cost
 
 `history-network-partition-search-cluster` is the case finding 299 said a round should start from, and
 its own `why` described the limit: *"'the members each side sees' cannot be two series with one name,
@@ -466,7 +466,7 @@ magnitude-based method answering "the node whose number moved most" for a partit
 corpus exists to record, and the case stays inside both baselines' top-K, so G4 holds. What changed is
 that the case now discriminates.
 
-### Four: a refusal at the file became a refusal at the checkpoint
+### Four · a refusal at the file became a refusal at the checkpoint
 
 The duplicate rule keyed on the metric name, so it could not tell two things apart: two series with one
 identity (a defect) and one quantity on two entities (ordinary telemetry). It reads the pair now, and
@@ -474,7 +474,7 @@ its message names both halves. The ambiguity the change creates is refused where
 at the checkpoint, by the resolver -- rather than at the file, where it would have made a partition
 unwritable.
 
-### Five: the rule's first run found one
+### Five · the rule's first run found one
 
 With the resolution in place the corpus went red on one annotation:
 
@@ -557,7 +557,7 @@ parameters 29 of 98 (30 percent) ... are read by a series point or a configurati
 Eight rounds of reading that line changed nothing. A count that nobody acts on is a complaint, and the
 thing missing was not a stricter rule -- it was a place for the answer to go.
 
-### One: the question moved into the file
+### One · the question moved into the file
 
 There is exactly one party who can say whether `lagSeconds` is a fact a reader needs or a number a
 reading should have cited, and it is the author. So `fault.parameterNotes` asks, one sentence per key
@@ -586,7 +586,7 @@ parameters 34 of 98 (35 percent) cited by a reading across 30 case(s);
   64 explained by a note, shortest 110 character(s)
 ```
 
-### Two: writing the answers found five numbers written twice
+### Two · writing the answers found five numbers written twice
 
 Sixty-four notes were written case by case, and five of the sixty-nine keys turned out to be numbers a
 reading already carried -- the drift the mechanism exists to prevent, in the shape the mechanism cannot
@@ -609,7 +609,7 @@ range check runs after the conversion.
 
 Nothing moved in the rankings: rank 1: 48, strict 10, five cases strictly displaced, the same five.
 
-### Three: the stall budget was a ratio, and the suite can now be asked what it spends
+### Three · the stall budget was a ratio, and the suite can now be asked what it spends
 
 Finding 297 left a budget described as "three quarters of the deadline" and nothing that could say
 whether 45,000 ms was six times the worst file or one and a quarter. `RCA_BENCH_STALL_REPORT=<path>`
@@ -631,7 +631,7 @@ asserted `deadline * 0.75`, which any deadline satisfies; it now asserts both bo
 times the worst legitimate stall on a four-CPU runner (44,040 ms) and at most the deadline less fifteen
 seconds (45,000 ms).
 
-### Four: the five-second wait is calibrated now, and the sighting is still unexplained
+### Four · the five-second wait is calibrated now, and the sighting is still unexplained
 
 `until(() => !stillRunning(pid, identity), 5_000)` is the wait that failed once at 5117 ms. Five
 thousand was not a measurement of anything, so the file measures the same shape three times before the
@@ -691,7 +691,7 @@ which round measured it, and a budget that names the battery that hung. Both wer
 as the mechanism -- `[open: an anchor commit plus a date, strictly increasing in file order]` and
 `[open: both are v3.25]` -- and neither survived contact with what the tree could actually check.
 
-### One: the ledger names its round, because a position is not an owner
+### One · the ledger names its round, because a position is not an owner
 
 Finding 309 closed the half of its own defect that a count can see -- two `### Readings` in one round,
 a round after the convention with none -- and stated the half it could not:
@@ -718,7 +718,7 @@ and a commit per round would have to be typed by hand into a document no rule ca
 replaced it is arithmetic the file already holds -- see the second rule below -- and the plan is
 corrected here rather than left in the log as a promise the tree cannot keep.
 
-### Two: one ledger describes one tree
+### Two · one ledger describes one tree
 
 `schema` is not the only place a number can be restated. Two ledgers already carried
 `(as of \`3334f81\`)` and `(as of \`2aed8ce\`)` on their suite rows, and that idiom is what makes a
@@ -738,7 +738,7 @@ volume-08.md: `## v3.23 — …` holds a `### Readings` section that says it mea
 Both directions, both rounds named. The two rules that existed before this round are silent on the same
 tree, which is the measurement that says a new rule was needed rather than a stricter old one.
 
-### Three: the batteries job had one budget and twenty-two steps
+### Three · the batteries job had one budget and twenty-two steps
 
 The job spends twenty of its thirty minutes, and every one of those minutes belonged to the **job**. A
 mutation that hangs -- and a battery's whole subject is mutations -- spends the pool, the job is
@@ -759,7 +759,7 @@ sits 13 min in, so 13 min is the largest bound that can still expire first. Nine
 the bounds total 90 minutes against a 30-minute job, which is the right shape: **the bounds attribute,
 they do not partition.**
 
-### Four: a line in the plan that stopped being true
+### Four · a line in the plan that stopped being true
 
 `verify:local --list` said, on every run of every round since the plan existed:
 
@@ -822,7 +822,7 @@ written down as such when it was found (finding 267) and again when the list was
 > resolve, or the exporter copies the corpus's token list -- which is the allow-list this campaign
 > rejected in v3.24]`
 
-### One: the refusal was about a path, not about the data
+### One · the refusal was about a path, not about the data
 
 `main.py` recognises a dataset by a token in the **directory path** and then takes a column whose name
 it also decides: `frontend_latency` for Online Boutique, `{service}_latency` when that column exists,
@@ -830,7 +830,7 @@ and `raise ValueError("SLI not implemented")` for a corpus it does not know. A c
 `RE2-order-prod/order_cpu/1/data.csv` is well formed, on the right clock, complete in its
 modalities -- and refused before a single number is compared, with a message about our path.
 
-### Two: the option that copies the token list, refused for the second time in two rounds
+### Two · the option that copies the token list, refused for the second time in two rounds
 
 Pasting `online-boutique`/`RE2-OB`/`RE3-OB` into our layout would make upstream run tomorrow. It is
 also the allow-list v3.24 refused in `fault.parameterNotes`, with one extra cost: the token being
@@ -849,7 +849,7 @@ and the exporter publishes that series as `checkout-api_latency` -- **renamed**,
 a second column holding one series' numbers is the drift v3.24 removed (`time, then one column per
 series` stays true).
 
-### Three: one token, two spellings, and the function that keeps them one
+### Three · one token, two spellings, and the function that keeps them one
 
 The column name upstream builds and the directory segment we write are the same word. `casePath`'s
 service segment `caseToken(rootCauseComponent)` and `main.py`'s `service` are the same expression, so
@@ -858,7 +858,7 @@ service segment `caseToken(rootCauseComponent)` and `main.py`'s `service` are th
 acceptance test takes `casePath`'s own output, applies `main.py`'s two lines to it, and requires the
 result to be `sliColumn`'s for `checkout-api`, `order` and `ts-route-service`.
 
-### Four: seven ways a declaration fails, and two of them need no telemetry
+### Four · seven ways a declaration fails, and two of them need no telemetry
 
 `absent`, `unreadable` (five shapes, each naming which half is missing), `foreign`, `vague`,
 `unresolved`, `notDuration`, `collision`. `foreign` and `vague` are read from the file alone, so a
@@ -869,7 +869,7 @@ column is missing for a reason nobody wrote down.
 `notDuration` asks `util/unit.ts` rather than a list of its own: `_latency` asserts a dimension, so
 the unit has to be in it, and a unit nobody can convert is refused rather than assumed.
 
-### Five: the measurement, and the sentence it forces
+### Five · the measurement, and the sentence it forces
 
 Two instruments, counted over different evidence:
 
@@ -933,7 +933,7 @@ list the last report left is the corpus's telemetry: 19 of 30 cases carry no log
 span, and every gate was green about it. That number was not a defect. It was a sentence pretending
 to be one.
 
-### One: an absence and an omission are the same bytes
+### One · an absence and an omission are the same bytes
 
 `logs` and `traces` are lists. A case with no line and a case nobody had filled in both hold nothing,
 so the readout printed `logs in 11 of 30, traces in 5 of 30` -- true, and about the wrong subject.
@@ -945,7 +945,7 @@ refusals in `fault/modality-evidence.ts`: `missing`, `both`, `empty`, `unreadabl
 share. An empty list is refused rather than read as a synonym, because it is the one spelling that
 can also mean "nobody filled this in".
 
-### Two: the five cases that looked like they had a line
+### Two · the five cases that looked like they had a line
 
 Five of the nineteen texts contain a word a keyword rule would have called log-shaped. Read one at a
 time, **one** turned out to carry a line and **two** turned out to repeat a declared number:
@@ -961,7 +961,7 @@ time, **one** turned out to carry a line and **two** turned out to repeat a decl
 The two refusals are finding 327's rule in a modality it had not been applied to: a number a
 declaration already holds does not become evidence by being written again in prose.
 
-### Three: six cases cross a call, and one of them quotes a duration
+### Three · six cases cross a call, and one of them quotes a duration
 
 Where a span pair would come from is measurable: a chain step whose two ends belong to services the
 graph connects with `calls`. Six of the twenty-five spanless cases do. Exactly one of their texts
@@ -1402,7 +1402,7 @@ export of ours is refused before a single number is compared. That verdict is up
 the corpus already answers the half that is its own (v3.26). What had never been done is the rest of
 the loader's block — the three lines that are not decisions at all, only arithmetic over our files.
 
-### One: three lines, and each can be wrong while everything above it passes
+### One · three lines, and each can be wrong while everything above it passes
 
 ```
 service, metric = basename(dirname(dirname(data_path))).split("_")
@@ -1416,7 +1416,7 @@ ranking computed from nothing. The third turns every column head into a candidat
 our topology is not made of services. All three leave the files well formed, so nothing in this
 repository could see them disagree with the reader.
 
-### Two: what they say, measured on 65 tables over 30 cases
+### Two · what they say, measured on 65 tables over 30 cases
 
 | line | reading |
 | --- | --- |
@@ -1429,7 +1429,7 @@ underscore (`ts-route-service_f3_1`, one case in ninety of a real corpus, read h
 is deliberately more capable than the loader) and a window that starts after the injection instant
 are each one case away, and neither was refused by anything.
 
-### Three: the third line is where two vocabularies meet
+### Three · the third line is where two vocabularies meet
 
 52 distinct heads, of which **35 name a service**, **15 name an entity of another kind** (a pod, a
 container, a node, a broker, a database, an external dependency) and **2 name nothing at all** —
@@ -1444,7 +1444,7 @@ non-services are reported and **not filtered**: `rankServicesByPeakZScore` ranks
 entity, which is where the published localisation readings come from, and trimming the artefact
 would make it narrower than the readings taken from it.
 
-### Four: the column, asked by name rather than by suffix
+### Four · the column, asked by name rather than by suffix
 
 The guard counted the ranking column by asking whether any head ended in `_latency`. That agreed
 with the declarations — 7 of 30 — by the naming convention rather than by construction, and a table
@@ -1452,7 +1452,7 @@ carrying `cart-service_p99_latency` would have passed it while the name the load
 absent. It now derives `{service}_latency` from each case's own leaf directory and asks the header
 for that exact string.
 
-### Five: the mapping only the writer has
+### Five · the mapping only the writer has
 
 Joining a case id to its directory means rebuilding `casePath(suite, fc, index + 1)` — the index
 among the *written* cases — which is a second implementation of the exporter's loop. `exportRcaEval`
@@ -1512,7 +1512,7 @@ sites were called proved because a test *names* each one. Neither sentence had a
 this round is the bill for both: one decision got a price, the other got an instrument, and both now
 read the same surviving verdict — the pool stays, and every proved site fires.
 
-### One: the pool's price, printed every run
+### One · the pool's price, printed every run
 
 The sentence predicted the trim would cost readings. Ranked both ways over the corpus's 30 cases and two
 baselines each:
@@ -1536,7 +1536,7 @@ database, and `history-dependency-upstream-5xx-pricing` answers `tax-calculation
 dependency. One asks *which replica*, the other asks whether the fault is ours at all; a pool of
 services cannot name either, so the trim does not score them worse, it removes them.
 
-### Two: the price is a line, not a paragraph
+### Two · the price is a line, not a paragraph
 
 `fault/pool-width.ts` holds the filter, the two tallies and the sentence; `check-fault-cases` prints it
 after the pool line:
@@ -1554,7 +1554,7 @@ and prints `absent` beside rank 1 so `52` cannot be quoted without `4`. `absent`
 filter either — the loader's own `-db` removal produces names no entity carries, and admitting one would
 re-admit what the partition in finding 338 files as "names that no entity carries".
 
-### Three: the branch half of the site ledger
+### Three · the branch half of the site ledger
 
 The open list has carried "the meta-gate proves a gate is caught by at least one test, not that every
 exit has one" since the ledger was built. The deriver attaches a naming test; a name is not an
@@ -1619,7 +1619,7 @@ caveat it could not discharge: the instrument establishes that the line ran, not
 what it prints. This round asks both halves properly, and the first answer is that the sentence was
 sharper than its instrument.
 
-### One: the range is the file for a third of the sites
+### One · the range is the file for a third of the sites
 
 The reading asked whether the innermost V8 range covering a site's byte offset had a non-zero count. V8
 gives a block hierarchy per **function**; module-level code is one range for the whole body, so a
@@ -1637,7 +1637,7 @@ indented inside an `if` and still gets the module range, while `apply-pins.mjs:6
 and gets an 83-byte block. The predicate is "inside a function", and it agrees with the prediction on
 **60 of 93** — the guess is the reading's opposite number.
 
-### Two: the falsifiable question needs no coverage
+### Two · the falsifiable question needs no coverage
 
 Change the exit and run the test the ledger names. Two mutants, because they answer different things:
 
@@ -1658,7 +1658,7 @@ Four sites survive both, and each turned out to be something different:
 The two new cases assert the exit code *and* the sentence, because the verdict is the pair; each was
 re-mutated afterwards and now catches.
 
-### Three: the fourth is two sentences in one file disagreeing
+### Three · the fourth is two sentences in one file disagreeing
 
 `check-official.mjs:1378` is the enumeration gate — "declared but round-tripped, and no finding names
 the difference". Reaching it needs a case that is declared, not round-tripped, and records no failure.

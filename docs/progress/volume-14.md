@@ -230,14 +230,14 @@ The artifact uploaded from that run holds `pins.json` and `rcaeval-cases.json` a
 So the round is not "fix the OOM". It is: a run that long has to surrender its findings even when it
 dies, and the three findings it had are each a defect of their own.
 
-### One — the sentence went to the epilogue (finding 497)
+### One · the sentence went to the epilogue (finding 497)
 
 `shape=1` is a count. The sentence naming the failing check was pushed onto a list printed once, before
 the exit, and the run never reached the exit. Both branches that report a per-case failure now print
 their sentence on the case's own line; `scored !== 1` printed nothing at all before, and now prints the
 score and the reason.
 
-### Two — "written before every exit" does not cover an abort (finding 498)
+### Two · "written before every exit" does not cover an abort (finding 498)
 
 `emitScoreReport` stood before each `process.exit`, and `process.exit` was never called. The report is
 now written from a `finally` that wraps the loop body — one call site, nine ways out of a case — and the
@@ -245,7 +245,7 @@ test kills a live run with `SIGKILL` once the first record lands and asserts the
 had measured. It also carries the two things an artifact written at case 40 can still say: what the
 corpus ships per slice, and what the run had cost so far.
 
-### Three — the heap was never declared, measured or reported (finding 499)
+### Three · the heap was never declared, measured or reported (finding 499)
 
 Node's default cap is 4 GB and nothing here said so. A case of `RE2-TT`'s size needs more than that; the
 measurement is 17 MB of heap per MB of CSV, taken on a synthetic case in the corpus's own shape (122 MB
@@ -256,7 +256,7 @@ case named — because a run at 95% has one case left before it dies, and that d
 The workflow declares `--max-old-space-size=7168` and `timeout-minutes: 300`, both with the arithmetic
 that produced them: 35 s a case measured on Online Boutique, 270 cases, 40 minutes of fetch.
 
-### Four — the plan spoke for a suite, the corpus ships per slice (finding 500)
+### Four · the plan spoke for a suite, the corpus ships per slice (finding 500)
 
 90 of 270 cases failed on `RE2 declares a traces table`, and they were exactly cases 91–180: the whole
 SockShop slice, which ships `logs.csv` and no `traces.csv`. `RE2` is four characters covering three

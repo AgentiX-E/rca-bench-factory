@@ -446,10 +446,10 @@ document that described it as downloading the data was describing an intention.
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
-| Source lines | 37,907 |
+| Source lines | 37,914 |
 | Test files | 277 core + 4 cli |
-| Test lines | 129,426 core + 4,089 cli |
-| Tests | 7,511 core + 220 cli |
+| Test lines | 129,335 core + 4,089 cli |
+| Tests | 7,512 core + 220 cli |
 | Tracked files | 716 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.198: **40** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.199: **35** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -644,19 +644,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   document is correct, refusable, and asserted against Chaos Mesh's API shape. The
   remaining work is a cluster runner. See finding 51.
   `[open: applying the document needs a cluster, and a test that needs a cluster is a test that does not run in CI, so the remaining work is a cluster runner rather than another unit test]`
-
-- O-005 · **The corpus's label table reached two call sites, and the product's front door was not one of
-  them.** v3.35 named the corpus's eleven fault types; v3.36 measured how far that reading travelled,
-  and the answer was two places -- the census and `scripts/check-official.mjs`. Every other way into the
-  product reads a fault type through `ingestPrimeDataset`, which asked the descriptor for a category and
-  otherwise handed an unstated one to `inferFaultCategory`, so `socket`, `f1` and `f3_1` all arrived as
-  `unknown` and the target that admits code-level faults only refused the slice that exists to exercise
-  it. `readCorpusCategory` answers only where the classifier is silent and `undefined` everywhere else,
-  and `prime` now falls through to it; a descriptor that states a category still wins, including against
-  the table, because a descriptor may describe a corpus this table has never read. The runner's own copy
-  of the rule was deleted, and the deletion is the measurement: all 84 assertions across the round-trip
-  and census files pass without it, including the `zzz` case that must stay unstamped. See finding 346.
-  `[open: the five code-level names read out of the paper still reach no target -- nothing exports a fault's name]`
 
 - O-006 · **The export enumeration covers the whole package.** `cli/`, `ingest/`,
   `transform/`, `pack/`, `util/`, `llm/`, `fault/`, `evolution/`, `report/` and
@@ -810,15 +797,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   `[open: a place where a window's two endpoints are cited as data rather than written in a sentence --
   the same question `signalRef` answered for a reading's identity]`
 
-- O-018 · **A case that states no level publishes a default beside a floor that may outrank it.** `difficulty`
-  carries the documented `unset -> medium` row, so a case with a three-step chain and no annotation
-  prints `medium` beside a `difficulty_floor` of `hard`: two words that disagree, and nothing that says
-  which is which. The shipped corpus holds **0 of 34** such cases, which makes the repair a rule whose
-  only failure is synthetic, and the three ways to write it each move a documented row -- the level
-  could default to the floor, the pair could carry a third word for "nobody claimed", or the export
-  could refuse the case outright.
-  `[open: which of the three, decided by a corpus that has one -- the shipped thirty-four have none]`
-
 - O-019 · **`docs/acceptance.md` grows by a clause per round, and the clauses are nearly half of it.**
   The per-round clauses are **960 lines at v3.133** and **82,344 bytes at v3.133**, in a document of
   **2,114 lines at v3.133**. L3 is **330 lines at v3.131** and L4 is 405; L0, L1, L2 and L5 are 14, 7, 7
@@ -853,13 +831,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   this suite.
   `[open: one full-suite run on nine or more usable CPUs, with the same harness and the same report]`
 
-- O-025 · **`crossesProcessBoundary` answers a weaker question than the table used to claim.** It asks whether a body takes
-  an input the test does not hold, not whether the function can be called: `workflowPath` reads the environment and
-  is now tested by setting it, with the value restored in a `finally`. The rule is honest about the gap and the
-  gap is the point -- a predicate strong enough to prove uncallability would have to name something no test can
-  construct, and no symbol in this tree answers to that.
-  `[open: a symbol that is genuinely uncallable would need an exit that ends the worker, or an input no test can build, as its marker; the table is empty because every symbol examined could be called]`
-
 - O-084 · **The arm cannot see what a round changed, so a round that raises an entry writes no record and nothing
   says so.** The live list holds the current state, and a round's effect on it exists only in git: eleven of the
   seventeen rounds that wrote no record **opened** at least one entry, by their own ledger rows, and the arm reads
@@ -877,14 +848,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   half: finding 589's assertion survives the substitution and is still wrong, because its subject was the live list
   and the line counts the index and its volumes (finding 594).
   `[open: 240 assertions whose literal begins with a digit, all of them red when the digit moves; finding 589's assertion passed that test and was still wrong, because its subject was the live list and the line counts the index and its volumes -- one assertion at a time, and no substitution reaches it]`
-
-- O-086 · **One volume writes its sections two ways, and the form is the only thing a reader could key on.**
-  `volume-17.md` holds **44** headings spelled `### One · …` and **42** spelled `### 1. …`, because the
-  convention changed while the volume was being written. Both are English and both are readable, so this is
-  a shape rather than a language defect -- and the reason it is worth a line is that it is the *third*
-  spelling in the log: `volume-09.md` writes `### One: `, `volume-12.md` writes `### One — `,
-  `volume-13.md` wrote `### One · `.
-  `[open: v3.118 unified the twenty-eight headings that carried a Han numeral into the separator of the volume they stood in, which left each volume internally consistent and four volumes differing from each other; making the log agree with itself costs a renumbering of 86 headings and buys a form that no reader in this tree keys on yet]`
 
 - O-087 · **The local rehearsal's fourth step failed twice at a settled tree, and five rehearsals of the same
   sequence have not produced a third.**
@@ -978,15 +941,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   branch will be taken again, and no round has yet seen one lose -- and whether the question is a count
   of rounds the noun has been absent or a comparison with the gate's own source]`
 
-- O-120 · **A range over the middles prints two numbers, and thirty-six bounds' middles are printed by
-  nothing.**
-  v3.141 compressed the population of middles to its ends -- `2.4x` to `86x` -- so a reader asking
-  whether a usual day comes near any bound is answered at once. The individual answer is not printed
-  and not unprintable: `pnpm lint`'s middle is **375 s** under a 1080 s bound, which is `2.9x`, and the
-  number is derivable from `golden-master/ci-readings.json` by anyone holding the file.
-  `[open: whether a figure that is derivable from a committed file needs to be printed at all -- the
-  range answers the population question and the file answers the individual one -- and whether the
-  answer changes for a reader who has the summary and not the tree]`
 - O-123 · **A span says how large the suite is and not which suite.**
   A round's `new tests` row states the size before and after, and **70** of the **72** spans about the
   suite end at its `core` count while one ends at its `repo` count -- v3.54's, whose ledger was
@@ -1140,7 +1094,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 35 | v3.164 | v3.198 |
+| [volume-24.md](progress/volume-24.md) | 36 | v3.164 | v3.199 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

@@ -2261,6 +2261,12 @@ export function budgetSummary(workflow, baseline, ledger = null, declarations = 
   // finding 121 refuses), so it is outside the range and has to be counted beside it: a range over
   // two of three bounds and a silence about the third is the shape this module exists to replace.
   let middleless = 0;
+  // Every bound's own multiple over its command's middle (`O-120`, finding 724). The range above
+  // says how near a usual day comes to the nearest bound and how much margin the widest one has;
+  // the other figures were derivable from `ci-readings.json` and printed by nothing, which is a
+  // fact only a reader holding the tree could recover. The summary is what a CI log carries, so
+  // the list is printed beside the range in the same precision, ascending from the nearest.
+  const middleFigures = [];
   const widened = [];
   // A narrowing is a number a reader has to see, for the reason the widening list exists: it
   // is a claim about a day, and the claim is `R6`'s -- twice the slowest day this repository
@@ -2429,6 +2435,7 @@ export function budgetSummary(workflow, baseline, ledger = null, declarations = 
                 count: found.count,
               };
             }
+            middleFigures.push({ name: `${job.id} / ${step.name}`, ratio: over });
             if (over > farthestMiddle.ratio) {
               farthestMiddle = { name: `${job.id} / ${step.name}`, ratio: over };
             }
@@ -2698,7 +2705,8 @@ export function budgetSummary(workflow, baseline, ledger = null, declarations = 
   // the open question worried about.
   //
   // At 86x a decimal place is noise; at 2.4x it is the difference between two bounds, which is why
-  // the two ends are printed to different precisions rather than to one.
+  // the two ends are printed to different precisions rather than to one, and every figure in the
+  // per-bound list below is printed by the same rule.
   // One precision rule for every multiple this file prints: at 10x a decimal place is noise, and
   // at 2.4x it is the difference between two bounds. Two clauses reading one population must not
   // round it differently.
@@ -2718,6 +2726,14 @@ export function budgetSummary(workflow, baseline, ledger = null, declarations = 
       nearestMiddle.middle.low === nearestMiddle.middle.high
         ? `at ${String(nearestMiddle.middle.low)} s`
         : `between ${String(nearestMiddle.middle.low)} s and ${String(nearestMiddle.middle.high)} s`;
+    const each =
+      middleFigures.length === 0
+        ? ''
+        : `; every bound over its own middle, nearest first: ` +
+          [...middleFigures]
+            .sort((left, right) => left.ratio - right.ratio || left.name.localeCompare(right.name))
+            .map((one) => `${at(one.ratio)}x \`${one.name}\``)
+            .join(', ');
     return (
       `; over the middle of its own command the ${String(bounded - middleless)} bound(s) that have ` +
       `one ${ends}, the nearest being \`${nearestMiddle.name}\` (${String(nearestMiddle.bound)} s over ` +
@@ -2725,7 +2741,8 @@ export function budgetSummary(workflow, baseline, ledger = null, declarations = 
       (middleless === 0
         ? ''
         : `, and ${String(middleless)} of the ${String(bounded)} divide by a middle of 0 s, which is ` +
-          'no multiple')
+          'no multiple') +
+      each
     );
   };
   // How much of the history's spread is the machine (`O-114`). The sentence below already counts

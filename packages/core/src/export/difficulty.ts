@@ -81,9 +81,10 @@ export function difficultyFor(level: FaultCase['difficulty']): Difficulty {
  * ## What the floor is not
  *
  * A lower bound on *structure*. It is not a rating and not a second opinion about difficulty -- a
- * case at its floor may be trivial for a model and one above it may be easy -- and it is not above
- * the claim in a valid corpus, because a level below the floor is refused as a shortfall before any
- * export is built.
+ * case at its floor may be trivial for a model and one above it may be easy -- and it is never
+ * above the published word: a stated level below the floor is refused as a shortfall before any
+ * export is built, and an absent level takes the higher of the `medium` default and the floor, so
+ * an unannotated case never publishes a word its own structure outranks (finding 723).
  */
 export interface DifficultyProjection {
   /** The word the case's author claims, projected onto the three published words. */
@@ -100,8 +101,14 @@ export interface DifficultyProjection {
  * for every case -- a wrong answer wearing the shape of a conservative one.
  */
 export function projectDifficulty(input: { case: FaultCase; graph: EntityGraph }): DifficultyProjection {
-  return {
-    difficulty: difficultyFor(input.case.difficulty),
-    floor: difficultyFor(difficultyFloor({ case: input.case, graph: input.graph })),
-  };
+  const floor = difficultyFor(difficultyFloor({ case: input.case, graph: input.graph }));
+  // An absent level is the documented `medium` default, and a default is not a claim a case can
+  // make below its own structure: a case with no annotation that earns `hard` publishes `hard`
+  // beside a floor of `hard` rather than `medium` beside `hard` (O-018, finding 723). A stated
+  // level is left alone here -- a level below the floor is refused by the corpus guard before an
+  // export exists, and a level above it is the judgement the pair exists to keep legible.
+  const stated = difficultyFor(input.case.difficulty);
+  if (input.case.difficulty !== undefined) return { difficulty: stated, floor };
+  const rank: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
+  return { difficulty: rank[floor] > rank[stated] ? floor : stated, floor };
 }

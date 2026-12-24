@@ -1248,50 +1248,18 @@ describe('a data module exports a name only when something outside it takes that
     scriptNames().filter((name) => REGISTER[name]?.class === 'data' && exportedFunctions(name).length > 0);
 
   /**
-   * The exports whose only reader is a script the suite spawns, with the reason that is all there is.
+   * The nine symbols a since-retired exemption table excused at v3.109, each now taken by a test.
    *
-   * ## The table is empty at v3.110, and how it emptied is the finding
+   * ## Why there is no table here any more (O-025, finding 725)
    *
-   * v3.109 wrote nine rows here, each with a paragraph saying why a spawn was the only route.
-   * A paragraph cannot be checked, and the stale direction was the table's only falsifier, so
-   * nothing in the tree could tell a real exemption from a sentence. Read one at a time, eight
-   * of the nine bodies never leave the process: `budgetInForce` takes a source string and a
-   * title, `modalitiesProse` takes a list of codes, `rehearsal` takes a name and a plan,
-   * `pointerPlan` takes a tree name, `parseArgs` takes an argv array, `inspect` takes a path,
-   * and `readBlob`/`readRev` reach git through `runGit` -- a helper call, not a boundary of
-   * their own. Only `workflowPath` reads `process.env`. All nine are taken by a test that
-   * imports them now, and the refusals that had no branch-level proof are asserted where they
-   * are decided.
-   *
-   * The nine reasons were not lies. Each said something true about the *gate* -- that spawning
-   * it covers the arm, that a fixture proves the denominator -- and each was attached to a
-   * *symbol* a test can call. That is what a prose key buys: the sentence is about a route, the
-   * row is about a name, and nothing compares the two.
-   *
-   * ## What a row must carry now
-   *
-   * The four checks v3.109 had -- stale, unconsumed, too short, repeated -- and one more: the
-   * body must cross the process boundary, or a test can call it and the row is an excuse
-   * rather than a fact. The predicate is `crossesProcessBoundary` below, and it is calibrated
-   * against real bodies in the test beside this table, because a rule that only ever runs over
-   * an empty table is a rule nobody has seen work.
+   * v3.109 wrote nine rows saying why a spawn was the only route to an export. v3.110 measured
+   * them and found every body callable inside the test process, so the table was empty and only
+   * a proxy predicate (`crossesProcessBoundary`) remained to judge a hypothetical row. The open
+   * entry asked what a genuinely uncallable symbol would look like and recorded that the table
+   * was empty because every symbol examined could be called. The decision is the stronger rule:
+   * every exported function of a data module is taken by a test, and no exemption route exists.
+   * The record below keeps what the table used to hold, so the drop to zero is a fact with a date.
    */
-  const MIN_EXEMPTION = 120;
-
-  /** One row: a symbol, and the sentence saying why nothing inside the suite can call it. */
-  type Exemption = { module: string; fn: string; reason: string };
-
-  /**
-   * The table, empty on purpose.
-   *
-   * A row is admissible only for a symbol whose body cannot run inside the test process, and
-   * the nine rows that stood here did not meet that bar. `FORMERLY_EXCUSED` below is the
-   * record of what they were, so the drop to zero is a fact with a date rather than an
-   * absence -- the shape this repository keeps insisting on for a list that shrinks.
-   */
-  const SPAWN_ONLY: Exemption[] = [];
-
-  /** The nine symbols this table excused at v3.109, each now taken by a test that imports it. */
   const FORMERLY_EXCUSED = [
     'budget-readings.mjs#budgetInForce',
     'format-spec.mjs#modalitiesProse',
@@ -1304,110 +1272,21 @@ describe('a data module exports a name only when something outside it takes that
     'publish-readings.mjs#inspect',
   ];
 
-  /**
-   * What a body leaves behind when it can only run in a process of its own.
-   *
-   * `process.env` and `process.argv` are inputs a test cannot supply without reaching into the
-   * worker's own environment; `process.exit` ends the worker; a direct `spawn`/`exec` needs a
-   * program the test would have to own. `console` is deliberately absent: vitest can spy on it,
-   * so printing is not a boundary -- and a row excused by "it prints" would be excused by the
-   * one thing a test can capture.
-   */
-  const PROCESS_BOUNDARY =
-    /\bprocess\.(?:argv|env|stdin|stdout|stderr|exit|exitCode)\b|\b(?:spawnSync|spawn|execFileSync|execFile|execSync|exec)\s*\(/;
-
-  /**
-   * The text of one exported function.
-   *
-   * The braces are matched in the *blanked* source, so a `}` inside a string or a regex does
-   * not end the body early -- and the slice is taken from the original, because the body is
-   * then searched for markers that a blank would have removed along with the comments.
-   */
-  function functionBody(module: string, fn: string): string {
-    const path = resolve(SCRIPTS, module);
-    if (!existsSync(path)) return '';
-    const source = readFileSync(path, 'utf8');
-    const start = source.indexOf(`export function ${fn}(`);
-    if (start < 0) return '';
-    const masked = stripCommentsAndStrings(source);
-    let depth = 0;
-    for (let index = masked.indexOf('{', start); index >= 0; index += 1) {
-      if (masked[index] === '{') depth += 1;
-      else if (masked[index] === '}') {
-        depth -= 1;
-        if (depth === 0) return source.slice(start, index + 1);
-      }
-    }
-    return source.slice(start);
-  }
-
-  /** Whether a body can run only where it can start a process or read the one it is in. */
-  function crossesProcessBoundary(body: string): boolean {
-    // Blanked first: the comments in this tree quote `process.env` constantly, and a mention
-    // is not a read -- the distinction the import reader in this file already had to learn.
-    return PROCESS_BOUNDARY.test(stripCommentsAndStrings(body));
-  }
-
-  /** Why one row is not a decision. Empty when it is. */
-  function exemptionFaults(
-    entry: Exemption,
-    context: { taken: Set<string>; spawned: Map<string, string[]> },
-  ): string[] {
-    const key = `${entry.module}#${entry.fn}`;
-    const faults: string[] = [];
-    if (context.taken.has(key)) {
-      faults.push(`${key}: a test takes this name now, so the exemption is stale -- delete the entry`);
-    }
-    if ((context.spawned.get(key) ?? []).length === 0) {
-      faults.push(`${key}: nothing spawns this name either, so the export has no consumer at all -- make it private`);
-    }
-    if (entry.reason.trim().length < MIN_EXEMPTION) {
-      faults.push(`${key}: a reason under ${MIN_EXEMPTION} characters is a placeholder`);
-    }
-    const body = functionBody(entry.module, entry.fn);
-    if (body === '') faults.push(`${key}: ${entry.module} defines no such exported function, so the row names nothing`);
-    else if (!crossesProcessBoundary(body)) {
-      faults.push(`${key}: the body never leaves the process, so a test can call it -- a spawn is not the only route`);
-    }
-    return faults;
-  }
-
-  /** Every fault the table has, including the one that needs two rows to exist. */
-  function tableFaults(
-    entries: Exemption[],
-    context: { taken: Set<string>; spawned: Map<string, string[]> } = {
-      taken: testTakers(),
-      spawned: scriptTakers(),
-    },
-  ): string[] {
-    const faults = entries.flatMap((entry) => exemptionFaults(entry, context));
-    const firstOf = new Map<string, string>();
-    for (const entry of entries) {
-      const key = `${entry.module}#${entry.fn}`;
-      const first = firstOf.get(entry.reason);
-      if (first !== undefined) faults.push(`${key}: repeats ${first}'s reason, and two rows with one reason are one decision written twice`);
-      firstOf.set(entry.reason, key);
-    }
-    return faults;
-  }
-
-
-  it('resolves every exported function of a data module: taken by a test, or excused in writing', () => {
+  it('resolves every exported function of a data module to a test, with no exemption route', () => {
     const takenByTest = testTakers();
     const takenByScript = scriptTakers();
-    const excused = new Set(SPAWN_ONLY.map((entry) => `${entry.module}#${entry.fn}`));
     const offenders: string[] = [];
     for (const module of dataModules()) {
       for (const fn of exportedFunctions(module)) {
         const key = `${module}#${fn}`;
-        if (takenByTest.has(key) || excused.has(key)) continue;
+        if (takenByTest.has(key)) continue;
         const fans = takenByScript.get(key) ?? [];
         offenders.push(
           fans.length === 0
             ? `${key}: nothing outside ${module} names it, so the export is a claim with no consumer -- ` +
                 'drop the keyword, or give it a test that takes it'
             : `${key}: only ${fans.join(', ')} takes it, through a spawn, which cannot name the branch it ` +
-                'took -- add a test that imports it, or record in SPAWN_ONLY why a spawn is the only route',
+                'took -- add a test that imports it',
         );
       }
     }
@@ -1418,11 +1297,10 @@ describe('a data module exports a name only when something outside it takes that
     ).toEqual([]);
   });
 
-  it('holds no row, and every symbol it used to excuse is taken by a test now', () => {
-    // The table's subject is a statement no test can check -- "a spawn is the only route" -- so
-    // its only honest population is the empty one, and the record below is what makes the
-    // emptiness a change rather than a thing that was never there.
-    expect(tableFaults(SPAWN_ONLY)).toEqual([]);
+  it('holds the retired table empty by keeping every symbol it used to excuse taken by a test', () => {
+    // The table's old subject was a statement no test could check -- "a spawn is the only route" --
+    // and v3.109's nine rows all named callable bodies. With no exemption route left, the record is
+    // the only home for what those rows were, and each has to be a real test's name (finding 725).
     const taken = testTakers();
     const stillExcused = FORMERLY_EXCUSED.filter((key) => !taken.has(key));
     expect(
@@ -1430,76 +1308,6 @@ describe('a data module exports a name only when something outside it takes that
       'a symbol that left the table has to be taken by a test, or it left for no reason and the ' +
         'export is now an unread claim',
     ).toEqual([]);
-    // And the two lists cannot overlap: a row for a symbol on the record would mean the record
-    // is being used as an excuse, which is the direction this whole file exists to refuse.
-    expect(SPAWN_ONLY.filter((entry) => FORMERLY_EXCUSED.includes(`${entry.module}#${entry.fn}`))).toEqual([]);
-  });
-
-  it('refuses one row for each fault it can have, so the rule is not a loop over nothing', () => {
-    // A rule that only ever runs across an empty table is a rule nobody has seen work. These
-    // five rows are the calibration: each has exactly one fault, and each fault is asserted by
-    // its own sentence rather than by "the call returned something".
-    const REASON = 'a sentence long enough to be a decision rather than a placeholder'.padEnd(MIN_EXEMPTION, '.');
-    const elsewhere = new Set<string>();
-    const spawnedBy = (keys: string[]) => new Map(keys.map((key) => [key, ['publish.mjs']]));
-
-    // 1. A body that a test can call. `pointerPlan` is the real one that stood here at v3.109:
-    //    it takes a tree name and returns an object, and no spawn can make that uncallable.
-    expect(
-      exemptionFaults({ module: 'publish-plan.mjs', fn: 'pointerPlan', reason: REASON }, {
-        taken: elsewhere,
-        spawned: spawnedBy(['publish-plan.mjs#pointerPlan']),
-      }),
-      'a pure body is callable, so the row is an excuse and the spawn is not the only route',
-    ).toEqual([
-      'publish-plan.mjs#pointerPlan: the body never leaves the process, so a test can call it -- a spawn is not the only route',
-    ]);
-
-    // 2. A test takes the name. The body crosses the boundary (it reads `process.env`), so the
-    //    only fault left is that the exemption is no longer true.
-    const workflow = { module: 'gate-steps.mjs', fn: 'workflowPath', reason: REASON };
-    expect(
-      exemptionFaults(workflow, { taken: new Set(['gate-steps.mjs#workflowPath']), spawned: spawnedBy(['gate-steps.mjs#workflowPath']) }),
-    ).toEqual(['gate-steps.mjs#workflowPath: a test takes this name now, so the exemption is stale -- delete the entry']);
-
-    // 3. Nothing spawns it either, which is an export with no consumer at all.
-    expect(exemptionFaults(workflow, { taken: elsewhere, spawned: new Map() })).toEqual([
-      'gate-steps.mjs#workflowPath: nothing spawns this name either, so the export has no consumer at all -- make it private',
-    ]);
-
-    // 4. A reason that is a placeholder.
-    expect(
-      exemptionFaults({ ...workflow, reason: 'because' }, { taken: elsewhere, spawned: spawnedBy(['gate-steps.mjs#workflowPath']) }),
-    ).toEqual([`gate-steps.mjs#workflowPath: a reason under ${MIN_EXEMPTION} characters is a placeholder`]);
-
-    // 5. A row naming a symbol the module does not export -- the table drifting away from the
-    //    tree it describes, which is the one fault no reading of the reason could catch.
-    expect(
-      exemptionFaults({ module: 'gate-steps.mjs', fn: 'noSuchFunction', reason: REASON }, {
-        taken: elsewhere,
-        spawned: spawnedBy(['gate-steps.mjs#noSuchFunction']),
-      }),
-    ).toEqual(['gate-steps.mjs#noSuchFunction: gate-steps.mjs defines no such exported function, so the row names nothing']);
-
-    // And the fault that needs two rows: one reason written twice.
-    expect(
-      tableFaults([workflow, { ...workflow }], { taken: elsewhere, spawned: spawnedBy(['gate-steps.mjs#workflowPath']) }),
-      'two rows with one reason are one decision written twice, which is the duplication a table invites',
-    ).toEqual(['gate-steps.mjs#workflowPath: repeats gate-steps.mjs#workflowPath\'s reason, and two rows with one reason are one decision written twice']);
-  });
-
-  it('reads a process boundary in a body, and not a mention of one in a comment', () => {
-    // The calibration of the predicate itself, against real bodies. `workflowPath` is the one
-    // row of the nine whose body reads the environment; `readBlob` is the one that reaches a
-    // spawn through `runGit` and was excused anyway, which is the defect this predicate names.
-    expect(crossesProcessBoundary(functionBody('gate-steps.mjs', 'workflowPath'))).toBe(true);
-    expect(crossesProcessBoundary(functionBody('publish-plan.mjs', 'readBlob'))).toBe(false);
-    // A direct child process is a boundary; a printer is not, because a test can spy on it.
-    expect(crossesProcessBoundary('export function f() {\n  return spawnSync(\'git\', [\'status\']);\n}')).toBe(true);
-    expect(crossesProcessBoundary("export function f() {\n  console.log('hi');\n}")).toBe(false);
-    // A comment that says `process.env` is not a read, which is the distinction that made the
-    // import reader in this file refuse to match prose.
-    expect(crossesProcessBoundary('export function f() {\n  // reads process.env.X\n  return 1;\n}')).toBe(false);
   });
 
   it('reads the populations it claims, which is the half a broken filter would skip', () => {

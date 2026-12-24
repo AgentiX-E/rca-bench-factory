@@ -10,7 +10,7 @@ be the same defect wearing different clothes: **a rule that was written down whe
 tokeniser whose boundary list was missing a character, and a fallback whose parameters were missing from the
 paper.
 
-### One — the hyphen, and an inversion that made the best answer score zero
+### One · the hyphen, and an inversion that made the best answer score zero
 
 Type Accuracy asks whether a keyword of the fault description appears in the reason. Both sides are cut into
 words by one function, and its pattern kept `-` inside a token. Nothing tested it, and the comment above it
@@ -34,7 +34,7 @@ only turn a dead token into a live one, and the parts are words the description'
 the property rather than the implementation -- both spellings score 1, a single part scores 1, a different fault
 still scores 0.
 
-### Two — the fallback the protocol describes, decided by measuring five models instead of arguing
+### Two · the fallback the protocol describes, decided by measuring five models instead of arguing
 
 AIOps2025's Type Accuracy is two steps, and only the first is implemented:
 
@@ -88,7 +88,7 @@ with no weights can do, and the boundary has a number on it. `golden-master/ta-f
 classes, the measurements and the bar a future candidate must beat, and `ta-fallback.test.ts` recomputes every
 number from the pairs, so the file cannot drift from the code that produced it.
 
-### Three — three exemptions were one duplicated guard, written three times
+### Three · three exemptions were one duplicated guard, written three times
 
 v3.46's nine exemptions included three whose reasons were the same sentence: *the same check as a proved line
 above them, in a block that runs later, so these cannot be the one that reports.*
@@ -115,7 +115,7 @@ The split cost one thing, recorded because a split always costs it: the fixture 
 copies the probe into a scratch checkout. One file became two, the copy took one, and the refusal it drives failed
 with an ESM resolution error instead of the message it asserts. The fixture copies both now.
 
-### Four — the census, after the dedupe
+### Four · the census, after the dedupe
 
 | | v3.46 | now |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ of them is a copy of a guard standing in front of another.
 | sensitivity | `verify-sites-are-sensitive`: **139 claim(s)**, 191 runs, **0 survivors**, 4.2 min; 107 exits hollowed, 32 throws removed, and no claim left unmutated |
 | `docs:check` | green: 389 findings / 1–392, 10 volumes / 195 rounds, 1624 citations naming 389 numbers, 568 open entries with 529 carrying a reason, and the counts re-derived from three measured suites |
 
-### Six — the job that had never crossed the line
+### Six · the job that had never crossed the line
 
 The second run's refresh failed the budget gate on a job this round had not touched.
 `backend` measured **296 s** across seven steps and declared no `timeout-minutes` on any of
@@ -179,7 +179,7 @@ closed the same circle `R9` exists to open -- a ceiling could only be widened by
 run happens after the push this gate has to pass -- so `narrowed()` is now four lines and the
 summary names the widening: `backend 20 -> 34`.
 
-### Seven — what the two runs said about the split
+### Seven · what the two runs said about the split
 
 The first run's shards measured **248** and **387** seconds; the second's, **189** and
 **440**. The sum barely moved (**635 -> 629**) and the ratio did not: **1.56 -> 2.33**. The
@@ -192,7 +192,7 @@ The honest next step is therefore not a tighter bound but a measured partition -
 claimant file once, then cut where the seconds are -- and it has to come with its own
 reading, because the bound can only be tightened after a run of the rearranged command.
 
-### Eight — the bound that was two seconds short
+### Eight · the bound that was two seconds short
 
 Refreshing the recording to the third run failed the gate on `Lint`, which this round had not
 touched: **361 s** against a **12-minute** bound. Twice 361 is 722; the bound was 720. It had
@@ -241,7 +241,7 @@ arithmetic of a bound. What it had never been asked is whether the question it p
 to a set. It does, the set is the workflow, and asking it of the set refused the shipped tree
 three times over.
 
-### One — the rules were about the job that failed (finding 393)
+### One · the rules were about the job that failed (finding 393)
 
 `ci-budget.mjs` reads `baseline.job`, a single string. `R3` says *a step that inherits the
 job's budget declares no bound of its own*, which can only be evaluated for a job the
@@ -271,7 +271,7 @@ rather than assumed -- one step (the job's budget already names it) and under th
 (there is nothing to spend) -- and `budgetSummary` prints them, because an exception nobody
 wrote down is indistinguishable from an oversight.
 
-### Two — the recording was three days old, and the bounds could not survive it (finding 394)
+### Two · the recording was three days old, and the bounds could not survive it (finding 394)
 
 `golden-master/ci-baseline.json` was run `41180476384`, dated 2026-10-31, and sized every
 bound at exactly twice its measurement. Re-recording the green run `41637098008` refused the
@@ -293,7 +293,7 @@ What the gate has is the arithmetic, and the arithmetic is what makes the ageing
 moment somebody measures again: a bound under twice the measurement is refused, and a bound
 that outlives the job is refused. Both fired.
 
-### Three — which the arithmetic answered with a second job (finding 394, continued)
+### Three · which the arithmetic answered with a second job (finding 394, continued)
 
 The second refusal cannot be repaired by a number. The job has 30 minutes; its two longest
 steps measure 479 s and 416 s, so their bounds alone are 16 + 14 = 30 minutes before any of
@@ -322,7 +322,7 @@ the recorder can record a job that has never run **from the job that ran its ste
 the run behind them predates the job. The next green run replaces both, and that replacement
 is the first thing the round after this one does.
 
-### Four — the equality asked the new job for shells (finding 395)
+### Four · the equality asked the new job for shells (finding 395)
 
 `cold-tree-job.test.ts` requires every job that runs the suite to install the shells its
 fixtures spawn, and it is an equality over jobs rather than a list of the jobs that existed
@@ -333,7 +333,7 @@ equality asked, and the job had no such step. Nothing failed -- the battery runs
 tests that spawn no shell -- and the guard said so anyway, which is the whole point of
 writing it over a set.
 
-### Five -- the successor run moved two measurements past the line
+### Five · the successor run moved two measurements past the line
 
 The split landed on `00b76ac83` (run `41658872002`) and the recording was refreshed from it. The
 next run, `41670923224` on the docs commit, measured the same steps again, and two of them had
@@ -412,7 +412,7 @@ together they can all pass on a recording of a tree that is no longer shipping. 
 not in the arithmetic. It was that **the recording does not know when it has aged**, and
 nothing else in the tree was asked.
 
-### One — the recording was one run behind, and all five rules agreed (finding 396)
+### One · the recording was one run behind, and all five rules agreed (finding 396)
 
 The shipped recording was run `41670923224` at `61dff700c`, 7 jobs and 74 steps, 45 minutes
 measured. The shipped tree was `91e320884`, whose run is `41677264353`:
@@ -430,7 +430,7 @@ cannot age in any way its own contents show, so the rules that read its contents
 it -- and the tree was full of gates that would have refused a wrong number and did not
 notice an old one.
 
-### Two — the second opinion was already written, as prose
+### Two · the second opinion was already written, as prose
 
 The ledger's `| CI |` row reports the jobs' wall clock, and it is written after the run
 comes back green -- so the newest run in such a row is a run this repository has already
@@ -445,7 +445,7 @@ without naming the run leaves the recording unopposed, and the gate's silence wo
 agreement with a round it never compared itself to. A rule that only compared ids would
 pass on a log that had stopped naming them, which is the same defect one layer out.
 
-### Three — the reader, and the three rows that name no run
+### Three · the reader, and the three rows that name no run
 
 `ledger-runs.mjs` is the reading: which rows are closing readings, which numbers in them
 are run ids, and which rows name none. A run id is **ten to twelve digits and nothing
@@ -468,7 +468,7 @@ the id from a commit in git history and guessing which of that push's two runs i
 an invented provenance is worse than a stated gap. The reader returns them as `unnamed`, the
 summary prints how many, and the rule asks only that the **newest** row name one.
 
-### Four — the gate's first red was the tree it was written in
+### Four · the gate's first red was the tree it was written in
 
 The rule was written after the defect, and the defect was still there. With this round's
 ledger row citing `41677264353`, the gate refused the shipped recording:
@@ -487,7 +487,7 @@ observed rather than described -- and no bound moved, because the new measuremen
 the bounds the old one had produced: the tightest is `batteries-heavy / Backend-support
 battery` at 2.0x, and the longest bound still expires inside its job's budget.
 
-### Five — and the successor run pushed two bounds under the multiple
+### Five · and the successor run pushed two bounds under the multiple
 
 Citing the round's own run is one thing; the run after it is another. `41749989956` measured the
 same steps as `41677264353` and two of them had grown:
@@ -565,7 +565,7 @@ whether the sentence was longer than forty characters and distinct from its neig
 not ask whether anything measured what the sentence claimed, and for two of the six nothing
 did.
 
-### One — the rule was about prose, and prose cannot fail (finding 397)
+### One · the rule was about prose, and prose cannot fail (finding 397)
 
 An exemption says *no test can reach this line, because X*. That is a claim about the code, and
 claims about code can be checked. The six shipped rows each carried a paragraph, and the
@@ -593,7 +593,7 @@ That distribution is the finding. A prose exemption does not distinguish *held a
 *not held*, and a reader cannot tell the two apart either -- which is why the four were invisible
 for four rounds and would have stayed invisible.
 
-### Two — rule 9 asks for the claim and the test that holds it
+### Two · rule 9 asks for the claim and the test that holds it
 
 `gate-sites.json` grows two columns on the throw partition, and only there:
 
@@ -613,7 +613,7 @@ renaming it, or pointing two claims at one test **reds the gate**. Measured twic
 renaming the m1 title in the JSON turned rule 9 red with the row and the title in the message,
 and restoring it turned it green -- the rule is not a rule that cannot fail.
 
-### Three — writing the pack's statement found a reader that walks one directory (finding 398)
+### Three · writing the pack's statement found a reader that walks one directory (finding 398)
 
 The first statement -- *the shipped example tree produces a pack in which no archive path appears
 twice* -- could not be written against a fixture. `treeWithExamples()` copies six files into a
@@ -640,7 +640,7 @@ This is the round's sharpest lesson, and it is not the one the round set out to 
 sentence about "the example tree" had been satisfied by a reader about "the example directory",
 and the difference is invisible while the tree happens to be one level deep.**
 
-### Four — the counts were checked against counts (finding 399)
+### Four · the counts were checked against counts (finding 399)
 
 `probe-type-misses.mjs:1268` refuses when the three classification counts do not add up to the
 rows. The existing test compared the probe's three counts with three computed in the test by
@@ -657,7 +657,7 @@ each of four checks exactly once; the measurement's diagnoses must all be a
 `MeasurementUnavailable` (the parent, not merely a `name`); and the m1 partition was already
 held, which is why its row only needed naming.
 
-### Five — the round's own readings
+### Five · the round's own readings
 
 `gate-sites.json`: 41 throws, **6 exempt and 6 held**, 114 exit sites across 56 of 79 scripts,
 `excluded {16 zero}`. Rule 9's block is 11 tests: the negative control, the two required columns,
@@ -677,7 +677,7 @@ describes:
 | `classify`'s return set is closed | `type-miss-probe.test.ts` | a fourth kind the counts do not hold |
 | the m1 partition covers its dataset | `m1-ceiling-probe.test.ts` | two halves that overlap or leave a row out |
 
-### Six — the run, and the recording taken from it
+### Six · the run, and the recording taken from it
 
 `41785707854` on `de4242299`: **7 of 7 jobs success**, and the fastest wall clock this
 repository has recorded -- **12.6 minutes**, against 15.3 the round before and 16.4 two rounds
@@ -756,7 +756,7 @@ holds the claim. What the table did not have was the other half of that answer: 
 would make the claim false.** This round supplies it, runs it, and in doing so finds that the
 pack's own check was comparing a list with itself.
 
-### One — the tool agreed with the reader it was supposed to check (finding 400)
+### One · the tool agreed with the reader it was supposed to check (finding 400)
 
 `site/assets/example-pack.json` is the page's index of the download, and `--check` compares the
 archive against it. Both are produced by `readExampleFiles()`. That is finding 398's shape kept
@@ -789,7 +789,7 @@ The symlink case is real rather than invented: `statSync` follows a link and `Di
 does not, so a linked example is carried and not listed. The build refuses instead of choosing,
 and the message carries both numbers so a person can decide.
 
-### Two — a title is an index too (finding 401)
+### Two · a title is an index too (finding 401)
 
 Rule 9 asks an exemption to name the test that holds its claim. It checks that the file exists,
 that it is a test file, and that a test with that title exists. That is the most a rule can do
@@ -823,7 +823,7 @@ a run that failed, and a mutation that does not parse fails every suite for a re
 mutation. `BROKEN` is matched before the verdict is given, and a run that matches is reported as
 unmeasured with the failure quoted -- which is finding 173's shape avoided, not asserted against.
 
-### Three — the table of edits rots in the way the table cannot see (finding 402)
+### Three · the table of edits rots in the way the table cannot see (finding 402)
 
 A mutation is a substring, so it is an index of the tree, and the tree moves. Rule 10 refuses an
 edit whose `find` does not occur exactly once, and the battery refuses a file with uncommitted
@@ -836,7 +836,7 @@ changes before it writes to it. Both were exercised on this round's own tree:
 The second is the more useful of the two: the gate failing on the round that wrote it is the only
 evidence that a precondition is doing anything.
 
-### Four — what the battery cannot establish
+### Four · what the battery cannot establish
 
 It establishes that one specific edit makes the claim false and that the test notices. It does
 not establish that the test's assertion *is* the claim: a test that goes red for an unrelated
@@ -848,13 +848,13 @@ These are stated because the alternative is a green run that reads stronger than
 round adds is that a false claim now has a published way of being false, and a red run that
 follows it -- where before there was a sentence and a title.
 
-### Five — the round's own instruments
+### Five · the round's own instruments
 
 `gate-sites.json`: **120 failure sites across 57 of 80 scripts**, `excluded {17 zero}`, and **43
 throw statements** -- 4 `fatal`, 35 `unguarded`, 1 `guarded`, 3 `rethrow` -- of which 36 are
 proved and 7 are exempt, every exemption carrying a claim, a holding test and a falsifying edit.
 
-### Six — the step that could not be added (finding 403)
+### Six · the step that could not be added (finding 403)
 
 The battery was written as its own CI step, bounded at three minutes against twelve seconds of
 measurement, and then could not be published. The loop has four links: `R2` refuses a step the
@@ -872,7 +872,7 @@ a summary that is no longer complete, and that is written in the workflow rather
 The fix -- a third derivation in the recording, for a step that is new or newly named -- is
 P15, and it is not this round's work.
 
-### Seven — the run, and the push that carried one commit of four (finding 404)
+### Seven · the run, and the push that carried one commit of four (finding 404)
 
 | CI | run `41809961840` on `b323263a0`: **7 of 7 jobs success** -- batteries-heavy **15.6**,
 batteries **8.2**, build 9.1, sensitivity **10.0**, golden master 0.6, backend 0.6, cold tree
@@ -977,7 +977,7 @@ explanation was correct and it was also an admission -- the repository had a cla
 could not make, and every future battery would inherit the same compromise. This round closes the
 class.
 
-### One — a name narrower than its command (finding 405)
+### One · a name narrower than its command (finding 405)
 
 `ci.yml` carried
 
@@ -1004,7 +1004,7 @@ The four rings that made it unavoidable were each correct on their own:
 
 A closed loop of four correct rules. The previous round's answer was to stop needing the step.
 
-### Two — what a tree can still say when it has no number (finding 405)
+### Two · what a tree can still say when it has no number (finding 405)
 
 The rings are all about *measurement*. A round that adds a step cannot supply a measurement and can
 supply several other things: the step exists, its bound is written in the workflow, the job's budget
@@ -1042,7 +1042,7 @@ cannot write a reading that omits the step, `R7` forces a refresh on every round
 and `R8` refuses the tree until the sentence is gone. So a declaration is a promise that is kept or
 the round does not close.
 
-### Three — what the declaration cannot do
+### Three · what the declaration cannot do
 
 `R4` -- the bound is at least twice the measurement -- is the one rule with nothing to stand on
 before the measurement exists. That is not an oversight, it is where the bet is placed: the round
@@ -1056,7 +1056,7 @@ discovered: a new job's budget is part of what `R6` compares, so a job that has 
 by `--borrow` (which copies seconds) and nothing else. The next round that needs a new job will find
 that out from the gate rather than from this paragraph, which is the correct order.
 
-### Four — a borrowed measurement carried a budget it never spent (finding 406)
+### Four · a borrowed measurement carried a budget it never spent (finding 406)
 
 The recorder writes `timeoutMinutes` from the workflow it has just read. For a job recorded with
 `--borrow`, that is the *target's* budget, so `R6` compared the workflow with itself and could never
@@ -1074,7 +1074,7 @@ job that will enforce it, so a borrow is only a substitute for a measurement ins
 A step's cost is a property of the command. A budget is not, and the check that could not tell them
 apart was comparing one thing with itself -- the third round in a row where that was the defect.
 
-### Five — the round's own instruments
+### Five · the round's own instruments
 
 | instrument | what it says now |
 | --- | --- |
@@ -1083,7 +1083,7 @@ apart was comparing one thing with itself -- the third round in a row where that
 | `gate-sites.json` | **121 failure sites** across 57 of 80 scripts, `excluded {17 zero}`; **44 throws** -- 5 `fatal`, 35 `unguarded`, 1 `guarded`, 3 `rethrow` |
 | the step count the plan prints | `sensitivity bounds all 4 of its step(s) on its own`, and the largest is still 20m of the job's 21m |
 
-### Six — the run, and the sentence it deleted
+### Six · the run, and the sentence it deleted
 
 | CI | run `41835348742` on `12010eb76`: **7 of 7 jobs success** -- batteries-heavy **12.0**, batteries **11.6**, build 9.4, sensitivity **8.8**, golden master 0.7, backend 0.7, cold tree 0.6 min; **13.1 min of wall clock**. The split step ran **20 s** against its three-minute bound and the sites battery **482 s** against twenty |
 
@@ -1160,7 +1160,7 @@ commits to publish*: three went up and one arrived, every tree was byte-identica
 account of itself had lost two thirds of its sentences. The repair was a replay, and the replay had
 been executed exactly once -- in the incident it repaired.
 
-### One — a decision and an effect, one of which was tested (finding 407)
+### One · a decision and an effect, one of which was tested (finding 407)
 
 A push is two things. The first is a decision: which commits the remote does not hold, in what
 order they are published, and on what each one hangs. The second is an effect: four API calls per
@@ -1185,7 +1185,7 @@ remote tip or the local commit whose rebuilt form precedes this one, and the exe
 symbol exactly once and refuses one it cannot resolve. A plan that emitted `parent: null` for the
 executor to fill in would be a plan with a hole in the one field that decides the history.
 
-### Two — when the remote holds nothing of the ancestry, the old channel published the tip alone (finding 408)
+### Two · when the remote holds nothing of the ancestry, the old channel published the tip alone (finding 408)
 
 `replay_plan` walked back to the newest commit whose tree the remote held and returned everything
 after it. When no commit matched -- a rewritten history, a rebase, the wrong branch -- it returned
@@ -1217,7 +1217,7 @@ fallback: `head: null` means there is nothing to locate, so the whole ancestry i
 the root commit legitimately has no parent. The case is exercised against a bare repository with
 its ref deleted, and the result is the same equality every other case asserts.
 
-### Three — a listing that says it is partial was used to decide what to delete (finding 409)
+### Three · a listing that says it is partial was used to decide what to delete (finding 409)
 
 `GET /git/trees/{sha}?recursive=1` truncates at 100 000 entries or seven megabytes and says so with
 `truncated: true`. The channel computed its deletions as *every path in the remote listing that the
@@ -1231,7 +1231,7 @@ names the listing; the case that proves it also asserts that no `POST /git/trees
 `POST /git/blobs` was made, which is the difference between a channel that refuses and a channel
 that refuses late.
 
-### Four — a merge was replayed with one parent (finding 410)
+### Four · a merge was replayed with one parent (finding 410)
 
 `parents: [head]`, always, one line. A merge inside the replayed window is published as a commit
 with one parent, so the remote receives a history with the second side missing and a SHA that is
@@ -1250,7 +1250,7 @@ The case builds a real merge -- two branches, `--no-ff` -- and the assertion is 
 on a hand-made record. The root commit is the one exception, and it is stated as one: zero parents
 is allowed exactly when the plan is publishing onto a branch that does not exist yet.
 
-### Five — the harness could see the answer, so it proved nothing (finding 411)
+### Five · the harness could see the answer, so it proved nothing (finding 411)
 
 The first version of the local transport pointed `GIT_ALTERNATE_OBJECT_DIRECTORIES` at the source
 repository, so that a rebuilt commit could find its parent. The whole suite was green. It was green
@@ -1269,7 +1269,7 @@ round's own ruler turned on the instrument rather than on the tree: *for every a
 observable that would be absent if the code did nothing* -- and if the answer is "nothing", the
 assertion is measuring the harness.
 
-### Six — the instruments
+### Six · the instruments
 
 | instrument | what it says now |
 | --- | --- |
@@ -1296,7 +1296,7 @@ assertion is measuring the harness.
 | the new sites | 31, every one proved by the same two files: 29 throws, the CLI's two exits, and the close-out's rethrow |
 | the assertion that would have caught finding 404 | `expect(log(remote,'main')).toBe(log(source,'HEAD'))` -- the trees were equal on the day, and the logs were not |
 
-### Seven — the first real push, and the sixth finding
+### Seven · the first real push, and the sixth finding
 
 After the chapter was written, the channel was pointed at `api.github.com` for the first time. The
 docs repository went first as the smallest subject there is -- ten files, two commits, no gate --
@@ -1377,7 +1377,7 @@ P17's job declaration, whose subject is a budget that only CI can spend. This ro
 both at once, and takes P3 with them, because a declaration no real job ever uses is a
 mechanism with the same defect as the channel in v3.53.
 
-### One — the same shape one level up (P17)
+### One · the same shape one level up (P17)
 
 `R8` let a tree declare a **step** the recording had not measured, and every field it wrote
 was already in `ci.yml`. A whole **job** is that shape one level up, with a difference that
@@ -1389,7 +1389,7 @@ least forty characters. `budgetErrors` checks each of them against the workflow,
 the job from `R2`'s gap, and refuses the promise the moment the recording holds that job --
 because its first run is the thing it was waiting for.
 
-### Two — a whitelist, because the ruler is about what a writer cannot know
+### Two · a whitelist, because the ruler is about what a writer cannot know
 
 A local apparatus cannot spend a runner's budget. It can, however, catch someone writing
 down the seconds that only a run could have produced. `JOB_PROMISE_KEYS` and
@@ -1404,7 +1404,7 @@ fixture cannot produce; a twentieth reads the block and refuses a case added wit
 sentence. The mark is assembled and matched only on comment lines so the case does not
 count its own pattern.
 
-### Three — a real job, so the promise is used rather than merely tested (P3)
+### Three · a real job, so the promise is used rather than merely tested (P3)
 
 The sites battery measured **626 s** on the runner against a bound `R4` put at 1252 s --
 52 s was the closest this campaign has come to refusing a legitimate run. v3.53 bought the
@@ -1422,7 +1422,7 @@ unsharded command, and `R4` has to size a bound from a run of the command it wil
 The step's name is unchanged for the same reason -- `R2` pins the recording to it, so a
 recording taken from the unsharded run still names a step that exists.
 
-### Four — a guard that stopped seeing a command with arguments
+### Four · a guard that stopped seeing a command with arguments
 
 Registering the new job found a defect that had nothing to do with budgets.
 `cold-tree-job.test.ts` decides which jobs run the suite by following each `run:` command
@@ -1432,7 +1432,7 @@ answered "this job runs no suite" about a job that does nothing else. Adding a f
 whole job invisible to the shell check. The `$` is gone, `sensitivity-shard` is registered
 in `SUITE_JOB_IDS`, and the six jobs that run the suite are named again.
 
-### Five — the recorder keeps the gap open
+### Five · the recorder keeps the gap open
 
 `measure-ci-baseline.mjs` now knows a job promise. A declared job a run never reported is
 skipped, not filled with a borrowed or invented number: the recording keeps the hole, and
@@ -1519,7 +1519,7 @@ different day.* The open list then recorded the honest version of it -- every bo
 should say which reading it came from and what a slower day is expected to cost. This round
 is the one that answers it, and the answer is not a margin. It is a different statistic.
 
-### One — the maximum was being taken over a sample of one (finding 423, `R10`)
+### One · the maximum was being taken over a sample of one (finding 423, `R10`)
 
 `R4` asks for twice **the** measurement. "The" was one run: the one in
 `golden-master/ci-baseline.json`. A bound needs a maximum over days, and a recording is one
@@ -1541,7 +1541,7 @@ The file is required rather than optional. A gate that skipped the comparison wh
 history was absent would print `OK` about a question it had not asked, which is the silence
 `R10` exists to remove; the refusal names the path it looked for.
 
-### Two — the history has to outlive the workflow it describes (finding 424, `--seed`)
+### Two · the history has to outlive the workflow it describes (finding 424, `--seed`)
 
 The first version demanded of a reading what `R2` demands of the recording: every job of
 today's workflow, every step of every job. That is right for the recording -- a bound with
@@ -1563,7 +1563,7 @@ The result is a six-run history where there had been four consecutive runs of on
 and the difference is not cosmetic: the gate immediately refused a `sensitivity` bound of 20
 minutes against a seeded **633 s** day.
 
-### Three — a deadline summed the recording rather than the slowest day (finding 425)
+### Three · a deadline summed the recording rather than the slowest day (finding 425)
 
 `R5` says a bound must expire before its job does: `bound + the steps in front of it` fits
 inside the ceiling. The prefix was the recording's seconds. Under `R10` that is no longer the
@@ -1578,7 +1578,7 @@ rather than 9, and `Test with coverage` was the second one out at 902), and `bat
 from 25 to **27** (the 15-minute backend-support bound plus 1532 s, which does not fit in
 1500).
 
-### Four — the bound that was under twice its own slow day (finding 426)
+### Four · the bound that was under twice its own slow day (finding 426)
 
 `Install the shells the suite cross-checks against` was bounded at 3 minutes in all five jobs
 that run it, against a 9-second reading, and green for ten rounds. The history holds **153 s**
@@ -1587,7 +1587,7 @@ does not fit in 180. It is **6** minutes everywhere now. Nothing about the step 
 what changed is that a day exists on which it took seventeen times longer, and until this
 round nothing in the tree could see that day.
 
-### Five — a bound too wide for its own ceiling, and why narrowing beat raising (finding 427)
+### Five · a bound too wide for its own ceiling, and why narrowing beat raising (finding 427)
 
 `sensitivity`'s bound was 25 minutes, and the seeded 633 s day still fits inside twice it.
 `R5` did not: 1500 s of bound plus 180 s of prefix is **1680**, against a **1560** ceiling.
@@ -1597,7 +1597,7 @@ inside a ceiling that does not move, and reports a hang seven minutes sooner. A 
 tolerance for imprecision and a bound is a claim about a command, so the claim was corrected
 and the tolerance left alone.
 
-### Six — the instrument that could not say why (finding 428)
+### Six · the instrument that could not say why (finding 428)
 
 The first CI run of this round failed the sites battery's shard 2, and what it printed was a
 file, a verdict, and an instruction to re-run the file by hand. The same shard passes locally
@@ -1619,7 +1619,7 @@ its pool from the machine -- four claimants on a four-vCPU runner ask for **sixt
 `--maxWorkers=1` costs nothing for a one-file run and removes the oversubscription by
 construction.
 
-### Seven — the instruments
+### Seven · the instruments
 
 The mutation set is the new rules' failure shapes, one substitution each: a tie in the
 slowest-reading lookup going to the older run, a duplicate day admitted, the age check
@@ -1658,7 +1658,7 @@ hold the instrument's two repairs.
 | **P3** | the shards are unbalanced by file cost, not by count | unchanged | time each claimant file once, cut where the seconds are |
 | **P3** | P2 / P5 / P7 / P8 / P9 / P14 | unchanged | unchanged |
 
-### Eight — the run, and the shard that went green
+### Eight · the run, and the shard that went green
 
 Run `42205959904` is **8 of 8 jobs success** in **15.0 minutes** of wall clock, which is
 `batteries-heavy` and nothing else: batteries 11.7, build 7.7, sensitivity-shard **6.8**,

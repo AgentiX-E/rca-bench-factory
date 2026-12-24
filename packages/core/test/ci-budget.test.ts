@@ -4390,6 +4390,55 @@ describe('the spread of one command, and the multiple that does not say it', { t
     expect(summary).toContain('the nearest being `batteries / Narrow`');
     expect(summary).toContain('(900 s over the middle of its 3 readings at 382 s)');
     expect(summary).not.toContain('the nearest being `batteries / Wide`');
+    // Every bound's own multiple, not only the two extremes (finding 724): a reader of the CI
+    // log holds this line and not the committed readings file, so the individual figure the
+    // range compressed is printed beside it, nearest first and in the same precision rule.
+    expect(summary).toContain(
+      'every bound over its own middle, nearest first: 2.4x `batteries / Narrow`, 86x `batteries / Wide`',
+    );
+  });
+
+  it('leaves a bound that divides by a 0 s middle out of the per-bound list as well as the range', () => {
+    const workflow = oneJob(
+      [...step('Counts', 5, 'counts-cmd'), ...step('Wide', 30, 'a-cmd'), ...step('Narrow', 15, 'b-cmd')],
+      50,
+    );
+    const recording = recordingOf({ batteries: { steps: { Counts: 1, Wide: 888, Narrow: 415 } } });
+    const summary = budgetSummary(
+      workflow,
+      recording,
+      null,
+      null,
+      historyOf(
+        day(1, {
+          batteries: {
+            Counts: { seconds: 0, command: 'counts-cmd' },
+            Wide: { seconds: 16, command: 'a-cmd' },
+            Narrow: { seconds: 380, command: 'b-cmd' },
+          },
+        }),
+        day(2, {
+          batteries: {
+            Counts: { seconds: 0, command: 'counts-cmd' },
+            Wide: { seconds: 21, command: 'a-cmd' },
+            Narrow: { seconds: 382, command: 'b-cmd' },
+          },
+        }),
+        day(3, {
+          batteries: {
+            Counts: { seconds: 0, command: 'counts-cmd' },
+            Wide: { seconds: 888, command: 'a-cmd' },
+            Narrow: { seconds: 415, command: 'b-cmd' },
+          },
+        }),
+      ),
+    );
+    expect(summary).toContain('1 of the 3 divide by a middle of 0 s');
+    expect(summary).toContain(
+      'every bound over its own middle, nearest first: 2.4x `batteries / Narrow`, 86x `batteries / Wide`',
+    );
+    expect(summary).not.toContain('Counts` 0.0x');
+    expect(summary).not.toContain('batteries / Counts`');
   });
 
   it('says which bounds divide by a middle of 0 s, rather than dropping them from the range', () => {

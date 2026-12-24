@@ -1087,7 +1087,7 @@ Three cases and, in the act of finishing, three defects that only the finish cou
 | `history-dependency-version-incompatibility-shipping` | `library-version-incompatibility` | **all** rather than **some**: a start share of exactly zero over twenty-four attempts, where every earlier case is a share between one and zero |
 | `history-runtime-container-start-notification-worker` | `container-start-failure` | **no probe is ever sent**, which is a different zero from the crash loop's probe that always fails -- and the reason nobody was paged |
 
-### One: what the three cases actually cost
+### One · what the three cases actually cost
 
 The graph grew to **96 entities and 78 edges** for four services it did not hold — `storefront`,
 `flag-service`, `shipping-service`, `notification-worker` — and the background telemetry to **35
@@ -1108,7 +1108,7 @@ L2 while the structure supports L1, and the reason is written in the case: a rea
 `calls` edge backwards and has to read a zero as evidence, and neither is a property of the chain's
 length.
 
-### Two: `30 of 30` is two independent totals (finding 302)
+### Two · `30 of 30` is two independent totals (finding 302)
 
 The guard's coverage sentence takes its numerator from `index.cases.length` and its denominator from
 the extraction key, and nothing compared the sets those numbers count. A duplicated `sampleId`
@@ -1137,7 +1137,7 @@ no case annotates sample 'runtime-container-start-notification-worker', and the 
 the sample set, so the count that says every sample is covered is counting entries rather than samples
 ```
 
-### Three: a 5117-millisecond failure (finding 303)
+### Three · a 5117-millisecond failure (finding 303)
 
 The full suite failed once, on `forwards a signal to the step`, in 5117 ms — five seconds and a
 scheduling margin, which is the second wait's budget. Seventy-seven runs afterwards (five alone,
@@ -1155,7 +1155,7 @@ The test came first and was red: the step installs traps for both signals, write
 and exits. One line changed, and the fix is **not** an explanation of the 5117 ms — `sleep` dies of
 either signal, which is why the sixty-iteration reproduction survived with the old code.
 
-### Four: an unreachable fallback is not a missing test (finding 304)
+### Four · an unreachable fallback is not a missing test (finding 304)
 
 `sample-coverage.ts` measured **81.25 % of branches** on its first full run, under the per-file floor.
 Three arms were unreported:
@@ -1171,7 +1171,7 @@ demands a fallback that no input can reach. **81.25 % → 92.3 %** from two spel
 with the test. The metric could not tell the two kinds of gap apart, and choosing wrong is silent: a
 test for the `?? ''` arm would assert a string for a line that never runs.
 
-### Five: proving the cases can fail
+### Five · proving the cases can fail
 
 Four mutations, one at a time, each restored:
 
@@ -1182,7 +1182,7 @@ Four mutations, one at a time, each restored:
 | `probe_runs_total` 180 → 190 | `cp-probe-never-ran ... computes to 10` |
 | every series filed under the pod | `names root cause component 'notification-worker', and no series carries that name` |
 
-### Six: the count that was typed
+### Six · the count that was typed
 
 The last gate run of the round failed at step 6 of 31, and the failure was one this round had
 already written a finding about, one level up:
@@ -1273,7 +1273,7 @@ compressed bytes.
 
 Opening them found a bug in this repository before it found anything about the corpus.
 
-### One: `logs.csv`'s `timestamp` was written 1000x too small
+### One · `logs.csv`'s `timestamp` was written 1000x too small
 
 `export/rcaeval.ts` carried this:
 
@@ -1298,7 +1298,7 @@ the test **did** check the value, and asserted exactly what the code produced, b
 in the same pass from the same sentence. A test and an implementation that share a belief are one
 statement. Finding 306.
 
-### Two: three sentences about three files, and none of them checkable
+### Two · three sentences about three files, and none of them checkable
 
 | the claim | the measurement |
 | --- | --- |
@@ -1309,7 +1309,7 @@ statement. Finding 306.
 The third of those is exact and it was a guess that turned out right: the column rule reproduces all
 17 names and their order. The values were not so lucky. Finding 307.
 
-### Three: one of the three is a reduction, and the reduction is exact
+### Three · one of the three is a reduction, and the reduction is exact
 
 `logts.csv` is a pure function of `logs.csv` and `cluster_info.json`:
 
@@ -1323,7 +1323,7 @@ check-aggregate-tables: OK (1 case(s), 2910 cell(s) reduced from logs.csv and eq
 corpus wrote. The twenty dropped rows are `redis` lines with an empty `log_template`, and the grid
 still spans their instants.
 
-### Four: the other two are not, and the refutation is the deliverable
+### Four · the other two are not, and the refutation is the deliverable
 
 Eight candidate reductions of `traces.csv` were tried against `tracets_lat.csv` — span count,
 distinct trace ids, server-side span count, client-side span count, server-side distinct traces, the
@@ -1337,7 +1337,7 @@ produces a plausible file, which is the failure this campaign exists to prevent.
 closes as a *measurement*: one table produced and checked, two refused with the work that refused
 them.
 
-### Five: what the guard does, and what it refuses
+### Five · what the guard does, and what it refuses
 
 `scripts/check-aggregate-tables.mjs`, wired into `official-data.yml` where the corpus is:
 
@@ -1355,7 +1355,7 @@ the arithmetic between its three rows — each row count from its own interval, 
 its own shape, all three on one grid, and each unit held to `RCAEVAL_INSTANT_COLUMNS`. A spec that is
 an independent copy of a fact in source is two facts, one of which is stale.
 
-### Six: the proof that each piece can fail
+### Six · the proof that each piece can fail
 
 Four mutations, one at a time, each reverted:
 
@@ -1369,14 +1369,14 @@ Four mutations, one at a time, each reverted:
 The first of those is the round: reverting the fix is exactly what the old code did, and the test
 that now fails is the test that used to pass.
 
-### Seven: the anchor moved a byte, and said so
+### Seven · the anchor moved a byte, and said so
 
 `golden-master/expected.json` pins the committed fixture's `logs.csv` at 148 bytes and one digest.
 The fix made it 151 — three digits — and the anchor failed locally naming the file, the old digest
 and the new one. That is the anchor doing the job it exists for, and it is also the signature of the
 defect: 148 → 151 is `0` → `000`.
 
-### Eight: the third five-second budget, and the first with a cause
+### Eight · the third five-second budget, and the first with a cause
 
 The coverage run failed one test, and not on an assertion:
 
@@ -1410,7 +1410,7 @@ suite from inside a suite, it came back at **5 005 ms**: the first reproduction,
 carry `NESTED_RUNNER_TIMEOUT_MS = 150_000`, above the 120 000 ms bound the child already has, so the
 child's timeout speaks first. Their assertions moved no more than the Python helper's did.
 
-### Nine: this chapter ended after the chapter that followed it
+### Nine · this chapter ended after the chapter that followed it
 
 The chapter above was written by inserting it at the first `### Readings` heading below `v3.17`'s
 title. That heading was **v3.17's**, and inserting *at* it leaves it below the insertion: for the
@@ -1435,7 +1435,7 @@ round that quotes the grammar is not refused for quoting it. Replayed on a copy 
 the old shape, the gate exits 1 and names this finding; on the repaired file it prints `OK`. Finding
 309.
 
-### Ten: the commit that published a mutation, and the mechanism that was missing
+### Ten · the commit that published a mutation, and the mechanism that was missing
 
 The five sections above were committed while `pnpm verify:local` was still running in another
 process. That is the point of running it in the background, and it is also how a mutation reached a
@@ -1500,7 +1500,7 @@ file at 95/95/100/95 with no exemption, and `fault/sample-coverage.ts` is still 
 
 ## v3.19 — the instrument the last round named, and the two silences under it
 
-### One: the repair as it was written would have refused the wrong two states
+### One · the repair as it was written would have refused the wrong two states
 
 Finding 310 ended with a sentence: *the repair is a pre-commit refusal while a witness journal exists,
 and it is named and not built*. This round built it, and the sentence did not survive being built.
@@ -1518,7 +1518,7 @@ would be turned off within a day, and the way it would be turned off is `--no-ve
 survive. So the guard asks the third row's question and nothing else: **is the staged blob the one whose
 bytes hash to the digest the record wrote?** Finding 311.
 
-### Two: the three things, and the pair git does not compare
+### Two · the three things, and the pair git does not compare
 
 | what | how it is named |
 | --- | --- |
@@ -1536,14 +1536,14 @@ from the record and compared to `ls-files -s`. The algorithm is asked rather tha
 reimplementation is pinned against `git hash-object` over three payloads -- the third has a NUL byte in
 it, where the length is a count of bytes rather than characters.
 
-### Three: two roads not taken
+### Three · two roads not taken
 
 | candidate | why it was refused |
 | --- | --- |
 | the gate receipt | it answers *did a gate run over these bytes*, and the question is *are these the bytes the tree was meant to hold*. Intent is only written down in the journal. A poisoned commit is refused by the receipt only when no run has blessed that tree -- an accident of which tree was named |
 | a blanket refusal while a journal exists | it refuses two of the three states above, and provokes the one bypass it cannot see |
 
-### Four: the silence under the guard (finding 312)
+### Four · the silence under the guard (finding 312)
 
 The hook was written and correct and refused nothing, and the reason is two lines:
 
@@ -1559,7 +1559,7 @@ checkout's, and reads `core.hooksPath` back instead of trusting the exit status 
 `git config` returning 0 without writing what it was asked for is a real possibility, and only a reading
 catches it.
 
-### Five: `prepare` is the only place the wiring can live
+### Five · `prepare` is the only place the wiring can live
 
 `core.hooksPath` lives in `.git/config`, which is not committed, so no file in this repository can make a
 clone run a hook. `package.json`'s `prepare` runs the installer, and an install is the one command every
@@ -1609,7 +1609,7 @@ developer's `git commit`, and the gate that proves it is the suite.
 
 ## v3.20 — the channel that failed without naming a call
 
-### One: what CI said, and what it did not say
+### One · what CI said, and what it did not say
 
 `234fef4b0` was v3.19's revision and CI failed it. Five of six jobs green; the batteries job passed all
 25 battery steps -- 28 witnesses, 0 survivors -- and then failed the step after them:
@@ -1622,7 +1622,7 @@ The report had been written. The artifact upload two steps later succeeded, 10,2
 `12983754908`. So this was not a battery that produced nothing; it was the channel that carries the report
 to somewhere readable (finding 86) refusing to say which of its six requests had gone wrong. Finding 314.
 
-### Two: which call, measured
+### Two · which call, measured
 
 | question | how | answer |
 | --- | --- | --- |
@@ -1634,7 +1634,7 @@ The third row is why no threshold was written into the script. Two observations 
 like "above N kilobytes use utf-8", and that rule would have started refusing the first report that grew
 past it -- the same mistake, moved.
 
-### Three: the discriminator was already in this repository
+### Three · the discriminator was already in this repository
 
 `scripts/fetch-official.mjs` states it for the only other outbound channel here: a 4xx is *no amount of
 retrying will change that*, a 5xx is *the one class a retry can legitimately fix*. The publish channel
@@ -1648,7 +1648,7 @@ never learned it. It does now, and the retry is built so that it cannot make a b
 | retries printed | on success as well: a publish that needed three attempts is a fact about the endpoint |
 | a 422 on branch creation | read, not refused -- an attempt that answered 500 may have created the ref -- and accepted only when the branch now points at the commit just built |
 
-### Four: two survivors the mutation matrix produced
+### Four · two survivors the mutation matrix produced
 
 | survivor | why it survived | repair |
 | --- | --- | --- |
@@ -1658,7 +1658,7 @@ never learned it. It does now, and the retry is built so that it cannot make a b
 Both are the shape this repository keeps finding: an assertion that holds for a reason other than the one
 it names. Nine mutations were applied to the finished code and each turned at least one test red.
 
-### Five: what the round did not change
+### Five · what the round did not change
 
 The battery itself. The report's content, the branch it goes to, and the three-valued exit codes are as
 v3.16 left them; this round only made a failed publish say *which call* failed and gave one class of

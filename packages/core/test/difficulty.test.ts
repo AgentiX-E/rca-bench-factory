@@ -119,14 +119,33 @@ describe('projectDifficulty', () => {
     });
   });
 
-  it('reports the documented unset claim beside the floor rather than instead of it', () => {
-    // The absent case takes the unset -> medium row, and that is a default, not a claim: the pair
-    // says both facts, which is the only way a reader can tell the two apart.
+  it('raises the documented unset default to the floor, so an absent level never contradicts it', () => {
+    // The absent case takes the unset -> medium row, and a default is not a claim: when the
+    // case's own structure supports `hard`, publishing `medium` beside `hard` is two words that
+    // disagree with nothing saying which is which. The default is therefore the higher of
+    // `medium` and the floor (finding 723).
     const bundle = threeStepBundle();
-    expect(projectDifficulty({ case: bundle.cases[0]!, graph: bundle.graph })).toEqual({
-      difficulty: 'medium',
+    const absent: FaultCase = { ...bundle.cases[0]!, difficulty: undefined };
+    expect(projectDifficulty({ case: absent, graph: bundle.graph })).toEqual({
+      difficulty: 'hard',
       floor: 'hard',
     });
+  });
+
+  it('keeps the medium default when the floor is below or at it, and leaves a stated level alone', () => {
+    // A floor below the default does not move it; the documented `unset -> medium` row still
+    // holds for a case whose structure supports only `easy`. A stated level above the floor is
+    // the author's claim and is not touched here.
+    const thin = projectDifficulty({
+      case: { ...validCase(), difficulty: undefined },
+      graph: validBundle().graph,
+    });
+    expect(thin).toEqual({ difficulty: 'medium', floor: 'easy' });
+    const claimed = projectDifficulty({
+      case: { ...validCase({ difficulty: 'L4' }) },
+      graph: validBundle().graph,
+    });
+    expect(claimed).toEqual({ difficulty: 'hard', floor: 'easy' });
   });
 
   it('is monotone: the floor never outranks the claim in a corpus the guard would pass', () => {

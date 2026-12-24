@@ -55,6 +55,8 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
   and an empty `volumePath` -- and `planInjection` now returns a structured refusal naming the
   parameter and its value.
 
+- O-005 · ~~**The corpus's label table reached two call sites, and the product's front door was not one of them.**~~ The table named the eleven corpus faults and two paths read it; the open sentence said the five code-level names reached no target and nothing exported a fault's name. **Closed by finding 727.** The second half of that sentence was already false and the first asked the target to carry what the taxonomy exports: `RCAEVAL_CORPUS_FAULTS` and `readCorpusFault` are exported from the package index, each entry carries the paper's name beside its token and category, and `census-corpus` prints the name (`Missing Function Call`, asserted in `census-corpus-script.test.ts`). The RCAEval target writes the token, because upstream's loader reads `{service}_{fault_type}` and has no field for the prose name; the name reaches a reader through the taxonomy and the census.
+
 - O-011 · ~~**The sensitivity shards are cut by file count, not by cost.**~~ Both held 25 claimant files, and
   the step that does the work measured **439 s** in shard 1 against **199 s** in shard 2 on run
   `466` -- and **248 s** against **387 s**, the other way round, on the run that split them
@@ -72,6 +74,8 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
   and its staleness rule are `checkShardCosts`: it refuses a claimant with no row, a row with no
   claimant, a `claims` count that no longer matches the inventory, seconds that are not positive
   integers, and a table whose provenance fields are missing.
+
+- O-018 · ~~**A case that states no level publishes a default beside a floor that may outrank it.**~~ `difficulty` carried the documented `unset -> medium` row, so an unannotated three-step case printed `medium` beside a `difficulty_floor` of `hard`: two words that disagreed with nothing saying which was which. **Closed by finding 723.** The decision among the three repairs is the first: the default is the higher of `medium` and the floor. `projectDifficulty` leaves a stated level alone (a level below the floor is refused by the corpus guard first) and raises an absent one to the floor when the floor is higher; the pair therefore never disagrees, the vocabulary keeps three words, and no case is refused for an annotation it never wrote. The shipped corpus has **0 of 34** such cases, so the fixture is synthetic: a three-step unannotated case with a `hard` floor now projects `hard / hard`, a thin unannotated case stays `medium / easy`, and a stated `L4` above an `easy` floor stays `hard / easy`.
 
 - O-020 · ~~**Cloud-OpsBench has no established vendor.**~~ The field held `arXiv 2603.00468`, which is a
   citation, and the contract page answered the mismatch by renaming its row to `Reference`; the value
@@ -115,6 +119,8 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
   because an in-row comment is a comment and not a comment row. The tree's **13** in-row marks are all
   inside shell strings, so no count moved. The cases are driven by fixtures -- an in-row shell comment, its
   absence inside a string, an unknown-language block, `\#` and `${#x}` -- plus one census case.
+
+- O-025 · ~~**`crossesProcessBoundary` answers a weaker question than the table used to claim.**~~ The predicate asked whether a body takes an input the test does not hold, not whether the function can be called, and the exemption table it guarded had been empty since v3.110. **Closed by finding 725.** The decision is the stronger rule the empty table was already living under: every exported function of a data module is taken by a test that imports it, and the exemption route and its proxy predicate are retired. `FORMERLY_EXCUSED` keeps the nine names the table once excused and the test asserts each is still taken by a test; no symbol in this tree is uncallable, so no marker for uncallability is needed.
 
 - O-026 · ~~**The row arm's cross-file population has never run on the shipped tree.** Since v3.111 a round's record
   may name a residual the round *closed*, and that entry is in `progress/closed.md` rather than in `## Open`,

@@ -11,7 +11,7 @@ The open list's first entry had said what to do since v3.53: *keep a reading of 
 answered on every real push.* This round is that file, the recorder that writes it, and the
 reader that refuses it when it stops describing a transport.
 
-### One — the verdict and the plan, and nothing about the requests (finding 429)
+### One · the verdict and the plan, and nothing about the requests (finding 429)
 
 A push is not a unit the API sees. The unit is one request, and all three failures above
 arrived on one of them. So the row is one **attempt**: `at`, `method`, `path`, `attempt`,
@@ -22,7 +22,7 @@ made in and the reader checks the file for exactly that. `sent` is the JSON body
 which is the number v3.53's defect was about. `received` is the response text's length, so a
 `500` with an empty body (v3.51) is distinguishable from a `500` that explained itself.
 
-### Two — the error field is the one the retry already reads (finding 430)
+### Two · the error field is the one the retry already reads (finding 430)
 
 `fetch` answers a closed socket by throwing, so there is no status to record. The row keeps
 `status: null` and an `error` beside it, and the two are the halves of one fact: the reader
@@ -41,7 +41,7 @@ contradicting the decision it exists to explain.
 as an exhausted quota on a server that never mentioned one, and that is the number an operator
 acts on.
 
-### Three — the reader, and the one inference it makes (finding 431)
+### Three · the reader, and the one inference it makes (finding 431)
 
 `scripts/publish-readings.mjs` holds the rules and `scripts/publish-readings-cli.mjs` holds the
 exit, the same pair `publish.mjs` and `publish-cli.mjs` make: a gate is proved by being emptied,
@@ -57,7 +57,7 @@ The file is required. A gate that skipped the comparison when the history was ab
 print `OK` about a question it had not asked -- the silence `R10` removed from the budget one
 round earlier, in a different subject.
 
-### Four — the inventory published `OK` as the diagnostic of a refusal
+### Four · the inventory published `OK` as the diagnostic of a refusal
 
 The first derivation attributed the new gate's failure site to the nearest `console.log` above
 its exit, and that line was `publish-readings: OK (...)` -- the passing sentence, recorded as
@@ -70,7 +70,7 @@ own sentence, and the shape is worth naming because it reads tidy and publishes 
 round removed a `catch` in `publish-cli.mjs` that only re-raised: nothing could reach it, and
 the row it left in the inventory claimed a forward that no test ever took.
 
-### Five — the push, and the two rows finding 412 was written for
+### Five · the push, and the two rows finding 412 was written for
 
 The first push that carried this round needed 25 requests for one commit of 611 files. Two of
 them are the reason the file exists:
@@ -93,7 +93,7 @@ body.
 Two rows out of twenty-five, and they are worth more than every prose description of the
 incident in this volume.
 
-### Six — the red that arrived two runs later, and the local pass that was not a refutation
+### Six · the red that arrived two runs later, and the local pass that was not a refutation
 
 The second CI run failed `Test with coverage` on `sensitivity-shards.test.ts`:
 `expected [ …(193) ] to deeply equal [ …(183) ]`. Four calls, seconds apart, one inventory --
@@ -170,7 +170,7 @@ They were one defect seen from two sides, and the first thing the repair did was
 first entry. The file did not hold one push. It held **five**, written the same afternoon, and
 nobody could say so because the unit they would have been counted in did not exist.
 
-### One — an entry that described the file as shallower than it was (finding 433)
+### One · an entry that described the file as shallower than it was (finding 433)
 
 Five pushes, partitioned by the only rule that survived contact with the rows:
 
@@ -193,7 +193,7 @@ it as a push because it made three requests, and the honest name for the unit is
 **publish attempt** rather than a push -- a dry run is an attempt that created nothing, and it
 is exactly the attempt whose latency a reader would otherwise have to guess at.
 
-### Two — the boundary is a row, not a gap (finding 434)
+### Two · the boundary is a row, not a gap (finding 434)
 
 The rows carry timestamps, so the obvious partition is a threshold: two requests more than *N*
 milliseconds apart begin different pushes. The gaps in this file are 2 299 s, **30 s**, 1 875 s,
@@ -220,7 +220,7 @@ tip, and a reader that filled one in would be inventing the fact it exists to re
 summary prints `0 with a named tip`, so the gap is a number in the gate's own output and stays
 one until the attempts that carry real tips replace it.
 
-### Three — the exemption a rule has to carry (finding 435)
+### Three · the exemption a rule has to carry (finding 435)
 
 The second-read rule's first version refused this, and it is a legitimate attempt:
 
@@ -240,7 +240,7 @@ There are exactly two reasons this channel reads a branch twice, and neither is 
 the refused `PATCH` above the read, the retry by `attempt > 1`, since a folded attempt always
 begins at attempt 1 of its own read.
 
-### Four — the writer refuses what the reader would have to
+### Four · the writer refuses what the reader would have to
 
 `appendReadings` now refuses an attempt with no rows, and `publish-cli` writes none when no
 request was made. The reader refuses the same shape one function up, and the writer needs its
@@ -252,7 +252,7 @@ that reached the API.
 The tip is resolved *after* the attempt, in the `finally` that also writes the rows, so a
 failure halfway through a push still names the commit it was trying to publish.
 
-### Five — the instruments
+### Five · the instruments
 
 Thirteen substitutions, one per claim, each run against the case that states it: the boundary
 rule, the empty-attempt refusal, the SHA shape, the missing-`rev` refusal, the cross-attempt
@@ -266,7 +266,7 @@ The open list's `P13` (*a mutation is one substitution*) got measured instead of
 battery has, not about the space of double edits -- but the entry no longer rests on a
 suspicion.
 
-### Six — the push, and the first attempt that names itself
+### Six · the push, and the first attempt that names itself
 
 The push that carried this round is attempt 6, and it is the first one whose `rev` is not
 `null`:
@@ -335,7 +335,7 @@ the push it describes.
 The open list's P2 was a sentence about a typo: *a mistyped `--branch` reads as an unborn
 branch*. It was two defects, and only one of them was about typos.
 
-### One — A status that answers for two worlds (finding 436)
+### One · A status that answers for two worlds (finding 436)
 
 `head()` turns a `404` into `null` and `publish()` read `null` as *unborn*. A branch read answers
 `404` in two different worlds -- one where the branch has never been created, one where its name
@@ -363,7 +363,7 @@ The refusal names what it found, five names then a count, with branches and tags
 repository holding one tag and no branch is one where no push has ever landed, and "1 ref" would
 leave the operator to guess which.
 
-### Two — A branch cannot be moved into existence (finding 437)
+### Two · A branch cannot be moved into existence (finding 437)
 
 With the decision made, `--new-branch` had to be honest. It was not. `updateRef` issued
 `PATCH /git/refs/heads/<branch>`, which updates a reference that must already exist; on an absent
@@ -388,7 +388,7 @@ printed, while `null` says only that the branch was absent. A second read would 
 branch read inside one push, which the readings gate refuses without an exemption it would then
 have to grow -- so the shape of the reading file decided the shape of the sentence.
 
-### Three — The stand-in was kinder than the API (finding 438)
+### Three · The stand-in was kinder than the API (finding 438)
 
 The unborn path had an end-to-end proof and it was green, because the server that stands where
 the API stands created the branch on a `PATCH`: it passed `expected: null` to `local.updateRef`,
@@ -403,7 +403,7 @@ two branches of the fixture -- a `PATCH` whose ref is absent answers `422`, a `P
 creates it -- and the order was kept: with the repaired fixture the old code fails the case and
 the new one passes, which is the only order in which the case is worth having.
 
-### Four — The survivor the battery reported (finding 439)
+### Four · The survivor the battery reported (finding 439)
 
 Eighteen substitutions, seventeen red at the named case and **one survivor**: `<=` replaced by
 `<` in the sentence's cut. The case had two examples, three names and seven, chosen because they
@@ -464,7 +464,7 @@ with a line the channel has printed after every push for months -- *"the tip's t
 one and its SHA is not (the history it hangs on is not the local history)"* -- and asked the only
 question that line had never been asked, which is whether it was true.
 
-### One — Two hundred and forty-six commits, and the two explanations that died
+### One · Two hundred and forty-six commits, and the two explanations that died
 
 Walking the remote's `master` and the local `HEAD` and pairing them by subject is one loop over
 two lists. It answers with numbers: of 483 commits on the remote, **236 share a name with the
@@ -490,7 +490,7 @@ that include the parents' names, so the plan grounded on a twin renames everythi
 sentence was not wrong. It was an account of a cause that nothing in the repository had checked,
 which is indistinguishable, to a reader, from a rebuild that lost a file.
 
-### Two — The prediction, and the three things a rebuild can be
+### Two · The prediction, and the three things a rebuild can be
 
 `predictRebuild` is the measurement the sentence was missing. It takes the local commit object as
 git stores it, replaces its `parent` lines in order with the names the remote will use, and hashes
@@ -507,7 +507,7 @@ merge -- so a rewrite that used the first parent twice dies there rather than su
 linear case. And it is held against an oracle it shares no line with: `git commit-tree` builds an
 object from a tree, a parent, a message and two dates, and its output name is the answer.
 
-### Three — Said before the first request, not after the last
+### Three · Said before the first request, not after the last
 
 A push whose base is a twin will rename its commits whatever it does; that is arithmetic, not a
 decision. What is a decision is when the operator finds out. The plan announces it before the
@@ -517,7 +517,7 @@ command line prints the surviving bytes and the renamed names in that order, bec
 order in which they matter: the tree, the message and both identities are local; the SHA cannot
 be, and no push can rename the remote's past.
 
-### Four — Two columns that could only hold `(n, 0)` and `(0, n)`
+### Four · Two columns that could only hold `(n, 0)` and `(0, n)`
 
 The first version of the verdict counted the exact commits and the renamed ones. The battery's
 eleventh substitution -- `exact += 1` to `exact += 2` -- **survived**, and the reason was not a
@@ -532,7 +532,7 @@ verdict that had already answered the question was used only to choose a log lin
 substitution of the verdict survived, because nothing a caller reads depended on it. The return
 value now reads the tip's verdict once.
 
-### Five — Eight proofs dropped by an edit in the middle of a file
+### Five · Eight proofs dropped by an edit in the middle of a file
 
 Adding one `throw` in the middle of `publish.mjs` moved every line below it, and re-deriving
 `golden-master/gate-sites.json` reported `throw annotations: 79 of 87 carried, 8 dropped`. The
@@ -548,7 +548,7 @@ carrying it is not a guess. When two carriers disagree -- one proved, one exempt
 reason -- no rule can choose, and the site keeps nothing. Both halves are cases; the second one
 already was.
 
-### Six — A stand-in less kind than the API
+### Six · A stand-in less kind than the API
 
 `differs` is unreachable against an API that keeps what it is sent. A branch no case can reach is a
 sentence that has never been printed, so the server that stands where the API stands is given one
@@ -558,7 +558,7 @@ message shapes and the API stored every one. What it buys is the difference betw
 is computed and one that is asserted, and in the battery the substitution that removes the refusal
 turns it red.
 
-### Seven — the first verdict taken against the real API
+### Seven · the first verdict taken against the real API
 
 The push is **attempt 8**, and it is the first one in this repository's history whose report is a
 measurement rather than an explanation.
@@ -579,7 +579,7 @@ remote's past.
 24 requests, none retried, slowest `POST /git/blobs` 2 382 ms -- and CI **8 of 8 green on the
 first push**, no rerun.
 
-### Eight — the last step landed on nothing, exactly where the list says it cannot look
+### Eight · the last step landed on nothing, exactly where the list says it cannot look
 
 The close-out push -- two documentation lines and a readings file, no code -- came back red on
 `Test with coverage`, at `publishing to a repository through the local transport > carries a
@@ -643,7 +643,7 @@ met a real push, and a new branch replayed the whole history even when the remot
 the commit. Both are about the one path in the channel that had never been paid for, and this
 round went there. It found a defect one step earlier than either entry named.
 
-### One — A flag with two halves, and the channel asked one of them
+### One · A flag with two halves, and the channel asked one of them
 
 `--new-branch` exists to exempt a `404` on the branch read from the refusal that a missing
 branch on a repository with refs earns. That is a permission, and it was implemented as one:
@@ -659,7 +659,7 @@ answering for two states, then one flag carrying two statements -- and the repai
 the two halves are one statement, so a false one is refused, and the refusal names the commit
 it was found at, because that is the fact the caller was wrong about. Finding 446.
 
-### Two — A commit is closed, so one question decides the whole push
+### Two · A commit is closed, so one question decides the whole push
 
 `locateBase` compares the remote with the local ancestry, and an absent branch has nothing to
 compare: `remote.head` is `null`, so the window was set to the entire ancestry and every commit
@@ -679,7 +679,7 @@ It is asked **only** where the branch read answered `404`, so the ordinary push 
 and only after the name-is-wrong refusal, so a typo is still refused before a commit is named.
 Finding 447.
 
-### Three — An empty plan that is a complete instruction
+### Three · An empty plan that is a complete instruction
 
 `planPublish` refuses an empty window: *"a plan with no commits would move a ref to where it
 already is; publish nothing instead"*. A pointer push is the case that refusal's premise does
@@ -700,7 +700,7 @@ was no window, so there was nothing to locate.
 transcript owes its reader, and this round's real creation push uses it for a state in which the
 receipt rule has nothing to say: the tree is already on the remote, so nothing is being published.
 
-### Four — One status, two states, at the creation
+### Four · One status, two states, at the creation
 
 `422` on `POST /git/refs` means the name was taken while the push was being made, **or** that
 the commit the ref was to name is not there after all -- and the pointer path makes the second
@@ -711,7 +711,7 @@ happened. Both states are named now: the channel cannot tell them apart without 
 refuses to make, and a sentence that names one state and is sometimes wrong about it is worse
 than one that names two. Finding 448.
 
-### Five — Two stand-ins that could not express the question
+### Five · Two stand-ins that could not express the question
 
 The new question needed a `404`, and neither fixture could produce one.
 
@@ -732,7 +732,7 @@ commit above `upto` is absent from the object store and `upto: null` is a reposi
 at all; the two cases that had been passing on a clone were moved onto it, where they now publish
 something. Finding 449.
 
-### Six — The boundary, asked as objects instead of as sentences
+### Six · The boundary, asked as objects instead of as sentences
 
 v3.59's boundary was measured by pairing two logs by **subject**: 236 of 483 commits shared a
 name. A subject is a string two different commits can carry, so that number counted sentences
@@ -754,7 +754,7 @@ from 483 to 509, so the 26 commits these rounds added are exactly the 26 the bou
 That is the arithmetic of a rename that never stops, and it is why the contract is isomorphism
 rather than equality. Finding 450.
 
-### Seven — the first creation push: three requests, and a ref that lived fourteen seconds
+### Seven · the first creation push: three requests, and a ref that lived fourteen seconds
 
 The entry that had been on the list since v3.58 -- *the creation path has no real push behind
 it* -- is closed. Attempt 12 is the first push in this repository's history that created a
@@ -782,7 +782,7 @@ The slowest request of the round is that `POST /git/refs`: **13 997 ms** for a c
 no object at all. A budget argued from "a ref write is cheap" would be wrong by an order of
 magnitude, and this is the record that says so.
 
-### Eight — the battery: one anchor, and one honest stop
+### Eight · the battery: one anchor, and one honest stop
 
 Eleven substitutions on the new rules, each one edit, each restored in a `finally`. The first pass
 reported **10 red and 1 SKIP**: the anchor for the `cat-file` mutation had been written against
@@ -849,7 +849,7 @@ question was asked whose answer had just arrived; a gate was described as silent
 speaking. This round went at all three, and the mutation battery found a fourth rule with no test
 behind it at all.
 
-### One — a page is not a repository
+### One · a page is not a repository
 
 `refs()` asked for `GET /git/refs?per_page=100` and treated what came back as "every ref this
 repository holds", which is what its comment said too. The API pages. A repository with a hundred
@@ -877,7 +877,7 @@ of the same interface rather than a special case. The cost is unchanged: a repos
 page is short, which is every repository this channel has pushed to, still asks once, and the cases
 assert the exact request list rather than a count.
 
-### Two — a question whose answer had already arrived
+### Two · a question whose answer had already arrived
 
 The creation path asks `holds(tip)` before deciding whether to replay history. On an empty
 repository it had just read the listing **one call earlier** and had been told there is not one ref
@@ -904,7 +904,7 @@ assertion about the object store, and a path that never looked at the object sto
 after saying it had not looked. One case asserts the sentence **does not appear**, because a log
 that says two things is not made honest by the first one being true.
 
-### Three — the rule that had "nothing to say", said before the first request
+### Three · the rule that had "nothing to say", said before the first request
 
 v3.60 closed its only real creation push with a sentence that described `--no-gate` as honest about
 *"a receipt rule that had nothing to say"*: the tree was already on the remote and nothing was
@@ -925,7 +925,7 @@ transport calls -- because the order is the claim: a gate that fires after
 `GET /git/ref/heads/<branch>` already knows something about the remote before it asks whether this
 tree was blessed.
 
-### Four — two pages, one key, and a stand-in that could not answer about pages
+### Four · two pages, one key, and a stand-in that could not answer about pages
 
 The HTTP stand-in in `publish.test.ts` recorded `key = method + pathname` and dropped the query, so
 every page of `/git/refs` shared one key: even if the channel had walked, the record would have said
@@ -942,14 +942,14 @@ a given status, which is how "a `409` after the first page is not an empty repos
 testable. Before that it was **not**: a mutation that read a `409` on any page as an empty repository
 (M10) survived the whole file.
 
-### Five — a stand-in is a claim about the world
+### Five · a stand-in is a claim about the world
 
 Both halves of this round's fixture work are the same statement from two directions. One stand-in
 answered a route nobody had declared, in the direction of "yes"; the other held objects it had copied
 rather than withheld, in the direction of "already there". Neither is caught by reading the stand-in,
 and both are caught the moment a stand-in starts answering a question it was never asked about.
 
-### Six — the first real creation push, carrying objects
+### Six · the first real creation push, carrying objects
 
 v3.60 left one item on the list: *the path that creates a branch at a tip and must upload objects has
 never been paid for*. The round's first act was to pay it, and the order is not arbitrary. The
@@ -962,7 +962,7 @@ So the order is: create `v3.61-tip` first, while the remote still has nothing fr
 window is one commit, and push `master` after it. The first real creation carried objects, a gate and
 a receipt that covers it -- and it failed the first time, which is the next section.
 
-### Seven — two pushes: one refused by its own plan, one that created the branch with objects
+### Seven · two pushes: one refused by its own plan, one that created the branch with objects
 
 The item had been on the list for four rounds, and the round settled it by **failing** at it first:
 
@@ -1000,7 +1000,7 @@ receipt for; its parent is `8de78aadc`, the remote's name for the commit below. 
 gate measured is the tree the remote now serves**, and that is not inferred from a log: it is
 contained in the branch's bytes.
 
-### Eight — the battery: one survivor, two skips, and then all red
+### Eight · the battery: one survivor, two skips, and then all red
 
 Fifteen substitutions. The history is the part worth keeping:
 
@@ -1074,7 +1074,7 @@ guard said eleven, and the difference was two entries neither of us could name. 
 reading one of the entries that survived: a cost that grows with the repository rather than with the
 push, described nowhere.
 
-### One — A list with a reader for its form, and none for its currency
+### One · A list with a reader for its form, and none for its currency
 
 The list is well guarded. An entry has to say which it is -- struck through with the finding that
 closed it, or open with a reason long enough to be one -- and two entries may not share a reason. All
@@ -1100,7 +1100,7 @@ itself up without opening the file therefore turns the build red -- which is the
 that a gate can do, and it is the part that failed three times. What it still cannot do is read: a
 round can satisfy the line by counting without thinking, and the docstring says that too.
 
-### Two — A strikethrough anywhere made the whole entry history
+### Two · A strikethrough anywhere made the whole entry history
 
 The stamp's arithmetic is what exposed this. The guard counted thirteen open entries where the file
 had fifteen, and the two it had lost were entries that quote a closure **inside themselves**: a
@@ -1119,7 +1119,7 @@ Both halves are covered by cases written against the shapes that exist in the sh
 shipped file's own summary is asserted against its headings, so a count that drifts from the document
 is red rather than quiet.
 
-### Three — A search that could not stop, and never said how far it had gone
+### Three · A search that could not stop, and never said how far it had gone
 
 The base search reads a commit per branch tip that is not a local commit, because a twin can only be
 recognised by its tree. It had no stopping condition and no report.
@@ -1199,7 +1199,7 @@ The second finding came from reading an entry that had never been measured: a sp
 differing "by seconds", whose two jobs differ by four minutes, in the opposite direction to the round
 that made the split.
 
-### One — The count was computed from the rule it was defending
+### One · The count was computed from the rule it was defending
 
 v3.62 shipped two halves in one commit. The first was a repair: a strikethrough anywhere in an entry
 had closed two **live** entries, because each quotes a sub-item a later round closed, and the rule
@@ -1245,7 +1245,7 @@ A struck headline, a struck reason, the closure after them. The two entries used
 half is what a rule keyed on one sentence cannot read. The repair strikes the two headlines and keeps
 the struck reasons, because the reason is the record of what was open.
 
-### Two — A sentence that cannot fail
+### Two · A sentence that cannot fail
 
 The live list carried this about the sensitivity split:
 
@@ -1272,7 +1272,7 @@ measure it, on the machine that pays it.
 What the round could do was remove the unfalsifiable sentence. The entry now states both measurements,
 the direction, and the two candidates that fail.
 
-### Three — Nineteen records left the reader, and nothing said so
+### Three · Nineteen records left the reader, and nothing said so
 
 The third finding came from the guard's own output. It printed the number of sections it read --
 `164` -- and the corpus has `183` headings that begin with one of the two names. The difference is
@@ -1310,7 +1310,7 @@ record counted as rows -- and the 147 that are rows is finding 464's measurement
 That last clause is the honest half. The guard counts a row and refuses an entry; it does not judge a
 row's `state` column, and it says so every run rather than passing over nineteen records in silence.
 
-### Four — What changed
+### Four · What changed
 
 Two rules in `check-open-list.mjs`, because a disagreement has two ends: a **closed** entry may not
 carry an unstruck reason (history in the headline, work in the body), and an **open** entry's reason may

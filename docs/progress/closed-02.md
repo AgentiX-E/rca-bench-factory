@@ -391,6 +391,8 @@
   narrower: the arm cannot see what a round **changed**, so the rule it would take is one the corpus cannot hold
   (`O-084`).
 
+- O-086 · ~~**One volume writes its sections two ways, and the form is the only thing a reader could key on.**~~ `volume-17.md` held **44** headings spelled `### One · …` and **42** spelled `### 1. …`; v3.118 unified the Han-numeral headings into each volume's separator, which left the volumes internally consistent only where that pass reached and four spellings across the log. **Closed by finding 726.** The decision is to unfreeze the form: the separator is punctuation, not a record of measurement, so the numbered section headings of every progress volume were normalized to `### Word · …` in one pass -- **244** headings in eight volumes (volumes 08–12 and 14 kept `: `, ` — ` or ` -- `, two of them mixing two forms in one file) -- and a test now holds the corpus to one separator. No number, finding or heading level moved.
+
 - O-091 · ~~**The summaries of the other gates name their nouns, and nothing compares them.**~~ The entry said
   the nine remaining guards "print counts under nouns no other guard shares". Measured by the gate it asked
   for, the first half is false: **9 nouns are printed by two or more gates** -- `file(s)` 4, `row(s)` 4,
@@ -820,6 +822,7 @@
   the question worried about. **Twelve mutations, 20 reds**, no survivors; the one that survived the
   first pass printed a *different* sentence from the one the fixture refused, which is why the fixture
   now names both. The residue is `O-120`: the individual middles are still printed by nothing.
+- O-120 · ~~**A range over the middles prints two numbers, and thirty-six bounds' middles are printed by nothing.**~~ v3.141 compressed the population of middles to its ends -- `2.4x` to `86x` -- and the individual multiple was derivable from `golden-master/ci-readings.json` but printed by nothing. **Closed by finding 724.** The decision is that the summary is what a CI log carries, and a reader of the log may not hold the tree: the clause now prints every bound's own multiple over its command's middle, nearest first, in the same precision as the range (and still excludes a bound whose middle is 0 s, which has no multiple). The shipped summary prints the full list beside `2.4x` to `180x`; two fixtures hold the list order and the zero-middle exclusion.
 - O-121 · ~~**The noise floor is one pair on one tree, and every bound is sized without it.**~~
   Attempts 1 and 2 of run `45351350110` differ by up to **151 s** on one step and **141 s** on
   `lint` itself, and `R10` asks for twice the slowest day with nothing in the arithmetic about the

@@ -371,7 +371,7 @@ measures the tree.**
 | open items | **39 -> 41**: `O-106` closed by finding 627; `O-107`, `O-108` and `O-109` opened |
 | LLM calls | **0** |
 
-### Seven — the recording the round took refused the round's own tree
+### Seven · the recording the round took refused the round's own tree
 
 Recording this round's own run is what `R7` requires, and the gate refused the recording:
 

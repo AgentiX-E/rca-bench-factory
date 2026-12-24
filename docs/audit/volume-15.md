@@ -2990,3 +2990,56 @@ code moves the program without moving the identity. `budgetErrors` now refuses a
 whose `uses:` names a path (`./`, `../`, `/`), whether it states its own `timeout-minutes` or
 inherits the job's. A remote action still prices by repository and version. Two fixtures cover the
 two shapes and a third holds a remote action priced as before.
+
+## Finding 723 — an unannotated case published `medium` beside a `hard` floor
+
+`projectDifficulty` paired `difficultyFor(undefined)` (`medium`) with the structural floor, so a
+case with no level and a three-step chain printed `medium` beside `difficulty_floor: hard`. The
+shipped corpus holds 0 of 34 such cases, so the repair was a rule over synthetic fixtures. The
+decision among the three available shapes is to raise the default to the floor: an absent level
+takes the higher of the documented `medium` row and the floor, while a stated level is left
+alone (a level below the floor is refused by the corpus guard before export, and a level above it
+is the judgement the pair exists to keep legible). The vocabulary keeps three words and no case
+is refused for an annotation it never wrote. `difficulty.test.ts` holds the three cases: a
+three-step unannotated case with a `hard` floor projects `hard / hard`, a thin unannotated case
+stays `medium / easy`, and a stated `L4` above an `easy` floor stays `hard / easy`. The two
+target contract tables now state the row.
+
+## Finding 724 — every bound's multiple over its own middle was printed by nothing
+
+`budgetSummary` compressed the middles of all commands to two numbers -- the least multiple and
+the greatest -- and left the other figures derivable from `ci-readings.json` and printed nowhere.
+A reader of the CI log may not hold the tree, so the summary now prints every bound's multiple
+over its own command's middle, nearest first, in the same precision rule as the range. A bound
+whose command's middle is `0 s` still has no multiple and stays out of the list; a fixture holds
+both the ordering and that exclusion. The range is unchanged and still states the two extremes.
+
+## Finding 725 — the empty uncallable-export exemption table outlived its question
+
+Since v3.110 the exemption table held no rows: every exported function of a data module was
+callable by a test, and the only remaining machinery was `crossesProcessBoundary`, a proxy that
+answered whether a body reads an environment or spawns, not whether it can be called. The
+decision is the stronger rule the empty table already lived under: every export of a data module
+is taken by a test that imports it, there is no exemption route, and the proxy and its tests are
+retired. `FORMERLY_EXCUSED` keeps the nine names the v3.109 table excused, and a test asserts
+each is still taken by a test. The resolution loop refuses an export no test takes, naming the
+spawn-only readers when that is the shape.
+
+## Finding 726 — numbered section headings used four separators across the log
+
+v3.118 unified the Han-numeral headings into each volume's separator; the remaining volumes still
+used `: `, ` — `, ` -- ` and ` · `, and volume-10 mixed two of them in one file. The separator is
+punctuation rather than a record of measurement, so the frozen volumes were normalized:
+**244** numbered section headings across eight volumes now read `### Word · …` and a test in
+`progress-volumes.test.ts` holds all 380 such headings to the canonical form. No number, finding
+or heading level moved.
+
+## Finding 727 — the five code-level fault names were exported and read as a gap
+
+The open entry's second clause said nothing exported a fault's name; the taxonomy introduced
+later exports `RCAEVAL_CORPUS_FAULTS` and `readCorpusFault` from the package index, carrying each
+paper name beside its token and category, and `census-corpus` prints the name beside the label
+(`census-corpus-script.test.ts` asserts `Missing Function Call`). The RCAEval target writes the
+token because upstream's loader reads the `{service}_{fault_type}` directory grammar and has no
+field for prose. The names reach a reader through the taxonomy and the census, and the target
+contract is token-shaped by measurement rather than omission.

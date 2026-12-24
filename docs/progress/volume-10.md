@@ -8,7 +8,7 @@ decision open and asked for "a fixture corpus whose target refuses a case".
 Looking for that fixture found something upstream of it: the runner **could not produce a refusal at all**,
 and the reason is a defect of its own.
 
-### One: the fallback that became an override
+### One · the fallback that became an override
 
 ```js
 ...(entry.suite === 'RE3' ? { faultCategory: 'code' } : {}),
@@ -27,7 +27,7 @@ contract the target exists to enforce was waived by the script that invokes it, 
 nothing. That is worse than the contradiction v3.33 found: a contradiction at least fails loudly once
 something reaches it.
 
-### Two: the name now wins, in both directions
+### Two · the name now wins, in both directions
 
 ```js
 ...(entry.suite === 'RE3' && inferFaultCategory(entry.faultType) === 'unknown'
@@ -44,7 +44,7 @@ The refusal is not a new mechanism: `exportRcaEval` already wrote it into `Expor
 whose doc comment says a caller taking only `files` "scores a population it cannot name". The round trip took
 only `files`.
 
-### Three: which made v3.33's branch reachable, and it failed
+### Three · which made v3.33's branch reachable, and it failed
 
 ```
 ROUNDTRIP FAILED
@@ -64,7 +64,7 @@ equality is also printed on the passing path now, which is new:
 ROUNDTRIP ACCOUNTED 735 = 735 round-tripped + 0 refused by contract
 ```
 
-### Four: three reversions, and two of them changed nothing
+### Four · three reversions, and two of them changed nothing
 
 Each edit was reverted on its own, against the 61-test round-trip file:
 
@@ -81,7 +81,7 @@ targets, and accepting it for this one let `status` read `skipped` for an export
 `refusal` replaces "the report looks empty" with "the exporter named this case". Neither moves a byte on any
 corpus this repository ships — which is precisely why they were measured rather than argued.
 
-### Five: which corpus the fix is for
+### Five · which corpus the fix is for
 
 The correction changes no verdict on the shipped slice, and that is a measurement rather than a hedge.
 RE3's ninety case directories label their fault with an index — `f1`…`f5`, plus one
@@ -132,7 +132,7 @@ here says what their categories are.* This round took that reading, and the answ
 sentence assumed — the corpus does not merely have categories this repository had not counted, it has
 **135 cases whose category this repository could not name at all**.
 
-### One: the reading, and why it is cheap
+### One · the reading, and why it is cheap
 
 Nine archives, 5 161 758 943 bytes, ~38 GB extracted. Every question about *labels* is answered by a zip's
 central directory — a contiguous block at the end of the file, 24–139 KB per archive — so
@@ -145,7 +145,7 @@ Two host facts are in the finding rather than in a comment: the host answers `40
 `User-Agent` and `206` to an agent that names itself (measured over five strings), and none of the nine
 archives needs zip64 — so that path is refused by name instead of shipped untested.
 
-### Two: what it found
+### Two · what it found
 
 `GROUP BY category` over the 735 cases, before anything changed:
 
@@ -164,7 +164,7 @@ So the code-level slice was not one fault called "code": it is **five distinct f
 could not tell `f4` (incorrect *return values*) from `f1` (incorrect *parameter values*) — which is the axis
 the next phase of this campaign is about.
 
-### Three: a table that may only add
+### Three · a table that may only add
 
 `fault/corpus-fault-taxonomy.ts` holds the eleven rows and reads a label in two steps, in this order and
 never the other:
@@ -182,7 +182,7 @@ asserted.
 three things a count cannot: which reading named each fault, the tokens **no** reading names, and the
 directories that carry a case's marker file and are **not** cases.
 
-### Four: the 736th directory
+### Four · the 736th directory
 
 Walking for `inject_time.txt` gives 736 directories for a corpus the README calls 735 cases. The extra one is
 `RE2-OB/checkoutservice_cpu/multi-source-data/` — a run component that is not a number, a `.DS_Store`, and a
@@ -190,7 +190,7 @@ sibling `multi-source-data.zip`. `parseRcaEvalPath` has always refused it becaus
 so every round trip reports 735: **right by a rule nobody had written down**, and invisible, because 736
 rounds to 736. The census prints it by path and `golden-master/corpus-census.json` records it.
 
-### Five: the runner is narrower, and the difference is one case
+### Five · the runner is narrower, and the difference is one case
 
 ```js
 // before (v3.34)                              // after (v3.35)
@@ -211,7 +211,7 @@ ROUNDTRIP ACCOUNTED 1 = 0 round-tripped + 1 refused by contract
 v3.34 stamped that case `code` and scored it. The new line stamps nothing, and the refusal travels as a skip
 the ledger can see. One test (`refuses a case whose fault label nothing here can name`) is the difference.
 
-### Six: a starvation budget, measured rather than assumed
+### Six · a starvation budget, measured rather than assumed
 
 `background-telemetry.test.ts` reported `Test timed out in 5000ms` on one of its four corpus checks during
 this round's first full-suite run: 226 files, four workers on a four-CPU quota, every test passing. The check
@@ -265,7 +265,7 @@ v3.35 ended by naming its own next item: the five code-level names reach the cen
 that claim turned up something better than a missing name — **the category itself reached two call sites**,
 and every other way into the product never asked the table at all.
 
-### One: three measurements on the library's own surface
+### One · three measurements on the library's own surface
 
 ```
 parseFaultSpec({ type: 'socket' }, 'historical').spec.category   ->  unknown
@@ -278,7 +278,7 @@ was invisible: every reading this tree takes agreed with every other reading, an
 each time. An RE3 slice pointed at `ingestPrimeDataset` arrives as `unknown`, the code-level target refuses
 the whole slice (finding 268's shape), and the caller's way through is to restate the corpus's table by hand.
 
-### Two: `undefined` is the contract
+### Two · `undefined` is the contract
 
 `readCorpusCategory(type) -> FaultCategory | undefined` returns the table's claim **only** where the
 classifier was silent. `describeCorpusFault` answers in every case, so a caller that wants a value for a
@@ -289,13 +289,13 @@ second reading starts. The helper makes the restatement impossible.
 `parseFaultSpec`. A descriptor that states a category still wins, even against the table, because a
 descriptor may describe a corpus this table has never read.
 
-### Three: the spelling the normaliser eats
+### Three · the spelling the normaliser eats
 
 `normalizeFaultType('f3_1')` is `f3-1`, and the stem rule requires a number after an **underscore** — so a
 caller that normalised first would lose the one label that needs the rule most. `prime` asks about the raw
 label; the test asserts `{ type: 'f3-1', category: 'code' }`, both halves at once.
 
-### Four: the call site that restated the rule stops
+### Four · the call site that restated the rule stops
 
 `scripts/check-official.mjs` carried its own copy as a conditional spread. With the rule in one home the copy
 is deleted — and the deletion is the measurement: **84** assertions across the round-trip and census files
@@ -337,7 +337,7 @@ v3.36 closed by naming its own next item: the five code-level **names** reach th
 to measure that turned up two defects in the one term that does read a fault *description*, and the answer to
 the item itself.
 
-### One: the word `the` scored a perfect Final_A
+### One · the word `the` scored a perfect Final_A
 
 AIOps2025's TA carries the same weight as localisation (`0.4`). `keywordHit` read "keyword" as "any token
 longer than two characters", and the fixture's description is `CPU saturation on the order service`, whose
@@ -356,7 +356,7 @@ carries a final token nothing could match. Both directions are pinned by a test 
 each is stated: filtering can only remove credit the fault did not put there, and punctuation-splitting can
 only revive a content word that was dead.
 
-### Two: the record said "miss" where the score said 0.4
+### Two · the record said "miss" where the score said 0.4
 
 The case record's four facets are the formula's four terms in order, so `reason` **is** TA. It was built from
 the generic predicate, whose `reason` case is exact string equality -- right for OpenRCA, where the reason is
@@ -371,7 +371,7 @@ reason = "a cpu saturation event, per the pod metrics"
 The fix answers that one facet from the `ta` value already computed, and leaves every other facet on the
 shared predicate. The mutation harness could not have caught it, because it judges `degraded` from the score.
 
-### Three: the budget table could not see the file, then could not read it
+### Three · the budget table could not see the file, then could not read it
 
 A full run reported `reader-against-backend.test.ts` at `Test timed out in 5000ms`. Measured: **9 620 ms**
 standalone, longest test 2 083 ms, eleven tests that each start a server and wait for it to stop. The file was
@@ -380,7 +380,7 @@ row was added, `statedBudgets` read `{ timeout: SUITE_BUDGET_MS }` as *no budget
 file a violator. That is the third false red from that reader and the first where the missing spelling was the
 one a suite-scoped budget should use; the fix is a fourth spelling through one `constantValue`.
 
-### Four: the names have no consumer because the corpus's metric is localisation-only
+### Four · the names have no consumer because the corpus's metric is localisation-only
 
 Measured off `OFFICIAL_METRICS`: four of nine targets score a fault string (`openrca-2.0`, `rca100`,
 `aiops2025` through TA, `cloud-opsbench`), all four against a field their own dataset supplies, and none has a
@@ -389,7 +389,7 @@ alone**: AC@k over service names, no type term. So the item closes as "no target
 pinned by three tests rather than argued: the paper's name does not read back as a token, no two tokens share a
 name, no name is a token.
 
-### Five: the record disagreed with itself, and the gate that would have said so refused instead
+### Five · the record disagreed with itself, and the gate that would have said so refused instead
 
 `measure-doc-counts --write-doc` would not run, and the reason was not this round: v3.35's Readings block
 claimed **5472** core tests while v3.36's claimed **5463**, in a document where every round adds tests. One of
@@ -449,7 +449,7 @@ The audit for this round is its own volume: `docs/audit/volume-10.md` (findings 
 267 928 of 280 000 bytes, twelve kilobytes short of the budget, so the split rule applied for the fifth time
 in the log's life.
 
-### One: a keyword was a substring, and `parameter` paid for `ram`
+### One · a keyword was a substring, and `parameter` paid for `ram`
 
 v3.37 decided *which* tokens of a description may be keywords. It did not decide how a token is looked for,
 and the answer in the code was `String.prototype.includes`. Measured on a description `ram pressure on the
@@ -465,7 +465,7 @@ order service`:
 the same fixture. Both sides are now tokenised by one function and compared as sets; the control in the same
 test asserts that `ram stayed above 90%` is still credited, so the repair is a narrowing and not a refusal.
 
-### Two: the clause said both sides are cut to twenty characters, and one was
+### Two · the clause said both sides are cut to twenty characters, and one was
 
 `cited` was sliced; `gt.evidence` was compared whole. An observation longer than the cut became unmatchable --
 a submission quoting the answer key's own text scored zero:
@@ -480,7 +480,7 @@ The existing test pinned this clause in both directions and could not see the de
 *exactly* twenty characters -- the one length at which cutting one side and cutting both are the same
 comparison. That is the hazard of a boundary test: the boundary has to be the subject, not the fixture.
 
-### Three: `E_m` counted citations, so the score went past its own ceiling
+### Three · `E_m` counted citations, so the score went past its own ceiling
 
 `E_t` counts evidence points; `E_m` counted the agent's citations. A submission citing the key's only
 observation five times scored `Exp. = 5` and **Final_A = 140** -- above 100, which the formula is bounded by
@@ -493,14 +493,14 @@ over. The three other callers of `rateOf` divide by a count of expected items in
 same guarantee. No published reading moved, because no shipped prediction repeats a citation -- which is the
 reason this was invisible, not a reason to keep it.
 
-### Four: an empty component matched an empty key
+### Four · an empty component matched an empty key
 
 `LA` is `pred.component === gt.component`, and `'' === ''` is true. A key line with no `service` (or, on a
 pod-level line, no `instance`) and a submission that names nothing therefore compared equal, and localisation
 paid 0.4 for two absences. The relaxation could not admit the empty string -- `alternatives` drops empty
 endpoints when the key is read -- so the only missing half was the refusal. An unnamed key now names nothing.
 
-### Five: the one red with no message left it in the arm that formats the failure
+### Five · the one red with no message left it in the arm that formats the failure
 
 The open item said: one run red, message not kept by the dot reporter, three green runs of the same bytes.
 Part of that is the reporter, and part of it was `runPython`'s failure arm. `spawnSync` reports a child that
@@ -519,7 +519,7 @@ line, and the file was restored byte for byte (sha256 compared). What this does 
 child failed to run in that one full-suite run -- `packages/core/vitest.config.ts` records the mechanism that
 produces exactly this signature, and the worker cap is headroom against it rather than a proven repair.
 
-### Six: the writer said nothing was written, after writing
+### Six · the writer said nothing was written, after writing
 
 Refreshing the published counts is the last step of every round, and this round it refused: a second
 current-state row for `core`, which is true -- v3.38's ledger is current and v3.37's was, until now, also
@@ -593,7 +593,7 @@ minutes of running, and found two false claims out of ninety-six.
 
 The audit is `docs/audit/volume-10.md`, findings **357–358**, appended to the volume opened last round.
 
-### One: the question is an experiment, so it was run
+### One · the question is an experiment, so it was run
 
 Every failure site passes through `process.exit`. A `--require` hook replaces it in each descendant,
 records the innermost frame that is a script under `scripts/`, and calls the original; the trace is
@@ -612,7 +612,7 @@ The two:
 | `check-cli-reference.mjs:51` | `check-cli-reference.test.ts` | `…:301` only |
 | `verify-scorer-stability.mjs:306` | `verify-scorer-stability-script.test.ts` | no line of that script at all |
 
-### Two: both were repaired by producing the evidence, not by moving the label
+### Two · both were repaired by producing the evidence, not by moving the label
 
 Re-pointing the first claim would have made the inventory true and that file's own header false: it
 said, from the day it was drafted, that `gates-are-testable.test.ts` "already covers this gate's first
@@ -620,7 +620,7 @@ exit". So the file now has a case that writes a reference with no command table 
 refusal, and the header says why the duplication is deliberate -- one file proves the gate is *testable*,
 the inventory names a witness for the *exit*. The hook now records line 51 in that file.
 
-### Three: the stability gate's property arm had never executed
+### Three · the stability gate's property arm had never executed
 
 Six cases in `verify-scorer-stability-script.test.ts` all say *refuses*, and all six drive the gate
 through a dataset `parseGoldenDataset` rejects. Every refusal was a **parser** refusal; the arm that
@@ -629,7 +629,7 @@ One sample reaches it: the mixed fixture answers the first sample correctly, so 
 0 against a graded count of 1, and the check that requires them to differ has nothing to differ with.
 Proved by mutation: with `failures.push` disabled the case fails on `expected +0 to be 1`.
 
-### Four: the gate, and where it runs
+### Four · the gate, and where it runs
 
 `scripts/verify-site-proofs.mjs` runs the measurement for every claim and fails naming both halves --
 the site that did not fire and the file that claimed it. The reading lives in `scripts/site-proofs.mjs`
@@ -699,7 +699,7 @@ This round ran both. The inheritance held; the refusal did not.
 
 The audit is `docs/audit/volume-10.md`, findings **359–360**.
 
-### One: the fixture that contradicts the header took four lines
+### One · the fixture that contradicts the header took four lines
 
 A helper between the test and the gate, spawning the gate with `env: { PATH: process.env.PATH }`. The
 gate runs, exits 7, the helper prints the status -- and the trace file does not exist. The gate then
@@ -710,7 +710,7 @@ was blind.
 The header said the opposite, and the header was not wrong about what it described. It described the
 case every claimant in this tree happens to be -- `env: { ...process.env }` -- and generalised it.
 
-### Two: the observation moves to the parent, because the child has nothing left to report through
+### Two · the observation moves to the parent, because the child has nothing left to report through
 
 Anything the child could report through is the environment that was dropped. The parent is still
 instrumented at the moment it calls `spawn`, so the hook now wraps `spawn`, `spawnSync`, `fork`,
@@ -722,7 +722,7 @@ intended: a noted spawn still returns the child's own object, a spawn it cannot 
 the wrappers are only installed when a trace path exists, so the suite's own workers -- which exit and
 spawn constantly -- are untouched.
 
-### Three: three states, three sentences, and the third one is about the measurement
+### Three · three states, three sentences, and the third one is about the measurement
 
 `unprovenClaims` grew a third branch, keyed on whether the run saw the script at all:
 
@@ -744,7 +744,7 @@ Measured over the 44 claimant files, same hook, no other change:
 | traced | **901** |
 | blind | **4**, all four in `site-proofs.test.ts`, and all four are the fixtures this round wrote |
 
-### Four: a red claimant now quotes itself
+### Four · a red claimant now quotes itself
 
 The gate already had the failing run's output in hand and printed only the verdict. `failureSummary`
 keeps at most four lines -- two `FAIL` lines, the first error line, the totals -- and returns nothing
@@ -805,7 +805,7 @@ Every `provedBy` rests on reach, and reach is half a proof.
 
 This round measured the other half: **105 claims, 45 files, 150 runs, 3.3 minutes, 0 survivors.**
 
-### One: the mutant is a value, not an edit
+### One · the mutant is a value, not an edit
 
 The hand pass in v3.33 edited files -- replace one `process.exit(1)` with `0`, run the claimant, put it
 back. That is also what `verify-gates-are-testable.mjs` does, and it needs a journal, a precondition
@@ -822,7 +822,7 @@ hollowed anything would turn every failure into success and every witness would 
 everything); the mutant run writes a trace too (see the third section); and nothing changes in a process
 that did not load the hook.
 
-### Two: measure first -- 8 min 54 s serial, 3 min 20 s at four
+### Two · measure first -- 8 min 54 s serial, 3 min 20 s at four
 
 The cost is one baseline per file plus one run per claim. The baseline cannot be dropped: a claimant that
 is red on its own would **catch** every mutant applied to it, so a broken suite would read as 100%
@@ -837,7 +837,7 @@ Four is the number of cores a GitHub runner has crossed with "one vitest run of 
 saturate a core". The ratio lives in `RCA_SENSITIVE_CONCURRENCY` so it can be re-measured on a different
 machine rather than believed.
 
-### Three: a green run means three things, and only one is "survived"
+### Three · a green run means three things, and only one is "survived"
 
 A mutant run that passes may mean the witness does not care, or that the mutant **never arrived** -- the
 claimant built its own environment and dropped `NODE_OPTIONS` and `RCA_HOLLOW_SITE` together (finding
@@ -853,7 +853,7 @@ gate reads the marker:
 Reading the third as the first is using the instrument's blindness to accuse a test -- finding 359's
 mistake, asked again in a new place.
 
-### Four: the two mistakes this round made
+### Four · the two mistakes this round made
 
 Recorded because "the tool is wrong too" is a shape this audit has written down repeatedly:
 
@@ -921,7 +921,7 @@ whether the exit runs at all -- and until this round that column was a guess abo
 **13 of 112 entries named a guard that does not hold at the exit, and two more published nothing where
 the guard could be named.** Three of the thirteen named the opposite branch.
 
-### One: `condition` answered "which `if` is nearest above this line"
+### One · `condition` answered "which `if` is nearest above this line"
 
 The deriver scanned *backwards for an `if` line*. That is not the same question as *which block this exit
 is in*, and the two part company exactly where a block ends between the guard and the exit:
@@ -941,7 +941,7 @@ The first three are the worst class: they name the *other* branch. A reader aski
 refuse to read its inventory" was told "when the arguments are unrecognised". A condition that reads as an
 answer and is not one is the same defect as a proof that reads as a proof and is not one, one column over.
 
-### Two: two scanners died on the same character before the third asked the tree
+### Two · two scanners died on the same character before the third asked the tree
 
 **Characters.** The first repair counted braces with a hand-written walk that skipped strings.
 `check-no-absolute-paths.mjs` holds `/(['"`])(\/(?:Users|...)\/[^'"`\n]*)\1/g`; the quote characters
@@ -958,7 +958,7 @@ own line 109, and these two. *What encloses this exit* is a question about a syn
 attempt asks the tree. The cost is real and paid deliberately: the deriver imports the compiler the build
 already uses. The alternative was a third heuristic in a gate that runs on every push.
 
-### Three: the vocabulary, and the two decisions in it
+### Three · the vocabulary, and the two decisions in it
 
 The 97 entries that were right do not move: an `if` publishes its predicate, a loop its header, `catch` and
 `switch` the word. Two rules are new because the old scan could not express them at all:
@@ -973,7 +973,7 @@ The 97 entries that were right do not move: an `if` publishes its predicate, a l
 
 Absence stays an answer. It is how a reader learns that a `fail(...)` exit is guarded by whoever called it.
 
-### Four: what the change cost, and the three places it showed
+### Four · what the change cost, and the three places it showed
 
 - **15 annotations dropped.** Carrying is by fingerprint (`script` + `condition` + `diagnostic`), and the
   guard text changed for exactly the entries that were wrong. Each was reinstated by hand after checking
@@ -987,7 +987,7 @@ Absence stays an answer. It is how a reader learns that a `fail(...)` exit is gu
 A file the parser cannot read now fails loudly instead of publishing an empty guard -- an empty condition
 and "no guard" are indistinguishable in the output, which is the failure mode this campaign keeps finding.
 
-### Five: the column beside it was measured, and declined
+### Five · the column beside it was measured, and declined
 
 The same reasoning applies to `diagnostic`, and it was implemented: the nearest preceding statement in the
 same block, walking outward. It changes 20 of 112 entries, and **14 of those become absent**, because the
@@ -997,7 +997,7 @@ over the detail, then exits. Scoping to the block throws the message away.
 So the column keeps proximity and gains a sentence about what it does not claim. A measurement that decides
 against a change is the only kind that can be trusted to have been made for the right reason.
 
-### Six: the tally counts a comment, and it is now named
+### Six · the tally counts a comment, and it is now named
 
 With a parser available the enumeration was re-measured rather than assumed: 112 statement-position
 `process.exit(...)` calls with a non-zero argument, 112 listed. Complete. The tallies beside it are not:
@@ -1067,7 +1067,7 @@ can subtract -- and of the instrument that reads comments.
 A number that is right for two wrong reasons is harder to notice than a number that is wrong, because the
 check anyone would write -- *do the halves add up?* -- passes.
 
-### One: the count that was lost, and the fallback that never reached it
+### One · the count that was lost, and the fallback that never reached it
 
 `check-official.mjs:995` holds `if (officialDirArg === undefined) process.exit(0);`. A success exit whose
 line does not *begin* with `process.exit`, so `exitArgument` -- which anchors at the start of a line --
@@ -1081,7 +1081,7 @@ were only ever compared with the tree, and the tree was asked about **sites**.
 > A repair made because a test caught it does not generalise on its own. It generalises when the *other*
 > reader of the same shape is named -- and here the other reader was three functions below in the same file.
 
-### Two: the count that was invented, by the third hand-written lexer
+### Two · the count that was invented, by the third hand-written lexer
 
 `derive-gate-sites.mjs` stripped comments before looking for exits. Measured against the parser, that
 stripper desyncs in **12 of the 75 scripts**, and the desync is one of two characters every time:
@@ -1101,7 +1101,7 @@ this time was the file's own docstring -- `// \`assert(process.exit(1))\`, \`.ma
 It is **deleted**, not repaired: once the classification walks the tree, nothing in the file needs to know
 what a comment is, and a repaired lexer would be a fourth heuristic with no caller.
 
-### Three: one pass, three baskets, and a partition instead of a remainder
+### Three · one pass, three baskets, and a partition instead of a remainder
 
 A remainder cannot be checked -- it is whatever the subtraction leaves. So the questions the two readings
 answered separately are now one walk that puts every `process.exit(...)` call in exactly one of `sites`,
@@ -1116,7 +1116,7 @@ not the tree.**
 The zero test is now a numeric literal rather than the text `0`, so `0x0` and `0.0` are the same claim --
 the rule reads the property and no longer the spelling, which is finding 172's lesson applied one level in.
 
-### Four: the same lexer had a second copy, in the sharper instrument
+### Four · the same lexer had a second copy, in the sharper instrument
 
 `scripts/gate-proofs.mjs` carries its own `stripComments`, and it decides the audit's sharpest distinction:
 *a comment is prose about the gate, a string or an identifier is the gate being used.* Measured, it desyncs
@@ -1206,7 +1206,7 @@ three had the same shape -- a sentence read by its grammar rather than by what i
 | an exit in statement position | `main().then((code) => process.exit(code))` | the sentence that decides two gates' status, filed as "not a site" |
 | a `process.exit(...)` call | `process.exitCode = 1`, an alias, a destructuring | exits invisible to the list *and* to the tally |
 
-### One: an exit with no argument was published as a failure exit
+### One · an exit with no argument was published as a failure exit
 
 `sites` 112 entries, `excluded` `{16 zero, 2 indirect}`, 130 calls. The rule text:
 
@@ -1223,7 +1223,7 @@ The test that held the old behaviour said so in its own comment ("it is a site h
 about the *spelling* of the argument") and pointed at this queue. The rule now reads the value: the numeric
 literal zero, so `0x0` and `0.0` are the same claim, and **absence**, which is the same number.
 
-### Two: the basket held the two sentences that decide a status
+### Two · the basket held the two sentences that decide a status
 
 `indirect` was the last remainder in the table, and it had exactly two members:
 
@@ -1258,7 +1258,7 @@ The proof was taken by experiment, not by reading: `verify-site-proofs.mjs` runs
 on `process.exit`, and it reported no violation for either line -- the exits are reached, by the file the
 inventory names.
 
-### Three: a reference the reading could not resolve was counted nowhere
+### Three · a reference the reading could not resolve was counted nowhere
 
 The tally is a partition **of calls**, and the rule says so. That leaves a shape outside its subject: a
 reference to the exit family that is not a call.
@@ -1290,7 +1290,7 @@ be tied to a line an instrument will name.
 A fourth basket, `uncounted`, was written and rejected: a basket is published beside `sites` and reads as
 a measurement of the tree, and that one would have measured the instrument's reach.
 
-### Four: a 60-line floor crossed a function boundary
+### Four · a 60-line floor crossed a function boundary
 
 `diagnostic` is the message a site prints about itself. The scan upward had a floor of 60 lines -- a
 distance, and a distance does not respect the only boundary that matters. With the two continuations
@@ -1397,7 +1397,7 @@ inventory published **none** of them.
 | a failure exit is a `process.exit` call | 41 throws across 15 scripts end processes too | three questions (reached? depended on? hollowable?) never asked of any of them |
 | the usage exit at `measure-ci-baseline.mjs` is the script's refusal | a top-level throw beside it is the refusal that runs when the network answered | the only test drove the usage arm, so the other arm had never executed |
 
-### One — the sentence that decides a script's status had no witness, and its neighbour did
+### One · the sentence that decides a script's status had no witness, and its neighbour did
 
 `measure-ci-baseline.mjs` refuses twice. `process.exit(2)` when the usage is wrong, and a **top-level**
 `throw` when the run holds no job named `batteries`:
@@ -1419,7 +1419,7 @@ This is not a coverage number. It is the shape the campaign exists to find: a re
 number **every battery bound is a multiple of**, sitting outside all three questions, because the rule that
 enumerates refusals was written about a call.
 
-### Two — four baskets, and the boundaries are facts about the language
+### Two · four baskets, and the boundaries are facts about the language
 
 The partition is published beside `sites`, under `throws`, and it is total: `fatal + unguarded + guarded +
 rethrow` is the number of throw statements, checked in `derive-gate-sites-throws.test.ts` by a traversal
@@ -1447,7 +1447,7 @@ repository's verdict rather than pnpm's, so it escapes its function like any oth
 of the four catch-resident throws are forwards and one is a verdict, and a reading that keyed on the word
 `catch` would have said four.
 
-### Three — the second instrument, because a throw is not a call
+### Three · the second instrument, because a throw is not a call
 
 The reach instrument replaces `process.exit` and records the calling frame. A `throw` is not a call, so that
 hook is blind to it by construction -- not by oversight.
@@ -1468,7 +1468,7 @@ a run that merely crashed satisfy a claim about a refusal the gate chose.
 | uncaught listener (gate only) | a claimed fatal throw was reached | a throw the gate caught |
 | value mutant (`RCA_HOLLOW_SITE`) | the suite depends on that exit | a throw: there is no seam to replace |
 
-### Four — the claim that could not be mutated is named, not dropped
+### Four · the claim that could not be mutated is named, not dropped
 
 `verify-sites-are-sensitive.mjs` hollows an exit by replacing its code with zero from the calling frame.
 That is a *value*, which is why it needs no journal and no restore path. A throw has no such seam: the
@@ -1484,7 +1484,7 @@ verify-sites-are-sensitive: 1 claim(s) are not mutated here -- a throw has no se
 A summary that read "108 claims, all proved" while one of them was never asked is the exact defect this
 gate was written to prevent, one instrument over.
 
-### Five — the seam that made the line reachable
+### Five · the seam that made the line reachable
 
 `measure-ci-baseline.mjs` gained `RCA_GITHUB_API` and `RCA_CI_OUT`, read only by `battery-budget.test.ts`,
 which answers from a **real local HTTP server** -- nothing stubs `fetch`. Three paths are now driven that
@@ -1545,7 +1545,7 @@ true about exits and silent about execution.
 This round asked the missing question of all forty-one: **has any test ever executed this line?** The answer
 was no for twenty of them.
 
-### One — the instrument that existed was blind on exactly the statements it was asked about
+### One · the instrument that existed was blind on exactly the statements it was asked about
 
 The obvious reading is coverage: run the suite under V8, read the counter on the block holding each `throw`,
 and a zero means the line never ran. That reading is worthless, and the way it fails is silent: a block that
@@ -1559,7 +1559,7 @@ Had this been believed, the census would have reported **41 of 41** throws unexe
 have been spent writing tests for lines already covered. So the question had to be answered by changing the
 program instead of counting it.
 
-### Two — the witness, and the three ways it was wrong before it worked
+### Two · the witness, and the three ways it was wrong before it worked
 
 `scripts/throw-witness.mjs` rewrites `throw X;` into `{ __rcaThrow(<line>, "<file>"); throw X; }`. A block is
 a statement, so the rewrite is legal in every position a `throw` can occupy -- the unbraced body of an `if`, a
@@ -1583,7 +1583,7 @@ file: every test passed and the trace stayed empty, because the rewrite called a
 process and the `typeof` guard swallowed the failure -- which is what the guard is for and also why the guard
 alone could not report it.
 
-### Three — the census: twenty-one reached, twenty not
+### Three · the census: twenty-one reached, twenty not
 
 | | count | what it meant |
 | --- | --- | --- |
@@ -1615,7 +1615,7 @@ line and must not also carry a reason; an `exempt` row must carry a reason, must
 may not repeat.** A row that says neither is reported in the words that describe the old table: *"so the row
 says nothing about whether a test reaches it."*
 
-### Four — a throw *can* be mutated, and the seam is in the source
+### Four · a throw *can* be mutated, and the seam is in the source
 
 v3.45 closed the sensitivity gate's throw claim as unmutable: *the language offers nothing between the
 statement and the unwind*. That is true of a running process and false of a file. The loader that records a
@@ -1639,7 +1639,7 @@ verify-sites-are-sensitive: PASSED (139 claim(s) across 51 file(s), 190 run(s), 
 exit and removed no throw would otherwise read like a complete one. The list of claims this gate cannot
 mutate is empty.
 
-### Five — the claim was read off the disposition, so thirty-one proofs went unmeasured
+### Five · the claim was read off the disposition, so thirty-one proofs went unmeasured
 
 `claimedSites` is what both proof gates read to decide what to run, and it admitted `throws` rows only when
 `disposition === 'fatal'`. That was finding 375's reasoning surviving inside the instrument after the
@@ -1650,7 +1650,7 @@ honoured by **reaching** the line -- the witness's `reached` set, which includes
 falling back to the deaths the hook recorded when the witness did not arm. Measured: **139 claims across 51
 files, all reached**. Thirty-one proofs had been true all along; being true is not being measured.
 
-### Six — the reader that knew three kinds of quotation
+### Six · the reader that knew three kinds of quotation
 
 `timeout-budget.test.ts` reads test files through a character scanner that strips comments and string
 literals. It knew strings, template literals, line comments and block comments, and not **regex literals**.
@@ -1670,7 +1670,7 @@ operator or an opening bracket before the slash means a value is expected, a nam
 one just ended, and a trailing keyword is the exception (`return /re/` starts a pattern, `return a / b` does
 not).
 
-### Seven — the guard read a name's first binding, and accused a test of the race it prevents
+### Seven · the guard read a name's first binding, and accused a test of the race it prevents
 
 One more reader, and it is the second this round found by adding a file rather than by reading one.
 `tests-do-not-write-inside-the-package.test.ts` follows a write's target through its `const` bindings, and

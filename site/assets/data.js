@@ -1959,7 +1959,7 @@ window.RBF_DATA = {
               "type": "string",
               "required": true,
               "source": "difficultyFor(FaultCase.difficulty)",
-              "notes": "L1->easy, L2->medium, L3/L4->hard, unset->medium. Declared as DIFFICULTIES, shared with itbench's scenario_complexity. The level the case *claims*: a judgement, which `fault.difficultyNote` defends when it exceeds the floor."
+              "notes": "L1->easy, L2->medium, L3/L4->hard, unset->the higher of medium and the floor (finding 723). Declared as DIFFICULTIES, shared with itbench's scenario_complexity. The level the case *claims*: a judgement, which `fault.difficultyNote` defends when it exceeds the floor."
             },
             {
               "name": "difficulty_floor",

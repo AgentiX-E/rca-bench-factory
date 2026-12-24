@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -974,5 +974,37 @@ describe('the round a ledger says it measured', () => {
       ].join('\n'),
     });
     expect(check(indexFor([['volume-01.md', 1, 'v3.01', 'v3.01']]), none).errors).toEqual([]);
+  });
+});
+
+
+describe('the numbered section headings of the progress log', () => {
+  it('uses one separator in every volume, whichever separator that volume inherited (finding 726)', () => {
+    // O-086: v3.118 unified the twenty-eight headings that carried a Han numeral into the
+    // separator of the volume they stood in, which left volume-17 internally consistent and
+    // four volumes differing from each other; later volumes inherited ` · ` while volumes 08–12
+    // and part of 10 kept `: `, ` — ` or ` -- `, two of them mixing two forms in one file. The
+    // separator is punctuation rather than a record, so the frozen volumes were normalized and
+    // this rule now holds the corpus to one form: a numbered section heading is `### Word · ...`.
+    const words =
+      'One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|Thirteen|Fourteen|Fifteen|Sixteen|Seventeen|Eighteen|Nineteen|Twenty';
+    const numbered = new RegExp(`^### (${words})\\s*(?::|—|--|·|\\.)\\s`);
+    const dir = join(ROOT, 'docs', 'progress');
+    const files = readdirSync(dir).filter((name) => /^volume-\d+\.md$/.test(name)).sort();
+    const offenders: string[] = [];
+    let population = 0;
+    for (const file of files) {
+      const lines = readFileSync(join(dir, file), 'utf8').split('\n');
+      for (const [index, line] of lines.entries()) {
+        const match = numbered.exec(line);
+        if (match === null) continue;
+        population += 1;
+        if (!line.startsWith(`### ${match[1]} · `)) {
+          offenders.push(`${file}:${String(index + 1)}: ${line}`);
+        }
+      }
+    }
+    expect(population, 'numbered section headings across the volumes').toBeGreaterThan(300);
+    expect(offenders).toEqual([]);
   });
 });

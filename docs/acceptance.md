@@ -4033,3 +4033,31 @@ claim.
 - **No reading of the workflow can say what ran.** `budgetErrors` refuses a step whose `uses:` names a
   path (`./`, `../`, `/`) whether it states its own `timeout-minutes` or inherits the job's; a remote
   action still prices by repository and version. (`v3.197`, finding 722)
+
+## An absent difficulty level defaults to the higher of `medium` and the floor
+
+- **The default never disagrees with the floor.** `projectDifficulty` leaves a stated level alone and raises an
+  absent one to the floor when the floor is higher; the published pair therefore satisfies
+  `floor <= difficulty` for every case. (`v3.199`, finding 723)
+- **What it does not claim.** That a stated level below the floor is repaired here: the corpus guard refuses it
+  before any export exists. (`v3.199`, finding 723)
+
+## Every bound prints its multiple over its own command's middle
+
+- **The log is self-contained.** The middle clause lists every bound's multiple, nearest first, in the range's
+  own precision; a bound whose command's middle is `0 s` has no multiple and stays out. (`v3.199`, finding 724)
+
+## An exported function of a data module is taken by a test that imports it
+
+- **No exemption route.** The exemption table and its proxy predicate are retired; `FORMERLY_EXCUSED` records the
+  nine names the table once excused, and every one is still taken by a test. (`v3.199`, finding 725)
+
+## Numbered section headings in the progress log use one separator
+
+- **Punctuation is not a record.** The frozen volumes were normalized to `### Word · …` and the test holds all
+  380 numbered section headings to that form; no number, finding or heading level moved. (`v3.199`, finding 726)
+
+## The five code-level fault names reach the taxonomy and the census
+
+- **The target writes the token.** `RCAEVAL_CORPUS_FAULTS` and `readCorpusFault` export all five names, the
+  census prints them, and the RCAEval target keeps the upstream directory grammar. (`v3.199`, finding 727)

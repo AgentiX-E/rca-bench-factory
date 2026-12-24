@@ -122,7 +122,7 @@ is always preserved verbatim inside `scenario_groundtruth`.
 | `L1` | `easy` |
 | `L2` | `medium` |
 | `L3`, `L4` | `hard` |
-| unset | `medium` |
+| unset | `medium`, or the floor where that is higher (finding 723) |
 
 ## Exporting
 
