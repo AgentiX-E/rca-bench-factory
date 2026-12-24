@@ -1330,3 +1330,9 @@
   it, read the five bodies **188 / 225 / 242 / 283 / 286** s against the table's **263 / 261 / 260 / 257 / 258** --
   a **1.52x** spread where the table said **1.02x** -- so the placement held and the prices drifted, which is what a
   static table is and not what it can repair.
+
+- O-149 · ~~**The OpenRCA 1.0 round trip reads Telecom's telemetry schema only.**~~ **Closed by finding 766**,
+  which gave `openrca-roundtrip.mjs` a per-system table schema (finding 763) and ran all four Market and Bank
+  slices: **284 of 284 at `oracle=1.00`** -- Market **70 + 78**, Bank **80 + 56** -- with Bank's trace span name
+  written as the literal `unknown` and its absent status column left empty. In all six shard slices that is
+  **335 of 335**; the `log/` tables are still unread and stay open as `O-150`.

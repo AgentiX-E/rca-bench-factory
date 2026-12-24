@@ -132,23 +132,177 @@ mkdirSync(workDir, { recursive: true });
 // Slicing: one pass per table per date, every case's window collected on the way
 // ---------------------------------------------------------------------------
 
-/** The header each adapted table is written with. */
-const APP_HEADER = 'timestamp,service,metric,value';
+/**
+ * The header every adapted metric table is written with.
+ *
+ * All three systems' metric tables -- wide or long, whatever their own columns
+ * are called -- become this one long table, so the ingest reads one layout for
+ * every system (finding 763). `node` carries the node a long table names
+ * (`bomc_id` in Telecom); it is empty when the table names none.
+ */
+const APP_HEADER = 'timestamp,service,metric,value,node';
 const TRACE_HEADER = 'timestamp,trace_id,span_id,parent_span_id,service,span_name,duration_ms,status';
-const APP_METRICS = ['avg_time', 'num', 'succee_num', 'succee_rate'];
 
 /**
- * The wide `metric_app` table has one row per service per minute and four
- * readings in columns; the IR's metric signal is one reading. Reading the row
- * as one signal would need a payload shape the IR does not have, so the slicer
- * writes it out as four long rows, and the zero-loss check counts the rows of
- * the adapted files -- which is why it does not divide by anything.
+ * How each OpenRCA 1.0 system spells its tables.
+ *
+ * The three systems do not share a telemetry schema (finding 762): Telecom's
+ * metric tables are `serviceName,startTime,...` wide and
+ * `itemid,name,bomc_id,timestamp,value,cmdb_id` long; Market's are
+ * `service,timestamp,...` wide and `timestamp,cmdb_id,kpi_name,value` long;
+ * Bank's wide `metric_app` is `timestamp,rr,sr,cnt,mrt,tc` with the service in
+ * `tc`, and its long table is Market's shape. Traces differ too: Bank's carries
+ * no span name and no status column, and its 2021_03_12 date writes epoch
+ * milliseconds where every other Bank table writes seconds.
+ *
+ * A wide row has one reading per numeric column, so it is written out as that
+ * many long rows; the zero-loss check counts the rows of the adapted files --
+ * which is why it does not divide by anything.
+ *
+ * The span name Bank's trace does not publish is the literal `unknown`, not a
+ * name derived from an id: the corpus says nothing about the operation, and
+ * `unknown` is the vocabulary this repository already uses for an absent type.
  */
+const SCHEMAS = {
+  Telecom: {
+    wideMetrics: {
+      'metric_app.csv': {
+        time: 'startTime',
+        service: 'serviceName',
+        readings: ['avg_time', 'num', 'succee_num', 'succee_rate'],
+      },
+    },
+    longMetric: { time: 'timestamp', service: 'cmdb_id', metric: 'name', value: 'value', node: 'bomc_id' },
+    trace: {
+      time: 'startTime',
+      traceId: 'traceId',
+      spanId: 'id',
+      parentSpanId: 'pid',
+      service: 'cmdb_id',
+      durationMs: 'elapsedTime',
+      spanName: (row, at) => {
+        const callType = at('callType') ?? '';
+        const dsName = at('dsName') ?? '';
+        return dsName === '' ? callType : `${callType}:${dsName}`;
+      },
+      status: (row, at) => (at('success') === 'True' ? 'OK' : 'ERROR'),
+    },
+  },
+  Market: {
+    wideMetrics: {
+      'metric_service.csv': { time: 'timestamp', service: 'service', readings: ['rr', 'sr', 'mrt', 'count'] },
+    },
+    longMetric: { time: 'timestamp', service: 'cmdb_id', metric: 'kpi_name', value: 'value' },
+    trace: {
+      time: 'timestamp',
+      traceId: 'trace_id',
+      spanId: 'span_id',
+      parentSpanId: 'parent_span',
+      service: 'cmdb_id',
+      durationMs: 'duration',
+      spanName: (_row, at) => at('operation_name') ?? '',
+      status: (_row, at) => marketStatus(at('status_code')),
+    },
+  },
+  Bank: {
+    wideMetrics: {
+      'metric_app.csv': { time: 'timestamp', service: 'tc', readings: ['rr', 'sr', 'cnt', 'mrt'] },
+    },
+    longMetric: { time: 'timestamp', service: 'cmdb_id', metric: 'kpi_name', value: 'value' },
+    trace: {
+      time: 'timestamp',
+      traceId: 'trace_id',
+      spanId: 'span_id',
+      parentSpanId: 'parent_id',
+      service: 'cmdb_id',
+      durationMs: 'duration',
+      spanName: () => 'unknown',
+      status: () => '',
+    },
+  },
+};
 
-/** Split one comma-separated line; the corpus's tables quote no cell. */
+const schema = SCHEMAS[system];
+if (schema === undefined) {
+  fail(`no telemetry schema for system '${system}'; OpenRCA 1.0 publishes Telecom, Market and Bank`);
+}
+
+/**
+ * Split one CSV line into cells, honouring RFC 4180 quoting.
+ *
+ * Market's `metric_mesh.csv` and Bank's `metric_container.csv` quote a metric
+ * name that contains a comma (`"istio_tcp_sent_bytes.UF,URX"`), so a plain
+ * `split(',')` shifts every later column by one. Quoted fields in the tables
+ * read here never span a line; a log table's quoted body can, and is one more
+ * reason the adapter does not read them yet (O-150).
+ */
 function cells(line) {
-  const clean = line.endsWith('\r') ? line.slice(0, -1) : line;
-  return clean.split(',');
+  const text = line.endsWith('\r') ? line.slice(0, -1) : line;
+  if (!text.includes('"')) return text.split(',');
+  const out = [];
+  let cell = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i += 1;
+          continue;
+        }
+        quoted = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"' && cell === '') {
+      quoted = true;
+    } else if (ch === ',') {
+      out.push(cell);
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  out.push(cell);
+  return out;
+}
+
+/** One cell as a CSV field, quoted when it would otherwise split the row. */
+function cellText(value) {
+  const text = value === undefined ? '' : String(value);
+  if (!/[",\n\r]/.test(text)) return text;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+/**
+ * Epoch milliseconds from a cell that may hold seconds or milliseconds.
+ *
+ * Bank's `2021_03_12` trace table writes milliseconds (13 digits) while its
+ * other dates and its metric tables write seconds (10 digits). The magnitude
+ * separates them: 10^11 ms is 1973, so a reading below it cannot be a
+ * millisecond epoch these tables could be writing.
+ */
+function epochMs(raw) {
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return NaN;
+  return value < 1e11 ? value * 1000 : value;
+}
+
+/**
+ * The IR status a Market trace `status_code` means.
+ *
+ * Market mixes rpc, http and db spans in one table, so the column holds `0`
+ * (rpc success), `200` (http success), `Ok`/`OK` (db), and gRPC error codes
+ * (`1`, `13`, `14`). Zero and 200 are OK, any other integer is ERROR, and a
+ * cell this rule does not recognise is left unset rather than guessed.
+ */
+function marketStatus(raw) {
+  const text = (raw ?? '').trim();
+  if (text === '') return '';
+  if (text.toLowerCase() === 'ok') return 'OK';
+  if (/^\d+$/.test(text)) return text === '0' || text === '200' ? 'OK' : 'ERROR';
+  return '';
 }
 
 /** The index of each column name in a header row. */
@@ -208,9 +362,8 @@ async function sliceDate(date, dateCases) {
   const metricFiles = existsSync(metricDir) ? readdirSync(metricDir).filter((name) => name.endsWith('.csv')).sort() : [];
 
   for (const file of metricFiles) {
-    const wide = file === 'metric_app.csv';
-    const table = file;
-    const timeColumn = wide ? 'startTime' : 'timestamp';
+    const wide = Object.prototype.hasOwnProperty.call(schema.wideMetrics, file);
+    const spec = wide ? schema.wideMetrics[file] : schema.longMetric;
     const rows = { total: 0, kept: 0, dropped: 0 };
     const rl = createInterface({ input: createReadStream(join(metricDir, file)), crlfDelay: Infinity });
     let index = null;
@@ -219,37 +372,49 @@ async function sliceDate(date, dateCases) {
       if (line.trim() === '') continue;
       if (index === null) {
         index = headerIndex(line);
-        timeIndex = indexOf(index, timeColumn);
-        if (timeIndex === -1) fail(`${date}/${file}: no '${timeColumn}' column`);
-        headers.set(table, wide ? APP_HEADER : line.endsWith('\r') ? line.slice(0, -1) : line);
+        timeIndex = indexOf(index, spec.time);
+        if (timeIndex === -1) fail(`${date}/${file}: no '${spec.time}' column`);
+        const required = wide ? [spec.service, ...spec.readings] : [spec.service, spec.metric, spec.value];
+        for (const column of required) {
+          if (indexOf(index, column) === -1) fail(`${date}/${file}: no '${column}' column`);
+        }
+        headers.set(file, APP_HEADER);
         continue;
       }
       rows.total += 1;
       const row = cells(line);
-      const ts = Number(row[timeIndex]);
+      const ts = epochMs(row[timeIndex]);
       if (!Number.isFinite(ts)) continue;
-      const hit = windows.find((one) => ts >= one.startMs && ts < one.endMs);
-      if (hit === undefined) continue;
+      // Every case whose window covers the row gets it: two faults can fall in
+      // the same half-hour (Market's task_3 asks about two failures in one
+      // window), and `find` would hand every row to the first of them and leave
+      // the rest with an empty slice.
+      const hits = windows.filter((one) => ts >= one.startMs && ts < one.endMs);
+      if (hits.length === 0) continue;
       rows.kept += 1;
-      if (!wide) {
-        writeLine(hit.caseId, table, line.endsWith('\r') ? line.slice(0, -1) : line);
-      } else {
-        for (const metric of APP_METRICS) {
-          const value = row[indexOf(index, metric)];
-          if (value === undefined) fail(`${date}/${file}: no '${metric}' column`);
-          writeLine(
-            hit.caseId,
-            table,
-            `${row[indexOf(index, 'startTime')]},${row[indexOf(index, 'serviceName')]},${metric},${value}`,
-          );
+      if (wide) {
+        const service = row[indexOf(index, spec.service)];
+        for (const metric of spec.readings) {
+          const written = [ts, cellText(service), cellText(metric), cellText(row[indexOf(index, metric)]), ''].join(',');
+          for (const hit of hits) writeLine(hit.caseId, file, written);
         }
+      } else {
+        const written = [
+          ts,
+          cellText(row[indexOf(index, spec.service)]),
+          cellText(row[indexOf(index, spec.metric)]),
+          cellText(row[indexOf(index, spec.value)]),
+          spec.node === undefined ? '' : cellText(row[indexOf(index, spec.node)]),
+        ].join(',');
+        for (const hit of hits) writeLine(hit.caseId, file, written);
       }
     }
-    tableRows[table] = rows;
+    tableRows[file] = rows;
   }
 
   const traceDir = join(dateDir, 'trace');
   const traceFiles = existsSync(traceDir) ? readdirSync(traceDir).filter((name) => name.endsWith('.csv')).sort() : [];
+  const traceSpec = schema.trace;
   for (const file of traceFiles) {
     const rows = { total: 0, kept: 0, dropped: 0 };
     const rl = createInterface({ input: createReadStream(join(traceDir, file)), crlfDelay: Infinity });
@@ -259,44 +424,43 @@ async function sliceDate(date, dateCases) {
       if (line.trim() === '') continue;
       if (index === null) {
         index = headerIndex(line);
-        timeIndex = indexOf(index, 'startTime');
-        if (timeIndex === -1) fail(`${date}/${file}: no 'startTime' column`);
+        timeIndex = indexOf(index, traceSpec.time);
+        if (timeIndex === -1) fail(`${date}/${file}: no '${traceSpec.time}' column`);
+        for (const column of [traceSpec.traceId, traceSpec.spanId, traceSpec.service, traceSpec.durationMs]) {
+          if (indexOf(index, column) === -1) fail(`${date}/${file}: no '${column}' column`);
+        }
         headers.set(file, TRACE_HEADER);
         continue;
       }
       rows.total += 1;
       const row = cells(line);
-      const ts = Number(row[timeIndex]);
+      const ts = epochMs(row[timeIndex]);
       if (!Number.isFinite(ts)) continue;
-      const hit = windows.find((one) => ts >= one.startMs && ts < one.endMs);
-      if (hit === undefined) continue;
+      const hits = windows.filter((one) => ts >= one.startMs && ts < one.endMs);
+      if (hits.length === 0) continue;
+      const at = (name) => row[indexOf(index, name)];
       // A span without a source component has no entity to attribute it to: the
       // IR's trace signal requires a service, and the ingest quarantines the row
       // that has none. The corpus has such spans -- Telecom's `CSF` and
       // `FlyRemote` rows carry an empty `cmdb_id` and no `dsName` -- so they are
       // dropped here and counted, rather than written and quarantined later
       // (finding 761). Naming them after a placeholder would invent an entity.
-      if ((row[indexOf(index, 'cmdb_id')] ?? '') === '') {
+      if ((at(traceSpec.service) ?? '') === '') {
         rows.dropped += 1;
         continue;
       }
       rows.kept += 1;
-      const callType = row[indexOf(index, 'callType')] ?? '';
-      const dsName = row[indexOf(index, 'dsName')] ?? '';
-      writeLine(
-        hit.caseId,
-        file,
-        [
-          row[timeIndex],
-          row[indexOf(index, 'traceId')],
-          row[indexOf(index, 'id')],
-          row[indexOf(index, 'pid')],
-          row[indexOf(index, 'cmdb_id')],
-          dsName === '' ? callType : `${callType}:${dsName}`,
-          row[indexOf(index, 'elapsedTime')],
-          row[indexOf(index, 'success')] === 'True' ? 'OK' : 'ERROR',
-        ].join(','),
-      );
+      const written = [
+        ts,
+        cellText(at(traceSpec.traceId)),
+        cellText(at(traceSpec.spanId)),
+        traceSpec.parentSpanId === undefined ? '' : cellText(at(traceSpec.parentSpanId)),
+        cellText(at(traceSpec.service)),
+        cellText(traceSpec.spanName(row, at)),
+        cellText(at(traceSpec.durationMs)),
+        cellText(traceSpec.status(row, at)),
+      ].join(',');
+      for (const hit of hits) writeLine(hit.caseId, file, written);
     }
     tableRows[file] = rows;
   }
@@ -339,25 +503,16 @@ function specsFor(paths) {
         timeLayout: 'unix_ms',
       };
     }
-    if (name === 'metric_app.csv') {
-      return {
-        path,
-        format: 'csv',
-        signalKind: 'metric',
-        layout: { timestamp: 'timestamp', service: 'service', metricName: 'metric', metricValue: 'value' },
-        timeLayout: 'unix_ms',
-      };
-    }
     return {
       path,
       format: 'csv',
       signalKind: 'metric',
       layout: {
         timestamp: 'timestamp',
-        service: 'cmdb_id',
-        metricName: 'name',
+        service: 'service',
+        metricName: 'metric',
         metricValue: 'value',
-        nodeName: 'bomc_id',
+        nodeName: 'node',
       },
       timeLayout: 'unix_ms',
     };

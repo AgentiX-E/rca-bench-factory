@@ -1,362 +1,362 @@
 {
-  "measured": "2026-11-27",
-  "machine": "linux x64, 32 cpu",
+  "measured": "2026-12-24",
+  "machine": "linux x64, 5 cpu",
   "source": "node scripts/verify-gates-are-testable.mjs --costs golden-master/gate-costs.json",
   "gates": {
     "apply-pins.mjs": {
-      "ms": 1625,
+      "ms": 1224,
       "files": 4,
-      "lines": 2614
+      "lines": 2473
     },
     "build-example-bundle.mjs": {
-      "ms": 2986,
+      "ms": 2544,
       "files": 2,
-      "lines": 2022
+      "lines": 1881
     },
     "census-corpus.mjs": {
-      "ms": 2073,
+      "ms": 1653,
       "files": 2,
-      "lines": 1782
+      "lines": 1641
     },
     "check-acceptance-shape.mjs": {
-      "ms": 1340,
+      "ms": 899,
       "files": 3,
-      "lines": 2499
+      "lines": 2448
     },
     "check-aggregate-tables.mjs": {
-      "ms": 2337,
+      "ms": 1804,
+      "files": 3,
+      "lines": 2306
+    },
+    "check-audit-volumes.mjs": {
+      "ms": 919,
+      "files": 3,
+      "lines": 2392
+    },
+    "check-backend-support.mjs": {
+      "ms": 2138,
+      "files": 4,
+      "lines": 2840
+    },
+    "check-ci-budget.mjs": {
+      "ms": 6794,
+      "files": 3,
+      "lines": 8410
+    },
+    "check-citations.mjs": {
+      "ms": 1228,
+      "files": 4,
+      "lines": 2714
+    },
+    "check-cli-reference.mjs": {
+      "ms": 15774,
+      "files": 6,
+      "lines": 4300
+    },
+    "check-comments-language.mjs": {
+      "ms": 2090,
+      "files": 2,
+      "lines": 1838
+    },
+    "check-coverage-readings.mjs": {
+      "ms": 1001,
+      "files": 2,
+      "lines": 1592
+    },
+    "check-data-model-vocabularies.mjs": {
+      "ms": 979,
       "files": 3,
       "lines": 2422
     },
-    "check-audit-volumes.mjs": {
-      "ms": 1339,
-      "files": 3,
-      "lines": 2495
-    },
-    "check-backend-support.mjs": {
-      "ms": 2915,
-      "files": 4,
-      "lines": 2943
-    },
-    "check-ci-budget.mjs": {
-      "ms": 7813,
-      "files": 3,
-      "lines": 8321
-    },
-    "check-citations.mjs": {
-      "ms": 1522,
-      "files": 4,
-      "lines": 2789
-    },
-    "check-cli-reference.mjs": {
-      "ms": 12432,
-      "files": 6,
-      "lines": 4441
-    },
-    "check-comments-language.mjs": {
-      "ms": 2537,
-      "files": 2,
-      "lines": 1979
-    },
-    "check-coverage-readings.mjs": {
-      "ms": 1418,
-      "files": 2,
-      "lines": 1733
-    },
-    "check-data-model-vocabularies.mjs": {
-      "ms": 1312,
-      "files": 3,
-      "lines": 2525
-    },
     "check-doc-counts.mjs": {
-      "ms": 4887,
+      "ms": 4329,
       "files": 4,
-      "lines": 3629
+      "lines": 3554
     },
     "check-docs-language.mjs": {
-      "ms": 1805,
+      "ms": 1565,
       "files": 2,
-      "lines": 1967
+      "lines": 1826
     },
     "check-fault-cases.mjs": {
-      "ms": 6002,
+      "ms": 5282,
       "files": 4,
-      "lines": 5955
+      "lines": 5920
     },
     "check-l4-status.mjs": {
-      "ms": 2795,
+      "ms": 2117,
       "files": 5,
-      "lines": 3288
+      "lines": 3185
     },
     "check-no-absolute-paths.mjs": {
-      "ms": 1567,
+      "ms": 1350,
       "files": 3,
-      "lines": 2614
+      "lines": 2511
     },
     "check-no-mock.mjs": {
-      "ms": 1757,
+      "ms": 1127,
       "files": 4,
-      "lines": 2980
+      "lines": 2877
     },
     "check-no-secrets.mjs": {
-      "ms": 1388,
+      "ms": 1160,
       "files": 3,
-      "lines": 2636
+      "lines": 2533
     },
     "check-no-unsafe-shell.mjs": {
-      "ms": 3304,
+      "ms": 3238,
       "files": 4,
-      "lines": 3857
+      "lines": 3754
     },
     "check-no-vendored-data.mjs": {
-      "ms": 1337,
+      "ms": 1102,
       "files": 4,
-      "lines": 2771
+      "lines": 2668
     },
     "check-official-registry.mjs": {
-      "ms": 1315,
+      "ms": 1071,
       "files": 3,
-      "lines": 2551
+      "lines": 2448
     },
     "check-official.mjs": {
-      "ms": 27857,
+      "ms": 27079,
       "files": 7,
-      "lines": 6937
+      "lines": 6893
     },
     "check-open-list.mjs": {
-      "ms": 4200,
+      "ms": 3715,
       "files": 4,
-      "lines": 4772
+      "lines": 4741
     },
     "check-progress-volumes.mjs": {
-      "ms": 1329,
+      "ms": 973,
       "files": 3,
-      "lines": 3195
+      "lines": 3165
     },
     "check-readme-sample.mjs": {
-      "ms": 2669,
+      "ms": 1535,
       "files": 3,
-      "lines": 2213
+      "lines": 2072
     },
     "check-repository-table.mjs": {
-      "ms": 1767,
+      "ms": 1628,
       "files": 3,
-      "lines": 2660
+      "lines": 2557
     },
     "check-roundtrip-record.mjs": {
-      "ms": 1773,
+      "ms": 1543,
       "files": 3,
-      "lines": 2768
+      "lines": 2665
     },
     "check-rulegen-agreement.mjs": {
-      "ms": 1302,
+      "ms": 973,
       "files": 2,
-      "lines": 1970
+      "lines": 1829
     },
     "check-staged-mutation.mjs": {
-      "ms": 1360,
+      "ms": 1108,
       "files": 2,
-      "lines": 1921
+      "lines": 1780
     },
     "check-test-budgets.mjs": {
-      "ms": 1637,
+      "ms": 1340,
       "files": 3,
-      "lines": 3043
+      "lines": 3006
     },
     "check-unit-nouns.mjs": {
-      "ms": 1426,
+      "ms": 1289,
       "files": 2,
-      "lines": 3053
+      "lines": 2912
     },
     "check-user-guide.mjs": {
-      "ms": 1281,
+      "ms": 957,
       "files": 2,
-      "lines": 2045
+      "lines": 1904
     },
     "check-workflow-language.mjs": {
-      "ms": 1561,
+      "ms": 1434,
       "files": 2,
-      "lines": 1936
+      "lines": 1868
     },
     "derive-backend-support.mjs": {
-      "ms": 1355,
+      "ms": 1001,
       "files": 3,
-      "lines": 2108
+      "lines": 1967
     },
     "derive-fault-golden.mjs": {
-      "ms": 3021,
+      "ms": 2638,
       "files": 3,
-      "lines": 2594
+      "lines": 2490
     },
     "derive-gate-sites.mjs": {
-      "ms": 2507,
+      "ms": 2358,
       "files": 9,
-      "lines": 6249
+      "lines": 6156
     },
     "derive-openrca-archive.mjs": {
-      "ms": 1269,
+      "ms": 1098,
       "files": 2,
-      "lines": 1779
+      "lines": 1654
     },
     "fetch-official.mjs": {
-      "ms": 12451,
+      "ms": 12247,
       "files": 7,
-      "lines": 9351
+      "lines": 9443
     },
     "gen-examples.mjs": {
-      "ms": 3514,
+      "ms": 3316,
       "files": 2,
-      "lines": 2231
+      "lines": 2113
     },
     "gen-openrca-cases.mjs": {
-      "ms": 3628,
+      "ms": 1911,
       "files": 2,
-      "lines": 1602
+      "lines": 1650
     },
     "gen-rcaeval-cases.mjs": {
-      "ms": 11186,
+      "ms": 10843,
       "files": 5,
-      "lines": 4710
+      "lines": 4666
     },
     "inject-component-rule.mjs": {
-      "ms": 4629,
+      "ms": 4053,
       "files": 4,
-      "lines": 4844
+      "lines": 4703
     },
     "inject-m1-ceiling-tests.mjs": {
-      "ms": 4608,
+      "ms": 4162,
       "files": 4,
-      "lines": 4844
+      "lines": 4703
     },
     "inject-stability.mjs": {
-      "ms": 10717,
+      "ms": 9995,
       "files": 7,
-      "lines": 6489
+      "lines": 6357
     },
     "install-git-hooks.mjs": {
-      "ms": 1275,
+      "ms": 965,
       "files": 2,
-      "lines": 1724
+      "lines": 1583
     },
     "measure-ci-baseline.mjs": {
-      "ms": 3858,
+      "ms": 3539,
       "files": 4,
-      "lines": 8771
+      "lines": 8860
     },
     "measure-doc-counts.mjs": {
-      "ms": 4937,
+      "ms": 4864,
       "files": 7,
-      "lines": 4432
+      "lines": 4347
     },
     "openrca-roundtrip.mjs": {
-      "ms": 3307,
+      "ms": 1961,
       "files": 2,
-      "lines": 1642
+      "lines": 1924
     },
     "probe-agreement-baseline.mjs": {
-      "ms": 1630,
+      "ms": 1576,
       "files": 2,
-      "lines": 1880
+      "lines": 1739
     },
     "probe-category-derivation.mjs": {
-      "ms": 1649,
+      "ms": 1589,
       "files": 2,
-      "lines": 1880
+      "lines": 1739
     },
     "probe-denial-inventory.mjs": {
-      "ms": 1690,
+      "ms": 1549,
       "files": 2,
-      "lines": 1880
+      "lines": 1739
     },
     "probe-m1-ceiling.mjs": {
-      "ms": 5036,
+      "ms": 4298,
       "files": 4,
-      "lines": 4333
+      "lines": 4192
     },
     "probe-modality-memory.mjs": {
-      "ms": 1500,
+      "ms": 1245,
       "files": 3,
-      "lines": 1977
+      "lines": 1836
     },
     "probe-type-misses.mjs": {
-      "ms": 2292,
+      "ms": 1886,
       "files": 5,
-      "lines": 3016
+      "lines": 2875
     },
     "probe-z-floor.mjs": {
-      "ms": 1307,
+      "ms": 984,
       "files": 2,
-      "lines": 1611
+      "lines": 1470
     },
     "publish-cli.mjs": {
-      "ms": 14044,
+      "ms": 13128,
       "files": 4,
-      "lines": 4598
+      "lines": 4457
     },
     "publish-readings-cli.mjs": {
-      "ms": 1610,
+      "ms": 1355,
       "files": 2,
-      "lines": 2442
+      "lines": 2301
     },
     "read-remote-index.mjs": {
-      "ms": 1276,
+      "ms": 962,
       "files": 2,
-      "lines": 1724
+      "lines": 1639
     },
     "reconcile-readings.mjs": {
-      "ms": 1292,
+      "ms": 950,
       "files": 2,
-      "lines": 1677
+      "lines": 1536
     },
     "record-reading.mjs": {
-      "ms": 1420,
+      "ms": 1211,
       "files": 3,
-      "lines": 2076
+      "lines": 1944
     },
     "score-fault-extraction.mjs": {
-      "ms": 2590,
+      "ms": 2644,
       "files": 4,
-      "lines": 2985
+      "lines": 2881
     },
     "verify-claims-are-sensitive.mjs": {
-      "ms": 6200,
+      "ms": 6001,
       "files": 2,
-      "lines": 1856
+      "lines": 1715
     },
     "verify-example-pack.mjs": {
-      "ms": 2450,
+      "ms": 2096,
       "files": 3,
-      "lines": 1935
+      "lines": 1794
     },
     "verify-gates-are-testable.mjs": {
-      "ms": 27654,
+      "ms": 26054,
       "files": 3,
-      "lines": 2964
+      "lines": 2860
     },
     "verify-local.mjs": {
-      "ms": 14027,
+      "ms": 12816,
       "files": 5,
-      "lines": 6739
+      "lines": 6605
     },
     "verify-reader-against-backend.mjs": {
-      "ms": 2901,
+      "ms": 2321,
       "files": 3,
-      "lines": 4615
+      "lines": 4520
     },
     "verify-scorer-stability.mjs": {
-      "ms": 1286,
+      "ms": 965,
       "files": 2,
-      "lines": 1804
+      "lines": 1663
     },
     "verify-site-proofs.mjs": {
-      "ms": 1672,
+      "ms": 1477,
       "files": 2,
-      "lines": 3203
+      "lines": 3062
     },
     "verify-sites-are-sensitive.mjs": {
-      "ms": 8052,
+      "ms": 7106,
       "files": 6,
-      "lines": 9292
+      "lines": 9395
     }
   }
 }

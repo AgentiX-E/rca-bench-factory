@@ -262,9 +262,13 @@ for (let index = 0; index < queries.length; index += 1) {
 
   if (!sliceDates.has(clock.date)) continue;
 
-  const [startClock, endClock] = expectedTimes;
-  const startIso = new Date(Date.parse(`${clock.date.replace(/_/g, '-')}T${startClock}:00+08:00`)).toISOString();
-  const endIso = new Date(Date.parse(`${clock.date.replace(/_/g, '-')}T${endClock}:00+08:00`)).toISOString();
+  // The period names both wall clocks in full, so a window that crosses
+  // midnight carries the next day's date. Pairing the record's date with the
+  // end clock instead turned 23:30-00:00 into a window ending before it began
+  // (finding 764).
+  const [startWall, endWall] = period.split(' to ');
+  const startIso = new Date(Date.parse(`${startWall.replace(' ', 'T')}+08:00`)).toISOString();
+  const endIso = new Date(Date.parse(`${endWall.replace(' ', 'T')}+08:00`)).toISOString();
 
   cases.push({
     caseId,

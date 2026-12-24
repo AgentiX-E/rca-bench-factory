@@ -1037,10 +1037,10 @@ and **138** closures (149 = 11 + 138).
 | the subject | OpenRCA 1.0's Telecom system complete at 51 of 51 cases, the cluster-root and empty-service defects the next slices exposed, and the schema divergence behind the four remaining slices (findings 758-762) |
 | the string | `10 job(s) and 96 step(s) from run 51545818799; the history holds 93 reading(s)` |
 | the assertion | 93 readings in the ledger; `lane-drift` eligible 44; 11 entries open; 145 acceptance clauses indexed; all gates green |
-| `core` test suite | **279 files, 7,557 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **283 files, 7,777 tests passed** (as of this commit) |
+| `core` test suite | **279 files, 7,557 tests passed** (at v3.206) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.206) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.206) |
+| repo test suite | **283 files, 7,777 tests passed** (at v3.206) |
 | new tests | **7,553 -> 7,557 core (+4)**, **220 cli (+0)** |
 | test lines | **130,147 -> 130,223 core**, **4,089 cli** |
 | `Source lines` | **37,984**; `Source files` **104**; `Tracked files` **723** |
@@ -1057,3 +1057,67 @@ open), or that the workflow fetches the labels or runs this round trip on a runn
 `docs:check` on a dirty tree proves the numbers equal the eventual commit. No LLM call is made and the
 cost is zero.
 
+
+## v3.207 — OpenRCA 1.0's six shard slices round-trip at 335 of 335, and three telemetry schemas meet one adapter
+
+The OpenRCA 1.0 bracket was 51 of 51 on Telecom and 284 unrun Market and Bank label rows. This round
+gives the round trip a per-system table schema, repairs two window defects the Market slices exposed, and
+reads all six slices to the end.
+
+**Finding 763 — the 94th reading.** Run `51557676841` (commit `e77321accb2d…`, 10 of 10 jobs, 96 steps,
+2 of 10 machine lines; `sensitivity` load 1.00, `batteries` load 1.77, 16,366,600 kB) is recorded in
+`golden-master/ci-readings.json`, and `lane-drift` now prices **45** eligible readings (50..94).
+
+**Finding 764 — the three systems' metric and trace tables are adapted to one layout.** Market's wide
+`service,timestamp,rr,sr,mrt,count` and Bank's wide `timestamp,rr,sr,cnt,mrt,tc` plus their long
+`timestamp,cmdb_id,kpi_name,value` tables all write the one long layout; trace tables write the one trace
+layout. Quoted metric names (`"istio_tcp_sent_bytes.UF,URX"`), Bank's mixed second and millisecond epochs,
+Market's `0`/`200`/`Ok`/integer status codes, and Bank's absent span name (`unknown`) and status are
+handled; an unknown system or a missing declared column is refused by name. Both Market slices
+round-tripped clean: **70 of 70** and **78 of 78 at `oracle=1.00`** (53,386,098 signals, 888 case files,
+66,044,459 rows read / 42,846,977 kept, peak heap 3,605 MB).
+
+**Finding 765 — a half-hour that crosses midnight ended before it began.** `gen-openrca-cases.mjs` paired
+Market's `00:00` end with the record's date, so a `23:30 to 00:00` window ended 23.5 hours before it
+started and its case got no rows. Both wall clocks are now parsed from the period string; the red-first
+test asserts the next-day end, and all 284 Market and Bank descriptors have `end > start`.
+
+**Finding 766 — two cases sharing a half-hour left the second with no rows.** Market's `task_3` names two
+failures in one window; 13 pairs in `cloudbed-1` share a half-hour. The slicer used `windows.find(...)`
+and wrote each row to the first case only, so 13 cases read an empty slice. It now filters every matching
+window and writes the row to each; the test written first expects two cases, two lines each, 6 signals.
+
+**Finding 767 — Bank completes the corpus at 335 of 335.** Bank's `dates-late` **56 of 56** and
+`dates-early` **80 of 80 at `oracle=1.00`** (79,103,635 signals, 408 case files, 219,993,197 rows read /
+72,826,190 kept), and Telecom's re-read through the normaliser still holds **51 of 51**. Six slices:
+**335 of 335 at `oracle=1.00`**, 0 failed, 397,962,746 rows read / 156,816,033 kept / 197 dropped,
+173,437,723 signals, 1,601 case files. `O-149` is closed; the unread `log/` tables are entered as
+**O-150**; O-001 and the L4 row say 335 of 335 with the five remaining score targets still unfetched.
+
+### Readings
+
+> Ledger for `v3.207`.
+
+| item | value |
+| --- | --- |
+| the subject | OpenRCA 1.0's six shard slices complete at 335 of 335, the three-system table adapter and the two window defects the Market slices exposed (findings 763-767) |
+| the string | `10 job(s) and 96 step(s) from run 51557676841; the history holds 94 reading(s)` |
+| the assertion | 94 readings in the ledger; `lane-drift` eligible 45; 11 entries open; 150 acceptance clauses indexed; all gates green |
+| `core` test suite | **279 files, 7,562 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **283 files, 7,782 tests passed** (as of this commit) |
+| new tests | **7,557 -> 7,562 core (+5)** |
+| test lines | **130,223 -> 130,468 core** |
+| `Source lines` | **37,984**; `Tracked files` **723** |
+| CI | run `51557676841`: **10 of 10 jobs success** -- recorded as the 94th reading; `lane-drift` eligible 44 -> **45**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 763-767 added under five clauses; 145 -> 150 clauses |
+
+### What is not claimed
+
+That Market's `log_proxy.csv` or Bank's `log_service.csv` is read by the adapter (O-150: they are not,
+and their quoted bodies can span lines), that the five remaining score targets are fetchable here
+(O-001 stays open), or that the workflow fetches the labels or runs this round trip on a runner yet.
+That `oracle=1.00` says a solver was right: the answer key is derived from the descriptor. That a green
+`docs:check` on a dirty tree proves the numbers equal the eventual commit. No LLM call is made and the
+cost is zero.

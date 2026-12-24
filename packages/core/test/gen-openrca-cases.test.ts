@@ -104,6 +104,23 @@ describe('gen-openrca-cases', { timeout: FILE_TIMEOUT_MS }, () => {
     expect(document.labels.query.bytes).toBe(Buffer.byteLength(queryText));
   });
 
+  it('rolls the window end into the next day when the half-hour crosses midnight', () => {
+    const instruction = 'Locate the fault from 23:30 to 00:00 on 11, 2020 in the service telemetry.';
+    const { slice, labels, out } = fixture({
+      queryText: `${QUERY_HEADER}\n${queryRow('task_7', instruction)}\n`,
+      recordText: `${RECORD_HEADER}\n${recordRow('adservice', 'cpu', '2020-04-11 23:30:10')}\n`,
+    });
+    const result = run(['--slice', slice, '--labels', labels, '--out', out]);
+    expect(result.status).toBe(0);
+    const document = JSON.parse(readFileSync(out, 'utf8'));
+    const one = document.cases[0];
+    expect(one.caseId).toBe('telecom-2020_04_11-2330');
+    expect(one.window).toEqual({
+      start: '2020-04-11T15:30:00.000Z',
+      end: '2020-04-11T16:00:00.000Z',
+    });
+  });
+
   it('keeps the labels of other dates out of the descriptor but counts them as label rows', () => {
     const queryText = `${QUERY_HEADER}\n${queryRow()}\n${queryRow('task_7', 'Fault from 10:00 to 10:30 on 12, 2020.')}\n`;
     const recordText =

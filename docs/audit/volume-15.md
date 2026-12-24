@@ -3536,3 +3536,83 @@ Market's `log_proxy.csv`) that the adapter does not read. Bank's trace has no sp
 so writing those two IR fields is a decision about what the corpus says, not a column rename. O-149
 records the limit; O-001's bracket is unchanged.
 
+
+---
+
+## Finding 763 — the 94th reading
+
+Run `51557676841` (commit `e77321accb2d…`, 10 of 10 jobs, 96 steps, 2 of 10 machine lines; `sensitivity`
+load 1.00, `batteries` load 1.77, 16,366,600 kB) is recorded in `golden-master/ci-readings.json`, and
+`lane-drift` now prices **45** eligible readings (50..94). `packages/core/test/lane-drift.test.ts` asserts
+the new count and reads the 94th as the run of the commit that ships the full six-slice corpus.
+
+## Finding 764 — the three systems' metric and trace tables are adapted to one layout
+
+`openrca-roundtrip.mjs` recognised only Telecom's columns (finding 762), so the four Market and Bank
+slices could not be sliced. It now carries a `SCHEMAS` entry per system and writes every adapted metric
+table as `timestamp,service,metric,value,node` and every adapted trace as
+`timestamp,trace_id,span_id,parent_span_id,service,span_name,duration_ms,status`:
+
+| system | wide metric tables (one reading per numeric column) | long metric tables | trace differences from Telecom |
+| --- | --- | --- | --- |
+| Telecom | `metric_app.csv`: `startTime`, `serviceName`, readings `avg_time,num,succee_num,succee_rate` | `timestamp`, `cmdb_id`, `name`, `value`, node `bomc_id` | `success=true` → `OK`; span name `callType:dsName` |
+| Market | `metric_service.csv`: `timestamp`, `service`, readings `rr,sr,mrt,count` | `timestamp`, `cmdb_id`, `kpi_name`, `value`, no node | `status_code` mapped to `OK` for `0`/`200`/`Ok`, any other integer to `ERROR`, other text left empty; span name `operation_name` |
+| Bank | `metric_app.csv`: `timestamp`, `tc`, readings `rr,sr,cnt,mrt` | `timestamp`, `cmdb_id`, `kpi_name`, `value`, no node | no span name column → literal `unknown`; no status column → empty |
+
+Three properties the tables forced, each a line that would have corrupted every later column:
+
+- **Quoted metric names.** Market's `metric_mesh.csv` and Bank's `metric_container.csv` write
+  `"istio_tcp_sent_bytes.UF,URX"`; a plain `split(',')` shifted the row by one column. `cells()` parses
+  RFC 4180 quoting and `cellText()` re-quotes on write, so the adapted file carries the same name.
+- **Seconds or milliseconds in one column.** Bank's `2021_03_12` trace writes epoch milliseconds (13
+  digits) while its other dates and all its metric tables write seconds; `epochMs()` normalises below
+  `1e11` by multiplying by 1000.
+- **A missing column is refused, not guessed.** An unknown system fails with `no telemetry schema for
+  system 'X'`; a trace table missing a declared column fails with `<date>/<table>: no '<column>' column`.
+  Bank's missing span name is the literal `unknown` -- the vocabulary the repository already uses for an
+  absent type -- rather than a name derived from an id.
+
+Three tests were written red first (`openrca-roundtrip.test.ts`: Market tables with a quoted name and
+three status encodings, Bank tables with a nameless span and a millisecond timestamp, and the two
+refusals). With them Market's two slices round-tripped clean: `cloudbed-1` **70 of 70 at `oracle=1.00`**
+(25,183,492 signals, 420 case files, 33,615,556 rows read / 20,384,740 kept, peak heap 3,605 MB, slowest
+case 17.0 s) and `cloudbed-2` **78 of 78 at `oracle=1.00`** (28,202,606 signals, 468 files, 32,428,903
+read / 22,462,237 kept, peak 3,415 MB, slowest 12.9 s), with nothing dropped.
+
+## Finding 765 — a half-hour that crosses midnight ended before it began
+
+`gen-openrca-cases.mjs` built the window from the record's date and the two clocks. For Market's
+`23:30 to 00:00` instruction it paired `00:00` with the *start* date, so `window.end` was 2020-04-10
+16:00Z against a `window.start` of 2020-04-11 15:30Z -- a window ending 23.5 hours before it opened.
+The 23:30 cases of `cloudbed-1` were the two of its fifteen failures that no shared window could
+explain. The period string names both wall clocks in full, so the parser now derives both ISO instants
+from the split halves (`startWall`, `endWall`) at `+08:00`. The test (written first) asserts
+`{ start: '2020-04-11T15:30:00.000Z', end: '2020-04-11T16:00:00.000Z' }` for a 23:30 label, and after
+regenerating, all 284 Market and Bank descriptors have `end > start`.
+
+## Finding 766 — two cases sharing a half-hour left the second with no rows
+
+Market's `task_3` asks about *two failures* in one window, so several cases share a half-hour: 13 pairs
+in `cloudbed-1`. The slicer used `windows.find(...)` and wrote each row to the first matching case only;
+the second case's slice held a header and nothing else and failed with `no rows fell inside the window`
+(13 of the 15 failures in the first `cloudbed-1` run). The slicer now filters every matching window and
+writes the adapted row to each, while `rows.kept` still counts the source row once. The test written
+first gives two cases the same window and expects both to hold the same two lines and 6 signals.
+
+## Finding 767 — Bank round-trips both slices and the whole corpus is 335 of 335
+
+With the adapter and the two window repairs, Bank's slices round-tripped clean with nothing dropped:
+`dates-late` **56 of 56 at `oracle=1.00`** (39,848,806 signals, 168 case files, 104,594,963 rows read /
+36,696,821 kept, peak heap 4,399 MB, slowest case 38.7 s) and `dates-early` **80 of 80 at `oracle=1.00`**
+(39,254,829 signals, 240 files, 115,398,234 read / 36,329,369 kept, peak 3,864 MB, slowest 30.0 s).
+Telecom was re-read through the same normaliser to keep its 51-case claim current: early 22 of 22
+(18,139,951 signals, 51,861,093 read / 18,137,752 kept) and late 29 of 29 (22,808,039 signals, 60,063,997
+read / 22,805,114 kept / 197 dropped).
+
+Across the six shard slices that is **335 of 335 at `oracle=1.00`**, 0 failed: **397,962,746** rows read,
+**156,816,033** kept, **197** dropped, **173,437,723** signals, **1,601** case files. `O-149` is closed
+by this finding and `docs/target-formats.md`'s L4 row states the six-slice total. What the adapter still
+does not read is Market's `log_proxy.csv` (3.2 GB a date) and Bank's `log_service.csv` -- their quoted
+bodies can span lines, which the line-at-a-time reader cannot parse; that limit is entered as **O-150**.
+The live list reads **11** entries open and **139** closures (150 = 11 + 139); O-001's bracket now says
+all six OpenRCA 1.0 slices round-trip and the five remaining score targets still lack a fetch mode.

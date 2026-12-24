@@ -702,7 +702,7 @@
     },
     {
       "script": "scripts/openrca-roundtrip.mjs",
-      "line": 582,
+      "line": 737,
       "diagnostic": "OPENRCA FAIL ${one.caseId}: ${one.reason}",
       "status": "proved",
       "provedBy": "packages/core/test/openrca-roundtrip.test.ts"

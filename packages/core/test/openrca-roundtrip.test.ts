@@ -69,10 +69,19 @@ function descriptor(overrides: CaseOptions = {}): Record<string, unknown> {
 
 const temps: string[] = [];
 
+interface FixtureTable {
+  name: string;
+  text: string;
+}
+
 interface FixtureOptions {
   appRows?: string[];
   serviceRows?: string[];
   traceRows?: string[];
+  /** Replaces the default metric tables with these exact files (one per table). */
+  metricTables?: FixtureTable[];
+  /** Replaces the default trace table with this exact file. */
+  traceTable?: FixtureTable;
   cases?: Array<Record<string, unknown>>;
   dateDirs?: string[];
   root?: string;
@@ -90,20 +99,30 @@ function fixture(options: FixtureOptions = {}): { slice: string; cases: string; 
     const base = join(slice, ...root.split('/'), 'telemetry', date);
     mkdirSync(join(base, 'metric'), { recursive: true });
     mkdirSync(join(base, 'trace'), { recursive: true });
-    writeFileSync(
-      join(base, 'metric', 'metric_app.csv'),
-      `${APP_HEADER}\n${(options.appRows ?? [`adservice,${AT},12.5,100,99,0.99`]).join('\n')}\n`,
-    );
-    writeFileSync(
-      join(base, 'metric', 'metric_service.csv'),
-      `${SERVICE_HEADER}\n${(options.serviceRows ?? [`1,service_metric,node1,${AT},42.0,adservice`]).join('\n')}\n`,
-    );
-    writeFileSync(
-      join(base, 'trace', 'trace_span.csv'),
-      `${TRACE_HEADER}\n${(options.traceRows ?? [
-        `http,${AT},15,True,trace1,span1,span0,adservice,,adservice`,
-      ]).join('\n')}\n`,
-    );
+    if (options.metricTables === undefined) {
+      writeFileSync(
+        join(base, 'metric', 'metric_app.csv'),
+        `${APP_HEADER}\n${(options.appRows ?? [`adservice,${AT},12.5,100,99,0.99`]).join('\n')}\n`,
+      );
+      writeFileSync(
+        join(base, 'metric', 'metric_service.csv'),
+        `${SERVICE_HEADER}\n${(options.serviceRows ?? [`1,service_metric,node1,${AT},42.0,adservice`]).join('\n')}\n`,
+      );
+    } else {
+      for (const table of options.metricTables) {
+        writeFileSync(join(base, 'metric', table.name), table.text);
+      }
+    }
+    if (options.traceTable === undefined) {
+      writeFileSync(
+        join(base, 'trace', 'trace_span.csv'),
+        `${TRACE_HEADER}\n${(options.traceRows ?? [
+          `http,${AT},15,True,trace1,span1,span0,adservice,,adservice`,
+        ]).join('\n')}\n`,
+      );
+    } else {
+      writeFileSync(join(base, 'trace', options.traceTable.name), options.traceTable.text);
+    }
   }
   const cases = join(dir, 'cases.json');
   writeFileSync(
@@ -176,6 +195,25 @@ describe('openrca-roundtrip', { timeout: FILE_TIMEOUT_MS }, () => {
     const second = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1035', 'metric_app.csv'), 'utf8');
     expect(first).not.toContain(String(later));
     expect(second).not.toContain(`${AT},`);
+  });
+
+  it('writes a row to every case whose window covers it, so two cases share a half-hour', () => {
+    const { slice, cases, report, dir } = fixture({
+      cases: [
+        descriptor(),
+        descriptor({ caseId: 'telecom-2020_04_11-1010', injectTime: '2020-04-11T02:10:00.000Z' }),
+      ],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(0);
+    const payload = JSON.parse(readFileSync(report, 'utf8'));
+    expect(payload.summary.scored).toBe(2);
+    expect(payload.cases.map((one: { signals: number }) => one.signals)).toEqual([6, 6]);
+    expect(payload.summary.tables['2020_04_11/metric_app.csv']).toEqual({ total: 1, kept: 1, dropped: 0 });
+    const first = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1005', 'trace_span.csv'), 'utf8');
+    const second = readFileSync(join(dir, 'work', 'telecom-2020_04_11-1010', 'trace_span.csv'), 'utf8');
+    expect(first.trim().split('\n')).toHaveLength(2);
+    expect(second.trim().split('\n')).toHaveLength(2);
   });
 
   it('drops a trace row that names no source component, counts it, and still scores the case', () => {
@@ -306,9 +344,28 @@ describe('openrca-roundtrip', { timeout: FILE_TIMEOUT_MS }, () => {
   });
 
   it('reads the telemetry of a cluster slice from the root the descriptor names', () => {
+    const atSeconds = Math.floor(AT / 1000);
     const { slice, cases, report, dir } = fixture({
       root: 'Market/cloudbed-1',
       system: 'Market',
+      metricTables: [
+        {
+          name: 'metric_mesh.csv',
+          text:
+            'timestamp,cmdb_id,kpi_name,value\n' +
+            `${atSeconds},productcatalogservice-0,istio_tcp_sent_bytes.UF,0.0\n`,
+        },
+        {
+          name: 'metric_service.csv',
+          text: 'service,timestamp,rr,sr,mrt,count\n' + `adservice-grpc,${atSeconds},100.0,100.0,2.4,61\n`,
+        },
+      ],
+      traceTable: {
+        name: 'trace_span.csv',
+        text:
+          'timestamp,cmdb_id,span_id,trace_id,duration,type,status_code,operation_name,parent_span\n' +
+          `${AT + 1000},frontend-0,span1,tr1,120,rpc,0,GET /cart,parent1\n`,
+      },
       cases: [
         descriptor({
           caseId: 'market-cloudbed-1-2020_04_11-1005',
@@ -328,6 +385,175 @@ describe('openrca-roundtrip', { timeout: FILE_TIMEOUT_MS }, () => {
     const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain("telemetry root '../outside' is outside the slice");
+  });
+
+  it('reads Market tables: quoted metric names, wide service readings and mixed status codes', () => {
+    const AT_S = 1647738000; // 2022-03-20T01:00:00Z
+    const AT_MS = AT_S * 1000;
+    const { slice, cases, report, dir } = fixture({
+      root: 'Market/cloudbed-1',
+      system: 'Market',
+      dateDirs: ['2022_03_20'],
+      metricTables: [
+        {
+          name: 'metric_mesh.csv',
+          text:
+            'timestamp,cmdb_id,kpi_name,value\n' +
+            `${AT_S},productcatalogservice-0,"istio_tcp_sent_bytes.UF,URX",0.0\n`,
+        },
+        {
+          name: 'metric_service.csv',
+          text: 'service,timestamp,rr,sr,mrt,count\n' + `adservice-grpc,${AT_S},100.0,100.0,2.4,61\n`,
+        },
+      ],
+      traceTable: {
+        name: 'trace_span.csv',
+        text:
+          'timestamp,cmdb_id,span_id,trace_id,duration,type,status_code,operation_name,parent_span\n' +
+          [
+            `${AT_MS + 1000},frontend-0,span1,tr1,120,rpc,0,hipstershop.AdService/GetAds,parent1`,
+            `${AT_MS + 2000},frontend-0,span2,tr1,130,db,Ok,select,parent1`,
+            `${AT_MS + 3000},frontend-0,span3,tr1,140,http,200,GET /cart,parent1`,
+            `${AT_MS + 4000},frontend-0,span4,tr1,150,rpc,13,hipstershop.Cart/Add,parent1`,
+            `${AT_MS + 5000},,span5,tr1,160,rpc,0,orphan,parent1`,
+          ].join('\n') +
+          '\n',
+      },
+      cases: [
+        descriptor({
+          caseId: 'market-cloudbed-1-2022_03_20-0900',
+          system: 'Market',
+          date: '2022_03_20',
+          component: 'frontend-0',
+          injectTime: '2022-03-20T01:00:00.000Z',
+          windowStart: '2022-03-20T01:00:00.000Z',
+          windowEnd: '2022-03-20T01:30:00.000Z',
+        }),
+      ],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(0);
+    const payload = JSON.parse(readFileSync(report, 'utf8'));
+    expect(payload.cases[0]).toMatchObject({ status: 'scored', score: 1, signals: 9, files: 3 });
+    expect(payload.summary.tables['2022_03_20/metric_mesh.csv']).toEqual({ total: 1, kept: 1, dropped: 0 });
+    expect(payload.summary.tables['2022_03_20/metric_service.csv']).toEqual({ total: 1, kept: 1, dropped: 0 });
+    expect(payload.summary.tables['2022_03_20/trace_span.csv']).toEqual({ total: 5, kept: 4, dropped: 1 });
+    // The wide service row became four readings and kept the metric table's columns quoted.
+    const metric = readFileSync(join(dir, 'work', 'market-cloudbed-1-2022_03_20-0900', 'metric_service.csv'), 'utf8');
+    expect(metric.trim().split('\n')).toHaveLength(5);
+    const mesh = readFileSync(join(dir, 'work', 'market-cloudbed-1-2022_03_20-0900', 'metric_mesh.csv'), 'utf8');
+    expect(mesh).toContain('"istio_tcp_sent_bytes.UF,URX"');
+    const trace = readFileSync(join(dir, 'work', 'market-cloudbed-1-2022_03_20-0900', 'trace_span.csv'), 'utf8');
+    const lines = trace.trim().split('\n');
+    expect(lines).toHaveLength(5);
+    expect(lines[1]).toContain(',hipstershop.AdService/GetAds,120,OK');
+    expect(lines[2]).toContain(',select,130,OK');
+    expect(lines[3]).toContain(',GET /cart,140,OK');
+    expect(lines[4]).toContain(',hipstershop.Cart/Add,150,ERROR');
+  });
+
+  it('reads Bank tables: wide app readings keyed by tc, canonical long metrics and nameless spans', () => {
+    const AT_S = 1615478460; // 2021-03-11T16:01:00Z
+    const { slice, cases, report, dir } = fixture({
+      root: 'Bank',
+      system: 'Bank',
+      dateDirs: ['2021_03_12'],
+      metricTables: [
+        {
+          name: 'metric_app.csv',
+          text:
+            'timestamp,rr,sr,cnt,mrt,tc\n' + `${AT_S},100.0,100.0,99,38.26,ServiceTest5\n`,
+        },
+        {
+          name: 'metric_container.csv',
+          text:
+            'timestamp,cmdb_id,kpi_name,value\n' + `${AT_S},Tomcat01,"OSLinux-CPU,CPUUtil",26.4\n`,
+        },
+      ],
+      traceTable: {
+        name: 'trace_span.csv',
+        text:
+          'timestamp,cmdb_id,parent_id,span_id,trace_id,duration\n' +
+          [
+            `${AT_S * 1000},Tomcat01,parent1,span1,tr1,26`,
+            `1615478520,MG01,parent1,span2,tr2,14`,
+          ].join('\n') +
+          '\n',
+      },
+      cases: [
+        descriptor({
+          caseId: 'bank-2021_03_12-0001',
+          system: 'Bank',
+          date: '2021_03_12',
+          component: 'Tomcat01',
+          injectTime: '2021-03-11T16:05:00.000Z',
+          windowStart: '2021-03-11T16:00:00.000Z',
+          windowEnd: '2021-03-11T16:30:00.000Z',
+        }),
+      ],
+    });
+    const result = run(['--slice', slice, '--cases', cases, '--report', report, '--work', join(dir, 'work')]);
+    expect(result.status).toBe(0);
+    const payload = JSON.parse(readFileSync(report, 'utf8'));
+    expect(payload.cases[0]).toMatchObject({ status: 'scored', score: 1, signals: 7, files: 3 });
+    expect(payload.summary.tables['2021_03_12/metric_app.csv']).toEqual({ total: 1, kept: 1, dropped: 0 });
+    expect(payload.summary.tables['2021_03_12/trace_span.csv']).toEqual({ total: 2, kept: 2, dropped: 0 });
+    const app = readFileSync(join(dir, 'work', 'bank-2021_03_12-0001', 'metric_app.csv'), 'utf8');
+    expect(app.trim().split('\n')).toHaveLength(5);
+    // Seconds and milliseconds both land as epoch milliseconds, and the trace carries the
+    // placeholder span name the corpus does not publish.
+    const trace = readFileSync(join(dir, 'work', 'bank-2021_03_12-0001', 'trace_span.csv'), 'utf8');
+    const lines = trace.trim().split('\n');
+    expect(lines[1]).toBe(`${AT_S * 1000},tr1,span1,parent1,Tomcat01,unknown,26,`);
+    expect(lines[2]).toBe('1615478520000,tr2,span2,parent1,MG01,unknown,14,');
+  });
+
+  it('refuses a system without a telemetry schema and a trace table missing a declared column', () => {
+    const unknown = fixture({ system: 'Other', root: 'Other' });
+    const unknownRun = run([
+      '--slice',
+      unknown.slice,
+      '--cases',
+      unknown.cases,
+      '--report',
+      unknown.report,
+      '--work',
+      join(unknown.dir, 'work'),
+    ]);
+    expect(unknownRun.status).toBe(1);
+    expect(unknownRun.stderr).toContain("no telemetry schema for system 'Other'");
+
+    const missing = fixture({
+      root: 'Market/cloudbed-1',
+      system: 'Market',
+      dateDirs: ['2022_03_20'],
+      metricTables: [
+        { name: 'metric_mesh.csv', text: 'timestamp,cmdb_id,kpi_name,value\n1647738000,a,b,1\n' },
+      ],
+      traceTable: { name: 'trace_span.csv', text: 'timestamp,cmdb_id,span_id,duration\n1647738000000,a,s,1\n' },
+      cases: [
+        descriptor({
+          caseId: 'market-cloudbed-1-2022_03_20-0900',
+          system: 'Market',
+          date: '2022_03_20',
+          injectTime: '2022-03-20T01:00:00.000Z',
+          windowStart: '2022-03-20T01:00:00.000Z',
+          windowEnd: '2022-03-20T01:30:00.000Z',
+        }),
+      ],
+    });
+    const missingRun = run([
+      '--slice',
+      missing.slice,
+      '--cases',
+      missing.cases,
+      '--report',
+      missing.report,
+      '--work',
+      join(missing.dir, 'work'),
+    ]);
+    expect(missingRun.status).toBe(1);
+    expect(missingRun.stderr).toContain("2022_03_20/trace_span.csv: no 'trace_id' column");
   });
 
   it('declares the script it drives', () => {

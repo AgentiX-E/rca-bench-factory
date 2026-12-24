@@ -154,6 +154,11 @@ before the layer above it is meaningful.
 | A trace span with no source component is dropped and counted | v3.206 |
 | OpenRCA 1.0 Telecom round-trips all 51 cases at `oracle=1.00` | v3.206 |
 | The three OpenRCA 1.0 systems do not share a telemetry schema | v3.206 |
+| The 94th reading moves `lane-drift` to 45 | v3.207 |
+| The three OpenRCA 1.0 systems are adapted to one table layout | v3.207 |
+| A window that crosses midnight ends on the next day | v3.207 |
+| Two cases sharing a half-hour both receive the rows | v3.207 |
+| All six OpenRCA 1.0 slices round-trip at 335 of 335, and the log tables stay O-150 | v3.207 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4369,3 +4374,33 @@ claim.
   span name or status column); the four slices hold 284 label rows and have not been round-tripped.
   (`v3.206`, finding 762)
 
+
+### The 94th reading moves `lane-drift` to 45 (v3.207)
+
+- **Reading 94 is recorded.** Run `51557676841` (commit `e77321accb2d…`, 10 of 10 jobs, 96 steps, 2 of 10
+  machine lines) is the 94th entry in `golden-master/ci-readings.json`, and `lane-drift` prices 45 eligible
+  readings. (`v3.207`, finding 763)
+
+### The three OpenRCA 1.0 systems are adapted to one table layout (v3.207)
+
+- **Market 70 + 78 of 70 + 78 at `oracle=1.00`.** `openrca-roundtrip.mjs` carries a `SCHEMAS` table per
+  system, parses quoted metric names, normalises seconds and milliseconds, maps Market's mixed status
+  codes, writes Bank's absent span name as `unknown`, and refuses an unknown system or missing column.
+  (`v3.207`, finding 764)
+
+### A window that crosses midnight ends on the next day (v3.207)
+
+- **`23:30 to 00:00` is 15:30Z to 16:00Z.** `gen-openrca-cases.mjs` parses both wall clocks from the period
+  string; every Market and Bank descriptor has `end > start`. (`v3.207`, finding 765)
+
+### Two cases sharing a half-hour both receive the rows (v3.207)
+
+- **13 shared pairs in `cloudbed-1` no longer leave the second case empty.** The slicer writes each row to
+  every matching window instead of only the first; the red-first test expects two cases, two lines each.
+  (`v3.207`, finding 766)
+
+### All six OpenRCA 1.0 slices round-trip at 335 of 335, and the log tables stay O-150 (v3.207)
+
+- **Bank 56 + 80 of 56 + 80; Telecom still 51 of 51.** Six slices: 335 of 335 at `oracle=1.00`, 0 failed,
+  397,962,746 rows read / 156,816,033 kept / 197 dropped, 173,437,723 signals, 1,601 case files. O-149 is
+  closed; Market and Bank's unread `log/` tables are O-150. (`v3.207`, finding 767)
