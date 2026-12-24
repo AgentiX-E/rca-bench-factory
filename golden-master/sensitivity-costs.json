@@ -117,7 +117,7 @@
       "baselineMs": 6391,
       "mutantMs": 929,
       "witnesses": {
-        "scripts/check-doc-counts.mjs:482": "refuses two rows that share a label but not a scope"
+        "scripts/check-doc-counts.mjs:492": "refuses two rows that share a label but not a scope"
       }
     },
     "packages/core/test/check-docs-language.test.ts": {

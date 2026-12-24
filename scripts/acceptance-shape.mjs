@@ -48,7 +48,10 @@
  *   2. a clause whose heading names no round;
  *   3. an index that is absent, out of order, short, long, or says a heading or a round the
  *      file no longer says -- the diff is printed line by line, because "the index is stale"
- *      sends an author to regenerate 37 rows without knowing which one moved.
+ *      sends an author to regenerate 37 rows without knowing which one moved;
+ *   4. a `##` heading outside the standing sections, because a `##` heading ends the clause it
+ *      follows -- a clause written at `##` is a judgement the index cannot see, and 35 of them
+ *      were written that way from v3.161 to v3.197 before this rule existed (finding 739).
  *
  * The two `2.39`/`2.40` audit-pass checklists are exempt: they are a list of checks this file
  * asks of an audit, not clauses of the log, and they carry a pass number where the log carries
@@ -82,6 +85,40 @@ export const END = '<!-- acceptance-index: end -->';
 
 /** A heading that opens with a number is an audit checklist, not a clause of the log. */
 const ORDINAL = /^\d+\.\d+ /;
+
+/**
+ * The `##` sections that are not clauses.
+ *
+ * The file is two levels and they answer two questions. A `##` section states the rule as it
+ * stands today -- the layers, the front matter, and the standing rule sections that rounds
+ * amend in place -- so it carries no round of its own. A `###` section is one round's decision:
+ * a judgement, the case that decided it, and the round in its heading.
+ *
+ * The list is declared rather than derived from the heading's shape, because a rule that asked
+ * only for "no round in the heading" would accept the defect it exists to refuse: a clause can
+ * cite its round in the body and still be written at `##`, and the index never sees it. From
+ * v3.161 to v3.197, 35 clauses were written that way -- `## A local action is refused a bound`
+ * and its neighbours -- and the gate read none of them. Naming the standing sections makes a new
+ * `##` a refusal instead of a silent omission.
+ */
+export const STANDING = [
+  'What this file requires, and the round that asked for it',
+  'L0 — Deterministic core correctness',
+  'L1 — Transform invariants',
+  'L2 — IR contract integrity',
+  'L3 — Gate and export soundness (mutation testing)',
+  'L4 — Official reproduction (Golden Master, official metrics and round trip)',
+  'L5 — End-to-end scenarios and HITL budget',
+  'The publishing channel',
+  'Definition of Done (per change and per release)',
+  'Honesty boundary',
+  'The job declaration and the split',
+  'A budget is read where the test is written',
+  'An injection is aimed at the test that noticed it',
+  'The two directions of a budget change',
+  'A bound is twice the slowest recorded day of its command',
+  'A push leaves a reading of what the API answered',
+];
 
 /** The round a heading names. The `v` is part of what is matched because `(20 things)` is not one. */
 const ROUND = /\((v\d+\.\d+)/;
@@ -234,5 +271,29 @@ export function indexErrors(text) {
 
 /** Everything this gate refuses, in the order a reader would repair it. */
 export function acceptanceErrors(text) {
-  return [...clauseErrors(text), ...indexErrors(text)];
+  return [...sectionErrors(text), ...clauseErrors(text), ...indexErrors(text)];
+}
+
+/**
+ * What is wrong with the `##` headings: each one must be a standing section.
+ *
+ * A `##` heading closes the clause it follows, so a section written at that level and not
+ * declared here is either a standing rule nobody added to the list or a clause the index cannot
+ * see. Both are refusals, and the message names the repair in the heading syntax the gate reads.
+ */
+export function sectionErrors(text) {
+  const errors = [];
+  for (const line of text.split('\n')) {
+    const heading = /^## (.*)$/.exec(line);
+    if (heading === null) continue;
+    const title = heading[1].trim();
+    if (STANDING.includes(title)) continue;
+    errors.push(
+      `\`${title}\` is a \`##\` section that is not standing: a \`##\` heading ends the clause ` +
+        `above it and a clause written at this level is read by no rule and held by no index -- ` +
+        `write \`### ${title} (vX.YY)\`, or declare it in \`STANDING\` if it states a rule as it ` +
+        'stands rather than one round\'s decision',
+    );
+  }
+  return errors;
 }

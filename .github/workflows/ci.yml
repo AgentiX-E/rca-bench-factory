@@ -145,7 +145,7 @@ jobs:
         # 18 as the suite grew, and the six readings on record are 307, 334, 501, 503, 507 and 521
         # -- two populations, not one distribution -- so another minute is the arithmetic answer
         # and not the structural one. What makes this step twice the size of its siblings is that
-        # two of its seven members spawn their own copies of the tree and run a suite in each
+        # two of its eight members spawn their own copies of the tree and run a suite in each
         # (`verify-scorer-stability`, `verify-site-proofs`), and splitting them out is `O-108`.
         #
         # 19 from v3.155, and this time the number is the day rather than the step: attempt 2 of
@@ -1222,9 +1222,9 @@ jobs:
         run: pnpm --config.enable-pre-post-scripts=false docs:check:cold
 
       - name: Lint guards that read no build artefact
-        # Six of the seven members of `lint`, as a first-class aggregate for the
-        # same reason. The seventh, `verify-scorer-stability.mjs`, imports core's
-        # built `dist/fault/extraction-scoring.js` and runs in the warm job.
+        # Six of the eight members of `lint`, as a first-class aggregate for the
+        # same reason. The other two, `verify-scorer-stability.mjs` and
+        # `verify-site-proofs.mjs`, read core's built `dist/` and run in the warm job.
         run: pnpm --config.enable-pre-post-scripts=false lint:cold
 
       - name: The rule that decides which scripts may run here

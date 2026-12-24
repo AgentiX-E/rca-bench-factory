@@ -3131,3 +3131,98 @@ by a later round. The decision is one rule rather than a per-row history: the sp
 measurement and the count that contradicts it is the side to repair; a refusal names both numbers
 and states that measured side. The snapshot keeps counts and the history stays in git; no commit
 field is added to ledger rows.
+
+## Finding 739 — the clauses written at `##` were read by no rule and held by no index (O-019)
+
+The shape gate treats a `##` heading as the end of the clause it follows, because the layers sit
+between clause blocks. So a clause written at that level was neither validated nor indexed, and
+thirty-five were written that way between v3.161 and v3.197: `## The halves of the gate audit are
+divided by what the gates cost`, `## A local action is refused a bound, because the workflow
+carries a path and not a program`, and thirty-three between them, each carrying its round in a
+bullet (`(v3.197, finding 722)`) rather than in its heading. The index said **86 clauses across 55
+rounds** over a file that held **121**.
+
+The repair is two halves. Every one of the thirty-five is now `### <title> (v<round>)` (one --
+"A request states what it can be charged for" -- carries its widening: `(v3.163, widened at
+v3.166)`), and the index is regenerated to **121 clauses across 85 rounds** (129 with this round's eight); and
+`acceptance-shape.mjs` now declares `STANDING`, the sixteen `##` sections that state a rule as it
+stands (the front matter, six layers, nine standing rule sections), and refuses every other `##`
+heading by name with the `### <title> (vX.YY)` repair in the sentence. A hidden clause is a
+refusal instead of a silence. Four tests hold the rule -- a hidden heading refused, every standing
+title accepted and none declared twice, a standing section read as no clause, the shipped file
+held to exactly the declared order -- and the gate's own line reads `121 clause(s) across 85
+round(s)`.
+
+## Finding 740 — the acceptance file stays one, and a clause's case stays inside it (O-105)
+
+The entry asked whether the file should be two -- rules and case law. It stays one, because the
+two are not separable without making the case unchecked: the gate's first rule reads the address
+out of the clause's own body, and a rule whose case lived in another file would be a rule the
+gate cannot hold. What the two-file plan wanted -- a reader who can see what the tree requires
+without reading 4,000 lines -- is the index: one row per clause, heading and round, with no links
+(GitHub anchors are slugs this script would be guessing at). With finding 739 the index covers
+every clause rather than the 71% written at `###`, and the sixteen standing sections carry no
+round because they state the rule as it stands rather than one round's decision.
+
+## Finding 741 — the two spawners stay in `lint`, and what they cost is measured (O-108)
+
+Measured on this tree on 2026-12-24: the eight members of `pnpm lint` are six guards at 0.10,
+0.15, 0.03, 0.02, 0.07 and 0.03 s plus `verify-scorer-stability` at 0.02 s -- **0.42 s** together
+-- against `verify-site-proofs` at **101.90 s**. Reading 89 measured the step at **163 s**, and
+`verify`'s prefix is **35 s** (5/1/1/2/14/5/7). The decision is that the spawners stay: a split
+inside the same job cannot move the wall clock, because a job's clock is the sum of its steps,
+and a separate job pays the prefix plus a second checkout and install. The aggregate answers one
+question -- is the tree in a state we are willing to measure (finding 83) -- and the bound is
+sized from the slowest day of the command by `R4`: **559 s**, 19 min at **2.04x**, with the six
+readings since the 8-way pool at 124–164 s. The two workflow comments that counted "seven members"
+are corrected to eight. What is not done: the step's name still omits `check-no-unsafe-shell`.
+Renaming it was tried and refused -- the recording is keyed by step name, and
+`check-ci-budget` said `has no baseline, so a bound for it would be a guess` before a run could
+record the new name.
+
+## Finding 742 — a span that names its scope is held to that scope's count (O-123)
+
+From v3.181 the `new tests` row states the scope beside the span (`7,252 -> 7,277 core (+25)`):
+**17** of the 128 suite-span rows name one and **111** do not (the other two count one file). Where a span names its scope the reader
+now holds it to that scope's count (`SPAN_SCOPE` reads the word after the end, and a mismatch is
+refused naming the scope claimed and the counts the round published) instead of offering every
+scope; where it does not, the reader still derives the scope and prints the partition -- at
+v3.201 **127** spans end at the round's own count, **126 in core and 1 in repo**. The older
+spans are records and are not rewritten; two fixtures hold both directions, a `repo` span
+landing in `repo` and a `core` span ending at the `repo` count refused.
+
+## Finding 743 — a delta-only row and a file's span stay counted, not reconstructed (O-124)
+
+The gate's green line counts **35** `new tests` rows that publish no before-count and **2** spans
+about one file. Both stay as written: a delta-only row was written when the suite's size was in
+the table above it, and demanding its before-count now would reconstruct thirty-five numbers the
+round that wrote them had read and nobody recorded; a file's span (`18 -> 30` beside
+`site-proofs.test.ts`) would have to be compared with a count of the cases in that file, which is
+a measurement of the tree rather than a reading of the ledger. The gate counts both by name so
+the gap is a number on the line rather than silence.
+
+## Finding 744 — the mutation claim is single substitution, and every pair of its own was measured (O-009)
+
+v3.57 applied and restored every **pair** of the battery's thirteen substitutions together:
+**78 pairs, 78 red, 0 survived** (`progress/volume-12.md`). The claim is scoped to what was
+measured: a single mutation of the code, and every pair among the battery's own substitutions.
+A pair of edits neither of which is in the battery is a mutant outside the battery, and a
+mutation of the assertion rather than the code is the sensitivity batteries' subject. No larger
+battery is claimed or added.
+
+## Finding 745 — the export list proves existence, the coverage gate proves execution (O-006)
+
+Two instruments, both checked, and no third: the export enumeration holds every export to a
+name, `export-surface-enumerated.test.ts` asserts the core config's function threshold is **100**,
+and `pack-manifest-completeness.test.ts` holds the package's `index.ts` and `exports` surface.
+"How it is exercised" is per-file coverage, which the gate prints rather than claims here. The
+residual the entry named as a missing instrument is a different question, not a gap in these two.
+
+## Finding 746 — the inventory stays derived, and `provedBy` is refused (O-136)
+
+At v3.153 thirty claims cost **282 s** against **0.6–0.8 s** for a single-claim claimant, and
+`--bail` took a paired run from 1382.7 s to **577.1 s** (58.3%). Naming the test that proves a
+claim would make the inventory a recorded fact rather than a derived one: which test goes red is
+what a mutation run measures, and `derive-gate-sites` reads statically and refuses what it cannot
+place (157 sites across 69 scripts). The decision is `provedBy` is refused and the ~9 s a claim
+pays is stated as the price of an inventory that stays derived.

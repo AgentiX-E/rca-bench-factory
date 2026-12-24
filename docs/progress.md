@@ -448,8 +448,8 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,916 |
 | Test files | 277 core + 4 cli |
-| Test lines | 129,337 core + 4,089 cli |
-| Tests | 7,512 core + 220 cli |
+| Test lines | 129,407 core + 4,089 cli |
+| Tests | 7,519 core + 220 cli |
 | Tracked files | 716 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.201: **24** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.202: **16** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -645,60 +645,11 @@ is a row about rather than paraphrase one that no `grep` will find.
   remaining work is a cluster runner. See finding 51.
   `[open: applying the document needs a cluster, and a test that needs a cluster is a test that does not run in CI, so the remaining work is a cluster runner rather than another unit test]`
 
-- O-006 · **The export enumeration covers the whole package.** `cli/`, `ingest/`,
-  `transform/`, `pack/`, `util/`, `llm/`, `fault/`, `evolution/`, `report/` and
-  `entity/` were exempted in `UNENUMERATED` module by module, each with a reason
-  pointing at another mechanism -- the CLI reference gate, the structure-dispatch
-  tests, the vocabulary single-source tests. Pass 11 probed all 26 of them for
-  exports that no file outside `test/` names and found **zero**, so the exemptions
-  were not hiding dead code; they were hiding the question. They were replaced by
-  **45 enumerated modules and three symbol-keyed exemptions**, taking the surface
-  under assertion from **140 to 516 exports**. What remains outside this file's reach
-  is call sites (it asserts a name is mentioned, not called) and the completeness of
-  `index.ts` as a surface, which `pack-manifest-completeness` and the package
-  `exports` field cover. See finding 50.
-
-  **Those three figures are pass 11's measurement and are kept as such** — they are
-  the record of what that pass changed, not a description of the tree today. The
-  module and export counts are the list's own and this paragraph no longer restates
-  them: v3.102 added one export, and the sentence that said **538** was the second
-  place that had to be edited -- which is the drift it describes and not an exception
-  to it (finding 554). The exemption count is **37 entries, two of which are runtime**
-  (`llm/provider.ts::*` and `index.ts::assembleBundle`); the other 35 are
-  `ir/types.ts` type aliases that erase at runtime. Pass 13 found that the same three literals had drifted three
-  different ways — 43 in the test file's own comment, 45 here, 46 in the L3 row —
-  which is why the test file no longer states any of them and points at the list
-  instead.
-  **v2.46 measured the clause this entry has carried since pass 11**, and it was
-  two claims wearing one sentence. The first — "it asserts a name is mentioned,
-  not called" — is a measurement nobody had taken: **61 of the 506 names in
-  `TESTED` are named by no test file at all**. The second — that the list
-  therefore over-claims — is not what the list says, and the obvious repair would
-  have been wrong: `readOpenRcaGroundTruth` is called by `score/official.ts`,
-  `getUnitDef` by `convertUnit`, the four CSV builders by
-  `scripts/format-spec.mjs`, `isVocabularyMember` by a gate. A name-level rule
-  would have produced 61 findings, most false, and the repair would have been an
-  exemption table with 61 rows.
-
-  What actually answers "is this export exercised" is the **coverage gate**, which
-  runs the suite and requires **100% function coverage** — asserted inside the
-  enumeration test now, so lowering it fails there rather than leaving this list
-  reading as if it covered execution.
-  `[open: the list proves an export exists and is listed; the coverage gate proves it runs; no instrument states *how* it is exercised, and the completeness of index.ts as a surface still rests on pack-manifest-completeness and the package exports field]`
-
 - O-007 · **`glm-embedding-3` benchmark scheduling** is out of scope for this package;
   the LLM-dependent paths here are behind a provider-agnostic abstraction.
   `[open: the LLM-dependent paths here sit behind a provider-agnostic abstraction, and
   scheduling a benchmark against a hosted embedding model belongs to whichever package
   owns the model rather than to this one]`
-
-- O-009 · **P13: a mutation is one substitution.** Every mutation battery in this repository makes a
-  single edit, so a rule that is only wrong when two edits are made together is covered by
-  none of them. v3.57 measured the prediction instead of restating it: every **pair** of its
-  thirteen substitutions was applied and restored together, and **78 pairs, 78 red, 0 survived**.
-  `[open: 78 pairs of *known* mutants is not the space of double edits -- a pair composing two
-  changes neither of which is in the battery is still unmeasured, and so is a mutation of the
-  assertion rather than of the code]`
 
 - O-010 · **`backend`'s install bound has not met a slow day.** The 16-minute bound is sized from a
   648-second cold runner and a 273-second ordinary one.
@@ -760,18 +711,7 @@ is a row about rather than paraphrase one that no `grep` will find.
   `[open: a place where a window's two endpoints are cited as data rather than written in a sentence --
   the same question `signalRef` answered for a reading's identity]`
 
-- O-019 · **`docs/acceptance.md` grows by a clause per round, and the clauses are nearly half of it.**
-  The per-round clauses are **960 lines at v3.133** and **82,344 bytes at v3.133**, in a document of
-  **2,114 lines at v3.133**. L3 is **330 lines at v3.131** and L4 is 405; L0, L1, L2 and L5 are 14, 7, 7
-  and 6, so the obvious split by layer would produce four files of a dozen lines.
-  The measurement the entry asked for exists now, and it refuses the section as the unit: of the **37**
-  per-round clauses, **35** hold both a current rule and the way it was reached, so moving the clauses
-  would carry **431 lines at v3.133** of rule into the history with **414 lines at v3.133** of
-  provenance. Read per bullet -- the
-  unit the shape actually has -- **125** of the **217** state a rule and **92** state that a number
-  moved.
-  `[open: the axis is "current rule" against "how it was reached" and the unit is the bullet, not the
-  section -- the move itself has not been made, and the index relation is re-checked after it]`
+
 ~~**The newest round's ledger is not required to carry a coverage row.** Of the **54** `### Readings`
   blocks this log holds, **24** carry one and **30** do not, v3.64's and v3.65's among them. The row is
   what a later reader looks for when asking what a round cost, and v3.66 answered it only after
@@ -825,47 +765,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   `[open: the ratio is against a number the machine decides, and no declaration of intent can turn it into
   a property of the test -- what would is a budget taken from the isolated reading, which is a different
   question (a file measured alone is sized for a machine this one is never run on)]`
-- O-105 · **The acceptance file is 40 clauses of case law, and a reader who wants the rules must read all of it.**
-  The index added at v3.134 makes the file navigable and does not make it shorter: **40** clauses across
-  **31** rounds, **2,247 lines at v3.135**, each a judgement with the case that decided it. A reader who
-  wants to know what this tree requires today reads it mixed into the same page with how each clause was
-  reached.
-  `[open: whether the acceptance file should be two files -- the rules, and the case law -- with each rule
-  naming the case that decided it, and whether a rule whose case is one section away is still checkable by
-  the reader who has to apply it]`
-- O-108 · **`lint` is seven members and two of them spawn the tree, so the step is not a static scan.**
-  `pnpm lint` runs six guards that read files and two verifiers that copy the repository and run a
-  suite in each (`verify-scorer-stability`, `verify-site-proofs`), which is why the step is twice the
-  size of its siblings and why its bound has moved 14 -> 16 -> 17 -> 18 as the suite grew. At the
-  +2.6% a round its six readings show, 521 s reaches the 2.0x boundary of an 18-minute bound in about
-  four rounds -- finding 628's own arithmetic, and the reason the last repair was a minute rather than
-  a structure. A separate `verify` step is what v3.124 did for the six guards; the two spawners are
-  the remaining half of that split.
-  `[open: whether the two spawners belong in `lint` at all -- they are "is the tree in a state we are
-  willing to measure" like their neighbours and they are also a quarter of an hour of a suite -- and
-  whether a step whose cost is a suite should ever be inside the aggregate whose name says static
-  scan]`
-- O-123 · **A span says how large the suite is and not which suite.**
-  A round's `new tests` row states the size before and after, and **70** of the **72** spans about the
-  suite end at its `core` count while one ends at its `repo` count -- v3.54's, whose ledger was
-  measured before its own tests landed. The label says `new tests`, which is true of all three scopes,
-  and the span says nothing at all, so the reader offers every scope and prints which one each span
-  landed in. That is a reader that cannot tell a typo from a different population: a round that meant
-  `repo` and wrote the `core` number is refused, and a round that meant `repo` and wrote the `repo`
-  number is accepted without anyone saying so.
-  `[open: whether a span should name its scope in words, the way a suite row must -- a span that named
-  one would be checkable in one place instead of two, and rule 1 already demands it of every other
-  count in the corpus; and whether that is worth 74 edits to ledgers whose numbers are records]`
-- O-124 · **Thirty-one rounds publish a delta and no before-count, and two spans count one file.**
-  A `new tests` row that says only `**9**: four for the rule` is a number comparable with nothing,
-  which is the defect v3.142 was about -- left in place for a third of the rows, because the older
-  rounds wrote it that way when the suite's size was four rows further up. The two `(18 -> 30)` spans
-  are one test file's counts, and the reader counts them rather than reading them: the file is named
-  before the span, which is what separates them from the rows that name test files after it.
-  `[open: whether a delta should require its before-count -- demanding one would mean reconstructing
-  thirty-one numbers nobody measured, and the round that wrote them had the number in the table above
-  -- and whether a file's own count could be read at all, since it would take counting the cases in
-  that file rather than reading a ledger]`
 - O-129 · **The worker cap is derived from the CPU count, and this container's derived count makes four files fail per run.**
   `workerCount` reads the cgroup quota and leaves one CPU for the main process, so a 4-CPU container runs
   three workers. On this box three consecutive full runs each failed four or five *different* files with
@@ -879,20 +778,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   `v3.146` measured it once more: at the same derived three workers the full suite was **7,007 of 7,007**
   green in 92 s, so the four failures a round are intermittent rather than necessary -- which is why the
   entry is not closed: a rule that fires one run in four is not answered by a run in which it did not.
-- O-136 · **A claim's run still pays the fixed cost of a run and every test before its first red, and the
-  inventory names no test.**
-  The premise this entry was raised on was half wrong, and `v3.153` measured it: the price was not "claims
-  times file" but "claims times the file up to the first red", and `--bail` took **58.3%** of it in a paired
-  run (32 claimants, 125 claims and 125 runs either side, `1382.7 s -> 577.1 s`). What is left is the run
-  itself: `ci-budget.test.ts`'s 30 claims still cost **282 s**, against the **0.6--0.8 s** a single-claim
-  claimant pays, and the difference is nine-ish seconds per run of tests that had to execute before the red.
-  Naming the one test in the inventory would remove that half, at the price of an inventory every claim has to
-  survive and a deriver that would have to find the test without running it.
-  `[open: whether a claim should carry the test that proves it, so a run can be narrowed by name rather than by
-  stopping -- a `provedBy` change that `derive-gate-sites` cannot derive statically, since which test goes red
-  is a fact about a mutation that has to be measured first -- or whether the 9 s a run still pays is a price
-  worth paying for an inventory that is derived rather than recorded]`
-
 - O-142 · **A round can run the whole gate on a tree the commit will not contain, and nothing says otherwise.**
   `check-repository-table` now refuses a path that is not in the index, in both of its modes, because one row is
   cut from `git ls-files` and five are read off the filesystem. The general case is untouched: a tracked file
@@ -976,7 +861,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 38 | v3.164 | v3.201 |
+| [volume-24.md](progress/volume-24.md) | 39 | v3.164 | v3.202 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

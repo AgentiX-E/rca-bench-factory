@@ -635,6 +635,12 @@
   newest round ...)`, and its summary accounts for all **27** placements rather than only the 6 that
   sit in a population two gates read (finding 626).
 
+
+- O-105 · ~~**The acceptance file is 40 clauses of case law, and a reader who wants the rules must read all of it.**~~
+  The index added at v3.134 makes the file navigable and does not make it shorter: **40** clauses across
+  **31** rounds, **2,247 lines at v3.135**, each a judgement with the case that decided it. A reader who
+  wants to know what this tree requires today reads it mixed into the same page with how each clause was
+  reached. **Closed by finding 740.** The file stays one, because the gate's address rule reads the case out of the clause's own body: a rule whose case lived in another file would be a rule the gate cannot check. The index is the rules view -- heading and round, no links -- and it covers every clause.
 - O-106 · ~~**Twenty of the census's 27 placements are a corpus one gate reads, and nothing asks whether
   two of them are one set.**~~ The three questions in that sentence had one answer between them, and it
   was not a refusal and not a fifth placement: `coincidencesOf` classified an equality by whether one
@@ -667,6 +673,15 @@
   round bought -- sentences reversed, and only the first printed -- are caught by the new case and by
   nothing that existed at v3.136.
 
+
+- O-108 · ~~**`lint` is seven members and two of them spawn the tree, so the step is not a static scan.**~~
+  `pnpm lint` runs six guards that read files and two verifiers that copy the repository and run a
+  suite in each (`verify-scorer-stability`, `verify-site-proofs`), which is why the step is twice the
+  size of its siblings and why its bound has moved 14 -> 16 -> 17 -> 18 as the suite grew. At the
+  +2.6% a round its six readings show, 521 s reaches the 2.0x boundary of an 18-minute bound in about
+  four rounds -- finding 628's own arithmetic, and the reason the last repair was a minute rather than
+  a structure. A separate `verify` step is what v3.124 did for the six guards; the two spawners are
+  the remaining half of that split. **Closed by finding 741.** The spawners stay: on this tree the seven other members cost **0.42 s** together and `verify-site-proofs` **101.90 s**, reading 89 measured the step at **163 s** against `verify`'s **35 s** prefix, a split in the same job cannot move the wall clock, and a separate job pays the prefix again. The two comments that counted seven members are corrected to eight; the step's name still omits `unsafe shell` because a rename is refused before a run can record it.
 - O-109 · ~~**The lint readings are two populations and the bound is sized against the slower one.**~~
   Six readings -- **307** and **334** s against **501**, **503**, **507** and **521** -- and the
   18-minute bound is 2.07x the slowest and 3.2x the fastest. Nothing printed the dispersion, so a
@@ -921,6 +936,22 @@
   two report lines as well, so a recording of attempt 2 says `from run … attempt 2`. **Sixteen
   mutations, 40 reds**, no survivors, measured on the green tree. The residue is `O-127`: the
   recorder still records a run that failed, and a step that expired spends exactly its bound.
+
+- O-123 · ~~**A span says how large the suite is and not which suite.**~~
+  A round's `new tests` row states the size before and after, and **70** of the **72** spans about the
+  suite end at its `core` count while one ends at its `repo` count -- v3.54's, whose ledger was
+  measured before its own tests landed. The label says `new tests`, which is true of all three scopes,
+  and the span says nothing at all, so the reader offers every scope and prints which one each span
+  landed in. That is a reader that cannot tell a typo from a different population: a round that meant
+  `repo` and wrote the `core` number is refused, and a round that meant `repo` and wrote the `repo`
+  number is accepted without anyone saying so. **Closed by finding 742.** A span names its scope where it can: **17** of the 128 suite spans name one, and the reader holds a named span to that scope's count, refusing a mismatch naming the scope and both counts. The **111** older spans are records and stay derived -- at v3.201 **127** spans end at the round's own count (**126** core, **1** repo).
+
+- O-124 · ~~**Thirty-one rounds publish a delta and no before-count, and two spans count one file.**~~
+  A `new tests` row that says only `**9**: four for the rule` is a number comparable with nothing,
+  which is the defect v3.142 was about -- left in place for a third of the rows, because the older
+  rounds wrote it that way when the suite's size was four rows further up. The two `(18 -> 30)` spans
+  are one test file's counts, and the reader counts them rather than reading them: the file is named
+  before the span, which is what separates them from the rows that name test files after it. **Closed by finding 743.** The gate counts **35** rows with no before-count and **2** spans about one file and prints both. Neither is reconstructed: the before-counts were in the table above the row that wrote them, and a file's own count would be a measurement of the tree rather than a reading of the ledger.
 - O-125 · ~~**The rule can refuse a contradiction but not say which side is the record.**~~ Five repairs
   took their direction from `git log -S`, and for three the commit that wrote the number was a later round's.
   **Closed by finding 738.** The decision is one rule rather than a history: a span is a measured record and
@@ -1142,6 +1173,16 @@
   `O-136` and `O-137`, since the +282 s the six `v3.148` claims cost is a difference between two afternoons
   rather than a measurement. What it does not do is in `O-138`: a tree measured once is still priced from one
   afternoon. **Ten mutations, 62 reds**, no survivor, measured on the green tree.
+
+- O-136 · ~~**A claim's run still pays the fixed cost of a run and every test before its first red, and the
+  inventory names no test.**~~
+  The premise this entry was raised on was half wrong, and `v3.153` measured it: the price was not "claims
+  times file" but "claims times the file up to the first red", and `--bail` took **58.3%** of it in a paired
+  run (32 claimants, 125 claims and 125 runs either side, `1382.7 s -> 577.1 s`). What is left is the run
+  itself: `ci-budget.test.ts`'s 30 claims still cost **282 s**, against the **0.6--0.8 s** a single-claim
+  claimant pays, and the difference is nine-ish seconds per run of tests that had to execute before the red.
+  Naming the one test in the inventory would remove that half, at the price of an inventory every claim has to
+  survive and a deriver that would have to find the test without running it. **Closed by finding 746.** `provedBy` is refused: which test goes red is a fact about a mutation that has to be run, and `derive-gate-sites` stays static (**157** sites across 69 scripts). The price is stated with its measurement -- thirty claims cost **282 s** against **0.6–0.8 s** for a single-claim claimant, and `--bail` took 1382.7 s to **577.1 s** at v3.153.
 - O-137 · ~~**The battery publishes claims, runs and wall clock, and no per-run seconds.**~~ The entry's
   evidence was a number that could not be divided: `v3.150` charged six new claims **282 s**, which was the
   difference between two afternoons rather than a measurement of the six runs, because the battery printed one

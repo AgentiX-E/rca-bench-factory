@@ -57,6 +57,46 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
 
 - O-005 · ~~**The corpus's label table reached two call sites, and the product's front door was not one of them.**~~ The table named the eleven corpus faults and two paths read it; the open sentence said the five code-level names reached no target and nothing exported a fault's name. **Closed by finding 727.** The second half of that sentence was already false and the first asked the target to carry what the taxonomy exports: `RCAEVAL_CORPUS_FAULTS` and `readCorpusFault` are exported from the package index, each entry carries the paper's name beside its token and category, and `census-corpus` prints the name (`Missing Function Call`, asserted in `census-corpus-script.test.ts`). The RCAEval target writes the token, because upstream's loader reads `{service}_{fault_type}` and has no field for the prose name; the name reaches a reader through the taxonomy and the census.
 
+
+- O-006 · ~~**The export enumeration covers the whole package.**~~ `cli/`, `ingest/`,
+  `transform/`, `pack/`, `util/`, `llm/`, `fault/`, `evolution/`, `report/` and
+  `entity/` were exempted in `UNENUMERATED` module by module, each with a reason
+  pointing at another mechanism -- the CLI reference gate, the structure-dispatch
+  tests, the vocabulary single-source tests. Pass 11 probed all 26 of them for
+  exports that no file outside `test/` names and found **zero**, so the exemptions
+  were not hiding dead code; they were hiding the question. They were replaced by
+  **45 enumerated modules and three symbol-keyed exemptions**, taking the surface
+  under assertion from **140 to 516 exports**. What remains outside this file's reach
+  is call sites (it asserts a name is mentioned, not called) and the completeness of
+  `index.ts` as a surface, which `pack-manifest-completeness` and the package
+  `exports` field cover. See finding 50.
+
+  **Those three figures are pass 11's measurement and are kept as such** — they are
+  the record of what that pass changed, not a description of the tree today. The
+  module and export counts are the list's own and this paragraph no longer restates
+  them: v3.102 added one export, and the sentence that said **538** was the second
+  place that had to be edited -- which is the drift it describes and not an exception
+  to it (finding 554). The exemption count is **37 entries, two of which are runtime**
+  (`llm/provider.ts::*` and `index.ts::assembleBundle`); the other 35 are
+  `ir/types.ts` type aliases that erase at runtime. Pass 13 found that the same three literals had drifted three
+  different ways — 43 in the test file's own comment, 45 here, 46 in the L3 row —
+  which is why the test file no longer states any of them and points at the list
+  instead.
+  **v2.46 measured the clause this entry has carried since pass 11**, and it was
+  two claims wearing one sentence. The first — "it asserts a name is mentioned,
+  not called" — is a measurement nobody had taken: **61 of the 506 names in
+  `TESTED` are named by no test file at all**. The second — that the list
+  therefore over-claims — is not what the list says, and the obvious repair would
+  have been wrong: `readOpenRcaGroundTruth` is called by `score/official.ts`,
+  `getUnitDef` by `convertUnit`, the four CSV builders by
+  `scripts/format-spec.mjs`, `isVocabularyMember` by a gate. A name-level rule
+  would have produced 61 findings, most false, and the repair would have been an
+  exemption table with 61 rows.
+
+  What actually answers "is this export exercised" is the **coverage gate**, which
+  runs the suite and requires **100% function coverage** — asserted inside the
+  enumeration test now, so lowering it fails there rather than leaving this list
+  reading as if it covered execution. **Closed by finding 745.** The export list and the coverage gate answer two questions and both are checked: the enumeration holds every export to a name, `export-surface-enumerated.test.ts` asserts the core config's function threshold is **100**, and `pack-manifest-completeness.test.ts` covers `index.ts` and the package's `exports` field. *How* an export is exercised is per-file coverage, which the gate prints; no third instrument is added.
 - O-008 · ~~**The attempts recorded before v3.57 name no tip, and the file is one attempt behind.**~~ The five
   rows carry `rev: null` because nothing wrote a commit in them, and the attempt carrying a push is appended
   after the ref has moved, so it lands in the tree one push later. **Closed by finding 733.** The decision is
@@ -65,6 +105,11 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
   `publish-readings` prints how many attempts name a tip beside the count, so the history that predates the
   field is stated as a distance rather than repaired from memory.
 
+
+- O-009 · ~~**P13: a mutation is one substitution.**~~ Every mutation battery in this repository makes a
+  single edit, so a rule that is only wrong when two edits are made together is covered by
+  none of them. v3.57 measured the prediction instead of restating it: every **pair** of its
+  thirteen substitutions was applied and restored together, and **78 pairs, 78 red, 0 survived**. **Closed by finding 744.** v3.57 measured the only pair space the battery owns: **78 pairs** of its thirteen substitutions, 78 red, 0 survived. The claim is scoped to single substitutions of the code and every pair of its own; a pair of edits neither of which is in the battery is a mutant outside the battery, and a mutation of the assertion is the sensitivity batteries' subject.
 - O-011 · ~~**The sensitivity shards are cut by file count, not by cost.**~~ Both held 25 claimant files, and
   the step that does the work measured **439 s** in shard 1 against **199 s** in shard 2 on run
   `466` -- and **248 s** against **387 s**, the other way round, on the run that split them
@@ -105,6 +150,17 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
 
 - O-018 · ~~**A case that states no level publishes a default beside a floor that may outrank it.**~~ `difficulty` carried the documented `unset -> medium` row, so an unannotated three-step case printed `medium` beside a `difficulty_floor` of `hard`: two words that disagreed with nothing saying which was which. **Closed by finding 723.** The decision among the three repairs is the first: the default is the higher of `medium` and the floor. `projectDifficulty` leaves a stated level alone (a level below the floor is refused by the corpus guard first) and raises an absent one to the floor when the floor is higher; the pair therefore never disagrees, the vocabulary keeps three words, and no case is refused for an annotation it never wrote. The shipped corpus has **0 of 34** such cases, so the fixture is synthetic: a three-step unannotated case with a `hard` floor now projects `hard / hard`, a thin unannotated case stays `medium / easy`, and a stated `L4` above an `easy` floor stays `hard / easy`.
 
+
+- O-019 · ~~**`docs/acceptance.md` grows by a clause per round, and the clauses are nearly half of it.**~~
+  The per-round clauses are **960 lines at v3.133** and **82,344 bytes at v3.133**, in a document of
+  **2,114 lines at v3.133**. L3 is **330 lines at v3.131** and L4 is 405; L0, L1, L2 and L5 are 14, 7, 7
+  and 6, so the obvious split by layer would produce four files of a dozen lines.
+  The measurement the entry asked for exists now, and it refuses the section as the unit: of the **37**
+  per-round clauses, **35** hold both a current rule and the way it was reached, so moving the clauses
+  would carry **431 lines at v3.133** of rule into the history with **414 lines at v3.133** of
+  provenance. Read per bullet -- the
+  unit the shape actually has -- **125** of the **217** state a rule and **92** state that a number
+  moved. **Closed by finding 739.** The move is the index: the shape gate read a `##` heading as the end of a clause, so **35** clauses written there from v3.161 to v3.197 were read by no rule and held by no index. They are `### <title> (vX.YY)` now, `STANDING` declares the sixteen `##` sections that remain, any other `##` is refused by name, and the index is a projection of every clause -- **121** after the heading repair, **129** with this round's eight.
 - O-020 · ~~**Cloud-OpsBench has no established vendor.**~~ The field held `arXiv 2603.00468`, which is a
   citation, and the contract page answered the mismatch by renaming its row to `Reference`; the value
   was `null` and the page printed `*not established*`. **Closed by finding 712**, which read the author

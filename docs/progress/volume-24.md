@@ -2458,10 +2458,10 @@ coverage unchanged.
 | the subject | six decisions closed: attempt tips from the next attempt, stamp counts and closures attest, no raising round on entries, digit-move reaches no subject, silence sentence checked both visible ways, measured span is the record (findings 733-738) |
 | the string | `10 job(s) and 96 step(s) from run 51494043600; the history holds 88 reading(s)` |
 | the assertion | 88 readings in the ledger; `lane-drift` eligible 39; 24 entries open; 86 acceptance clauses indexed; all gates green; coverage unchanged |
-| `core` test suite | **277 files, 7,512 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,732 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,512 tests passed** (at v3.201) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.201) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.201) |
+| repo test suite | **281 files, 7,732 tests passed** (at v3.201) |
 | new tests | **7,512 core (+0)**, **220 cli (+0)** |
 | test lines | **129,336 -> 129,337 core**, **4,089 cli** |
 | `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
@@ -2475,3 +2475,73 @@ waits, four wait on evidence or a measurement, and eight wait on a structural de
 round does not take. That the sixteen re-headed clauses changed a rule: only the heading level, the
 round and the index entry changed; their text is as the rounds wrote it. No LLM call is made and the
 cost is zero.
+
+## v3.202 — eight decisions recorded, the hidden clauses indexed, and the span's scope read
+
+The previous round left eight entries whose answer was a decision or a small repair, plus two about the
+acceptance file's shape. This round decides them, repairs the shape rule that let thirty-five clauses hide,
+and records the reading of the round that shipped v3.201.
+
+**O-019 (finding 739) — the clauses written at `##` are `###` now, and the hole is a refusal.** The shape
+gate treats `##` as the end of a clause; thirty-five written there from v3.161 to v3.197 were read by no
+rule and held by no index. They are `### <title> (vX.YY)` now (one names its widening), `STANDING` declares
+the sixteen `##` sections that remain, any other `##` is refused by name, and the index went **86 -> 121**
+clauses (**55 -> 85** rounds) before this round's eight joined it.
+
+**O-105 (finding 740) — one file, and the case stays in the clause.** The gate's address rule reads the
+address out of the clause's own body; a rule whose case lived in another file would be a rule the gate
+cannot check. The index is the rules view.
+
+**O-108 (finding 741) — the two spawners stay in `lint`, measured.** On this tree the seven other members
+cost **0.42 s** together and `verify-site-proofs` **101.90 s**; reading 89 measured the step at 163 s against
+`verify`'s 35 s prefix. The two comments counting seven members are corrected to eight.
+
+**O-123 (finding 742) — a named span's scope is checked.** 17 of the 128 suite spans name a scope
+(`7,252 -> 7,277 core`); the reader holds a named span to that scope's count and refuses a mismatch. The
+111 unnamed spans stay derived -- 127 spans at v3.201 (126 core, 1 repo).
+
+**O-124 (finding 743) — counted, not reconstructed.** 35 rows publish no before-count and 2 spans count one
+file; both stay as written and are counted on the green line.
+
+**O-009 (finding 744) — the mutation claim is single substitution.** 78 pairs of the battery's own
+substitutions, 78 red at v3.57; a pair of edits outside the battery is a mutant outside the battery.
+
+**O-006 (finding 745) — existence and execution are two instruments.** The enumeration names every export,
+`export-surface-enumerated.test.ts` asserts the function threshold is 100, and
+`pack-manifest-completeness.test.ts` covers `index.ts`; no third instrument.
+
+**O-136 (finding 746) — `provedBy` is refused.** Naming the proving test is a mutation to run; the price
+(282 s for thirty claims, `--bail` 1382.7 -> 577.1 s at v3.153) is stated and accepted.
+
+**The reading.** Run `51498764055` (commit `f1cc7a4a`, **10 of 10 jobs success**, 2 of 10 with a machine
+line) is recorded as the **89th** reading: 10 jobs and 96 steps, `sensitivity` at load 0.79 and `batteries`
+at load 1.35; longest jobs `batteries` at 335 s of 3 600 s and `sensitivity` at 296 s of 3 240 s,
+`cold-tree` 36 s of 1 200 s the widest multiple under its bound at 33.3x. `lane-drift` eligible 39 ->
+**40**. The live list reads **16** entries open; **132** closures (148 = 16 + 132). Core tests 7,512 ->
+**7,519** (+7), cli 220 (+0), repo 7,739; `Test lines` 129,337 -> **129,407** core.
+
+### Readings
+
+> Ledger for `v3.202`.
+
+| item | value |
+| --- | --- |
+| the subject | eight closures decided and recorded: thirty-five hidden clauses headed and the index rebuilt, one file with the case in the clause, the spawners stay in `lint` at 0.42 s of 102.3 s, a named span held to its scope, delta-only rows and file spans counted, single-substitution mutation claim, existence and execution as two instruments, `provedBy` refused (findings 739-746) |
+| the string | `10 job(s) and 96 step(s) from run 51498764055; the history holds 89 reading(s)` |
+| the assertion | 89 readings in the ledger; `lane-drift` eligible 40; 16 entries open; 129 acceptance clauses indexed; all gates green |
+| `core` test suite | **277 files, 7,519 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,739 tests passed** (as of this commit) |
+| new tests | **7,512 -> 7,519 core (+7)**, **220 cli (+0)** |
+| test lines | **129,337 -> 129,407 core**, **4,089 cli** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51498764055`: **10 of 10 jobs success** -- recorded as the 89th reading; `lane-drift` eligible 39 -> **40**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 739-746 added under eight clauses; 35 clauses re-headed `### <title> (vX.YY)` and indexed, 86 -> 129 clauses |
+
+### What is not claimed
+
+That the sixteen remaining entries are all a complete product would close: twelve are external waits and
+four are this round's next decisions (O-017, O-087, O-129, O-142). That the step's name names all eight
+members of `lint`: it omits `unsafe shell`, and a rename is refused before a run can record it. No LLM
+call is made and the cost is zero.

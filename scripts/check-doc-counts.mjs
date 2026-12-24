@@ -312,6 +312,16 @@ const TEST_FILE = /`[^`\s]*\.tsx?`/g;
 const NEW_TESTS_LABEL = /^\s*\**\s*new tests\s*\**\s*$/;
 
 /**
+ * The scope a span names, when it names one: `7,252 -> 7,277 core (+25)`.
+ *
+ * From v3.181 the corpus began stating the scope in the span itself. Where it does, the reader
+ * holds the span to that scope's count rather than offering every scope: a span that says `core`
+ * and ends at the `repo` count is a claim about two populations at once, and a reader that took
+ * whichever count matched would not be comparing the span's own subject.
+ */
+const SPAN_SCOPE = /^\s*(core|cli|repo)(?![A-Za-z0-9_-])/;
+
+/**
  * Phrases a scope-named row may publish without this guard measuring them.
  *
  * Each entry is a *shape* -- the phrase with its digits normalised -- rather than
@@ -633,6 +643,7 @@ function readSpans(text, where) {
     let end = null;
     let delta = null;
     let opened = -1;
+    let closed = -1;
     for (const candidate of SPAN_SHAPES) {
       candidate.re.lastIndex = 0;
       const m = candidate.re.exec(line);
@@ -642,11 +653,13 @@ function readSpans(text, where) {
       delta = candidate.hasDelta ? Number(m[3].replace(/,/g, '')) : null;
       shape = candidate.name;
       opened = m.index;
+      closed = m.index + m[0].length;
       break;
     }
 
     TEST_FILE.lastIndex = 0;
     const named = [...line.matchAll(TEST_FILE)].filter((f) => opened >= 0 && f.index < opened);
+    const scope = named.length === 0 && closed >= 0 ? SPAN_SCOPE.exec(line.slice(closed))?.[1] : undefined;
 
     out.push({
       where,
@@ -658,6 +671,7 @@ function readSpans(text, where) {
       end,
       delta,
       file: named.length === 0 ? null : named[0][0],
+      scope: scope ?? null,
       arrow: line.includes('->'),
     });
   });
@@ -1078,9 +1092,14 @@ function main() {
       continue;
     }
     const counts = span.round === null ? undefined : own.get(span.round);
+    const namedScope = span.scope === null || counts === undefined ? undefined : counts.get(span.scope);
     const landed = counts === undefined
       ? undefined
-      : [...counts.entries()].find(([, row]) => row.tests === span.end);
+      : span.scope === null
+        ? [...counts.entries()].find(([, row]) => row.tests === span.end)
+        : namedScope !== undefined && namedScope.tests === span.end
+          ? [span.scope, namedScope]
+          : undefined;
     if (landed !== undefined) {
       spansByScope.set(landed[0], (spansByScope.get(landed[0]) ?? 0) + 1);
       spansAgree += 1;
@@ -1093,8 +1112,12 @@ function main() {
     const stated = [...counts.entries()]
       .map(([scope, row]) => `${scope} ${String(row.tests)} (${at(row)})`)
       .join(', ');
+    const subject =
+      span.scope === null
+        ? `the span of ${span.round ?? 'no round'} ends at ${String(span.end)}`
+        : `the span of ${span.round ?? 'no round'} names \`${span.scope}\` and ends at ${String(span.end)}`;
     problems.push(
-      `${at(span)}: the span of ${span.round ?? 'no round'} ends at ${String(span.end)}, and the ` +
+      `${at(span)}: ${subject}, and the ` +
         `counts that round published of itself are ${stated}. A span records what a round ` +
         `measured, so either the span is another round's, or the count beside it is: a number ` +
         `retaken in a later round and dated to this one is a record of a round that never ` +

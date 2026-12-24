@@ -943,6 +943,34 @@ describe('check-doc-counts -- the span a round publishes about itself', () => {
     expect(r.out).toContain('(1 in core)');
   });
 
+  it('holds a span that names its scope to that scope\'s count, and prints where it landed', () => {
+    // From v3.181 a `new tests` row states the scope in the span itself: `7,252 -> 7,277 core`.
+    // The reader then holds the span to that scope's count rather than offering every scope, so a
+    // row that means `repo` and writes `core` over the repo number is refused instead of accepted
+    // by whichever count happened to match.
+    const body =
+      '| core test suite | **108 files, 3059 tests passed** (at v3.10) |\n' +
+      '| repo test suite | **112 files, 3246 tests passed** (at v3.10) |\n' +
+      span('**3000 -> 3246 repo (+246)**');
+    const r = run(`${HEADER}## v3.10 — a round\n\n| item | value |\n| --- | --- |\n${body}`);
+    expect(r.code, r.out).toBe(0);
+    expect(r.out).toContain('1 span(s) ending where the round');
+    expect(r.out).toContain('(1 in repo)');
+  });
+
+  it('refuses a span whose named scope is not the scope its end belongs to', () => {
+    // The span says `core` and ends at 3,246, which is the repo count: two populations in one
+    // sentence. Naming the scope the span claims is what tells the author which half to fix.
+    const body =
+      '| core test suite | **108 files, 3059 tests passed** (at v3.10) |\n' +
+      '| repo test suite | **112 files, 3246 tests passed** (at v3.10) |\n' +
+      span('**3000 -> 3246 core (+246)**');
+    const r = run(`${HEADER}## v3.10 — a round\n\n| item | value |\n| --- | --- |\n${body}`);
+    expect(r.code, r.out).toBe(1);
+    expect(r.out).toContain('names `core` and ends at 3246');
+    expect(r.out).toContain('repo 3246');
+  });
+
   it('refuses a span that ends somewhere the round published no count', () => {
     // The shipped defect, in a fixture: at v3.117 the span ended at 6,691 and the count beside it
     // said 6,700 -- a number a later round took and dated to this one.

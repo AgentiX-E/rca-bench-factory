@@ -78,7 +78,42 @@ before the layer above it is meaningful.
 | A battery charges each run to its claimant, and stops at the first red | v3.153 |
 | A run pays for the claim it makes, and the compile nobody read | v3.154 |
 | An audit reports what each subject cost, and a job is split on the number | v3.155 |
+| The halves of the gate audit are divided by what the gates cost | v3.161 |
 | A cost table says which tree it priced, and every run reads its own half against it | v3.162 |
+| A request states what it can be charged for | v3.163 |
+| A partition is derived from a table, and the table names its reading | v3.164 |
+| A drift is a ledger value, and a price has one matcher | v3.165 |
+| A boundary is defined once, and both ends of a cursor read it | v3.172 |
+| A refusal that is promised must have a writer, and a window must know its own edge | v3.173 |
+| A reported order must be the order the reporter emits | v3.174 |
+| A labelled reading must be read by its label | v3.175 |
+| A fixture's margin must not be counted in bytes | v3.175 |
+| A patience a timer cannot hold is an abort at once | v3.176 |
+| A backoff that is not a wait is a retry with no pause | v3.177 |
+| A flag that states a count is read as a count or refused | v3.178 |
+| A new recorded day moves the bound and the ceiling with it | v3.179 |
+| An ingest timeout is refused before it can become a one-millisecond abort | v3.180 |
+| A gate history is read as a dashboard, and every blocked case names its field | v3.181 |
+| A rule change is read before a human approves it | v3.182 |
+| A timeline, a causal chain and two annotators are checked before GT is accepted | v3.183 |
+| A rule target, a route name and an edge scan stay inside the string they own | v3.184 |
+| A dependency major boundary, a comparator and a schema message are read where they run | v3.185 |
+| A multi-run history and a HITL budget are read from recorded numbers | v3.186 |
+| An approved evolution takes effect only against the rule set it was reviewed on | v3.187 |
+| Rollback staleness reaches the exported tree, and a fall in pass rate raises an alert | v3.188 |
+| The published-count writer reads grouped counts the way the checker does | v3.189 |
+| The cited paper is pinned by digest, and its author block names the vendor | v3.190 |
+| An external condition is a claim, and six of the eighteen were this tree's work | v3.190 |
+| A file that spawns the suite states the budget its slowest test is read against | v3.191 |
+| The Chaos Mesh manifest is held to the CRDs' OpenAPI schema, pinned by digest | v3.192 |
+| The margin is read from the runs whose verdict is an exit code, as well as from the baselines | v3.193 |
+| A reading carries the machine state, and an absent line reads as not measured | v3.194 |
+| The margin clause counts the bounds whose movement is more than half their denominator | v3.195 |
+| A stated suite budget covers every job that spawns the file | v3.196 |
+| An in-row `#` in a shell block is read, and the block's key names the language | v3.197 |
+| The record's home is one directory deep, and a log below it is refused | v3.197 |
+| A record table is found by its four columns in any order | v3.197 |
+| A local action is refused a bound, because the workflow carries a path and not a program | v3.197 |
 | An absent difficulty level defaults to the higher of `medium` and the floor | v3.199 |
 | Every bound prints its multiple over its own command's middle | v3.199 |
 | An exported function of a data module is taken by a test that imports it | v3.199 |
@@ -95,6 +130,14 @@ before the layer above it is meaningful.
 | A digit substitution cannot test which subject a count names | v3.201 |
 | A silence sentence is a judgement the census checks in both visible states | v3.201 |
 | A measured span is the record against a contradicting count | v3.201 |
+| The clauses written at `##` were held by no index and read by no rule | v3.202 |
+| The acceptance file stays one, and a clause's case stays inside it | v3.202 |
+| The two spawners stay in `lint`, and what they cost is measured | v3.202 |
+| A span that names its scope is held to that scope's count | v3.202 |
+| A delta-only row and a file's span stay counted, not reconstructed | v3.202 |
+| The mutation claim is single substitution | v3.202 |
+| The export list proves existence, the coverage gate execution | v3.202 |
+| The inventory stays derived, and `provedBy` is refused | v3.202 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -3280,7 +3323,7 @@ from an anecdote again.
   dropping a subject, a shard selecting nothing, and `R11` accepting a gap no promise explains -- **5** reds,
   no survivor.
 
-## The halves of the gate audit are divided by what the gates cost
+### The halves of the gate audit are divided by what the gates cost (v3.161)
 
 `scripts/verify-gates-are-testable.mjs` runs 69 gates from two jobs, and until v3.160 the two jobs were divided **by
 position**. This section states what divides them now, what the division is measured against, and what it does not
@@ -3362,7 +3405,7 @@ claim.
   First round since v3.164 to add a test: core **7,218 -> 7,219**, repo **7,405 -> 7,406**, `Test lines`
   **125,165 core**. (v3.171, finding 691)
 
-## A request states what it can be charged for
+### A request states what it can be charged for (v3.163, widened at v3.166)
 
 - **The ceiling is part of the request, not of the endpoint's manners.** Every body carries `max_tokens`, defaulting
   to **4096**, beside `temperature`: both are the caller saying what it will pay for. Until `v3.163` the
@@ -3400,7 +3443,7 @@ claim.
   half is cheap to state and the wrong one to buy alone; the receipt is the shape of the dependence, not a promise
   about the next run. (`v3.163`, finding 679)
 
-## A partition is derived from a table, and the table names its reading
+### A partition is derived from a table, and the table names its reading (v3.164)
 
 - **A split is only as good as its provenance.** The five battery lanes held **443 / 376 / 371 / 134 / 115** s
   after nine rounds of moving one battery at a time, each move argued on the battery it moved: a **3.9x** spread
@@ -3441,7 +3484,7 @@ claim.
   holds a table balanced to **0.1%** whose shards read **16.1%** apart -- so the receipt is the shape, and the
   reading is `O-150`.
 
-## A drift is a ledger value, and a price has one matcher
+### A drift is a ledger value, and a price has one matcher (v3.165)
 
 - **The question's premise was false.** `O-150` asked whether to re-derive the lane placement from the run that
   ships each round, on the assumption that only the prices move. `shapeSignature` re-derives the LPT shape from
@@ -3467,7 +3510,7 @@ claim.
   claims is that the shape is a rule, so it can be held, and the drift is a number, so it can be printed and checked
   rather than remembered in a sentence.
 
-## A boundary is defined once, and both ends of a cursor read it
+### A boundary is defined once, and both ends of a cursor read it (v3.172)
 
 - **One function held two definitions of one fact.** `audit-citations.mjs::sentenceAt` ended a citation's context
   after the last of three separators (`. `, `; `, ` -- `, each advanced by its own width) but began it at the
@@ -3487,7 +3530,7 @@ claim.
   this module defined it as one on the start side since finding 691, and the repair makes the end side agree with
   that definition rather than ruling on grammar. (`v3.172`, finding 692)
 
-## A refusal that is promised must have a writer, and a window must know its own edge
+### A refusal that is promised must have a writer, and a window must know its own edge (v3.173)
 
 - **The promise and the receiver both existed; the connection did not.** `check-aggregate-tables.mjs::firstRecord`
   documented that a header longer than its 64 KiB read window is *"a refusal rather than a truncation"*,
@@ -3511,7 +3554,7 @@ claim.
   guard), that the reduction or column rules changed (they did not), or that the second call site's reason
   changed (it still refuses as `unreadable-logts-header`). (`v3.173`, finding 693)
 
-## A reported order must be the order the reporter emits
+### A reported order must be the order the reporter emits (v3.174)
 
 - **The gate promised an order its reporter inverted.** `check-acceptance-shape.mjs`'s docstring says a
   clause with no address is reported before one with no round, because the address is the half that makes
@@ -3531,7 +3574,7 @@ claim.
   rules changed (they did not), that a shipped clause owes both (none does -- this is a latent order
   defect), or that any gate site moved (the data module is not a spawns-bearing gate). (`v3.174`, finding 694)
 
-## A labelled reading must be read by its label
+### A labelled reading must be read by its label (v3.175)
 
 - **The gate promised four numbers for each of two packages and counted groups instead.** `progress-volumes.mjs`
   says the newest round's `| coverage |` row must report four dimensions for `core` and four for `cli`; the code
@@ -3547,7 +3590,7 @@ claim.
 - **What it does not claim.** That the four numeric thresholds changed (they did not), that historical rounds were
   rewritten (none were), or that any gate site moved (the data module is imported, not spawned). (`v3.175`, finding 695)
 
-## A fixture's margin must not be counted in bytes
+### A fixture's margin must not be counted in bytes (v3.175)
 
 - **Three refusal fixtures built their requirement on a number the suite moves.** `fetch-official.test.ts` built
   archives declaring one gigabyte above the free space it measured at the destination, while the child measures the
@@ -3563,7 +3606,7 @@ claim.
 - **What it does not claim.** That free space was frozen for the test (it was not), or that the script's comparison
   changed (it did not): the fixture was moved away from a quantity only the machine owns. (`v3.175`, finding 696)
 
-## A patience a timer cannot hold is an abort at once
+### A patience a timer cannot hold is an abort at once (v3.176)
 
 - **A stated patience above 2^31 - 1 ms became an instant abort.** `requestSignal` refused zero, negative,
   NaN and infinity, and accepted 3 000 000 000: Node prints `TimeoutOverflowWarning: ... Timeout duration was
@@ -3583,7 +3626,7 @@ claim.
 - **What it does not claim.** That a default patience exists (none does), that a request is sent for a refused
   value (it is not), or that the timer's range is this repository's number (it is the platform's). (`v3.176`, finding 697)
 
-## A backoff that is not a wait is a retry with no pause
+### A backoff that is not a wait is a retry with no pause (v3.177)
 
 - **Both retry loops read a backoff with `Number(env)` and passed it to `setTimeout` unchecked.** Measured: `NaN`
   -> 1.5 ms, `-2000` -> 1.4 ms, `Infinity` and `2 ** 31` -> 1.9 ms with `TimeoutOverflowWarning ... Timeout duration
@@ -3602,7 +3645,7 @@ claim.
 - **What it does not claim.** That the default delays changed (they did not), that a sleep site changed (none did),
   or that the timer's range is this repository's number (it is the platform's). (`v3.177`, finding 698)
 
-## A flag that states a count is read as a count or refused
+### A flag that states a count is read as a count or refused (v3.178)
 
 - **A numeric flag was read by `Number(...)` and trusted.** `check-official.mjs` read `--heap-budget` as
   `Number(argValue(...) ?? '') || heapLimitMb`: `abc` and `0` silently fell back to the runner's limit and the heap
@@ -3622,7 +3665,7 @@ claim.
 - **What it does not claim.** That the default budgets changed (they did not -- 30 s and 10 s), that the heap
   refusal threshold changed (0.9), or that a valid budget or timeout behaves differently. (`v3.178`, finding 699)
 
-## A new recorded day moves the bound and the ceiling with it
+### A new recorded day moves the bound and the ceiling with it (v3.179)
 
 - **A newer green run was recorded without re-reading the bounds it prices.** Recording run
   `51257098759` added a 69th reading; `R10` refused `Fetch-official retry battery (no survivors)` at 4 min
@@ -3637,7 +3680,7 @@ claim.
 - **What it does not claim.** That any other bound moved, that `R10` or `R13` changed, or that the recorded
   commit's workflow already carried the wider bound. (`v3.179`, finding 700)
 
-## An ingest timeout is refused before it can become a one-millisecond abort
+### An ingest timeout is refused before it can become a one-millisecond abort (v3.180)
 
 - **A timeout the runtime cannot hold reached the wire.** The six pullers passed `timeoutMs` to
   `AbortSignal.timeout` or `setTimeout` without checking it; `3_000_000_000` became a one-millisecond
@@ -3655,7 +3698,7 @@ claim.
 - **What it does not claim.** That a valid timeout changed, that defaults moved, or that the CLI and
   core use the same refusal sentence. (`v3.180`, finding 701)
 
-## A gate history is read as a dashboard, and every blocked case names its field
+### A gate history is read as a dashboard, and every blocked case names its field (v3.181)
 
 - **The gate's own report is the unit, and nothing joined reports across runs.** `rca-bench gate`
   emitted one `QualityGateReport` per bundle and `report` rendered that one bundle; V3's pass rate,
@@ -3677,7 +3720,7 @@ claim.
   recorded, that a pass rate is per case unless per-case reports are supplied, or that anything
   collects reports on a schedule. (`v3.181`, finding 702)
 
-## A rule change is read before a human approves it
+### A rule change is read before a human approves it (v3.182)
 
 - **Cold-start review had no reader.** `transformBatch` ran rules over records, `proposal.ts`
   decided one proposal at a time and nothing compared two rule sets or rendered the pair, so
@@ -3706,7 +3749,7 @@ claim.
 - **What it does not claim.** That V2 or the V3 trend exists, that the page collects anything
   or calls a model, that a preview approves, or that a stored proposal is changed. (`v3.182`, finding 703)
 
-## A timeline, a causal chain and two annotators are checked before GT is accepted
+### A timeline, a causal chain and two annotators are checked before GT is accepted (v3.183)
 
 - **The V2 annotation workbench had no reader.** The design puts the H3 gate on a
   multimodal timeline, a causal chain editor, an evidence checkpoint editor and an
@@ -3743,7 +3786,7 @@ claim.
   (`v3.183`, finding 704)
 
 
-## A rule target, a route name and an edge scan stay inside the string they own
+### A rule target, a route name and an edge scan stay inside the string they own (v3.184)
 
 - **Edge trimming without a regular expression.** `trimEdges`, `trimEndChars` and
   `trimStartChars` in `packages/core/src/util/trim.ts` replace the trailing-slash,
@@ -3773,7 +3816,7 @@ claim.
   the zod 4 and vitest 4 dependency alerts are addressed. (`v3.184`, finding 705)
 
 
-## A dependency major boundary, a comparator and a schema message are read where they run
+### A dependency major boundary, a comparator and a schema message are read where they run (v3.185)
 
 - **Twelve dependency alerts close on the major boundary.** `zod` 4.6.7, `vitest` 4.1.12 and
   `@vitest/coverage-v8` 4.1.12 replace their 3.x lines, and `tinypool` and `minimatch` leave the
@@ -3794,7 +3837,7 @@ claim.
   the coverage reading rose: the new instrument counts more conditional expressions, so the branch
   total is lower and truer. (`v3.185`, finding 706)
 
-## A multi-run history and a HITL budget are read from recorded numbers
+### A multi-run history and a HITL budget are read from recorded numbers (v3.186)
 
 - **A run states its movement against the run before it.** `summarizeGateReports` carries
   `previousPassRate`, `passRateDelta` and `direction` (`baseline` / `up` / `down` / `flat`)
@@ -3826,7 +3869,7 @@ claim.
   collected on a schedule, or that a trend reaches wider than the recorded reports.
   (`v3.186`, finding 707)
 
-## An approved evolution takes effect only against the rule set it was reviewed on
+### An approved evolution takes effect only against the rule set it was reviewed on (v3.187)
 
 - **An approved proposal has an effect step.** `applyProposal` applies an approved,
   passing proposal's rule changes to a rule set (update in place, remove, append add) and
@@ -3850,7 +3893,7 @@ claim.
   that applying a proposal marks exported cases stale, or that `evolve apply` commits
   anything to Git. (`v3.187`, finding 708)
 
-## Rollback staleness reaches the exported tree, and a fall in pass rate raises an alert
+### Rollback staleness reaches the exported tree, and a fall in pass rate raises an alert (v3.188)
 
 - **A stale exported case gets a marker.** `staleMarkerFiles` turns a failed or
   rejected proposal's affected cases into one `STALE.json` per exported case
@@ -3878,7 +3921,7 @@ claim.
   the alert fails a build or reaches a notification service, or that a stale
   marker is removed when the case is re-run. (`v3.188`, finding 709)
 
-## The published-count writer reads grouped counts the way the checker does
+### The published-count writer reads grouped counts the way the checker does (v3.189)
 
 - **A true row is not refused.** `rewritePublishedRows` reads
   `**275 files, 7,451 tests passed**`, rewrites it from the run's counts, and keeps the
@@ -3891,7 +3934,7 @@ claim.
 - **What it does not claim.** That the writer reformats a count no row grouped, or that it
   reads any shape the checker does not read. (`v3.189`, finding 710)
 
-## The cited paper is pinned by digest, and its author block names the vendor
+### The cited paper is pinned by digest, and its author block names the vendor (v3.190)
 
 - **A cited paper carries a digest and a size.** `golden-master/cloud-opsbench-evaluator.json`
   records under `paper` the arXiv id `2603.00468` at version `v3`, the URL, **2,009,758**
@@ -3913,7 +3956,7 @@ claim.
 - **What it does not claim.** That the venue is settled beyond the arXiv stamp, or that the
   author block attributes the work to one institution without remainder. (`v3.190`, finding 712)
 
-## An external condition is a claim, and six of the eighteen were this tree's work
+### An external condition is a claim, and six of the eighteen were this tree's work (v3.190)
 
 - **Three entries closed, not deferred.** `O-011` was already superseded by findings 657,
   665 and 666 (`golden-master/sensitivity-costs.json` holds 69 claimants, 263 claims and
@@ -3930,7 +3973,7 @@ claim.
   states what each waits on. No cluster is started and no bulk endpoint is measured.
   (`v3.190`, finding 711)
 
-## A file that spawns the suite states the budget its slowest test is read against
+### A file that spawns the suite states the budget its slowest test is read against (v3.191)
 
 - **The floor is answered by a declaration, not by lowering it.** `derive-openrca-archive.test.ts`
   states `SUITE_BUDGET_MS = 4_000` as its `describe` timeout after its slowest test read
@@ -3942,7 +3985,7 @@ claim.
 - **What it does not claim.** That the file got faster, or that the declaration changes a
   verdict: it makes the default the decision took explicit. (`v3.191`, finding 713)
 
-## The Chaos Mesh manifest is held to the CRDs' OpenAPI schema, pinned by digest
+### The Chaos Mesh manifest is held to the CRDs' OpenAPI schema, pinned by digest (v3.192)
 
 - **The contract is the controller's schema, not this tree's table.** `golden-master/chaos-mesh-crds.json`
   pins `StressChaos`, `NetworkChaos` and `IOChaos` from `chaos-mesh/chaos-mesh` `v2.8.10`
@@ -3961,7 +4004,7 @@ claim.
   CRD's published contract, pinned by digest, and an upstream rename is seen when the record is
   re-fetched. (`v3.192`, finding 714)
 
-## The margin is read from the runs whose verdict is an exit code, as well as from the baselines
+### The margin is read from the runs whose verdict is an exit code, as well as from the baselines (v3.193)
 
 - **A failing run's longest test is measured against the same ceiling.** `verify-sites-are-sensitive.mjs`
   reads the decided mutant run of every claim -- including a run a budget stopped and a run that never
@@ -3976,7 +4019,7 @@ claim.
   from the battery would fail the assertion. `O-023` leaves the live list, which reads **46**.
   (`v3.193`, finding 715)
 
-## A reading carries the machine state, and an absent line reads as not measured
+### A reading carries the machine state, and an absent line reads as not measured (v3.194)
 
 - **One line, fixed fields, `unknown` where a file is absent.** `scripts/machine-state.mjs` prints
   `RCA-MACHINE cpus=... load1=...` and the rest of `MACHINE_FIELDS` from `/proc/loadavg`,
@@ -3992,7 +4035,7 @@ claim.
   every measured step prints it: only the sites battery does, and every other job is `null`.
   `O-141` leaves the live list, which reads **45**. (`v3.194`, finding 716)
 
-## The margin clause counts the bounds whose movement is more than half their denominator
+### The margin clause counts the bounds whose movement is more than half their denominator (v3.195)
 
 - **The population is printed, not left to be assembled.** `budgetSummary` counts the bounds whose step
   moved by strictly more than half the denominator their bound divides by, and prints the count in both
@@ -4007,7 +4050,7 @@ claim.
   narrowest bound is still the one the clause before it names. `O-140` leaves the live list, which reads
   **44**. (`v3.195`, finding 717)
 
-## A stated suite budget covers every job that spawns the file
+### A stated suite budget covers every job that spawns the file (v3.196)
 
 - **A budget read from one job does not bound the other.** `derive-openrca-archive.test.ts` declares
   `SUITE_BUDGET_MS = 30_000`; its comment records the 383 ms standalone, 1 008 ms coverage-job and the
@@ -4020,7 +4063,7 @@ claim.
   run is not recorded in `ci-readings.json` because the recorder refuses a conclusion other than success.
   (`v3.196`, finding 718)
 
-## An in-row `#` in a shell block is read, and the block's key names the language
+### An in-row `#` in a shell block is read, and the block's key names the language (v3.197)
 
 - **The key names the language.** `run:` opens a shell, so a `#` at the start of a word outside quotes
   in one of its rows is a comment (`echo hi  # why`, `${#items}` ends a word before one); a block opened
@@ -4032,19 +4075,19 @@ claim.
 - **What it does not claim.** That the reader parses every shell: it reads the one comment rule POSIX
   shells share. (`v3.197`, finding 719)
 
-## The record's home is one directory deep, and a log below it is refused
+### The record's home is one directory deep, and a log below it is refused (v3.197)
 
 - **A refusal, not a silence.** A directory under `docs/progress/` holding a file named like the record
   is refused by name; the record lives directly in the directory and a record in two places is what the
   numbering refuses. (`v3.197`, finding 720)
 
-## A record table is found by its four columns in any order
+### A record table is found by its four columns in any order (v3.197)
 
 - **The whole header is read.** A table whose first cell is `priority`, or whose header names all four
   record columns (`priority`, `item`, `state`, and `next step` or `next`) in any order, is refused under
   a heading the guard does not read; a table naming fewer than four columns passes. (`v3.197`, finding 721)
 
-## A local action is refused a bound, because the workflow carries a path and not a program
+### A local action is refused a bound, because the workflow carries a path and not a program (v3.197)
 
 - **No reading of the workflow can say what ran.** `budgetErrors` refuses a step whose `uses:` names a
   path (`./`, `../`, `/`) whether it states its own `timeout-minutes` or inherits the job's; a remote
@@ -4133,3 +4176,59 @@ claim.
 
 - **Repair the count, not the span.** A refusal names both numbers and the measured side; history
   stays in git, not in a per-row commit field. (`v3.201`, finding 738)
+
+### The clauses written at `##` were held by no index and read by no rule (v3.202)
+
+- **A `##` heading is standing or it is refused.** `acceptance-shape.mjs` declares the sixteen standing `##`
+  sections (`STANDING`) and refuses any other `##` heading by name, with the `### <title> (vX.YY)` repair in
+  the sentence; `##` used to end a clause silently, so the thirty-five clauses written there from v3.161 to
+  v3.197 were read by no rule and held by no index. (`v3.202`, finding 739)
+- **The index is a projection of every clause.** The thirty-five are `### <title> (vX.YY)` now (one records
+  its widening: `(v3.163, widened at v3.166)`), and the index holds **121 clauses across 85 rounds** before this
+  round's eight join them. (`v3.202`, finding 739)
+
+### The acceptance file stays one, and a clause's case stays inside it (v3.202)
+
+- **The address is in the clause's own body.** A clause whose case lived in another file would be a clause the
+  gate's address rule cannot check; the index -- heading and round, no links -- is the rule list a reader
+  scans, and sixteen standing sections carry no round because they state the rule as it stands. (`v3.202`, finding 740)
+
+### The two spawners stay in `lint`, and what they cost is measured (v3.202)
+
+- **One command is the step.** On this tree the seven other members cost 0.42 s together and
+  `verify-site-proofs` 101.90 s; reading 89 measured the step at 163 s against `verify`'s 35 s prefix. A
+  split in the same job cannot move the wall clock, and a separate job pays the prefix again. (`v3.202`, finding 741)
+- **The comments count eight members now.** Two workflow comments that said "seven" are corrected; the bound
+  is 19 min, 2.04x its slowest day (559 s), and the step's name still omits `unsafe shell` because a rename is
+  refused before a run can record it. (`v3.202`, finding 741)
+
+### A span that names its scope is held to that scope's count (v3.202)
+
+- **17 spans name a scope, 111 do not.** From v3.181 a `new tests` row states the scope beside the span
+  (`7,252 -> 7,277 core`); the reader holds a named span to that scope's count and refuses a mismatch naming
+  the scope and both counts. (`v3.202`, finding 742)
+- **The older spans stay records.** The 111 unnamed spans are not rewritten and are still derived from the
+  round's own counts; at v3.201 127 spans end at the round's own count (126 core, 1 repo). (`v3.202`, finding 742)
+
+### A delta-only row and a file's span stay counted, not reconstructed (v3.202)
+
+- **What the gate counts, it prints.** 35 rows publish no before-count and 2 spans count one file; neither is
+  read, and both are counted on the green line. (`v3.202`, finding 743)
+
+### The mutation claim is single substitution (v3.202)
+
+- **Every pair of its own was measured.** 78 pairs of the battery's thirteen substitutions, 78 red, 0
+  survived at v3.57; a double edit neither of which is in the battery is a mutant outside the battery, and an
+  assertion mutation is the sensitivity batteries' subject. (`v3.202`, finding 744)
+
+### The export list proves existence, the coverage gate execution (v3.202)
+
+- **No third instrument.** The enumeration holds every export to a name, `export-surface-enumerated.test.ts`
+  asserts the core config's function threshold is 100, and `pack-manifest-completeness.test.ts` covers
+  `index.ts`; how an export is exercised is per-file coverage. (`v3.202`, finding 745)
+
+### The inventory stays derived, and `provedBy` is refused (v3.202)
+
+- **Naming a test is a mutation to run.** At v3.153 thirty claims cost 282 s against 0.6-0.8 s for a single
+  claim, and `--bail` took a paired run from 1382.7 s to 577.1 s; `derive-gate-sites` stays static (157
+  sites across 69 scripts). (`v3.202`, finding 746)

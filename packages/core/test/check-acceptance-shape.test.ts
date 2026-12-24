@@ -8,6 +8,7 @@ import {
   ACCEPTANCE,
   BEGIN,
   END,
+  STANDING,
   acceptanceErrors,
   acceptancePath,
   clauseErrors,
@@ -15,6 +16,7 @@ import {
   indexErrors,
   indexTable,
   readSections,
+  sectionErrors,
   withIndex,
 } from '../../../scripts/acceptance-shape.mjs';
 
@@ -124,6 +126,44 @@ describe('what a clause owes a reader', () => {
     const [only] = readSections(text);
     expect(only?.body.join('\n')).not.toContain('Layer prose');
     expect(readSections(text)).toHaveLength(1);
+  });
+});
+
+describe('the standing sections, the only ## headings a document may carry', () => {
+  it('refuses a ## heading that is not declared standing, and names the heading and the repair', () => {
+    const text = documentOf(['## A clause that hid behind ##', '', '- **A** (finding 622).', '']);
+    const errors = sectionErrors(text).join('\n');
+    expect(errors).toContain('`A clause that hid behind ##` is a `##` section that is not standing');
+    expect(errors).toContain('### A clause that hid behind ## (vX.YY)');
+    expect(errors).toContain('ends the clause above it');
+  });
+
+  it('accepts every declared standing section and declares none twice', () => {
+    expect(new Set(STANDING).size).toBe(STANDING.length);
+    for (const title of STANDING) {
+      expect(sectionErrors(documentOf([`## ${title}`, '', 'Prose.', ''])), title).toEqual([]);
+    }
+  });
+
+  it('reads no standing section as a clause, so the index is a projection of the clauses only', () => {
+    const text = documentOf(['## L0 — Deterministic core correctness', '', 'Layer prose.', '']);
+    expect(sectionErrors(text)).toEqual([]);
+    expect(clausesOf(text)).toEqual([]);
+  });
+
+  it('reports a hidden heading before any clause error, because it is the error that hides the rest', () => {
+    const text = documentOf(['## Undeclared rule', '', 'No address and no round.', '']);
+    const errors = acceptanceErrors(text);
+    expect(errors[0]).toContain('is a `##` section that is not standing');
+  });
+
+  it('holds the shipped file to exactly the declared standing sections, in the file order', () => {
+    const text = readFileSync(ACCEPTANCE, 'utf8');
+    const headings = text
+      .split('\n')
+      .filter((line) => line.startsWith('## '))
+      .map((line) => line.slice(3).trim());
+    expect(headings).toEqual(STANDING);
   });
 });
 
