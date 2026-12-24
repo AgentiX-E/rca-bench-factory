@@ -230,17 +230,42 @@ function recordSet() {
     return { files: [], problems };
   }
 
-  let names;
+  let entries;
   try {
-    names = readdirSync(root);
+    entries = readdirSync(root, { withFileTypes: true });
   } catch {
     // A directory that cannot be read is one unreadable file as far as the walk is concerned: it
     // reports `cannot read` with the path it tried, which is the diagnostic a reader can act on.
     return { files: [{ label: label('closed.md'), path: resolve(root, 'closed.md') }], problems };
   }
 
+  // `O-080`: the walk reads the record's home one directory deep. A closure log moved below it is
+  // invisible to every rule here, and a record in two places is what the numbering refuses -- so a
+  // directory under the record's home is asked whether it holds one, and a record one level down
+  // is refused by name rather than walked past.
+  for (const entry of [...entries].sort((a, b) => a.name.localeCompare(b.name))) {
+    if (!entry.isDirectory()) continue;
+    let inner = [];
+    try {
+      inner = readdirSync(resolve(root, entry.name));
+    } catch {
+      continue;
+    }
+    for (const name of [...inner].sort()) {
+      if (!name.startsWith(RECORD_STEM)) continue;
+      problems.push(
+        `${label(`${entry.name}/${name}`)}: this closure log sits one directory down from the record, ` +
+          `whose home is directly in \`${RECORD_DIR}/\` -- a record one level below is read by no rule ` +
+          'here, and a record in two places is what the numbering refuses; move it back or delete it',
+      );
+    }
+  }
+
   const known = [];
-  for (const name of [...names].sort()) {
+  for (const name of entries
+    .filter((entry) => !entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()) {
     if (!name.startsWith(RECORD_STEM)) continue;
     if (name === 'closed.md') {
       known.push({ name, number: 1 });
@@ -720,7 +745,16 @@ function recordTableUnderUnknownHeading(lines) {
   const found = [];
   for (let i = 0; i + 1 < lines.length; i += 1) {
     if (!/^\s*\|/.test(lines[i] ?? '') || !/^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1] ?? '')) continue;
-    if ((cellsOf(lines[i] ?? '')[0] ?? '').toLowerCase() !== 'priority') continue;
+    // `O-082`: the arm read the first column, so a record that ordered its columns differently
+    // was a record to a reader and not to the guard. A header naming the four columns of a record
+    // -- under any of the spellings the corpus uses -- is a record whatever order it writes them
+    // in, and a table that names fewer than four is still some other table.
+    const header = cellsOf(lines[i] ?? '').map((cell) => cell.toLowerCase());
+    const firstIsPriority = (header[0] ?? '') === 'priority';
+    const namesFourColumns = COLUMNS.every((column) =>
+      header.some((cell) => (COLUMN_NAMES.get(column) ?? [column]).includes(cell)),
+    );
+    if (!firstIsPriority && !namesFourColumns) continue;
     let at = -1;
     for (let j = i - 1; j >= 0; j -= 1) {
       if (/^#{2,3} /.test(lines[j] ?? '')) {
@@ -732,7 +766,12 @@ function recordTableUnderUnknownHeading(lines) {
     let rows = 0;
     for (let k = i + 2; k < lines.length && /^\s*\|/.test(lines[k] ?? ''); k += 1) rows += 1;
     if (at === -1 || spellingOf((lines[at] ?? '').trim()) !== null) continue;
-    found.push({ line: at, heading: (lines[at] ?? '').trim(), rows });
+    found.push({
+      line: at,
+      heading: (lines[at] ?? '').trim(),
+      rows,
+      by: firstIsPriority ? 'first' : 'columns',
+    });
   }
   return found;
 }
@@ -1348,11 +1387,16 @@ function check() {
     // column is `priority` is a record whatever its heading says: 47 of this corpus's 555 tables
     // begin with that column and every one of them is a round's record.
     for (const orphan of recordTableUnderUnknownHeading(text.split('\n'))) {
+      const shape =
+        orphan.by === 'first'
+          ? "a table whose first column is `priority`, which is only ever a record's"
+          : 'a table whose header names the four columns of a record (priority, item, state, next step) ' +
+            "in another order, which is only ever a record's";
       problems.push(
-        `${from.label}: the \`${orphan.heading}\` at line ${String(orphan.line + 1)} holds a table whose ` +
-          `first column is \`priority\`, which is only ever a record's, and its heading is none of the ` +
-          `four names this guard reads -- so the record's ${String(orphan.rows)} row(s) are counted by ` +
-          'nothing: rename it to `### Left open, <anything>` or to one of the names the corpus uses',
+        `${from.label}: the \`${orphan.heading}\` at line ${String(orphan.line + 1)} holds ${shape}, and ` +
+          'its heading is none of the four names this guard reads -- so the record\'s ' +
+          `${String(orphan.rows)} row(s) are counted by nothing: rename it to ` +
+          '`### Left open, <anything>` or to one of the names the corpus uses',
       );
     }
     const found = sections(text, doc.headings);

@@ -284,6 +284,79 @@ describe('the language of a workflow comment', { timeout: SUITE_BUDGET_MS }, () 
     });
     expect(workflowsIn(dir)).toEqual(['.github/workflows/ci.yml', 'deep/nested/x.yaml']);
   });
+
+  it('reads an in-row `#` in a shell block as a shell comment', () => {
+    // O-024: `echo hi  # why` is a shell comment, and a reader that only took the row-leading
+    // `#` looked past it. The block's language comes from the key that opened it: `run:` holds a
+    // shell, so a `#` that opens a word outside quotes is a comment in that language.
+    const dir = treeOf({
+      'a.yml': `jobs:\n  a:\n    steps:\n      - run: |\n          echo hi  # ${HAN(9)}\n          echo one\n`,
+    });
+    const { status, out } = run(dir);
+    expect(out).toContain('a.yml:5:');
+    expect(out).toContain('9 Han character(s) of prose');
+    expect(status).toBe(1);
+  });
+
+  it('reads an in-row shell comment after a parameter expansion, and not the `#` inside it', () => {
+    // `${#items}` is a length, not a comment: the `#` follows `{` rather than whitespace. The
+    // comment that follows the expansion is a comment, and both marks stay accounted for.
+    const dir = treeOf({
+      'a.yml': `jobs:\n  a:\n    steps:\n      - run: |\n          echo \${#items}  # ${HAN(9)}\n`,
+    });
+    const { status, out } = run(dir);
+    expect(out).toContain('a.yml:5:');
+    expect(out).toContain('9 Han character(s) of prose');
+    expect(status).toBe(1);
+  });
+
+  it('does not read an in-row `#` inside a shell string as a comment', () => {
+    // `echo "a # b"` and `echo 'a # b'` are strings: the mark sits inside a quote, so a reader
+    // that took every in-row `#` would report text as prose. The mark is still counted.
+    const dir = treeOf({
+      'a.yml':
+        `jobs:\n  a:\n    steps:\n      - run: |\n          echo "a # ${HAN(9)}"\n          echo 'b # c'\n`,
+    });
+    const { status, out } = run(dir);
+    expect(out).toContain('0 run(s) of Han prose');
+    expect(out).toContain('0 block scalar');
+    expect(status).toBe(0);
+  });
+
+  it('does not read an in-row `#` in a block whose language it does not know', () => {
+    // `path: |` holds paths rather than a shell, and the `#` in its row is content until a rule
+    // says what language the key opens. The refusal is the same as before, stated rather than
+    // applied to the row-leading mark alone.
+    const dir = treeOf({
+      'a.yml': `docs: |\n  a # ${HAN(9)}\n  b\n`,
+    });
+    const { status, out } = run(dir);
+    expect(out).toContain('0 run(s) of Han prose');
+    expect(status).toBe(0);
+  });
+
+  it('counts every mark of a shell block once, comment and content both', () => {
+    const text = [
+      'jobs:',
+      '  a:',
+      '    steps:',
+      '      - run: |',
+      '          echo hi  # why',
+      '          echo "a # b"',
+      '          echo \\# not',
+      '          # row-leading',
+      '',
+    ].join('\n');
+    const found = scanYamlComments(text);
+    expect(found.problems).toEqual([]);
+    expect(found.hashes).toEqual({ comment: 2, quoted: 0, blockRow: 2, scalar: 0 });
+    expect(found.comments.map((comment) => [comment.kind, comment.line, comment.text])).toEqual([
+      ['block', 5, ' why'],
+      ['block', 8, ' row-leading'],
+    ]);
+    const total = Object.values(found.hashes).reduce((sum, value) => sum + value, 0);
+    expect(total).toBe(text.split('#').length - 1);
+  });
 });
 
 describe('the reading, at its edges', { timeout: SUITE_BUDGET_MS }, () => {

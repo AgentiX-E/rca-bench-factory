@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { progressCorpus } from '../../../scripts/docs-corpus.mjs';
 import { populationsOf, readVolumes } from '../../../scripts/progress-volumes.mjs';
@@ -138,7 +138,10 @@ const CLOSED_ENTRY = '- ~~An old item.~~ **Closed by finding 150**: the consumer
 function runOnRecord(files: Record<string, string>, body: string, env: Record<string, string> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'open-list-record-'));
   dirs.push(dir);
-  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  for (const [name, text] of Object.entries(files)) {
+    mkdirSync(dirname(join(dir, name)), { recursive: true });
+    writeFileSync(join(dir, name), text);
+  }
   const doc = join(dir, 'progress.md');
   writeFileSync(doc, body);
   const r = spawnSync('node', [SCRIPT, '--doc', doc], {
@@ -1077,6 +1080,43 @@ describe('docs · a record is found by its body, and every name the corpus gave 
     expect(r.out).toContain('first column is `priority`');
   });
 
+  it('refuses a record table whose four columns are in another order', () => {
+    // O-082: the arm read a table's first column, so a record that ordered its columns
+    // differently was a record to a reader and not to the guard. A header naming the four
+    // columns is a record whatever order it writes them in.
+    const r = runOn(
+      page(
+        '### The leftovers of round 12\n\n' +
+          '| item | priority | state | next step |\n| --- | --- | --- | --- |\n' +
+          '| a residual | **P1** | unchanged | nothing |\n',
+      ),
+    );
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('`### The leftovers of round 12`');
+    expect(r.out).toContain('four columns');
+  });
+
+  it('refuses a reordered record table whose fourth column is spelled `next`', () => {
+    // The synonym is part of the record vocabulary, so a reordered header that names it is the
+    // same record as `next step`.
+    const r = runOn(
+      page(
+        '### The leftovers of round 12\n\n' +
+          '| state | priority | next | item |\n| --- | --- | --- | --- |\n' +
+          '| unchanged | **P1** | nothing | a residual |\n',
+      ),
+    );
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('four columns');
+  });
+
+  it('does not refuse a table naming fewer than the four columns', () => {
+    // A table that shares two column names with a record is still a table of something else:
+    // a record's four names are the whole shape, not a loose match on one cell.
+    const r = runOn(page('### Readings\n\n| item | state |\n| --- | --- |\n| entries | 1 |\n'));
+    expect(r.code, r.out).toBe(0);
+  });
+
   it('does not refuse a table that is not a record', () => {
     // The ledger every round writes: two columns, and the first is not `priority`. A rule keyed
     // on "a table under a heading this guard does not read" would refuse it, and it is a table.
@@ -1374,11 +1414,11 @@ describe('docs · a section that is only entries is a record, whatever its headi
     // rose each time.
     // v3.195 moved the round count and `wrote none` for the same reason: its write-up carries no
     // `### Left open` heading, so the corpus holds one more round and no record under it, and
-    // v3.196 repeated the move in the same direction.
+    // v3.196 and v3.197 repeated the move in the same direction.
     const shipped = spawnSync('node', [SCRIPT], { cwd: ROOT, encoding: 'utf8' });
     expect(shipped.status, shipped.stdout + shipped.stderr).toBe(0);
     expect(shipped.stdout).toContain(
-      '269 record(s): 244 under a round and 25 under none; 291 `vX.YY` round(s) + 1 addendum(s), 48 of them wrote none',
+      '269 record(s): 244 under a round and 25 under none; 292 `vX.YY` round(s) + 1 addendum(s), 49 of them wrote none',
     );
     // One corpus, two readers, one number. `check-progress-volumes` counts these same rounds to
     // print the population beside its heading count, and the agreement between the two is the only
@@ -2073,6 +2113,19 @@ describe('docs · the record is a set of files, and the set has to be complete b
     expect(r.code).toBe(1);
     expect(r.out).toContain('named like the record and is not one of its files');
     expect(r.out).toContain('closed-copy.md');
+  });
+
+  it('refuses a closure log one directory below the record, rather than walking past it', () => {
+    // O-080: recordSet read one directory deep, so a record moved below it was invisible to every
+    // rule. The fix is a statement about where the record lives: directly in docs/progress/, and a
+    // closure log one level down is refused by name rather than left outside the walk.
+    const r = runOnRecord(
+      { 'closed.md': recordOf(2), 'closed-02.md': recordOf(3), 'archive/closed-03.md': recordOf(4) },
+      indexOne(),
+    );
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('archive/closed-03.md');
+    expect(r.out).toContain('one directory down');
   });
 
   it('refuses a gap in the numbering, because a deleted file is its entries', () => {

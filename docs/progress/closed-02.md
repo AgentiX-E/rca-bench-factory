@@ -341,6 +341,13 @@
   1..79 with none missing, recomputed on every run, and the next entry's number is the only number that keeps it
   that way.
 
+- O-080 · ~~**The record's set is one directory deep, and a file moved below it is invisible.**~~ **Closed by finding 720.** `recordSet()` still reads the record's home directly, and the boundary is now a refusal
+  rather than a silence: a directory under `docs/progress/` is asked whether it holds a file whose name
+  starts like the record, and one that does is refused by name -- a record one level down is read by no
+  rule, and a record in two places is what the numbering refuses. A test writes `archive/closed-03.md`
+  beside a valid pair and requires the refusal; the shipped tree holds no directory below the record's
+  home.
+
 - ~~O-081 · **Twenty-five records are judged by nothing, and the number has never been counted.** `roundAt` reads
   `## vX.Y` headings, and the three volumes written before rounds had numbers name their rounds `## Pass N`,
   so every `### Left open` in volumes 01 to 03 has no owner: `records` never holds it, and the arm that judges
@@ -356,6 +363,14 @@
   records the arm could see, rather than against the **210** rounds the corpus names -- and the answer held
   (no round owns two of the 217 sections) only after 22 records the guard could not read were added back. The
   exemption is still a reading of three file names and still cannot be repaired. What it is not is uncounted.
+
+- O-082 · ~~**The structural rule reads a table's first column, so a record that reorders its columns is a
+  record to a reader and not to the guard.**~~ **Closed by finding 721.** `recordTableUnderUnknownHeading`
+  now reads the whole header: a table whose first cell is `priority` or whose header names all four record
+  columns (`priority`, `item`, `state`, and `next step` or its `next` synonym) in any order is refused under
+  a heading the guard does not read, naming which shape it matched. A table that names fewer than four of
+  the columns is still some other table and passes; three fixtures hold a reordered header, the `next`
+  synonym and the negative case.
 
 - O-083 · ~~**Eighteen rounds wrote no record, and nothing could say whether that was a choice.**
   The population line printed `210 round(s), 18 of them wrote none`, and the two shapes it covered were
@@ -1020,6 +1035,13 @@
   **146**.
 
 
+
+- O-133 · ~~**A local action is identified by its path, so a change to the action's own code is invisible to
+  the comparison.**~~ **Closed by finding 722.** `budgetErrors` now refuses a bound for a step whose `uses:`
+  names a path (`./`, `../`, `/`) outright: the workflow carries a path and not the bytes behind it, so no
+  reading of this file can say what ran, and the step is refused whether it states its own `timeout-minutes`
+  or inherits the job's. The refusal is a fixture with `uses: ./tools/gate` in both shapes; a remote action
+  with a version still prices as before, and nothing in the workflow uses a local action today.
 
 - O-135 · ~~**A reading cannot say whether it measured a slow program or a slow machine.**~~ The entry was
   raised on the sites battery's second shard, and its own two numbers were both wrong: the shard spent **881 s**

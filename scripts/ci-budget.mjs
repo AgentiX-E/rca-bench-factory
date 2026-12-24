@@ -718,7 +718,9 @@ export function readDeclarations(workflow, declarations) {
  *
  * The one limit worth stating: `uses: ./some-action` names a **path**, and the workflow does not
  * say what bytes are behind it. A local action whose code changed is two programs under one
- * identity, which no reading of the workflow can separate. Nothing in this tree uses one.
+ * identity, which no reading of the workflow can separate -- and no reading of it can say what
+ * ran at all, so `budgetErrors` refuses a bound over such a step rather than pricing an identity
+ * that moves with no file this reader sees (`O-133`). Nothing in this tree uses one.
  *
  * The whitespace of a `run:` block is collapsed because YAML folds it and a bound is not.
  */
@@ -1824,6 +1826,18 @@ export function budgetErrors(workflow, baseline, ledger = null, declarations = n
     // see it, because it asked one bound at a time, and one at a time they were all fine.
 
     for (const step of steps) {
+      // A local action names a path, and the workflow does not carry the bytes behind it: a change
+      // to the action's own code moves the program without moving the identity, so no reading of
+      // this file can say what ran. Such a step is refused a bound rather than priced as an
+      // identity that moves with no file this reader sees (`O-133`).
+      if (typeof step.uses === 'string' && /^\.{0,2}\//.test(step.uses)) {
+        errors.push(
+          `\`${job.id} / ${step.name}\` names a local action \`uses: ${step.uses}\`: the workflow gives ` +
+            'a path and not the bytes behind it, so no reading of this file can say what ran, and a ' +
+            'bound over an identity that moves with no file this reader sees is refused',
+        );
+        continue;
+      }
       const seconds = secondsOf(record, step.name);
       if (step.error !== null) {
         errors.push(`\`${job.id} / ${step.name}\`: ${step.error}`);

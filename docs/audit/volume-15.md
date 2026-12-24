@@ -2949,3 +2949,44 @@ green under the raised declaration; the red run is not recorded in `ci-readings.
 recorder refuses a conclusion other than success.
 
 **What is not claimed.** That 30 000 ms makes the test faster or that the runner was idle.
+
+## Finding 719 — an in-row `#` in a `run:` block was neither a comment nor content to any reader
+
+`scanYamlComments` read the row-leading `#` of a block scalar and counted every other `#` as content.
+The open entry named the gap: `echo hi  # why` and `echo "a # b"` are the same bytes to YAML, and
+telling them apart needs the language the block holds. The key that opens the block names it: `run:`
+is a shell while `path:` and `docs:` are data. The reader now takes a `#` at the start of a word
+outside quotes in a `run:` row as a `block` comment, leaves a `#` inside quotes, after a backslash or
+in `${#x}` as content, and leaves a block of unknown language as it was. The census still partitions
+every `#`, and the second reading compares comment rows with `rowLeading` because an in-row comment
+is a comment and not a comment row. The tree's 13 in-row marks are all shell strings, so no count
+moved. Fixtures: in-row shell comment, comment after `${#items}`, in-row mark inside a string, an
+unknown-language block, and one census case.
+
+## Finding 720 — the record's home was one directory deep and a file below it was read by nothing
+
+`recordSet()` listed the record's directory and ignored subdirectories, so `archive/closed-03.md`
+was a closure log to a reader and outside every rule. The boundary is now a refusal: a directory
+under the record's home is asked whether it holds a file whose name begins like the record, and one
+that does is refused by name with the reason -- the record lives directly in the directory and a
+record in two places is what the numbering refuses. A fixture writes the nested file beside a valid
+pair and requires the refusal; the shipped tree has no such directory.
+
+## Finding 721 — a record that reordered its columns was a record to a reader and not to the guard
+
+`recordTableUnderUnknownHeading` identified a record table by its first cell being `priority`, so a
+table under `### The leftovers of round 12` with the header `| item | priority | state | next step |`
+passed. The guard now reads the whole header: a table whose first cell is `priority`, or whose
+header names all four record columns (with `next step` or its `next` synonym) in any order, is
+refused, and the message names which shape matched. A table that names fewer than four of the
+columns still passes. Three fixtures: a reordered header, the `next` synonym reordered, and the
+negative case.
+
+## Finding 722 — a local action was priced by its path, which no reading of the workflow can resolve
+
+`commandOf` answered `uses:./x` for a local action, and `budgetErrors` compared bounds against that
+identity. The workflow carries a path and not the bytes behind it, so a change to the action's own
+code moves the program without moving the identity. `budgetErrors` now refuses a bound for a step
+whose `uses:` names a path (`./`, `../`, `/`), whether it states its own `timeout-minutes` or
+inherits the job's. A remote action still prices by repository and version. Two fixtures cover the
+two shapes and a third holds a remote action priced as before.

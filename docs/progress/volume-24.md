@@ -2151,10 +2151,10 @@ commit that ships this repair is recorded next.
 | the subject | a stated suite budget sized from the coverage job was exceeded in the lint job that spawns the same file (finding 718) |
 | the string | `const SUITE_BUDGET_MS = 30_000;` with the reading that crossed 4 000 ms in its comment |
 | the assertion | the file's cases pass under 30 000 ms; `check-test-budgets` holds the slowest test to half the stated budget |
-| `core` test suite | **277 files, 7,499 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,719 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,499 tests passed** (at v3.196) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.196) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.196) |
+| repo test suite | **281 files, 7,719 tests passed** (at v3.196) |
 | new tests | **7,499 -> 7,499 core (+0)**, **220 cli (+0)** |
 | test lines | **129,255 -> 129,260 core**, **4,089 cli** |
 | `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
@@ -2166,3 +2166,63 @@ commit that ships this repair is recorded next.
 That the 30 000 ms budget makes the test fast or that the machine was idle: the reading records a timeout
 at 4 000 ms under the lint job's concurrent spawns, and 30 000 ms is the ceiling the other spawning suites
 already declare. No LLM call is added and the cost of this round is zero.
+
+## v3.197 — four entries that were waiting on a decision or a reader, closed in one round
+
+Four of the live list's entries were internal questions rather than external waits, and the round
+answered each with a rule and a fixture rather than a paragraph.
+
+**O-024 (finding 719) — an in-row `#` inside a block scalar.** `scanYamlComments` now reads the key
+that opened the block: `run:` names a shell, so a `#` at the start of a word outside quotes in its
+rows opens a comment (`echo hi  # why`), while `#` in `"a # b"`, after `\#`, or in `${#items}` stays
+content. A block opened by `path:` or `docs:` names no language this reader knows and keeps its
+in-row mark as content. The tree's 13 in-row marks are all shell strings, so the census and every
+published number are unchanged; the second reading now compares comment rows with `rowLeading`,
+because an in-row comment is a comment and not a comment row.
+
+**O-080 (finding 720) — the record's home is one directory deep.** The boundary became a refusal: a
+directory under `docs/progress/` is asked whether it holds a file named like the record, and a
+closure log one level down is refused by name instead of being walked past. The shipped tree has no
+such directory.
+
+**O-082 (finding 721) — a record is found by its four columns in any order.** `recordTableUnderUnknownHeading`
+matched the first cell `priority`; it now also refuses a table whose header names all four record
+columns (`priority`, `item`, `state`, and `next step` or `next`) in any other order, and names the
+shape it matched. A table naming fewer than four columns still passes.
+
+**O-133 (finding 722) — a local action is refused a bound.** `budgetErrors` refuses a step whose
+`uses:` names a path (`./`, `../`, `/`), whether it states its own `timeout-minutes` or inherits the
+job's: the workflow carries a path and not the bytes, so no reading of this file can say what ran.
+A remote action still prices by repository and version, and no step in the workflow uses a local
+action today.
+
+**The reading.** The 84th reading (run `51471666285`, commit `2b9bfac7`, 2 of 10 jobs printed a
+machine line) is recorded and `lane-drift` eligible 34 -> **35**. The live list reads **40** entries
+open; 108 closures are in the record. The suite reads 7,511 core tests (+12), 7,720 cli/others
+unchanged, `Test lines` 129,260 -> **129,425** core. All gates green; coverage unchanged.
+
+### Readings
+
+> Ledger for `v3.197`.
+
+| item | value |
+| --- | --- |
+| the subject | four internal entries closed in one round: in-row shell `#`, a record one directory down, a table found by its four columns, and a local action refused a bound (findings 719-722) |
+| the string | `echo hi  # why` is a shell comment; `archive/closed-03.md` refused one directory down; a reordered four-column header refused; `uses: ./tools/gate` refused a bound |
+| the assertion | fixtures red before each change and green after; 12 new tests; remote action still priced; census still sums |
+| `core` test suite | **277 files, 7,511 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,731 tests passed** (as of this commit) |
+| new tests | **7,499 -> 7,511 core (+12)**, **220 cli (+0)** |
+| test lines | **129,260 -> 129,425 core**, **4,089 cli** |
+| `Source lines` | **37,907**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51471666285`: **10 of 10 jobs success** -- recorded as the 84th reading; `lane-drift` eligible 34 -> **35**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 719-722 added under four clauses |
+
+### What is not claimed
+
+That the four entries were the only ones of their kind: the remaining 40 are either external waits
+or decisions with no population in this tree, and each names its own condition. That the shell
+reader parses every shell: it reads the one comment rule every POSIX shell shares, and a block of
+another language still gets only the row-leading mark. No LLM call is added and the cost is zero.

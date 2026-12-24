@@ -105,6 +105,17 @@ below it, and the rule v3.113 had written in the same round that wrote the sente
   sentences and asserts the sentence a run with no report gets: whether the margin is measured is
   printed either way, and "not measured" is not a zero.
 
+- O-024 · ~~**An in-row `#` inside a block scalar is read by nothing, and 13 of them are in this tree.**~~
+  **Closed by finding 719.** `scanYamlComments` now reads the key that opens a block scalar: `run:` names a
+  shell, so a `#` at the start of a word outside quotes in one of its rows opens a `block` comment
+  (`echo hi  # why`), while a `#` inside a quoted string (`echo "a # b"`), after a backslash (`\#`) or in a
+  parameter expansion (`${#x}`) is counted as content; a block opened by any other key (`path: |`, `docs: |`)
+  names no language this reader knows and keeps its in-row mark as content. The census is unchanged: every
+  `#` still falls in exactly one bucket, and the second reading compares comment rows with `rowLeading`
+  because an in-row comment is a comment and not a comment row. The tree's **13** in-row marks are all
+  inside shell strings, so no count moved. The cases are driven by fixtures -- an in-row shell comment, its
+  absence inside a string, an unknown-language block, `\#` and `${#x}` -- plus one census case.
+
 - O-026 · ~~**The row arm's cross-file population has never run on the shipped tree.** Since v3.111 a round's record
   may name a residual the round *closed*, and that entry is in `progress/closed.md` rather than in `## Open`,
   so the population the arm compares against is both files.~~

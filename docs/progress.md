@@ -448,8 +448,8 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,907 |
 | Test files | 277 core + 4 cli |
-| Test lines | 129,260 core + 4,089 cli |
-| Tests | 7,499 core + 220 cli |
+| Test lines | 129,425 core + 4,089 cli |
+| Tests | 7,511 core + 220 cli |
 | Tracked files | 716 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.196: **44** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.197: **40** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -853,37 +853,12 @@ is a row about rather than paraphrase one that no `grep` will find.
   this suite.
   `[open: one full-suite run on nine or more usable CPUs, with the same harness and the same report]`
 
-- O-024 · **An in-row `#` inside a block scalar is read by nothing, and 13 of them are in this tree.** `echo hi  # why`
-  and `echo "a # b"` cannot be told apart at the YAML layer: both are content of a block whose language YAML
-  does not record, so the reader takes the row-leading `#` -- the one shape that is a comment in shell, Python,
-  Ruby and make alike -- and declines the rest. Every one of the 13 is a shell string today, so the rule costs
-  nothing; what it would cost is a block in a language whose comments are not row-leading.
-  `[open: a reader for the in-row `#`, which needs the block's language rather than the file's -- a `run: |`
-  holding shell and a `path: |` holding paths are the same bytes to YAML]`
-
 - O-025 · **`crossesProcessBoundary` answers a weaker question than the table used to claim.** It asks whether a body takes
   an input the test does not hold, not whether the function can be called: `workflowPath` reads the environment and
   is now tested by setting it, with the value restored in a `finally`. The rule is honest about the gap and the
   gap is the point -- a predicate strong enough to prove uncallability would have to name something no test can
   construct, and no symbol in this tree answers to that.
   `[open: a symbol that is genuinely uncallable would need an exit that ends the worker, or an input no test can build, as its marker; the table is empty because every symbol examined could be called]`
-
-- O-080 · **The record's set is one directory deep, and a file moved below it is invisible.** `recordSet()` reads
-  `docs/progress/` and nothing else, so the discovery rule this round wrote has the limit the single path had, one
-  level down: `docs/progress/archive/closed.md` is a closure log to a reader and to no rule here. The three
-  refusals cannot help -- they are about names inside the directory that was read -- and the id space is dense
-  within what was opened, which is the sentence finding 572 is about.
-  `[open: a recursive walk would need a rule for what a file one level down means -- an archive is not the record, and a record in two places is the thing the numbering refuses -- so the widening waits for a statement about where the record lives]`
-
-- O-082 · **The structural rule reads a table's first column, so a record that reorders its columns is a record
-  to a reader and not to the guard.** `recordTableUnderUnknownHeading` asks whether `cellsOf(header)[0]` is
-  `priority`, which is what makes it precise over this corpus -- 47 of 555 tables begin with that column and every
-  one is a round's record -- and what makes it blind in the other direction: a table ordered `| item | priority |
-  state | next step |` under `### The leftovers of round 12` is refused by nothing, and its rows are counted by
-  nothing either, because `spellingOf` does not know the name. The guard would read such a record correctly if it
-  could see it -- the item comes from the column its header names since v3.115 -- so what is missing is the
-  seeing. None of the 47 reorders its columns; the rule is one cell wide where the vocabulary it enforces is four.
-  `[open: a header that names the four columns in any order is a record by the same argument, and the price is a scan of every table in the corpus rather than of the tables whose first cell is already known to be a priority]`
 
 - O-084 · **The arm cannot see what a round changed, so a round that raises an entry writes no record and nothing
   says so.** The live list holds the current state, and a round's effect on it exists only in git: eleven of the
@@ -1068,18 +1043,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   the floor as the enforcement of it -- the second is what this tree can hold to account today, and the first
   is a rewrite of the reader every gate but one depends on]`
 
-- O-133 · **A local action is identified by its path, so a change to the action's own code is invisible to the
-  comparison.**
-  `commandOf` answers `uses:./x` for a step that runs a local action, and the workflow names a path rather than
-  the bytes behind it. An edit to that action's `action.yml` or to the script it runs moves the program without
-  moving the identity -- the shape `O-132` closed one level up, where a remote action's reference at least
-  changes when the program does. Nothing in this workflow uses a local action, so no reading is affected today,
-  and the limit is stated in `commandOf`'s own note rather than left to be found by the round that meets one.
-  `[open: whether a local action's identity should carry a digest of the files behind it, which no reading of
-  `ci.yml` can supply -- the identity would then have to be written by something that reads the tree -- or
-  whether a step whose `uses:` names a path should be refused a bound outright, since this file cannot say what
-  ran]`
-
 - O-136 · **A claim's run still pays the fixed cost of a run and every test before its first red, and the
   inventory names no test.**
   The premise this entry was raised on was half wrong, and `v3.153` measured it: the price was not "claims
@@ -1137,7 +1100,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   runs, so the next cut inside the battery is fewer injections or a runner that can be aimed at several files at
   once, which this battery cannot be while every injection needs the tree to itself]`
 
-
 ## Pass log
 
 The rounds are recorded in the volumes below, in the order they were run. They were one
@@ -1178,7 +1140,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 33 | v3.164 | v3.196 |
+| [volume-24.md](progress/volume-24.md) | 34 | v3.164 | v3.197 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

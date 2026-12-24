@@ -50,11 +50,14 @@
  *
  * ## What this reading cannot do
  *
- * - **A `#` in the middle of a block scalar's row is not read.** It could be a shell
- *   comment (`echo hi  # why`) or a `#` inside a shell string (`echo "a # b"`), and
- *   telling those apart needs to know which language the block holds -- which YAML does
- *   not record. The row-leading `#` is the one shape that is a comment in shell, in
- *   Python, in Ruby and in make alike, so that is the shape this reader takes.
+ * - **A `#` in the middle of a block scalar's row is read only where the key names a
+ *   language.** `run:` opens a shell, whose comment rule is a `#` at the start of a word
+ *   outside quotes (`echo hi  # why` is a comment, `echo "a # b"` is not); the key is the
+ *   only statement in the workflow that says what the block holds. A block opened by any
+ *   other key -- `path: |`, `docs: |` -- has no language this reader knows, and an in-row
+ *   `#` there stays content rather than guessed at (`O-024`). The row-leading `#` of a
+ *   block is still read whatever the key, because it is a comment in shell, in Python, in
+ *   Ruby and in make alike.
  * - **The row-leading `#` of a block scalar is read even when the block holds data.** A
  *   `path: |` block whose first non-space character is `#` would be a path beginning with
  *   `#`; a row of eight Han characters in that position is not a path, it is prose with
@@ -162,10 +165,62 @@ export function headerOf(row) {
 }
 
 /**
+ * The language a block scalar holds, read from the key that opened it.
+ *
+ * YAML records the shape of a block and not the language inside it, and the workflow's key is the
+ * only statement about what the rows mean: `run:` holds a shell, while `path:` or `docs:` holds
+ * data. `null` is "this reader does not know", and the in-row `#` inside such a block stays
+ * content rather than guessed at (`O-024`).
+ */
+function blockLanguageOf(row) {
+  const key = /^\s*(?:-\s*)?([A-Za-z][\w-]*)\s*:/.exec(row);
+  if (key === null) return null;
+  return key[1] === 'run' ? 'shell' : null;
+}
+
+/**
+ * The index of the `#` that opens a shell comment in one row, or `-1`.
+ *
+ * Shell's rule for a comment is a `#` at the start of a word -- after whitespace or at the row's
+ * start -- outside a quote. Single quotes take no escape, double quotes take a backslash, and a
+ * backslash outside a quote escapes the character it precedes, so `\#` is content and `${#x}` is a
+ * parameter expansion rather than a comment.
+ */
+function shellCommentAt(row) {
+  let quote = null;
+  for (let index = 0; index < row.length; index += 1) {
+    const ch = row[index];
+    if (quote === "'") {
+      if (ch === "'") quote = null;
+      continue;
+    }
+    if (quote === '"') {
+      if (ch === '\\') {
+        index += 1;
+        continue;
+      }
+      if (ch === '"') quote = null;
+      continue;
+    }
+    if (ch === '\\') {
+      index += 1;
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      quote = ch;
+      continue;
+    }
+    if (ch === '#' && (index === 0 || /\s/.test(row[index - 1] ?? ''))) return index;
+  }
+  return -1;
+}
+
+/**
  * Every comment in one YAML file, plus the census of every `#` the file contains.
  *
  * `comments` is `{ kind: 'line' | 'block', line, text }` -- `line` for a `#` on a row of
- * YAML, `block` for a row-leading `#` inside a block scalar -- and `text` is the body
+ * YAML, `block` for a `#` inside a block scalar (row-leading, or an in-row shell comment of a
+ * `run:` block) -- and `text` is the body
  * without the mark, so a caller judges words rather than punctuation. `hashes` is the
  * census: the four buckets must sum to the number of `#` characters in `text`, and a
  * caller that finds they do not has found a region this scanner did not walk.
@@ -178,6 +233,10 @@ export function scanYamlComments(text) {
   const comments = [];
   const problems = [];
   const hashes = { comment: 0, quoted: 0, blockRow: 0, scalar: 0 };
+  // Comments that open at the row's first non-blank column, which is the half the second reading
+  // of the census compares with the counted rows. An in-row comment (`O-024`) is a comment and
+  // not a comment row, so the two counts are kept apart.
+  let rowLeading = 0;
   let at = 0;
   let line = 1;
   let quote = null;
@@ -251,20 +310,42 @@ export function scanYamlComments(text) {
         // block sits at another column, so the two are not one paragraph.
         comments.push({ kind: 'block', family: `#${String(lead)}`, line, text: content.slice(1) });
         hashes.comment += countHashes(content);
+        rowLeading += 1;
       } else {
-        hashes.blockRow += countHashes(content);
+        // The in-row `#` of a shell block (`O-024`): a mark at the start of a word outside quotes
+        // opens a comment in the language `run:` names, and its row is split there so the census
+        // counts the content before it and the comment from it. Any other block's in-row mark is
+        // content, because the key names no language this reader knows.
+        const commentAt = block.language === 'shell' ? shellCommentAt(content) : -1;
+        if (commentAt === -1) {
+          hashes.blockRow += countHashes(content);
+        } else {
+          const before = content.slice(0, commentAt);
+          const rest = content.slice(commentAt);
+          comments.push({
+            kind: 'block',
+            family: `#${String(lead + commentAt)}`,
+            line,
+            text: rest.slice(1),
+          });
+          hashes.blockRow += countHashes(before);
+          hashes.comment += countHashes(rest);
+        }
       }
       advance(stop - at + 1);
       continue;
     }
 
-    if (atRowStart()) header = headerOf(currentRow());
+    if (atRowStart()) {
+      const found = headerOf(currentRow());
+      header = found === null ? null : { indent: found.indent, language: blockLanguageOf(currentRow()) };
+    }
 
     if (ch === '\n') {
       if (header !== null) {
         // The block starts on the next row; `indent` stays `null` until that row says
         // what its first non-blank line is indented by, which is how YAML decides it too.
-        block = { indent: header.indent };
+        block = { indent: header.indent, language: header.language };
         header = null;
       }
       advance(1);
@@ -279,6 +360,7 @@ export function scanYamlComments(text) {
     if (ch === '#' && opensComment(text, at)) {
       const stop = rowEnd(text, at);
       const body = text.slice(at + 1, stop);
+      if (text.slice(text.lastIndexOf('\n', at - 1) + 1, at).trim() === '') rowLeading += 1;
       comments.push({
         kind: 'line',
         family: `#${String(at - text.lastIndexOf('\n', at - 1) - 1)}`,
@@ -315,7 +397,7 @@ export function scanYamlComments(text) {
     });
   }
 
-  return { comments, problems, hashes };
+  return { comments, problems, hashes, rowLeading };
 }
 
 /** Every YAML file under `root`, as paths relative to it, in sort order. */
@@ -387,9 +469,9 @@ export function check(root = ROOT) {
     // scalar's deeper `#` rows -- twelve of this tree's own comments, counted as content
     // and read by nothing, in a run that was green.
     const marked = text.split('\n').filter((row) => /^[ \t]*#/.test(row)).length;
-    if (scan.comments.length !== marked) {
+    if (scan.rowLeading !== marked) {
       errors.push(
-        `${name}: ${String(scan.comments.length)} comment(s) were read from ${String(marked)} row(s) ` +
+        `${name}: ${String(scan.rowLeading)} comment(s) were read from ${String(marked)} row(s) ` +
           "whose first character is a '#' -- the rows in the difference opened a comment that " +
           'this reader counted as content, and a comment no reader opens is a comment in ' +
           'whatever language its author liked',

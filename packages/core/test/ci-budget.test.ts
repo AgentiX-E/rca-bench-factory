@@ -5799,3 +5799,41 @@ describe('a bound covers the state the command was read in', { timeout: SUITE_BU
     expect(unmoved).toContain('two readings of one tree timed that step in the same second, and its ends are 300 s apart');
   });
 });
+
+describe('a local action has no identity this file can price', { timeout: SUITE_BUDGET_MS }, () => {
+  it('refuses a bound for a step whose `uses:` names a path, even with its own timeout-minutes', () => {
+    // O-133: `uses: ./tools/gate` names a path, and the workflow does not carry the bytes behind
+    // it. A change to that action's own code would move the program without moving the identity,
+    // so a bound over it is a number about a command no reading of this file can name.
+    const local = ['      - name: Local gate', '        timeout-minutes: 3', '        uses: ./tools/gate'];
+    const workflow = oneJob([...local, ...step('Slow battery', 27)]);
+    const errors = budgetErrors(
+      workflow,
+      recordingOf({ batteries: { steps: { 'Local gate': 5, 'Slow battery': 800 } } }),
+    ).join('\n');
+    expect(errors).toContain('`batteries / Local gate`');
+    expect(errors).toContain('`uses: ./tools/gate`');
+    expect(errors).toContain('no reading of this file can say what ran');
+  });
+
+  it('refuses it under the job bound too, not only when it states a bound of its own', () => {
+    // The shape `R4` catches one step at a time is not the whole rule: a step that inherits the
+    // job's ceiling is measured and committed with the same unknown program.
+    const local = ['      - name: Local gate', '        uses: ./tools/gate'];
+    const workflow = oneJob([...local, ...step('Slow battery', 27)]);
+    const errors = budgetErrors(
+      workflow,
+      recordingOf({ batteries: { steps: { 'Local gate': 5, 'Slow battery': 800 } } }),
+    ).join('\n');
+    expect(errors).toContain('`uses: ./tools/gate`');
+  });
+
+  it('still prices a remote action, which names a repository and a version this file can read', () => {
+    const workflow = oneJob([...usesOf('Check out'), ...step('Slow battery', 27)]);
+    const errors = budgetErrors(
+      workflow,
+      recordingOf({ batteries: { steps: { 'Check out': 2, 'Slow battery': 800 } } }),
+    );
+    expect(errors.join('\n')).not.toContain('local action');
+  });
+});

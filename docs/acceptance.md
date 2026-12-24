@@ -4003,3 +4003,33 @@ claim.
 - **What it does not claim.** That the budget makes the test faster or that the runner was idle; the red
   run is not recorded in `ci-readings.json` because the recorder refuses a conclusion other than success.
   (`v3.196`, finding 718)
+
+## An in-row `#` in a shell block is read, and the block's key names the language
+
+- **The key names the language.** `run:` opens a shell, so a `#` at the start of a word outside quotes
+  in one of its rows is a comment (`echo hi  # why`, `${#items}` ends a word before one); a block opened
+  by `path:` or `docs:` names no language this reader knows and its in-row mark stays content.
+  (`v3.197`, finding 719)
+- **Quoted, escaped and expansion marks are content.** `"a # b"`, `'a # b'`, `\#` and `${#x}` are not
+  comments; the census still partitions every `#`, and the second reading counts `rowLeading` separately
+  from in-row comments. (`v3.197`, finding 719)
+- **What it does not claim.** That the reader parses every shell: it reads the one comment rule POSIX
+  shells share. (`v3.197`, finding 719)
+
+## The record's home is one directory deep, and a log below it is refused
+
+- **A refusal, not a silence.** A directory under `docs/progress/` holding a file named like the record
+  is refused by name; the record lives directly in the directory and a record in two places is what the
+  numbering refuses. (`v3.197`, finding 720)
+
+## A record table is found by its four columns in any order
+
+- **The whole header is read.** A table whose first cell is `priority`, or whose header names all four
+  record columns (`priority`, `item`, `state`, and `next step` or `next`) in any order, is refused under
+  a heading the guard does not read; a table naming fewer than four columns passes. (`v3.197`, finding 721)
+
+## A local action is refused a bound, because the workflow carries a path and not a program
+
+- **No reading of the workflow can say what ran.** `budgetErrors` refuses a step whose `uses:` names a
+  path (`./`, `../`, `/`) whether it states its own `timeout-minutes` or inherits the job's; a remote
+  action still prices by repository and version. (`v3.197`, finding 722)
