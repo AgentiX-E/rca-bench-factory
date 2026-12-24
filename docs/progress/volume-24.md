@@ -1944,7 +1944,7 @@ round is zero.
 | repo test suite | **280 files, 7,707 tests passed** (at v3.192) |
 | new tests | **7,458 -> 7,487 core (+29)**, **220 cli (+0)** |
 | test lines | **128,542 -> 128,968 core**, **4,089 cli** |
-| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **714** (`golden-master/chaos-mesh-crds.json`, `packages/core/test/injector-crd.test.ts`) |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **714** (`golden-master/chaos-mesh-crds.json`, `packages/core/test/injector-crd.test.ts`) |
 | CI | run `51391322545`: **10 of 10 jobs success** -- recorded as the 80th reading; `lane-drift` eligible 30 -> **31**; the run of the commit that ships this round is recorded next |
 | acceptance | finding 714 added under "The Chaos Mesh manifest is held to the CRDs' OpenAPI schema, pinned by digest" |
 
@@ -2002,7 +2002,7 @@ says it was not measured.
 | repo test suite | **280 files, 7,709 tests passed** (at v3.193) |
 | new tests | **7,487 -> 7,489 core (+2)**, **220 cli (+0)** |
 | test lines | **128,968 -> 129,027 core**, **4,089 cli** |
-| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **714** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **714** |
 | CI | run `51396075144`: **10 of 10 jobs success** -- recorded as the 81st reading; `lane-drift` eligible 31 -> **32**; the run of the commit that ships this round is recorded next |
 | acceptance | finding 715 added under "The margin is read from the runs whose verdict is an exit code, as well as from the baselines" |
 
@@ -2057,7 +2057,7 @@ recorded and `lane-drift` eligible 32 -> 33.
 | repo test suite | **281 files, 7,716 tests passed** (at v3.194) |
 | new tests | **7,489 -> 7,496 core (+7)**, **220 cli (+0)** |
 | test lines | **129,027 -> 129,205 core**, **4,089 cli** |
-| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** (`scripts/machine-state.mjs`, `packages/core/test/machine-state.test.ts`) |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** (`scripts/machine-state.mjs`, `packages/core/test/machine-state.test.ts`) |
 | CI | run `51461381351`: **10 of 10 jobs success** -- recorded as the 82nd reading; `lane-drift` eligible 32 -> **33**; the run of the commit that ships this round is recorded next |
 | acceptance | finding 716 added under "A reading carries the machine state, and an absent line reads as not measured" |
 
@@ -2110,7 +2110,7 @@ and `lane-drift` eligible 33 -> 34. `Tests` 7,496 -> 7,499 core; `Test lines` 12
 | repo test suite | **281 files, 7,719 tests passed** (at v3.195) |
 | new tests | **7,496 -> 7,499 core (+3)**, **220 cli (+0)** |
 | test lines | **129,205 -> 129,255 core**, **4,089 cli** |
-| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51464960939`: **10 of 10 jobs success** -- recorded as the 83rd reading; `lane-drift` eligible 33 -> **34**; the run of the commit that ships this round is recorded next |
 | acceptance | finding 717 added under "The margin clause counts the bounds whose movement is more than half their denominator" |
 
@@ -2157,7 +2157,7 @@ commit that ships this repair is recorded next.
 | repo test suite | **281 files, 7,719 tests passed** (at v3.196) |
 | new tests | **7,499 -> 7,499 core (+0)**, **220 cli (+0)** |
 | test lines | **129,255 -> 129,260 core**, **4,089 cli** |
-| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51464960939`: **10 of 10 jobs success** -- recorded as the 83rd reading; the run of the commit that ships this repair is recorded next |
 | acceptance | finding 718 added under "A stated suite budget covers every job that spawns the file" |
 
@@ -2216,7 +2216,7 @@ unchanged, `Test lines` 129,260 -> **129,425** core. All gates green; coverage u
 | repo test suite | **281 files, 7,731 tests passed** (at v3.197) |
 | new tests | **7,499 -> 7,511 core (+12)**, **220 cli (+0)** |
 | test lines | **129,260 -> 129,425 core**, **4,089 cli** |
-| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51471666285`: **10 of 10 jobs success** -- recorded as the 84th reading; `lane-drift` eligible 34 -> **35**; the run of the commit that ships this round is recorded next |
 | acceptance | findings 719-722 added under four clauses |
 
@@ -2263,7 +2263,7 @@ a defect a round can fix against the tree and its rules, and this round does not
 | repo test suite | **281 files, 7,731 tests passed** (at v3.198) |
 | new tests | **7,511 core (+0)**, **220 cli (+0)** |
 | test lines | **129,425 -> 129,426 core**, **4,089 cli** |
-| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51477062869`: **10 of 10 jobs success** -- recorded as the 85th reading; `lane-drift` eligible 35 -> **36**; the run of the commit that ships this round is recorded next |
 | acceptance | no clause added |
 
@@ -2330,7 +2330,7 @@ unchanged.
 | repo test suite | **281 files, 7,732 tests passed** (as of this commit) |
 | new tests | **7,511 -> 7,512 core (+1)**, **220 cli (+0)** |
 | test lines | **129,426 -> 129,335 core**, **4,089 cli** |
-| `Source lines` | **37,914**; `Source files` **104**; `Tracked files` **716** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
 | CI | run `51482510653`: **10 of 10 jobs success** -- recorded as the 86th reading; `lane-drift` eligible 36 -> **37**; the run of the commit that ships this round is recorded next |
 | acceptance | findings 723-727 added under five clauses |
 

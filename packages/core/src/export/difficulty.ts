@@ -109,6 +109,8 @@ export function projectDifficulty(input: { case: FaultCase; graph: EntityGraph }
   // export exists, and a level above it is the judgement the pair exists to keep legible.
   const stated = difficultyFor(input.case.difficulty);
   if (input.case.difficulty !== undefined) return { difficulty: stated, floor };
-  const rank: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
-  return { difficulty: rank[floor] > rank[stated] ? floor : stated, floor };
+  // Ordered by the vocabulary's own tuple rather than a second map: a mutation that widens
+  // DIFFICULTIES must still compile, and a map keyed by the union would turn that into a
+  // compile error the battery reports as an unobservable rule.
+  return { difficulty: DIFFICULTIES.indexOf(floor) > DIFFICULTIES.indexOf(stated) ? floor : stated, floor };
 }

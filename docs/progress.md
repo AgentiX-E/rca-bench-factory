@@ -446,7 +446,7 @@ document that described it as downloading the data was describing an intention.
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
-| Source lines | 37,914 |
+| Source lines | 37,916 |
 | Test files | 277 core + 4 cli |
 | Test lines | 129,335 core + 4,089 cli |
 | Tests | 7,512 core + 220 cli |
