@@ -448,7 +448,7 @@ document that described it as downloading the data was describing an intention.
 | Source files | 104 |
 | Source lines | 37,916 |
 | Test files | 277 core + 4 cli |
-| Test lines | 129,407 core + 4,089 cli |
+| Test lines | 129,408 core + 4,089 cli |
 | Tests | 7,519 core + 220 cli |
 | Tracked files | 716 |
 
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.202: **16** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.203: **12** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -703,13 +703,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   the risk sat: the guard fed G5 **one case per bundle**, so even a working pairwise arm would have
   been silent, and the ten identical copies in `check-fault-cases.test.ts` passed for that reason.
 
-- O-017 · **A window can still outlive the sentence that describes it, when the sentence is prose.** The two
-  repairs in v3.73 were each pointed at the right number by a *string*: a log body reading
-  `degradation window 09:12-09:30 UTC` and a checkpoint description reading "the two hours between the
-  deploy at 09:00 and the revert at 11:00". Nothing compares either with `window.end`, and the guard
-  that found them was asking about a parameter, not about the window.
-  `[open: a place where a window's two endpoints are cited as data rather than written in a sentence --
-  the same question `signalRef` answered for a reading's identity]`
 
 
 ~~**The newest round's ledger is not required to carry a coverage row.** Of the **54** `### Readings`
@@ -734,20 +727,6 @@ is a row about rather than paraphrase one that no `grep` will find.
   this suite.
   `[open: one full-suite run on nine or more usable CPUs, with the same harness and the same report]`
 
-- O-087 · **The local rehearsal's fourth step failed twice at a settled tree, and five rehearsals of the same
-  sequence have not produced a third.**
-  The entry used to end `the aggregate prints nothing when it exits 1`, and that is false as a general claim.
-  Five rehearsals of `install` / `build` / `typecheck` / `lint` -- the four steps CI runs before anything else --
-  were run with every byte of every step captured: **three greens** (lint at 267 s, 262 s, 263 s) and **two
-  reds**, both on trees that were deliberately carrying a red test, both attributed in **thirteen lines** that
-  name the claimant file, the test and the assertion and end `verify-site-proofs: FAILED -- 13 problem(s)`. The
-  aggregate also has **eight members**, not seven: `check-no-mock`, `check-no-secrets`, `check-no-vendored-data`,
-  `check-official-registry`, `check-no-absolute-paths`, `check-no-unsafe-shell`, `verify-scorer-stability` and
-  `verify-site-proofs`, and it is the last one that reaches through to the suite.
-  `[open: what remains is the red that was not caused by a red tree, which no run of this sequence has produced;
-  the two historical reds left their words in a transcript the report does not reproduce, so the next one has to
-  be read at the terminal -- `failureReport` names the step, the directory, the command and the exit code, and
-  nothing the step wrote]`
 - O-089 · **The install step's spread is 52x and a bound can only sit above it.**
   `apt-get install prometheus` measured **17 s** on a warm runner and **888 s** on `44516888528`; the 16-minute
   bound was **1.08x** that day, and the multiple is two. It is **30** minutes now (2.0x) and the `backend`
@@ -765,30 +744,9 @@ is a row about rather than paraphrase one that no `grep` will find.
   `[open: the ratio is against a number the machine decides, and no declaration of intent can turn it into
   a property of the test -- what would is a budget taken from the isolated reading, which is a different
   question (a file measured alone is sized for a machine this one is never run on)]`
-- O-129 · **The worker cap is derived from the CPU count, and this container's derived count makes four files fail per run.**
-  `workerCount` reads the cgroup quota and leaves one CPU for the main process, so a 4-CPU container runs
-  three workers. On this box three consecutive full runs each failed four or five *different* files with
-  `STACK_TRACE_ERROR` -- vitest's placeholder for a hook that timed out -- while two workers ran
-  **7 183 of 7 183** green. The suite collected for 336 s at three workers, so the filesystem and not the
-  tree is the variable, and CI's 4-vCPU runner is green at the same derived count.
-  `[open: whether the cap should read measured contention (load average, or a collection-time budget)
-  rather than only the CPU allowance, and whether the files that spawn processes should declare their own
-  hook budgets instead -- the two are one question about where a machine's slowness is allowed to be
-  answered, and neither can be decided from this container alone]`
   `v3.146` measured it once more: at the same derived three workers the full suite was **7,007 of 7,007**
   green in 92 s, so the four failures a round are intermittent rather than necessary -- which is why the
   entry is not closed: a rule that fires one run in four is not answered by a run in which it did not.
-- O-142 · **A round can run the whole gate on a tree the commit will not contain, and nothing says otherwise.**
-  `check-repository-table` now refuses a path that is not in the index, in both of its modes, because one row is
-  cut from `git ls-files` and five are read off the filesystem. The general case is untouched: a tracked file
-  with uncommitted edits is measured *and* committed from two different states, and the reading a round reports
-  is the reading of the worktree it happened to have. The corpus's own practice is to run `docs:check` before
-  `git add`, which is the order that hid this in `v3.151`.
-  `[open: whether the gate should refuse to report a verdict at all while any tracked file is modified, which
-  would make every mid-round run red, or whether the round's ledger should carry the worktree's own digest
-  beside the numbers so a reader can tell which tree was measured -- a refusal that costs a round its feedback
-  loop, against a digest that costs a reader one more number to compare]`
-
 - O-143 · **The workflow's critical path: the tail has moved, the widest pair is divided by cost, and both halves of that pair are now the price of a claim.**
   Reading 51 read the two queues at **738 s** and **270 s**, and v3.156 moved **253 s** of batteries into the smaller
   one (reading 52: **323 s** and **501 s**) without adding a job, a prefix or a step name. v3.157 replaced the
@@ -861,7 +819,7 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 39 | v3.164 | v3.202 |
+| [volume-24.md](progress/volume-24.md) | 40 | v3.164 | v3.203 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

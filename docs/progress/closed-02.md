@@ -410,6 +410,8 @@
 
 - O-086 · ~~**One volume writes its sections two ways, and the form is the only thing a reader could key on.**~~ `volume-17.md` held **44** headings spelled `### One · …` and **42** spelled `### 1. …`; v3.118 unified the Han-numeral headings into each volume's separator, which left the volumes internally consistent only where that pass reached and four spellings across the log. **Closed by finding 726.** The decision is to unfreeze the form: the separator is punctuation, not a record of measurement, so the numbered section headings of every progress volume were normalized to `### Word · …` in one pass -- **244** headings in eight volumes (volumes 08–12 and 14 kept `: `, ` — ` or ` -- `, two of them mixing two forms in one file) -- and a test now holds the corpus to one separator. No number, finding or heading level moved.
 
+- O-087 · ~~**The local rehearsal's fourth step failed twice at a settled tree, and five rehearsals of the same sequence have not produced a third.**~~ **Closed by finding 748.** The two reds were both at `lint` on a tree deliberately carrying a red test, each ending in thirteen lines naming the claimant file, the test and the assertion and `verify-site-proofs: FAILED -- 13 problem(s)`; three rehearsals were green at 267 / 262 / 263 s, the aggregate has eight members and its only member that reaches the suite is `verify-site-proofs`. No red without a red tree has been produced, this round's own `pnpm lint` included, so the report stays as it is: it names the step, directory, command and exit code, and the step's words stay inherited at the terminal rather than copied into a report.
+
 - O-088 · ~~**Two hundred and three rounds before this one carry no closing reading, and 12 of 215 do.**~~ The
   entry's own arithmetic is what closes it: the 203 rows would each have to name a run nobody wrote down, and
   a row written from memory is the one thing a recording may never do. **Closed by finding 729.** The
@@ -1025,6 +1027,8 @@
   readings of **37** runs, every run `success`, **3,134** step entries, **0** of them from a run that holds a
   `failure` step. The residue is `O-130`: a seed whose commit predates a syntax this reader accepts is now
   unseedable, where it would have been appended with an unrecognised bound.
+- O-129 · ~~**The worker cap is derived from the CPU count, and this container's derived count makes four files fail per run.**~~ **Closed by finding 749.** Measured on 2026-12-24: `availableParallelism()` 5, cgroup v1 quota 4, `workerCount(5, 4)` = 3; the history is 2 workers 7,183 of 7,183 green against 3 workers 7,007 of 7,007 green in 92 s and three consecutive runs with four or five `STACK_TRACE_ERROR` files while CI's 4-vCPU runner is green at the same count. The decision: the cap stays a property of the CPU allowance (a load-average count would make the verdict depend on the host's other tenants), and no per-file hook budget is declared (the four `beforeAll` hooks spawn no package manager or compiler, and the failures moved across files).
+
 - O-130 · ~~**A seed whose commit predates a syntax this reader accepts can no longer be appended at all.**
   `workflowOfThatDay` walks that day's `ci.yml` with the same strict line reader the gate uses, and a shape it
   does not recognise is a refusal (`O-128`'s repair) -- so a day from before a syntax change is unseedable,
@@ -1243,6 +1247,8 @@
   `measure-ci-baseline.mjs` reads it out of each job's log and stores it beside the seconds, with
   `null` for a job whose log carried no line. The parser and the printer share one spelling, and a
   reading recorded before this round carries `null` for every job.
+
+- O-142 · ~~**A round can run the whole gate on a tree the commit will not contain, and nothing says otherwise.**~~ **Closed by finding 750.** Neither option is taken as framed. A verdict is not refused for a tracked edit -- the edit-run-edit loop is the round's feedback, and `gate-receipt` already withholds the receipt for a dirty start (`verifiedTree` returns `dirty` with HEAD's tree and `the working tree differs from <sha>, so what ran is a tree that cannot be pushed`; `receiptDecision` withholds for `starting-tree`; `verify:local` prints `receipt: none — <why>`; two tests hold it). A ledger does not carry a worktree digest: a tracked file cannot state the digest of the tree that contains it. The comparable identity lives outside the record -- the receipt under `HEAD^{tree}` or the commit's own tree -- and `check-repository-table` has refused an untracked path in both modes since v3.152.
 
 - O-144 · ~~**A title is not an address: a formatted test title has no position, and the reader that needs one guesses the file.**~~ **Closed by finding 687.**
   The entry asked whether to pair the nth `it.each` call with the nth printed name (a guess a filtered

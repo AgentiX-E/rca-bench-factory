@@ -3226,3 +3226,96 @@ claim would make the inventory a recorded fact rather than a derived one: which 
 what a mutation run measures, and `derive-gate-sites` reads statically and refuses what it cannot
 place (157 sites across 69 scripts). The decision is `provedBy` is refused and the ~9 s a claim
 pays is stated as the price of an inventory that stays derived.
+
+## Finding 747 — a window's endpoints are data where they are claimed, and prose is not a claim (O-017)
+
+Thirty-four fault cases carry `window.start` and `window.end`, and the gate reads both as data: the onset
+lies inside the window, the samples are spaced by the window's width, and five episodes state their length
+as a parameter with role `episode`. The corpus holds 138 evidence checkpoints -- 91 `series`, 11 `derived`,
+26 `configuration`, 10 `log` -- and one of them cites the window as a reading:
+`cp-declared-window` with `signalKind: configuration`, `signalRef: durationMinutes`, value 120 min, which
+`readDurationClaim` compares with the arithmetic of the window's samples. Nothing else about a window is a
+claim in data.
+
+The prose is a different population, and it is small. Outside the window and time fields, 22 strings in
+the cases name a clock time; 3 of them are checkpoint descriptions, and 17 checkpoint descriptions carry a
+duration word. The two spans v3.73 repaired -- `degradation window 09:12-09:30 UTC` in a log body and "the
+two hours between the deploy at 09:00 and the revert at 11:00" in a checkpoint description -- are prose,
+and the gate found them by asking about a parameter rather than about the window.
+
+The decision is that no second data form is added. A window's two endpoints have one data home,
+`window.start` and `window.end`; every statement that is a claim about the window -- the onset inside it,
+the episode length the samples give -- is compared with that home; a `windowRef` that copied the endpoints
+into a checkpoint would be a second statement whose agreement with the first would need the very check the
+copy was meant to supply, which is the `preQualified` shape `signalRef` refuses one field over. A prose
+mention stays description: a wrong time in a sentence is found by a reader, not by a rule, and the gate
+does not claim to parse prose.
+
+## Finding 748 — the rehearsal's fourth step: two reds were a red tree, and no third has appeared (O-087)
+
+Five rehearsals of `install` / `build` / `typecheck` / `lint`, with every byte of every step captured,
+gave three greens (`lint` at 267 s, 262 s and 263 s) and two reds, both at `lint` on a tree deliberately
+carrying a red test. Each red ended in thirteen lines naming the claimant file, the test and the assertion
+and ended `verify-site-proofs: FAILED -- 13 problem(s)`. The aggregate has eight members: `check-no-mock`,
+`check-no-secrets`, `check-no-vendored-data`, `check-official-registry`, `check-no-absolute-paths`,
+`check-no-unsafe-shell`, `verify-scorer-stability` and `verify-site-proofs`, and only the last reaches
+through to the suite.
+
+The entry's remaining subject was a red that no red tree caused. No run of this sequence has produced one,
+and this round's rehearsal did not either: the round's own `pnpm lint` was green. So the decision is to
+keep the report as it is. It names the step, the directory, the command and the exit code; the step's own
+words are not in it because the runner inherits `stdio`, which is why they are streaming at the terminal
+above the report at all. Copying a tail into the report would buffer a stream that is not buffered and
+would be a copy of the step's words rather than a verdict. A red without a red tree opens a new entry with
+whatever the report and the terminal gave it.
+
+## Finding 749 — the worker cap stays derived from the CPU allowance, and the hook budget is the default (O-129)
+
+Measured on this box on 2026-12-24: `availableParallelism()` reports 5, the cgroup v1 pair
+(`cpu.cfs_quota_us` 400000, `cpu.cfs_period_us` 100000) allows 4 CPUs, and `workerCount(5, 4)` is **3**.
+The history is four runs and one later reading: three consecutive full runs at 3 workers each failed four
+or five different files with `STACK_TRACE_ERROR` while collection alone took 336 s; 2 workers was
+**7,183 of 7,183** green with collection at 10 s; a later full run at the same 3 workers was **7,007 of
+7,007** green in 92 s; and CI's 4-vCPU runner is green at the same derived count.
+
+The two halves of the question are answered the same way: the cap stays a property of the CPU allowance.
+
+- **No load-average or collection-time budget enters the count.** A cap read from `loadavg` would make
+  the same tree's worker count depend on the host's other tenants -- the defect finding 297 removed one
+  layer up, a number about the machine deciding a verdict about the tree. The 4-vCPU runner that is green
+  at 3 workers never sees this box's contention.
+- **No per-file hook budget is declared.** Four files carry a `beforeAll` hook (`check-user-guide` reads
+  build mtimes, `fault-extraction-scripts` makes a temp directory, `fetch-official` starts a server,
+  `step-process` measures a reap), none of them a package manager or compiler spawned in a hook, and the
+  failures hit four or five different files and were absent in one run in four. A number set here would
+  pin one afternoon's filesystem contention as a rule.
+
+What is not claimed: that 3 workers is never red here. It was red three times in a row and green the
+next reading; the count is an allowance, and the filesystem is not in it.
+
+## Finding 750 — a receipt names the tree a gate measured; a ledger cannot carry its own digest (O-142)
+
+The entry offered two answers to a round that measures a worktree and commits another state: refuse a
+verdict while any tracked file is modified, or put the worktree's own digest into the round's ledger. The
+tree already has a third answer, built before this entry was read: `verifiedTree` returns one of three
+states -- `clean`, `dirty` with the HEAD tree and the sentence `the working tree differs from <sha>, so
+what ran is a tree that cannot be pushed`, or `absent` -- `receiptDecision` withholds the receipt for a
+dirty start (`starting-tree`), and `verify:local` prints `receipt: none — <why>`. `gate-receipt.test.ts`
+holds both sides (`refuses a dirty tree, because what ran is content that cannot be pushed`;
+`withholds on a dirty tree for the reason the tree gave, not a new one`), and `check-repository-table`
+has refused an untracked path in both modes since v3.152.
+
+Neither option as framed is taken.
+
+- **A verdict is not refused for a tracked edit.** The edit-run-edit loop is what a round works in before
+  it commits; a gate that went red on every dirty worktree would cost the round its feedback, and the
+  receipt exists precisely to tell a verification of a tree from a run over a draft.
+- **The ledger does not carry a worktree digest.** A digest written into a tracked file cannot name the
+  tree that contains it: adding the row changes the digest it would state. The identity a reader can
+  compare lives outside the record -- the receipt filed under `HEAD^{tree}` in `.git/rca-bench-verified/`,
+  or the commit's own tree -- and a receipt exists only for a clean start.
+
+What is not claimed: that a green `docs:check` on a dirty tree proves the numbers equal the eventual
+commit. The guards that compare a number with the tree (the document counts and the repository table)
+refuse a stale row, and the rest are readings taken when they ran; the ledger names its round and the
+commit names its tree.

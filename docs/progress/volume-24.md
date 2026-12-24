@@ -2529,10 +2529,10 @@ at load 1.35; longest jobs `batteries` at 335 s of 3 600 s and `sensitivity` at 
 | the subject | eight closures decided and recorded: thirty-five hidden clauses headed and the index rebuilt, one file with the case in the clause, the spawners stay in `lint` at 0.42 s of 102.3 s, a named span held to its scope, delta-only rows and file spans counted, single-substitution mutation claim, existence and execution as two instruments, `provedBy` refused (findings 739-746) |
 | the string | `10 job(s) and 96 step(s) from run 51498764055; the history holds 89 reading(s)` |
 | the assertion | 89 readings in the ledger; `lane-drift` eligible 40; 16 entries open; 129 acceptance clauses indexed; all gates green |
-| `core` test suite | **277 files, 7,519 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **281 files, 7,739 tests passed** (as of this commit) |
+| `core` test suite | **277 files, 7,519 tests passed** (at v3.202) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.202) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.202) |
+| repo test suite | **281 files, 7,739 tests passed** (at v3.202) |
 | new tests | **7,512 -> 7,519 core (+7)**, **220 cli (+0)** |
 | test lines | **129,337 -> 129,407 core**, **4,089 cli** |
 | `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
@@ -2545,3 +2545,66 @@ That the sixteen remaining entries are all a complete product would close: twelv
 four are this round's next decisions (O-017, O-087, O-129, O-142). That the step's name names all eight
 members of `lint`: it omits `unsafe shell`, and a rename is refused before a run can record it. No LLM
 call is made and the cost is zero.
+
+## v3.203 — four decisions: window prose, the rehearsal's reds, the worker cap, the tree a gate measured
+
+The sixteen entries left at v3.202 were twelve external waits and this round's four decisions. They are
+decided, and the reading of the round that shipped v3.202 is recorded.
+
+**O-017 (finding 747) — a window's endpoints are data where they are claimed.** Thirty-four cases carry
+`window.start` / `window.end`; the corpus holds 138 checkpoints (91 series, 11 derived, 26 configuration,
+10 log), 5 episodes state a length with role `episode`, and one configuration checkpoint cites
+`durationMinutes`, which the duration rule compares with the window's samples. No `windowRef` is added: a
+copy of the endpoints would need the check the copy was meant to supply. Prose is description -- 22
+clock-time strings outside window and time fields, 3 in checkpoint descriptions, 17 with a duration word;
+the two v3.73 spans were prose.
+
+**O-087 (finding 748) — the two reds were a red tree.** Five rehearsals gave three greens (267 / 262 /
+263 s) and two reds at `lint`, both on a tree deliberately carrying a red test, each ending
+`verify-site-proofs: FAILED -- 13 problem(s)`. The aggregate has eight members; no red without a red tree
+has appeared, this round's `pnpm lint` included. The report stays: step, where, command, exit code; the
+step's words are inherited at the terminal.
+
+**O-129 (finding 749) — the cap is the CPU allowance.** On this box `availableParallelism()` is 5 and the
+cgroup v1 quota 4, so `workerCount(5, 4)` is 3; 2 workers was 7,183 of 7,183 green, 3 workers was 7,007
+of 7,007 green in 92 s after three consecutive runs with four or five `STACK_TRACE_ERROR` files, and CI's
+4-vCPU runner is green at the same count. No load-average cap (a verdict about the host's tenants) and no
+per-file hook budget (the four `beforeAll` hooks spawn no package manager or compiler).
+
+**O-142 (finding 750) — a receipt, not a digest.** A dirty start already withholds the receipt with the
+sentence that what ran cannot be pushed, and `verify:local` prints `receipt: none — <why>`; an untracked
+path is refused in both modes since v3.152. No verdict is refused for a tracked edit (that is the round's
+feedback loop), and a tracked ledger file cannot state the digest of the tree that contains it; the
+comparable identity is the receipt or the commit's tree.
+
+**The reading.** Run `51507238771` (commit `c4970c2e`, **10 of 10 jobs success**, 2 of 10 with a machine
+line) is the **90th** reading: 10 jobs and 96 steps, `sensitivity` at load 1.3 and `batteries` at 1.63;
+longest jobs `sensitivity` 361 s of 3 240 s and `batteries` 331 s of 3 600 s, `backend` 41 s of 2 160 s
+the widest multiple under its bound at 52.7x. `lane-drift` eligible 40 -> **41**. The live list reads
+**12** entries open; **136** closures (148 = 12 + 136).
+
+### Readings
+
+> Ledger for `v3.203`.
+
+| item | value |
+| --- | --- |
+| the subject | four closures decided and recorded: window endpoints stay one data home, the rehearsal's two reds were a red tree, the worker cap stays CPU-derived, a receipt rather than a digest names the measured tree (findings 747-750) |
+| the string | `10 job(s) and 96 step(s) from run 51507238771; the history holds 90 reading(s)` |
+| the assertion | 90 readings in the ledger; `lane-drift` eligible 41; 12 entries open; 133 acceptance clauses indexed; all gates green |
+| `core` test suite | **277 files, 7,519 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **281 files, 7,739 tests passed** (as of this commit) |
+| new tests | **7,519 core (+0)**, **220 cli (+0)** |
+| test lines | **129,407 -> 129,408 core**, **4,089 cli** |
+| `Source lines` | **37,916**; `Source files` **104**; `Tracked files` **716** |
+| CI | run `51507238771`: **10 of 10 jobs success** -- recorded as the 90th reading; `lane-drift` eligible 40 -> **41**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 747-750 added under four clauses; 129 -> 133 clauses |
+
+### What is not claimed
+
+That the twelve remaining entries are decidable here: each is an external wait (O-001, O-002, O-003,
+O-007, O-010, O-012, O-014, O-015, O-022, O-089, O-090, O-143) and none is worked. That prose naming a
+wrong time is detected; that 3 workers is never red on this box; that a green `docs:check` on a dirty tree
+proves the numbers equal the eventual commit. No LLM call is made and the cost is zero.

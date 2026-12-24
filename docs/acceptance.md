@@ -138,6 +138,10 @@ before the layer above it is meaningful.
 | The mutation claim is single substitution | v3.202 |
 | The export list proves existence, the coverage gate execution | v3.202 |
 | The inventory stays derived, and `provedBy` is refused | v3.202 |
+| A window's endpoints are data where they are claimed | v3.203 |
+| The rehearsal's fourth step: two reds were a red tree | v3.203 |
+| The worker cap stays derived from the CPU allowance | v3.203 |
+| A receipt names the tree a gate measured | v3.203 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4232,3 +4236,41 @@ claim.
 - **Naming a test is a mutation to run.** At v3.153 thirty claims cost 282 s against 0.6-0.8 s for a single
   claim, and `--bail` took a paired run from 1382.7 s to 577.1 s; `derive-gate-sites` stays static (157
   sites across 69 scripts). (`v3.202`, finding 746)
+
+### A window's endpoints are data where they are claimed (v3.203)
+
+- **One data home.** 34 cases carry `window.start` and `window.end`; the corpus holds 138 checkpoints (91
+  series, 11 derived, 26 configuration, 10 log), 5 episodes state their length as a parameter with role
+  `episode`, and one configuration checkpoint cites `durationMinutes`, which the duration rule compares
+  with the arithmetic of the window. No `windowRef` is added. (`v3.203`, finding 747)
+- **Prose is description.** 22 strings outside the window and time fields name a clock time, 3 of them
+  checkpoint descriptions, 17 checkpoint descriptions carry a duration word; the two spans v3.73 repaired
+  were prose, and the gate does not claim to parse them. (`v3.203`, finding 747)
+
+### The rehearsal's fourth step: two reds were a red tree (v3.203)
+
+- **Five rehearsals, no third red.** Three greens at 267 / 262 / 263 s and two reds, both on a tree
+  deliberately carrying a red test, ending `verify-site-proofs: FAILED -- 13 problem(s)`; the aggregate has
+  eight members and this round's `pnpm lint` was green. (`v3.203`, finding 748)
+- **The report stays as it is.** It names the step, directory, command and exit code; the step's words are
+  inherited at the terminal, and no tail is buffered into the report. (`v3.203`, finding 748)
+
+### The worker cap stays derived from the CPU allowance (v3.203)
+
+- **3 workers here, by the allowance.** `availableParallelism()` 5 and cgroup v1 quota 4 give
+  `workerCount(5, 4)` = 3; 2 workers was 7,183 of 7,183 green, 3 workers was 7,007 of 7,007 green in 92 s
+  after three consecutive runs with four or five `STACK_TRACE_ERROR` files, and CI's 4-vCPU runner is green
+  at the same count. (`v3.203`, finding 749)
+- **No load-average cap, no per-file hook budget.** A count read from the host's load makes the verdict
+  depend on another tenant; the four `beforeAll` hooks spawn no package manager or compiler and the
+  failures moved across files. (`v3.203`, finding 749)
+
+### A receipt names the tree a gate measured (v3.203)
+
+- **A dirty start withholds the receipt.** `verifiedTree` returns `dirty` with HEAD's tree and the
+  sentence that what ran cannot be pushed; `receiptDecision` withholds it for `starting-tree` and
+  `verify:local` prints `receipt: none — <why>`. An untracked path is refused in both modes since v3.152.
+  (`v3.203`, finding 750)
+- **A ledger cannot carry its own tree's digest.** Adding the row changes the tree whose digest it would
+  state; a verdict is not refused for a tracked edit, and the comparable identity is the receipt or the
+  commit's tree. (`v3.203`, finding 750)
