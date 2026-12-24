@@ -282,7 +282,16 @@ describe('record-reading --write · one run, one entry, in run order', () => {
   });
 });
 
-describe('record-reading · the inputs it will not guess at', () => {
+/**
+ * The suite's budget, stated once for the file rather than per test.
+ *
+ * Measured: one test of this file took 1 033 ms in the coverage run of v3.204,
+ * above the 1 000 ms floor a file with no budget must clear (`check-test-budgets`).
+ * The cost is a spawn and three temp fixtures; the number goes on the suite.
+ */
+const SUITE_BUDGET_MS = 30_000;
+
+describe('record-reading · the inputs it will not guess at', { timeout: SUITE_BUDGET_MS }, () => {
   it('prints the entry and writes nothing when neither --write nor --check is given', () => {
     const readings = recordFile({});
     const before = readFileSync(readings, 'utf8');

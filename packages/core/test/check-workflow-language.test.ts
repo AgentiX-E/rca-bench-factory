@@ -410,7 +410,7 @@ describe('the reading, at its edges', { timeout: SUITE_BUDGET_MS }, () => {
   it('reports the tree it was given, and the real tree is clean', () => {
     const real = check(ROOT);
     expect(real.ok).toBe(true);
-    expect(real.files).toBe(6);
+    expect(real.files).toBe(7);
     expect(real.comments).toBeGreaterThan(1_000);
     expect(real.marks).toBeGreaterThan(1_200);
     expect(real.runs).toBe(0);

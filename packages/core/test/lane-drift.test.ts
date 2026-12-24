@@ -183,10 +183,11 @@ describe('the shipped drift, read from the readings ledger', () => {
     // commit that ships the five decisions (v3.199), 88 is the run of the commit that
     // ships five more decisions and the 87th reading (v3.200), and 89 is the run of the
     // commit that ships six decisions, the acceptance headings and the 88th reading
-    // (v3.201), and 90 is the run of the commit that ships eight decisions, the indexed
-    // hidden clauses and the 89th reading (v3.202).
+    // (v3.201), 90 is the run of the commit that ships eight decisions, the indexed
+    // hidden clauses and the 89th reading (v3.202), and 91 is the run of the commit
+    // that ships four decisions and the 90th reading (v3.203).
     // The table quotes reading 65, so that observation is the prediction and its drift zero.
-    expect(drift.eligible).toBe(41);
+    expect(drift.eligible).toBe(42);
     expect(drift.predicted).not.toBeNull();
     expect(drift.predicted!.reading).toBe(65);
     expect(drift.predicted!.run).toBe(shipped.run);

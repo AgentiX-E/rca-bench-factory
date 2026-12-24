@@ -670,7 +670,7 @@ function classifyVerification(asset, actual) {
  * reading a digest.
  */
 async function fetchAsset(asset, outDir) {
-  const destination = resolve(outDir, `${asset.id}${isArchive(asset.url) ? '.zip' : ''}`);
+  const destination = resolve(outDir, `${asset.id}${archiveExtension(asset.url)}`);
   let lastError = '';
   let lastElapsedMs = 0;
   let pinProblem = false;
@@ -807,8 +807,24 @@ async function fetchAsset(asset, outDir) {
   return { status: 'verified', asset, bytes, digest, destination, archive: isArchive(asset.url) };
 }
 
+/**
+ * The archive suffix a URL names, or `''` for a plain file.
+ *
+ * `tar.gz` joined `.zip` when the six OpenRCA shard repositories began
+ * publishing their slices as `slice.tar.gz` release assets. The suffix is read
+ * from the URL path rather than guessed from the bytes: a failed download must
+ * not be treated as "maybe an archive", and a plain CSV whose name ends in
+ * `.zip` is still the caller's file.
+ */
+function archiveExtension(url) {
+  const path = url.split('?')[0];
+  if (path.endsWith('.zip')) return '.zip';
+  if (path.endsWith('.tar.gz')) return '.tar.gz';
+  return '';
+}
+
 function isArchive(url) {
-  return url.split('?')[0].endsWith('.zip');
+  return archiveExtension(url) !== '';
 }
 
 /**
@@ -825,7 +841,10 @@ function isArchive(url) {
  * sizes.
  */
 async function extract(asset, destination, outDir) {
-  const { code, stderr } = await run('unzip', ['-o', '-q', destination, '-d', outDir]);
+  const tarGz = archiveExtension(asset.url) === '.tar.gz';
+  const command = tarGz ? 'tar' : 'unzip';
+  const args = tarGz ? ['-xzf', destination, '-C', outDir] : ['-o', '-q', destination, '-d', outDir];
+  const { code, stderr } = await run(command, args);
   if (code !== 0) {
     // Reported, not thrown. This used to be `fail()`, which ended the process
     // inside the loop and so skipped the pin report for every asset already
@@ -833,7 +852,7 @@ async function extract(asset, destination, outDir) {
     // different failure class from a transport one: the bytes arrived and are
     // not the archive the registry describes, which no amount of re-downloading
     // changes.
-    const detail = stderr.split('\n').find((line) => line.trim() !== '') ?? `unzip exited ${code}`;
+    const detail = stderr.split('\n').find((line) => line.trim() !== '') ?? `${command} exited ${code}`;
     console.log(`FAILED    ${asset.id}: the archive could not be unpacked - ${detail.trim()}`);
     return { ok: false, reason: detail.trim() };
   }
@@ -910,6 +929,18 @@ for (const asset of selected) {
   // wanted, and running `unzip` over it produced a message about zip internals
   // for a download that had succeeded and verified.
   if (result.archive !== true || result.status === 'skipped') continue;
+
+  // The central-directory size is a zip fact. A tar.gz has no such record, so
+  // the pre-extraction size check is skipped for it; the extraction itself
+  // still refuses a corrupt archive as its own failure class.
+  if (archiveExtension(asset.url) === '.tar.gz') {
+    const unpackedTar = await extract(asset, result.destination, outDir);
+    if (!unpackedTar.ok) {
+      unpackFailures.push({ asset, reason: unpackedTar.reason });
+      break;
+    }
+    continue;
+  }
 
   const expansion = readZipDirectory(result.destination);
   if (expansion.reason !== undefined) {

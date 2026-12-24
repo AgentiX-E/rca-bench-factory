@@ -50,7 +50,7 @@ described as *already replayed* while the registry lists its telemetry as unreac
 
 | Format | L4 fetchability | L4 reading | Note |
 | --- | --- | --- | --- |
-| `openrca-1.0` | unfetchable | — | telemetry is behind Google Drive; no automated fetch can exist |
+| `openrca-1.0` | pinned | not yet taken | six shard release artifacts (`slice.tar.gz`) pinned by sha256; the round trip has not been run against them yet |
 | `openrca-2.0` | unfetchable | — | PAVE annotations are not published as a bulk archive |
 | `rcaeval-re1` | pinned | `official-data.yml` | 253 of 375 at `oracle=1.00`; the other 122 were one `NaN` family, fixed and measured on five cases, one per faulted component |
 | `rcaeval-re2` | pinned | `official-data.yml` | **270 of 270 at `oracle=1.00`** (run `40400190945`), all three pins measured and agreeing |
@@ -66,7 +66,7 @@ exist, and three of those targets carry a documented alternative in
 -- closing it requires running the fetch, **not** editing a file. Only a `pinned` target
 can carry a reading, because a measured `sha256` is the only thing that records one.
 
-> **Two of nine targets can have a reading.** The other seven are all "no reading yet"
+> **Four of nine targets can have a reading.** The other five are all "no reading yet"
 > for two different reasons, which is exactly the distinction a single column erased.
 
 A reading here is a *path* measurement, not an anchor reproduction. RE2's row names the

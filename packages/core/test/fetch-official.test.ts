@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, existsSync, readFileSync, rmSync, statSync, statfsSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, existsSync, readFileSync, rmSync, statSync, statfsSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -159,6 +159,8 @@ let origin = '';
 let hits = 0;
 /** Set by the archive tests; `undefined` makes `/corpus.zip` 404. */
 let serveZip: Buffer | undefined;
+/** Served at `/corpus.tar.gz` when a tar.gz fixture test is running. */
+let serveTarGz: Buffer | undefined;
 /**
  * How many times `/truncated-then-complete` has been asked.
  *
@@ -400,6 +402,14 @@ beforeAll(async () => {
     // classification over loopback.
     if (req.url === '/refused') {
       req.socket.destroy();
+      return;
+    }
+    if (req.url === '/corpus.tar.gz') {
+      if (serveTarGz === undefined) {
+        res.writeHead(404).end('no');
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/gzip' }).end(serveTarGz);
       return;
     }
     if (req.url === '/corpus.zip') {
@@ -1241,6 +1251,30 @@ describe('scripts/fetch-official.mjs · the digest pin', { timeout: FILE_TIMEOUT
     expect(result.stdout).toContain('EXTRACTED fixture-zip');
     expect(readFileSync(join(out, 'dataset', 'case', 'metrics.json'), 'utf8')).toBe(PAYLOAD);
     expect(existsSync(join(out, 'fixture-zip.zip'))).toBe(false);
+  });
+
+  it('unpacks a .tar.gz archive, so a shard release is a source this script can read', async () => {
+    // The six OpenRCA shard repositories publish their slices as
+    // `slice.tar.gz` release assets (dataset-v1). The fetch path only knew
+    // `.zip`; a tar.gz was fetched as a plain file and never unpacked.
+    const fixture = mkdtempSync(join(tmpdir(), 'rca-bench-tar-'));
+    mkdirSync(join(fixture, 'dataset', 'case'), { recursive: true });
+    writeFileSync(join(fixture, 'dataset', 'case', 'metrics.json'), PAYLOAD);
+    const archive = join(fixture, 'corpus.tar.gz');
+    execFileSync('tar', ['-czf', archive, '-C', fixture, 'dataset']);
+    serveTarGz = readFileSync(archive);
+    try {
+      const registry = writeFixtureRegistry(scratch, { url: `${origin}/corpus.tar.gz`, id: 'fixture-targz' });
+      const out = makeOut();
+      const result = await runScriptAsync(['--anchor', 'rcaeval-re2', '--out', out, '--registry', registry]);
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain('EXTRACTED fixture-targz');
+      expect(readFileSync(join(out, 'dataset', 'case', 'metrics.json'), 'utf8')).toBe(PAYLOAD);
+      expect(existsSync(join(out, 'fixture-targz.tar.gz'))).toBe(false);
+    } finally {
+      serveTarGz = undefined;
+      rmSync(fixture, { recursive: true, force: true });
+    }
   });
 });
 

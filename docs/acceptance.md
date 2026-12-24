@@ -142,6 +142,9 @@ before the layer above it is meaningful.
 | The rehearsal's fourth step: two reds were a red tree | v3.203 |
 | The worker cap stays derived from the CPU allowance | v3.203 |
 | A receipt names the tree a gate measured | v3.203 |
+| The shard repositories publish the slice as a release artifact | v3.204 |
+| All five Chaos Mesh kinds inject on a kind cluster | v3.204 |
+| The other five targets have verified public endpoints, and O-001 stays open | v3.204 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4274,3 +4277,29 @@ claim.
 - **A ledger cannot carry its own tree's digest.** Adding the row changes the tree whose digest it would
   state; a verdict is not refused for a tracked edit, and the comparable identity is the receipt or the
   commit's tree. (`v3.203`, finding 750)
+
+### The shard repositories publish the slice as a release artifact (v3.204)
+
+- **Six releases, six pinned assets.** `openrca-telecom-dates-early` 1,037,283,986 bytes, `late`
+  1,166,565,675, `market-cloudbed-1` 1,410,858,813, `cloudbed-2` 1,470,460,524, `bank-dates-early`
+  1,518,274,185 and `late` 1,233,009,394, each a `dataset-v1/slice.tar.gz` under 2 GB; the registry reads
+  17 assets, 17 pinned, 6 declared unfetchable, with `openrca-1.0` now fetchable. (`v3.204`, finding 751)
+- **The fetch reads `.tar.gz`.** A real fetch of telecom-early verified its pin and extracted 5.6 GB;
+  `fetch-official.test.ts` serves a real `.tar.gz` and asserts extraction and archive removal.
+  (`v3.204`, finding 751)
+
+### All five Chaos Mesh kinds inject on a kind cluster (v3.204)
+
+- **Five of five `AllInjected`.** Run `51519114893` on `ubuntu-latest` with kind and Chaos Mesh 2.8.10
+  passed `cpu`, `memory`, `disk`, `delay` and `loss`; the first run found the webhook refusing `errno 0`
+  for `disk` and the status reader missing `status.conditions[]`. (`v3.204`, finding 752)
+- **The defects are pinned.** `IOChaos` emits `errno` (EIO 5 default), `readInjectionStatus` reads
+  conditions (`AllInjected`, `Failed`, `False`), and the new workflow runs the five documents without
+  joining `ci.yml`. (`v3.204`, finding 752)
+
+### The other five targets have verified public endpoints, and O-001 stays open (v3.204)
+
+- **Endpoints, not yet fetch modes.** OpenRCA 2.0 on Hugging Face `anon-ops/ops-lite`, RCA100 on public
+  OSS v1.1, AIOps2025 on GitLab (18 daily `.tar.gz`), Cloud-OpsBench on Hugging Face `LLM4Ops`, and
+  ITBench-Lite on Hugging Face are verified; none is one archive the current fetch accepts.
+  (`v3.204`, finding 753)

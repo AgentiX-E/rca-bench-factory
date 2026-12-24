@@ -128,16 +128,75 @@
       "sha256": "81d87640eb9e976325d9ef56d423455454d3cb49ca52041651f628a4d010c66a",
       "bytes": 12750784,
       "extractsTo": "multi-source-data"
+    },
+    {
+      "id": "openrca-telecom-dates-early",
+      "anchor": "openrca-1.0",
+      "url": "https://github.com/AgentiX-E/openrca-telecom-dates-early/releases/download/dataset-v1/slice.tar.gz",
+      "license": "MIT (code) / data terms per upstream",
+      "fetchable": true,
+      "sha256": "975c0d14e481878c39b6a4d32e63d7957e978af420c44563c3fcc73c26779a00",
+      "bytes": 1037283986,
+      "extractsTo": "openrca-telecom-dates-early",
+      "licenseSource": "https://github.com/microsoft/OpenRCA/blob/main/LICENSE"
+    },
+    {
+      "id": "openrca-telecom-dates-late",
+      "anchor": "openrca-1.0",
+      "url": "https://github.com/AgentiX-E/openrca-telecom-dates-late/releases/download/dataset-v1/slice.tar.gz",
+      "license": "MIT (code) / data terms per upstream",
+      "fetchable": true,
+      "sha256": "7df1d3c501b68f52634c051008006fb473b6c21f69faf8215b8c42b87e26692b",
+      "bytes": 1166565675,
+      "extractsTo": "openrca-telecom-dates-late",
+      "licenseSource": "https://github.com/microsoft/OpenRCA/blob/main/LICENSE"
+    },
+    {
+      "id": "openrca-market-cloudbed-1",
+      "anchor": "openrca-1.0",
+      "url": "https://github.com/AgentiX-E/openrca-market-cloudbed-1/releases/download/dataset-v1/slice.tar.gz",
+      "license": "MIT (code) / data terms per upstream",
+      "fetchable": true,
+      "sha256": "bc458e91e9f3e17252b0c844b66ee8e886b0ca869d52bc0315b0074a6635354b",
+      "bytes": 1410858813,
+      "extractsTo": "openrca-market-cloudbed-1",
+      "licenseSource": "https://github.com/microsoft/OpenRCA/blob/main/LICENSE"
+    },
+    {
+      "id": "openrca-market-cloudbed-2",
+      "anchor": "openrca-1.0",
+      "url": "https://github.com/AgentiX-E/openrca-market-cloudbed-2/releases/download/dataset-v1/slice.tar.gz",
+      "license": "MIT (code) / data terms per upstream",
+      "fetchable": true,
+      "sha256": "0a832c0b6d137909592a9bd7f537a9a626b99d6dd0e1c0831b93ad96e24e449a",
+      "bytes": 1470460524,
+      "extractsTo": "openrca-market-cloudbed-2",
+      "licenseSource": "https://github.com/microsoft/OpenRCA/blob/main/LICENSE"
+    },
+    {
+      "id": "openrca-bank-dates-early",
+      "anchor": "openrca-1.0",
+      "url": "https://github.com/AgentiX-E/openrca-bank-dates-early/releases/download/dataset-v1/slice.tar.gz",
+      "license": "MIT (code) / data terms per upstream",
+      "fetchable": true,
+      "sha256": "37de3d67f51ddeb10a0823a24ad264f7a3b8bff4b58be8c5d5f14962d0feaa70",
+      "bytes": 1518274185,
+      "extractsTo": "openrca-bank-dates-early",
+      "licenseSource": "https://github.com/microsoft/OpenRCA/blob/main/LICENSE"
+    },
+    {
+      "id": "openrca-bank-dates-late",
+      "anchor": "openrca-1.0",
+      "url": "https://github.com/AgentiX-E/openrca-bank-dates-late/releases/download/dataset-v1/slice.tar.gz",
+      "license": "MIT (code) / data terms per upstream",
+      "fetchable": true,
+      "sha256": "34a770c39104386f9c7714b68c90685b06dfd0c46258c8b76ec80a4e9fd7dc54",
+      "bytes": 1233009394,
+      "extractsTo": "openrca-bank-dates-late",
+      "licenseSource": "https://github.com/microsoft/OpenRCA/blob/main/LICENSE"
     }
   ],
   "notFetchable": [
-    {
-      "id": "openrca-1.0",
-      "anchor": "openrca-1.0",
-      "license": "MIT (code) / data terms per upstream",
-      "reason": "The telemetry is published on Google Drive, not on an HTTPS endpoint with a stable contract. Drive adds interactive confirmation, per-account quotas and rate limiting, which makes it unfit for a deterministic CI gate. Reaching it through the AgentiX-E/openrca-* shard repositories was the plan, and that plan does not work: their caches were populated on 2026-08-02 and had expired by the time this was checked, and a GitHub Actions cache is scoped to the repository that wrote it, so a shard's cache would not be readable from here even while it existed. The shards remain the right place to do the download; they are not a source this repository can read.",
-      "alternative": "Re-run AgentiX-E/openrca-{telecom,bank,market}-{dates-early,dates-late,cloudbed-1,cloudbed-2} .github/workflows/cache-dataset.yml, then have that repository publish the derived artifact rather than caching it"
-    },
     {
       "id": "openrca-2.0",
       "anchor": "openrca-2.0",

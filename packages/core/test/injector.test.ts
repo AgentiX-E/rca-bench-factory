@@ -339,6 +339,54 @@ describe('reading what the cluster reported', () => {
     }
   });
 
+  it('reads the real Chaos Mesh status: conditions carry the verdict, not experiment.phase', () => {
+    // Chaos Mesh v2.8.10's CRD has no `status.experiment.phase` at all: the
+    // controller writes `status.conditions[]` with `type: AllInjected` and
+    // `status: True`, and `experiment.desiredPhase` says only what was asked
+    // for. A reader that needed `phase` returned unverifiable on every live
+    // injection, which is why the cluster run is a separate proof.
+    const live = {
+      conditions: [{ type: 'AllInjected', status: 'True', reason: 'AllInjected', message: 'successfully injected chaos' }],
+      experiment: { desiredPhase: 'Run', containerRecords: [] },
+    };
+    const reading = readInjectionStatus(live);
+    expect(reading.applied).toBe(true);
+    expect(reading.phase).toBe('AllInjected');
+  });
+
+  it('ignores a condition whose status is not True, and reads a failed condition as not applied', () => {
+    expect(readInjectionStatus({ conditions: [{ type: 'AllInjected', status: 'False' }] }).applied).toBe('unverifiable');
+    expect(readInjectionStatus({ conditions: [{ type: 'AllInjected', status: 'Unknown' }] }).applied).toBe('unverifiable');
+    const failed = readInjectionStatus({ conditions: [{ type: 'Failed', status: 'True', reason: 'Failed' }] });
+    expect(failed.applied).toBe(false);
+    expect(failed.phase).toBe('Failed');
+  });
+
+  it('reads a recovered condition as applied and prefers conditions over a missing phase', () => {
+    const reading = readInjectionStatus({
+      conditions: [{ type: 'AllRecovered', status: 'True' }],
+      experiment: { desiredPhase: 'Stop' },
+    });
+    expect(reading.applied).toBe(true);
+    expect(reading.phase).toBe('AllRecovered');
+  });
+
+  it('skips a malformed condition, ignores an unclassified type, and keeps the first not-applied condition', () => {
+    const reading = readInjectionStatus({
+      conditions: [
+        null,
+        'AllInjected',
+        { status: 'True' },
+        { status: 'True', type: 42 },
+        { status: 'True', type: 'SomethingElse' },
+        { status: 'True', type: 'NotInjected' },
+        { status: 'True', type: 'Failed' },
+      ],
+    });
+    expect(reading.applied).toBe(false);
+    expect(reading.phase).toBe('NotInjected');
+  });
+
   it('never reports unverifiable and false as the same thing', () => {
     // The whole point, stated once as an assertion over the full phase set plus
     // the unreadable cases. If these ever coincide, every downstream consumer
@@ -445,6 +493,18 @@ describe('every parameter the CRD accepts is reachable, and every default is rea
     expect(custom['path']).toBe('/var/lib/pg/*.log');
     expect(specOf('disk')['volumePath']).toBe('/data');
     expect(specOf('disk')['path']).toBe('*');
+  });
+
+  it('gives the IO fault an errno, because the admission webhook refuses errno 0', () => {
+    // Chaos Mesh's validating webhook answered `Spec.Errno: Invalid value: 0:
+    // action fault: errno 0 is not supported` for a document without errno.
+    // EIO (5) is the default: an I/O fault should fail the call, and the
+    // parameter stays overridable for ENOSPC or another reported errno.
+    expect(specOf('disk')['errno']).toBe(5);
+    expect(specOf('disk', { errno: 28 })['errno']).toBe(28);
+    expect(specOf('disk', { errno: 0 })['errno']).toBe(5);
+    expect(specOf('disk', { errno: 12.5 })['errno']).toBe(5);
+    expect(specOf('disk', { errno: 'EIO' })['errno']).toBe(5);
   });
 
   it('takes the IO percent, defaulting to 100, and ignores a non-numeric one', () => {

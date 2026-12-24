@@ -446,11 +446,11 @@ document that described it as downloading the data was describing an intention.
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
-| Source lines | 37,916 |
+| Source lines | 37,963 |
 | Test files | 277 core + 4 cli |
-| Test lines | 129,408 core + 4,089 cli |
-| Tests | 7,519 core + 220 cli |
-| Tracked files | 716 |
+| Test lines | 129,534 core + 4,089 cli |
+| Tests | 7,526 core + 220 cli |
+| Tracked files | 719 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
 drifted, when a label is one it cannot derive, and when a row has gone missing. That is
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.203: **12** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.204: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -603,47 +603,16 @@ which is why this list is longer rather than shorter, and the newest round's rec
 is a row about rather than paraphrase one that no `grep` will find.
 
 - O-001 · **Anchor 4 is closed for the three RCAEval anchors only, and only once a
-  real-corpus run has been recorded.** The 11 fetchable assets cover
-  `rcaeval-re1`, `rcaeval-re2` and `rcaeval-re3`. The other six score targets —
-  both OpenRCA targets, RCA100, AIOps2025, Cloud-OpsBench and ITBench — have no
-  automated fetch, so for those targets the fourth anchor still rests on the
-  synthetic path in `anchor-roundtrip.yml` and nothing more. That is a smaller
-  claim than "the fourth anchor is closed" and it is the accurate one.
-  `[open: the six remaining score targets -- both OpenRCA targets, RCA100, AIOps2025, Cloud-OpsBench and ITBench -- still have no automated fetch, so for them the fourth anchor rests on the synthetic path alone]`
-
-- O-002 · **The OpenRCA shard-cache route does not work, and the registry said it did.**
-  `golden-master/official-assets.json` used to give, as the alternative for
-  OpenRCA 1.0, "reach it through the AgentiX-E/openrca-* shard repositories...
-  which already cache it on a runner". Measured on 2026-09-20:
-  - all six shard repositories (`{telecom,bank,market}-{dates-early,dates-late,cloudbed-1,cloudbed-2}`)
-    report `total_count: 0` from `/actions/caches`. Their last successful
-    `cache-dataset.yml` run was 2026-08-02, and Actions caches expire after 30
-    days by default.
-  - independently of the expiry, a GitHub Actions cache is **scoped to the
-    repository that wrote it**. `actions/cache` in this repository looks up keys
-    in *this* repository's cache scope, so a shard's cache would not be readable
-    from here even while it existed.
-
-  The correction matters because the false version was actionable in the wrong
-  direction: it named a read that would silently find nothing, and a round trip
-  built on it would have reported "no data" rather than "wrong mechanism". The
-  registry now states what the shards are actually good for — they are the right
-  place to perform the download — and what they are not, which is a source this
-  repository can read. Making them a source means having them publish an artifact
-  instead of populating a cache, which is a change in those repositories and is
-  not done.
-  `[open: making the six shard repositories a source means having them publish an artifact instead of populating a cache, which is a change in those repositories and is not made here]`
-
-- O-003 · **Active injection is planned, not performed.** `src/fault/injector.ts` emits a
-  Chaos Mesh document for each of the five kinds and reads the controller's report
-  back, and both halves are pure -- a probe over the source finds no `fetch`, `exec`,
-  `kubectl`, `child_process` or filesystem access at all. Applying the document needs a
-  cluster, and a test that needs a cluster is a test that does not run in CI. So the
-  milestone's exit condition -- five kinds, each with at least one case, through the
-  full chain to the official scorer -- is **not met**; what is met is that each kind's
-  document is correct, refusable, and asserted against Chaos Mesh's API shape. The
-  remaining work is a cluster runner. See finding 51.
-  `[open: applying the document needs a cluster, and a test that needs a cluster is a test that does not run in CI, so the remaining work is a cluster runner rather than another unit test]`
+  real-corpus run has been recorded; OpenRCA 1.0 can now be fetched.** The 17
+  fetchable assets cover `rcaeval-re1`, `rcaeval-re2`, `rcaeval-re3` and the six
+  OpenRCA 1.0 shard releases, which `fetch-official.mjs` verifies and unpacks
+  (finding 751), though no round trip has been run on them yet. The other five
+  score targets — OpenRCA 2.0, RCA100, AIOps2025, Cloud-OpsBench and ITBench —
+  have public endpoints that were verified (finding 753) but no fetch mode here
+  reads them, so for those targets the fourth anchor still rests on the synthetic
+  path in `anchor-roundtrip.yml` and nothing more. That is a smaller claim than
+  "the fourth anchor is closed" and it is the accurate one.
+  `[open: the five remaining score targets -- OpenRCA 2.0, RCA100, AIOps2025, Cloud-OpsBench and ITBench -- have verified public endpoints but no fetch mode here reads them, so for them the fourth anchor rests on the synthetic path alone]`
 
 - O-007 · **`glm-embedding-3` benchmark scheduling** is out of scope for this package;
   the LLM-dependent paths here are behind a provider-agnostic abstraction.
@@ -819,7 +788,8 @@ and this table.
 | [volume-21.md](progress/volume-21.md) | 9 | v3.142 | v3.150 |
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
-| [volume-24.md](progress/volume-24.md) | 40 | v3.164 | v3.203 |
+| [volume-24.md](progress/volume-24.md) | 25 | v3.164 | v3.188 |
+| [volume-25.md](progress/volume-25.md) | 16 | v3.189 | v3.204 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

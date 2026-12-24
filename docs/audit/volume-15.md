@@ -3319,3 +3319,82 @@ What is not claimed: that a green `docs:check` on a dirty tree proves the number
 commit. The guards that compare a number with the tree (the document counts and the repository table)
 refuse a stale row, and the rest are readings taken when they ran; the ledger names its round and the
 commit names its tree.
+
+## Finding 751 — the six shard repositories now publish the slice as a release artifact, and the fetch reads it (O-002)
+
+The open clause was one sentence: making the shards a source means having them publish an artifact
+instead of populating a cache, which is a change in those repositories. The PAT is an administrator on
+all six (`AgentiX-E/openrca-{telecom,bank,market}-{dates-early,dates-late,cloudbed-1,cloudbed-2}`), so
+the change was made rather than called external: each `cache-dataset.yml` now grants `contents: write`,
+archives `dataset/` as `slice.tar.gz`, writes a manifest with the archive digest and size, and creates or
+replaces the `dataset-v1` release with `manifest.json` and `slice.tar.gz` (committed by Lambertyan).
+
+All six runs succeeded on 2026-12-24:
+
+| slice | bytes | sha256 |
+| --- | ---: | --- |
+| telecom-early | 1,037,283,986 | `975c0d14…79a00` |
+| telecom-late | 1,166,565,675 | `7df1d3c5…6692b` |
+| market-cb1 | 1,410,858,813 | `bc458e91…5354b` |
+| market-cb2 | 1,470,460,524 | `0a832c0b…e449a` |
+| bank-early | 1,518,274,185 | `37de3d67…0feaa70` |
+| bank-late | 1,233,009,394 | `34a770c3…7dc54` |
+
+Every slice compressed under GitHub's 2 GB per-asset ceiling, so one asset per shard is enough; the
+workflow refuses an archive above 2 GB instead of silently splitting it. The registry now holds **17
+assets, 17 pinned, 6 declared unfetchable**: the six slices are fetchable under `openrca-1.0`, and the
+former notFetchable entry is gone. `fetch-official.mjs` reads `.tar.gz` by URL suffix and extracts with
+`tar -xzf`; a real fetch of telecom-early verified 1,037,283,986 bytes against the pin, extracted a
+5.6 GB tree, and removed the archive. `fetch-official.test.ts` builds a real `.tar.gz` and asserts the
+same path; the L4 table row for `openrca-1.0` is `pinned` with no reading yet, and the table now says
+four of nine targets can carry a reading.
+
+What is not claimed: that a round trip has been scored against the OpenRCA slices yet. The fetch and
+extraction are measured; the reading is the next step.
+
+## Finding 752 — all five Chaos Mesh kinds inject on a kind cluster on a GitHub runner (O-003)
+
+The entry's alternative was a cluster runner, and the runner can host one: `.github/workflows/injection-cluster.yml`
+provisions a one-node kind v0.33.0 cluster on `ubuntu-latest`, installs Chaos Mesh 2.8.10 with
+`containerd` at `/run/containerd/containerd.sock`, creates a labeled `checkout` pod with an `emptyDir`
+at `/data`, and runs `scripts/verify-injection-on-cluster.mjs`. The first run (`51518707283`) passed
+`cpu`, `memory`, `delay` and `loss` (`AllInjected`) and failed on `disk`:
+
+> `admission webhook "viochaos.kb.io" denied the request: Spec.Errno: Invalid value: 0: action fault: errno 0 is not supported`
+
+Two real defects were found and fixed:
+
+- **`disk` emitted no `errno`.** `IOChaos` with `action: fault` is refused unless `errno` is a supported
+  non-zero error. `ioSpec` now emits `errno` (EIO 5 by default, `positiveIntegerOr`), and `injector.test.ts`
+  fails first on a missing `errno` and pins default, override, zero, fractional and string cases.
+- **The status reader looked for a field the CRD does not have.** Chaos Mesh v2.8.10's status has
+  `conditions[]` with `type: AllInjected` and `status: True`, and `experiment.desiredPhase`; there is no
+  `status.experiment.phase`. `readInjectionStatus` now reads `status.conditions[]` (a `True` applied
+  condition is a verdict; `Failed` is `false`; `False`/`Unknown` are unverifiable), keeps the older
+  nested shapes only as a fallback, and has three tests written before the change.
+
+Run `51519114893` then passed **5 of 5**: `cpu`, `memory`, `disk`, `delay`, `loss`, each phase
+`AllInjected`. The workflow stays out of `ci.yml` because a Helm install plus kind is minutes of
+setup; `scripts-are-classified.test.ts` registers the runner as a tool with no `process.exit` site, since the
+unit suite cannot provision a cluster.
+
+What is not claimed: that an injected fault reached the official scorer end to end (the milestone's
+second half). Applying and reading back are measured; case generation from a live cluster is open.
+
+## Finding 753 — the five other score targets have public endpoints now verified; O-001 stays open
+
+O-001 said the six remaining targets have no automated fetch. Web research on 2026-12-24 found and
+verified these endpoints; none is a single archive the current `fetch-official` can fetch, which is why
+the entry stays open rather than being called external:
+
+| target | verified endpoint | size / shape |
+| --- | --- | --- |
+| openrca-2.0 | Hugging Face `anon-ops/ops-lite` at `581eba39…` (entry mirror `PolarBear2026/OpenRCA-2.0` is a private copy) | 455 instances, 544 files, ~0.34 GB, apache-2.0 |
+| rca100 | `https://aiops-benchmark.oss-cn-hongkong.aliyuncs.com/rca/rca100/v1.1/` (README, `cases/t001/task.json`, `summary.json`, `manifest.txt` all HTTP 200; `answer_key/` is restricted) | 103 tasks, ~3.43 GB, individual objects, CC BY-NC-SA 4.0 |
+| aiops2025 | GitLab `aiops-live-benchmark/agenticopseval` `AIOps2025/` (18 `2025-06-DD.tar.gz` + `checksums.md5`, HTTP 200 with gzip magic) | 400 cases, ~11.9 GB, CC BY-NC 4.0 |
+| cloud-opsbench | Hugging Face `LLM4Ops/Cloud-OpsBench` at `6318b7dc…` (v1.0.1, MIT) | 27,110 files, benchmark snapshots |
+| itbench | Hugging Face `ibm-research/ITBench-Lite` at `d0916b08…` (Apache-2.0) | 692 files, ~1.9 GB |
+
+OpenRCA 1.0 is no longer in this list: finding 751 made it fetchable. What remains for O-001 is a
+fetch mode for non-archive shapes (Hugging Face trees, object listings) and an L4 round trip per target.
+

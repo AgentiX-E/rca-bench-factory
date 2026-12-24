@@ -25,10 +25,15 @@ name: Official data
 #
 # ## What this workflow does not fetch, and what that costs
 #
-# Three anchors, `rcaeval-re1|re2|re3`. Nothing else. The other six score targets
-# are `notFetchable` in `golden-master/official-assets.json`, and that file is the
+# Three anchors, `rcaeval-re1|re2|re3`, of nine score targets. The registry also
+# carries six fetchable OpenRCA 1.0 shard releases, which
+# `scripts/fetch-official.mjs` verifies and unpacks but whose round trip this
+# workflow does not run (finding 751), and five score targets that are declared
+# unfetchable in `golden-master/official-assets.json`, and that file is the
 # authority on each one's reason and its alternative -- this comment does not
 # restate them, because a second copy of a fact is a second thing to drift.
+# Finding 753 verified the five targets' public endpoints; reading them needs a
+# fetch mode this tree does not have yet (O-001).
 #
 # The OpenRCA entries are worth one line here, because this header used to get
 # them wrong. It said the OpenRCA corpora "are handled by the

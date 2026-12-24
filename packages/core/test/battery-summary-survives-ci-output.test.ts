@@ -144,7 +144,16 @@ async function stability(): Promise<StabilityModule> {
   return (await import(pathToFileURL(STABILITY).href)) as StabilityModule;
 }
 
-describe('a battery reports the counts it measured, not its own default', () => {
+/**
+ * The suite's budget, stated once for the file rather than per test.
+ *
+ * Measured: one test of this file took 1 303 ms in the coverage run of v3.204,
+ * above the 1 000 ms floor a file with no budget must clear (`check-test-budgets`).
+ * The cost is a spawn plus two batteries; the number goes on the suite.
+ */
+const SUITE_BUDGET_MS = 30_000;
+
+describe('a battery reports the counts it measured, not its own default', { timeout: SUITE_BUDGET_MS }, () => {
   it('the captured line is the CI form and it carries an exact total', () => {
     // The premise. If someone "cleans up" the fixture the regression this file
     // guards becomes untestable while these tests stay green, so fidelity is

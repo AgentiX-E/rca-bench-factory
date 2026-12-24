@@ -39,6 +39,9 @@ the numbers inside it were not monotone -- which contradicted the paragraph abov
 below it, and the rule v3.113 had written in the same round that wrote the sentence: the file ascends, and
 `check-open-list.mjs` refuses the first number that does not.
 
+- O-002 · ~~**The OpenRCA shard-cache route does not work, and the registry said it did.**~~ **Closed by finding 751.** The six shard repositories now publish their slice as a `dataset-v1` release asset `slice.tar.gz` (Telecom early 1,037,283,986; late 1,166,565,675; Market cloudbed-1 1,410,858,813; cloudbed-2 1,470,460,524; Bank early 1,518,274,185; late 1,233,009,394 bytes, each under the 2 GB ceiling), each digest taken from the release API and recorded as a fetchable `openrca-1.0` asset (17 assets, 6 declared unfetchable). `fetch-official.mjs` reads `.tar.gz` and a real fetch of telecom-early verified 1,037,283,986 bytes and extracted a 5.6 GB tree.
+- O-003 · ~~**Active injection is planned, not performed.**~~ **Closed by finding 752.** `.github/workflows/injection-cluster.yml` runs kind v0.33.0 and Chaos Mesh 2.8.10 on a GitHub runner and applies all five planned documents. Its first run failed on `disk` with the admission webhook's `Spec.Errno: Invalid value: 0: action fault: errno 0 is not supported`, and the status reader looked for a `status.experiment.phase` the CRD does not have; the reader now reads `status.conditions[]`, IOChaos emits `errno` (EIO 5 by default), and run `51519114893` passed all five (`AllInjected`).
+
 - O-004 · ~~**The Chaos Mesh mapping is asserted against a hand-written table, not against the
   CRD.**~~ The contract was a literal table in `injector.test.ts` plus the sentence that no test
   validated the mapping with a live `kubectl apply --dry-run=server`, so a field renamed upstream

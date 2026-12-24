@@ -781,6 +781,15 @@ const REGISTER: Record<string, Entry> = {
       'An HTTP server for `site/`, run by hand and by `pnpm site:serve`. It has no exit path other than ' +
       'the signal that stops it, so there is no failure to enumerate and no reading to assert.',
   },
+  'verify-injection-on-cluster.mjs': {
+    class: 'tool',
+    why:
+      'Runs only inside `.github/workflows/injection-cluster.yml`, against a kind cluster with Chaos Mesh ' +
+      'installed: it applies the five planned documents and prints one PASS/FAIL line plus a JSON report ' +
+      'that the workflow asserts on. It has no exit-family reference for the inventory to enumerate, ' +
+      'because the unit suite cannot provision a cluster, and its reading is a workflow result rather ' +
+      'than a gate verdict.',
+  },
 };
 
 function scriptNames(): string[] {

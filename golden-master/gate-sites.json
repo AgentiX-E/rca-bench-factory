@@ -1,6 +1,6 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 107,
+  "scanned": 108,
   "excluded": {
     "zero": 20
   },
@@ -571,7 +571,7 @@
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 1014,
+      "line": 1045,
       "condition": "noRoom.length > 0",
       "diagnostic": "\\nno room for '${asset.id}' at '${directory}': ${claim} ${bytesWithUnits(needBytes)}",
       "status": "proved",
@@ -579,7 +579,7 @@
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 1024,
+      "line": 1055,
       "condition": "pinMismatches.length > 0",
       "diagnostic": "\\n${pinMismatches.length} of ${results.length} asset(s) downloaded a file that does not",
       "status": "proved",
@@ -587,7 +587,7 @@
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 1034,
+      "line": 1065,
       "condition": "unpackFailures.length > 0",
       "diagnostic": "\\n${unpackFailures.length} of ${results.length} asset(s) matched their pin and could not be",
       "status": "proved",
@@ -595,7 +595,7 @@
     },
     {
       "script": "scripts/fetch-official.mjs",
-      "line": 1043,
+      "line": 1074,
       "condition": "unreachable.length > 0",
       "diagnostic": "\\n${unreachable.length} of ${results.length} asset(s) could not be reached.",
       "status": "proved",

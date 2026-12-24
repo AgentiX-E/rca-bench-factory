@@ -419,8 +419,22 @@ function ioSpec(input: ManifestInput): Record<string, unknown> {
     volumePath: typeof parameters['volumePath'] === 'string' ? parameters['volumePath'] : '/data',
     path: typeof parameters['path'] === 'string' ? parameters['path'] : '*',
     percent: numberOr(parameters['percent'], 100),
+    errno: positiveIntegerOr(parameters['errno'], 5),
     methods: ['read', 'write'],
   };
+}
+
+/**
+ * A positive integer parameter, or the fallback.
+ *
+ * `IOChaos` with `action: fault` is refused by Chaos Mesh's webhook unless
+ * `errno` names a supported non-zero error (`Spec.Errno: Invalid value: 0:
+ * action fault: errno 0 is not supported`, seen on the kind cluster run). EIO
+ * (5) is the default: the action is "I/O fails", and a caller can name ENOSPC
+ * (28) or another errno explicitly.
+ */
+function positiveIntegerOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : fallback;
 }
 
 function numberOr(value: unknown, fallback: number): number {
@@ -482,6 +496,30 @@ const NOT_APPLIED_PHASES = ['NotInjected', 'Failed', 'Paused'];
  * `unverifiable` with a reason naming what was seen, so an integration that
  * changes shape shows up as a readable message rather than as a silent `false`.
  */
+/**
+ * The first Chaos Mesh condition that states a verdict, or `null` when no
+ * condition is `True`.
+ *
+ * `conditions` is an array written by the controller: a `type` naming the
+ * condition and a Kubernetes-style `status` string. Only `True` is a verdict;
+ * `False` and `Unknown` say the controller has not asserted it. An injected
+ * condition wins over a failure condition because both can be present while a
+ * multi-pod experiment proceeds.
+ */
+function readConditionPhase(conditions: unknown): string | null {
+  if (!Array.isArray(conditions)) return null;
+  let notApplied: string | null = null;
+  for (const condition of conditions) {
+    if (!isRecord(condition)) continue;
+    if (condition['status'] !== 'True') continue;
+    const type = condition['type'];
+    if (typeof type !== 'string') continue;
+    if (APPLIED_PHASES.includes(type)) return type;
+    if (notApplied === null && NOT_APPLIED_PHASES.includes(type)) notApplied = type;
+  }
+  return notApplied;
+}
+
 export function readInjectionStatus(status: unknown): InjectionStatusReading {
   if (status === undefined || status === null) {
     return { applied: 'unverifiable', phase: null, reason: 'no status was reported for the injection' };
@@ -491,11 +529,20 @@ export function readInjectionStatus(status: unknown): InjectionStatusReading {
   if (typeof status === 'string') {
     phase = status;
   } else if (isRecord(status)) {
-    // Chaos Mesh nests the phase under `experiment.phase` on modern versions and
-    // puts `conditions[]` alongside it. Both are read; neither is required.
-    const experiment = status['experiment'];
-    const rawPhase = isRecord(experiment) ? experiment['phase'] : status['phase'];
-    if (typeof rawPhase === 'string') phase = rawPhase;
+    // Chaos Mesh v2.8.10's CRD has no `status.experiment.phase`: the live
+    // controller writes `status.conditions[]` entries whose `type` is
+    // `AllInjected` / `Injected` / `AllRecovered` / `Recovered` and whose
+    // `status` is `True` when the condition holds. `experiment.desiredPhase`
+    // only says what was asked for, so it is not evidence of injection. The
+    // older nested `phase` shapes stay readable for statuses recorded before
+    // the cluster run found this.
+    const condition = readConditionPhase(status['conditions']);
+    if (condition !== null) phase = condition;
+    if (phase === null) {
+      const experiment = status['experiment'];
+      const rawPhase = isRecord(experiment) ? experiment['phase'] : status['phase'];
+      if (typeof rawPhase === 'string') phase = rawPhase;
+    }
   }
 
   if (phase === null) {
