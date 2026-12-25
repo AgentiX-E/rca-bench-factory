@@ -238,7 +238,9 @@ describe('the witness behind each claim', () => {
     // `openrca2-roundtrip.mjs`'s two `fail()` sites, witnessed by their new test files.
     // 273 -> 275 in v3.214: `cloudopsbench-roundtrip.mjs`'s two exits -- a refused argument
     // set and a failed case -- both witnessed by its new test file.
-    expect(named).toBe(275);
+    // 275 -> 287 in v3.215: `itbench-roundtrip.mjs`'s two exits and ten proved throws, every
+    // one witnessed by `itbench-roundtrip.test.ts`.
+    expect(named).toBe(287);
   });
 
   // What this file cannot check, and why it is not checked badly instead.

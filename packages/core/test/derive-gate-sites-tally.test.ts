@@ -417,8 +417,12 @@ describe('the two baskets are a partition of the calls, not a remainder', { time
     // 187/165 -> 189/167 in v3.214: `cloudopsbench-roundtrip.mjs` reads the fetched
     // Cloud-OpsBench tree and scores its exports; its `fail()` and its computed verdict
     // exit are the two calls and the two sites, and its refusals go through that one `fail()`.
-    expect(calls).toBe(189);
-    expect(sites).toBe(167);
+    // 189/167 -> 191/169 in v3.215: `itbench-roundtrip.mjs` reads the fetched ITBench-Lite
+    // tree and scores its exports; again one `fail()` plus the computed verdict exit. Its
+    // per-scenario refusals are thrown and caught, so they join the throw partition rather
+    // than the exit sites.
+    expect(calls).toBe(191);
+    expect(sites).toBe(169);
     // Both were filed as `indirect` before v3.44: a real exit whose statement it is
     // not, and the one that carries `main()`'s verdict.
     expect(continuationSites).toEqual([

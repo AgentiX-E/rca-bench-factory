@@ -993,6 +993,34 @@ describe('ITBench SRE diagnosis', () => {
     expect(noChain.breakdown.strict).toBe(0);
     expect(noChain.breakdown.chainMatch).toBe(0);
   });
+
+  it('keeps the oracle at 100 when a key states the same propagation edge twice', () => {
+    // The corpus states one edge once per condition it carries (Scenario-1
+    // writes `load-generator-service-1 -> frontend-proxy-service-1` twice, one
+    // for the error rate and one for the latency). A chain token is
+    // `from->to`, so the key holds two identical tokens; the oracle copies the
+    // key, and scoring it 2/3 was the scorer counting the duplicate in the
+    // denominator while collapsing it in the numerator.
+    const files = (): FileMap => {
+      const base = exportItBench(validBundle()).files;
+      const path = Object.keys(base).find((one) => one.endsWith('/scenario.json'))!;
+      const scenario = JSON.parse(base[path]!) as {
+        scenario_groundtruth: { diagnosis: { fault_propagation_chain: unknown[] } };
+      };
+      const chain = scenario.scenario_groundtruth.diagnosis.fault_propagation_chain;
+      chain.push({ ...(chain[0] as Record<string, unknown>), step: chain.length + 1, mechanism: 'second condition on the same edge' });
+      return { ...base, [path]: JSON.stringify(scenario) };
+    };
+    const oracle = oracleFor('itbench', files())[0]!;
+    expect(oracle.chain).toEqual([
+      'service:default/order->service:default/cart',
+      'service:default/order->service:default/cart',
+    ]);
+    const report = scoreWith('itbench', files(), [oracle]);
+    expect(report.breakdown.chainMatch).toBe(1);
+    expect(report.breakdown.strict).toBe(1);
+    expect(report.final).toBe(100);
+  });
 });
 
 describe('OpenRCA 2.0 outcome layer and graph F1', () => {

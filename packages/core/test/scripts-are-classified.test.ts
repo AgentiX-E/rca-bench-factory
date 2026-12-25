@@ -659,6 +659,7 @@ const REGISTER: Record<string, Entry> = {
   'openrca-roundtrip.mjs': { class: 'gate' },
   'openrca2-roundtrip.mjs': { class: 'gate' },
   'cloudopsbench-roundtrip.mjs': { class: 'gate' },
+  'itbench-roundtrip.mjs': { class: 'gate' },
   'measure-ci-baseline.mjs': {
     class: 'probe',
     why:

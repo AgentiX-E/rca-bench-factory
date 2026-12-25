@@ -1,6 +1,6 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 115,
+  "scanned": 116,
   "excluded": {
     "zero": 22
   },
@@ -714,6 +714,20 @@
       "provedBy": "packages/core/test/git-hooks.test.ts"
     },
     {
+      "script": "scripts/itbench-roundtrip.mjs",
+      "line": 87,
+      "diagnostic": "error: ${message}",
+      "status": "proved",
+      "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+    },
+    {
+      "script": "scripts/itbench-roundtrip.mjs",
+      "line": 944,
+      "diagnostic": "ITBENCH FAIL ${one.caseId}: ${one.reason}",
+      "status": "proved",
+      "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+    },
+    {
       "script": "scripts/measure-ci-baseline.mjs",
       "line": 292,
       "condition": "TOKEN === '' || (!RELABEL && (!/^\\d+$/.test(RUN) || Number.isNaN(ATTEMPT)))",
@@ -1303,9 +1317,9 @@
     "rule": "every throw statement, partitioned four ways: `fatal` (no enclosing function, no enclosing try) ends the process and is proved like a site; `unguarded` (in a function, no enclosing try) hands control to its caller, which decides; `guarded` (in a try block) is caught here; `rethrow` (in a catch, rethrowing the caught binding) carries a decision made above. A try or a catch stops at a function boundary, because neither is on the stack when the function runs elsewhere. fatal + unguarded + guarded + rethrow is the number of throw statements; see scripts/derive-gate-sites.mjs",
     "counts": {
       "fatal": 22,
-      "unguarded": 89,
+      "unguarded": 98,
       "guarded": 1,
-      "rethrow": 10
+      "rethrow": 11
     },
     "rows": [
       {
@@ -1612,6 +1626,86 @@
         "message": "fields marker '${ref}' does not match any documented file in ${spec.id}.md",
         "status": "proved",
         "provedBy": "packages/core/test/gen-examples.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 99,
+        "disposition": "unguarded",
+        "message": "new ScenarioRefusal(message)",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 214,
+        "disposition": "unguarded",
+        "message": "the document is empty",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 231,
+        "disposition": "unguarded",
+        "message": "bad \\\\u escape on '${raw.slice(0, 40)}'",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 236,
+        "disposition": "unguarded",
+        "message": "bad escape on '${raw.slice(0, 40)}'",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 249,
+        "disposition": "unguarded",
+        "message": "unterminated quoted scalar '${raw.slice(0, 40)}'",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 253,
+        "disposition": "unguarded",
+        "message": "unterminated single-quoted scalar '${raw.slice(0, 40)}'",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 260,
+        "disposition": "unguarded",
+        "message": "flow collection or block scalar '${raw.slice(0, 40)}' is outside this reader",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 315,
+        "disposition": "unguarded",
+        "message": "expected a mapping key on line ${line.number}",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 361,
+        "disposition": "unguarded",
+        "message": "unexpected content on line ${state.lines[state.at].number}",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
+      },
+      {
+        "script": "scripts/itbench-roundtrip.mjs",
+        "line": 928,
+        "disposition": "rethrow",
+        "message": "error",
+        "status": "proved",
+        "provedBy": "packages/core/test/itbench-roundtrip.test.ts"
       },
       {
         "script": "scripts/measure-ci-baseline.mjs",

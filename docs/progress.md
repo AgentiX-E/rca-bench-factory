@@ -77,11 +77,11 @@ function -- which is why the sentence names the instrument instead of saying "co
 | Dimension | Result | Gate |
 | --- | --- | --- |
 | Statements | 99.96% | ≥ 95% |
-| Branches | 99.45% | ≥ 95% |
+| Branches | 99.46% | ≥ 95% |
 | Functions | 100% | ≥ 95% |
 | Lines | 99.97% | ≥ 95% |
 
-The residual is three statements and 35 branch positions as of v3.188: the
+The residual is three statements and 34 branch positions as of v3.215: the
 branch count rose from three when vitest 4 replaced v8-to-istanbul with
 ast-v8-to-istanbul (finding 706), which counts each conditional and logical arm
 individually. The positions are enumerated by the position the tool counts and
@@ -446,11 +446,11 @@ document that described it as downloading the data was describing an intention.
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
-| Source lines | 38,160 |
-| Test files | 285 core + 4 cli |
-| Test lines | 133,401 core + 4,089 cli |
-| Tests | 7,664 core + 220 cli |
-| Tracked files | 737 |
+| Source lines | 38,177 |
+| Test files | 286 core + 4 cli |
+| Test lines | 133,893 core + 4,089 cli |
+| Tests | 7,681 core + 220 cli |
+| Tracked files | 739 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
 drifted, when a label is one it cannot derive, and when a row has gone missing. That is
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.214: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.215: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -635,12 +635,15 @@ is a row about rather than paraphrase one that no `grep` will find.
   502,586 dropped lines, 2,862 missing rows and a 233 MB at v3.214 peak heap under the 2,096 MB at v3.214
   default heap in 98,318 ms
   (`cloudopsbench-roundtrip.mjs`, finding 796), after the tree fetch grew a bounded `--concurrency`
-  (finding 795). No round trip reads ITBench yet, and the last two targets — RCA100 and
-  AIOps2025 — have verified endpoints (finding 753) and no fetch mode at all, so for
-  the remaining tree and those two the fourth anchor still rests on the synthetic
-  path in `anchor-roundtrip.yml` and nothing more. That is a smaller claim than "the
-  fourth anchor is closed" and it is the accurate one.
-  `[open: OpenRCA 2.0's 473 derived descriptors all round-trip (192 on the default heap, 281 at a 6 GB budget) and Cloud-OpsBench's 754 cases (233 MB at v3.214 peak of the 2,096 MB at v3.214 heap); ITBench is a pinned tree with a fetch mode and no round trip; RCA100 and AIOps2025 have verified endpoints and no fetch mode; for those the fourth anchor rests on the synthetic path alone]`
+  (finding 795). ITBench's 35 SRE scenarios round-trip at **35 of 35 `oracle=1.00`** at
+  v3.215 (`itbench-roundtrip.mjs`, findings 800 and 802): 22,460,756 signals, 34,909 missing rows,
+  one repeated alert and one repeated group collapsed, three dangling endpoints and a 4,486 MB at
+  v3.215 peak heap under a 6,912 MB at v3.215 heap limit in 1,549,749 ms. The last two targets —
+  RCA100 and AIOps2025 — have verified endpoints (finding 753) and no fetch mode at all, so for
+  those two the fourth anchor still rests on the synthetic path in `anchor-roundtrip.yml` and
+  nothing more. That is a smaller claim than "the fourth anchor is closed" and it is the accurate
+  one.
+  `[open: OpenRCA 2.0's 473 derived descriptors all round-trip (192 on the default heap, 281 at a 6 GB budget), Cloud-OpsBench's 754 cases (233 MB at v3.214 peak of the 2,096 MB at v3.214 heap) and ITBench's 35 scenarios (4,486 MB at v3.215 peak of the 6,912 MB at v3.215 heap); RCA100 and AIOps2025 have verified endpoints and no fetch mode; for those two the fourth anchor rests on the synthetic path alone]`
 
 - O-007 · **`glm-embedding-3` benchmark scheduling** is out of scope for this package;
   the LLM-dependent paths here are behind a provider-agnostic abstraction.
@@ -817,7 +820,7 @@ and this table.
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
 | [volume-24.md](progress/volume-24.md) | 25 | v3.164 | v3.188 |
-| [volume-25.md](progress/volume-25.md) | 26 | v3.189 | v3.214 |
+| [volume-25.md](progress/volume-25.md) | 27 | v3.189 | v3.215 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

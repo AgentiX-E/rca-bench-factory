@@ -1245,8 +1245,13 @@ function scoreOpenRcaCase(pred: OfficialPrediction, gt: OfficialGroundTruth): Of
  * absent, and the aggregate has to be able to tell the difference.
  */
 function rateOf(predicted: readonly string[], expected: readonly string[]): number | undefined {
-  if (expected.length === 0) return undefined;
-  return intersectCount(predicted, expected) / expected.length;
+  // Both sides are sets: `intersectCount` counts distinct tokens, so a key that
+  // states one token twice used to halve the rate of an answer that reproduced
+  // it exactly. The ITBench corpus does state an edge twice when two conditions
+  // cross it, which made the oracle score 2/3 on such a case.
+  const expectedDistinct = new Set(expected).size;
+  if (expectedDistinct === 0) return undefined;
+  return intersectCount(predicted, expected) / expectedDistinct;
 }
 
 /**

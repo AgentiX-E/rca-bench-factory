@@ -174,6 +174,38 @@ that can be tuned to adjust their contributions", and does not publish the value
 replay would have to choose weights. That is recorded as a gap on census row `itbench`
 and in the corpus, with the direction it costs. Hence the label **derived**.
 
+## Corpus round trip
+
+`ibm-research/ITBench-Lite@d0916b08ba42` is 3,840 files, 31,034,154,126 bytes over 5 listing pages
+(pinned in `golden-master/hf-trees.json`, fetched by `scripts/fetch-hf-tree.mjs`). It holds 35 SRE
+scenarios under `snapshots/sre/v0.2-B96DF826-…/Scenario-N`; their metrics directories run up to
+about 820 MB each and the fetched tree is 29 GB on disk.
+
+```bash
+node scripts/itbench-roundtrip.mjs --tree <itbench-lite> --report <scores.json>
+```
+
+The script reads each `ground_truth.yaml` -- 31 bare documents and 4 wrapped in
+`apiVersion`/`kind: GroundTruth` with the body under `spec` -- with a subset YAML reader, adapts
+each scenario's `metrics/*.tsv` (`pod_name` or `service_name`, naive UTC timestamps, blank and
+`NaN` cells counted as missing), ingests and exports it, checks the structure, compares every
+field of the answer key with the export, and runs the official regression. Group ids are the
+entity ids and names; `Service` and `Pod` groups read as `service` and `pod` and every other kind
+is carried as `external` with `attributes.sourceKind`; the eleven `fault[].category` words project
+onto the IR category table; alerts become checkpoints with comparator `==`, value `'firing'` and
+`signal_ref` `<group id>|<alert id>`. An exactly repeated group or alert is collapsed and counted,
+an unlisted propagation endpoint is added as an `external` entity and counted, and a defect in one
+scenario is refused as a failed case without stopping the rest.
+
+All **35 of 35** scenarios round-trip at `oracle=1.00` (0 failed) on a 6,912 MB heap limit
+(`--max-old-space-size=6144 --max-semi-space-size=256`): **22,460,756 signals**, **34,909 missing
+rows**, one repeated alert and one repeated group collapsed, three dangling endpoints
+(Scenario-31, 33, 91), **4,486 MB peak** and **1,549,749 ms** in total (25 m 50 s; slowest
+Scenario-91 at 75 s). The heap limit is load-bearing: the default 2,096 MB heap does not hold the
+largest scenario, and a CPU profile of Scenario-102 spent 70.6% of its isolated 30.3 s in GC
+(finding 802). Thirteen fixture tests in `itbench-roundtrip.test.ts` hold the reader, the adapter
+and the refusals (finding 800).
+
 ## Failure modes
 
 | Symptom | Cause | Fix |

@@ -1587,10 +1587,10 @@ four line shapes and the refusals (finding 796).
 | the assertion | 101 readings in the ledger; `lane-drift` eligible 52; 10 entries open; 180 acceptance clauses indexed; all gates green |
 | real descriptor corpus | `LLM4Ops/Cloud-OpsBench@6318b7dc5004` v1.0.1: 754 cases (boutique 550, trainticket 204), **8 taxonomy words**, 0 refused |
 | real round trip | **754 of 754** at `oracle=1.00` on the default 2,096 MB heap: 10,610,330 signals, 502,586 dropped lines, 2,862 missing rows, **233 MB peak heap**, 98,318 ms; fetch 27,110 files / 3,841,554,302 bytes in 707 s at 16 in flight |
-| `core` test suite | **285 files, 7,664 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **289 files, 7,884 tests passed** (as of this commit) |
+| `core` test suite | **285 files, 7,664 tests passed** (at v3.214) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.214) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.214) |
+| repo test suite | **289 files, 7,884 tests passed** (at v3.214) |
 | new tests | **7,647 -> 7,664 core (+17)** |
 | test lines | **132,975 -> 133,401 core** |
 | `Source lines` | **38,160**; `Tracked files` **737** |
@@ -1604,3 +1604,64 @@ snapshot or expert annotation, and the exporter does not pretend otherwise. That
 absent from the corpus: the adapter counts the lines it cannot timestamp (continuation lines) rather
 than dropping them silently, and reports the count. That `oracle=1.00` is a solver's accuracy: it is
 the published metric's ceiling. No LLM call is made and the cost is zero.
+
+## v3.215 — the ITBench-Lite corpus round-trips at 35 of 35, a declared id survives prime ingest, and reading 102 lands (findings 798-802)
+
+Run `51829472896` (the `CI` run of the commit that shipped finding 797 on master) is recorded as the
+102nd reading; `lane-drift` moves from 52 to 53 eligible readings (finding 798).
+
+`ibm-research/ITBench-Lite@d0916b08ba421ce5e672e9ad68aa947d938dfef0` is 3,840 files, 31,034,154,126
+bytes over five listing pages and 29 GB on disk. Its 35 SRE scenarios under
+`snapshots/sre/v0.2-B96DF826-.../Scenario-N` carry a `ground_truth.yaml` answer key (31 bare
+documents, 4 wrapped in `apiVersion` / `kind: GroundTruth` with the body under `spec`) and metrics
+tables that run up to 820 MB per scenario. The key's `root_cause` group is a ConfigMap 12 times, a
+NetworkChaos 6, a Deployment 5, a Pod 3, a StressChaos 2, a JVMChaos 2, an HPA, Namespace, PodChaos,
+Schedule and NetworkPolicy once each -- never a Service -- so `ingestPrimeDataset` had to learn that
+a declared non-service entity vouches for a root cause and that a caller's own service id must not
+be duplicated by the canonical `service:<system>/<name>` (finding 799). The keys also state a plain
+scalar condition across two lines (Scenario-17), declare an identical Schedule group twice
+(Scenario-18), repeat one alert (Scenario-19), state one propagation edge twice (Scenario-1), name
+three propagation endpoints they never declare (Scenario-31, 33, 91) and spell one alert with
+`text` (Scenario-38); the subset YAML reader, the adapter and the per-scenario `ScenarioRefusal`
+handle each and count what they collapse (finding 800). `rateOf` now divides by the distinct
+expected tokens, so the repeated edge no longer halves the oracle of the key's own answer
+(finding 801).
+
+`scripts/itbench-roundtrip.mjs` round-tripped all **35 of 35** scenarios at `oracle=1.00` with 0
+failed on a 6,912 MB heap limit (`--max-old-space-size=6144 --max-semi-space-size=256`):
+**22,460,756 signals**, **34,909 missing rows** (Scenario-38 alone 31,886), one repeated alert and
+one repeated group collapsed, three dangling endpoints, **4,486 MB peak** and **1,549,749 ms** in
+total (25 m 50 s; slowest Scenario-91 at 75 s). The semi-space was sized from a CPU profile of
+Scenario-102, which spent 70.6% of its isolated 30.3 s in GC and fell to 15.4 s at 256 MB
+(finding 802). Thirteen fixture tests in `itbench-roundtrip.test.ts`, three in `prime.test.ts` and
+one in `official.test.ts` hold the new behaviour.
+
+### Readings
+
+> Ledger for `v3.215`.
+
+| item | value |
+| --- | --- |
+| the subject | the ITBench-Lite corpus round trip, a declared service id in prime ingest, and reading 102 (findings 798-802) |
+| the string | `node scripts/measure-ci-baseline.mjs 51829472896` recorded `10 job(s) and 96 step(s) from run 51829472896; the history holds 102 reading(s)` |
+| the assertion | 102 readings in the ledger; `lane-drift` eligible 53; 10 entries open; 185 acceptance clauses indexed; all gates green |
+| real answer keys | `ibm-research/ITBench-Lite@d0916b08ba42`: 35 SRE scenarios, 31 bare + 4 wrapped documents, 11 fault-category words, 0 refused |
+| real round trip | **35 of 35** at `oracle=1.00` on a 6,912 MB heap limit: 22,460,756 signals, 34,909 missing rows, 1 duplicate alert, 1 duplicate group, 3 dangling endpoints, **4,486 MB peak**, 1,549,749 ms |
+| `core` test suite | **286 files, 7,681 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.46 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **290 files, 7,901 tests passed** (as of this commit) |
+| new tests | **7,664 -> 7,681 core (+17)** |
+| test lines | **133,401 -> 133,893 core** |
+| `Source lines` | **38,177**; `Tracked files` **739** |
+| CI | run `51829472896`: **10 of 10 jobs success** -- recorded as the 102nd reading; `lane-drift` eligible 52 -> **53**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 798-802 added under five clauses; 180 -> 185 clauses |
+
+### What is not claimed
+
+That the 35 scenarios round-trip inside the default 2,096 MB heap: the run needed a 6,912 MB limit
+and peaked at 4,486 MB. That `oracle=1.00` is a solver's accuracy: it is the published metric's
+ceiling. That the scenario window is the injected fault window: the SRE answer key stamps no onset
+and only the metrics extent is observed. That the tree's logs, traces and Kubernetes tables are
+ingested: the round trip reads the 35 answer keys and metrics tables. No LLM call is made and the
+cost is zero.

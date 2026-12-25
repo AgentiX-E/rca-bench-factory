@@ -58,7 +58,7 @@ described as *already replayed* while the registry lists its telemetry as unreac
 | `rca100` | unfetchable | — | no verified bulk HTTPS endpoint |
 | `aiops2025` | unfetchable | — | no verified bulk HTTPS endpoint |
 | `cloud-opsbench` | pinned | local round trip | Hugging Face tree `LLM4Ops/Cloud-OpsBench@6318b7dc5004` -- 27,110 files, 3,841,554,302 bytes over 42 listing pages -- pinned in `golden-master/hf-trees.json` and fetched by `scripts/fetch-hf-tree.mjs`; `scripts/cloudopsbench-roundtrip.mjs` round-tripped **754 of 754** cases at `oracle=1.00` on the default 2,096 MB heap (10,610,330 signals, 502,586 dropped lines, 2,862 missing rows, 233 MB peak, 98,318 ms; eight taxonomy words grounded in the corpus, finding 797) (finding 796) |
-| `itbench` | pinned | — | Hugging Face tree `ibm-research/ITBench-Lite@d0916b08ba42` -- 3,840 files, 31,034,154,126 bytes over 5 listing pages -- pinned in `golden-master/hf-trees.json` and fetched by `scripts/fetch-hf-tree.mjs`; no round trip yet |
+| `itbench` | pinned | local round trip | Hugging Face tree `ibm-research/ITBench-Lite@d0916b08ba42` -- 3,840 files, 31,034,154,126 bytes over 5 listing pages -- pinned in `golden-master/hf-trees.json` and fetched by `scripts/fetch-hf-tree.mjs`; `scripts/itbench-roundtrip.mjs` round-tripped **35 of 35** scenarios at `oracle=1.00` (22,460,756 signals, 34,909 missing rows, one repeated alert and one repeated group collapsed, 3 dangling endpoints, 4,486 MB peak on a 6,912 MB heap limit, 25 m 50 s; 31 bare documents + 4 `GroundTruth` wrappers; 13 fixture tests) (finding 800, finding 802) |
 
 **Reading the table.** `unfetchable` means there is nothing to do: the channel does not
 exist, and three of those targets carry a documented alternative in
@@ -66,11 +66,10 @@ exist, and three of those targets carry a documented alternative in
 -- closing it requires running the fetch, **not** editing a file. Only a `pinned` target
 can carry a reading, because a measured `sha256` is the only thing that records one.
 
-> **Seven of nine targets are pinned.** Six of them carry a reading; the remaining
-> Hugging Face tree (`itbench`) is fetchable but no round trip reads it yet, so its
-> reading cell is empty rather than filled with a measurement that has not been taken.
-> The two unfetchable targets are all "no reading yet" for a third reason, which is
-> exactly the distinction a single column erased.
+> **Seven of nine targets are pinned, and each carries a reading.** Six carried one before
+> v3.215; the last Hugging Face tree (`itbench`) now round-trips too, so no pinned target is
+> left with an empty reading cell. The two unfetchable targets are all "no reading yet" for a
+> third reason, which is exactly the distinction a single column erased.
 
 A reading here is a *path* measurement, not an anchor reproduction. RE2's row names the
 workflow that ran; RE1's adds the count that run produced, and that count is not all of

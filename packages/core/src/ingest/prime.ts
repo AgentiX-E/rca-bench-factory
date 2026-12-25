@@ -715,19 +715,31 @@ export function ingestPrimeDataset(
   const addEntity = (e: Entity): void => {
     if (!entities.has(e.entityId)) entities.set(e.entityId, e);
   };
+  // A caller may declare a service under an id of its own (ITBench-Lite group
+  // ids, for example) rather than the canonical `service:<system>/<name>`. The
+  // canonical form is a convenience for names telemetry or a component vouches
+  // for, so it is registered only for a name no declared service already owns:
+  // adding a second entity under the same name would make every reference to
+  // that name ambiguous through no fault of the caller.
+  const hasServiceNamed = (name: string): boolean => {
+    for (const e of entities.values()) {
+      if (e.kind === 'service' && e.name === name) return true;
+    }
+    return false;
+  };
   for (const e of options.extraEntities ?? []) addEntity(e);
 
   const report: PrimeCaseReport[] = [];
   const signalsByCase: Record<string, TelemetrySignal[]> = {};
   const cases: FaultCase[] = [];
   const hardErrors: string[] = [];
-  // Services the caller or the telemetry vouches for. A root cause must be one
-  // of these; a bare name is never accepted, because the reproduction would
-  // then be scored against an answer nobody actually recorded.
-  const vouchedNames = new Set(
-    (options.extraEntities ?? []).filter((e) => e.kind === 'service').map((e) => e.name),
-  );
-
+  // Entities the caller declares, of any kind, plus the services telemetry
+  // names. A root cause must be one of these; a bare name is never accepted,
+  // because the reproduction would then be scored against an answer nobody
+  // actually recorded. Non-service entities matter: an ITBench-Lite root cause
+  // is a ConfigMap, a chaos object or a Deployment far more often than it is a
+  // Service, and the caller declares each one in `extraEntities`.
+  const vouchedNames = new Set((options.extraEntities ?? []).map((e) => e.name));
   for (const [index, spec] of options.cases.entries()) {
     const fault = descriptor.faults[index] as FaultSpec;
 
@@ -772,11 +784,9 @@ export function ingestPrimeDataset(
 
     for (const s of signals) {
       const name = s.resource['service.name'];
-      addEntity(serviceEntity(options.system, name));
+      if (!hasServiceNamed(name)) addEntity(serviceEntity(options.system, name));
       vouchedNames.add(name);
     }
-
-    if (vouchedNames.has(spec.component)) addEntity(serviceEntity(options.system, spec.component));
 
     signalsByCase[spec.caseId] = signals;
     report.push({ caseId: spec.caseId, signals: signals.length, quarantine, missing, files: filesForCase });
@@ -847,8 +857,10 @@ export function ingestPrimeDataset(
   //
   // Past this check the resolution below is total, which is why there is no
   // null branch: the guard admitted only components that telemetry or
-  // `extraEntities` vouches for, and registered `serviceEntity(system, name)`
-  // for each, so `byAlias` always has exactly one hit.
+  // `extraEntities` vouches for; a service name among them has exactly one
+  // service entity -- declared by the caller or registered as
+  // `serviceEntity(system, name)` -- and a declared non-service name has its
+  // declared entity, so `byAlias` always has exactly one hit.
   const index = indexGraph(graph);
   const ownersByAlias = new Map(
     findAmbiguousAliases(graph).map((a) => [a.alias, a.owners] as const),

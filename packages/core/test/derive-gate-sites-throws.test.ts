@@ -345,7 +345,10 @@ describe('the four baskets are a partition of the throws, not a remainder', { ti
     // because the parser's caller turns it into a diagnosis naming the file. 121 -> 122 in
     // v3.210: `refuse()` in `fetch-hf-tree.mjs` is the one throw every listing and download
     // refusal passes through; the worker pool converts it to the single `fail()` exit.
-    expect(total).toBe(122);
+    // 122 -> 132 in v3.215: `itbench-roundtrip.mjs` adds ten proved throws -- the scenario
+    // refusal and the YAML-reader refusals are unguarded, and the metrics reader forwards
+    // an unreadable table's system error as a rethrow.
+    expect(total).toBe(132);
   });
 
   it('names every throw that ends a process without any of its own code running', () => {
@@ -445,7 +448,10 @@ describe('the four baskets are a partition of the throws, not a remainder', { ti
     // `unguarded` for the syntactic reason the two above are, and the other three dispositions did
     // not move.
     // 87 -> 88 in v3.208: the unterminated-quote refusal added with the streaming log parser.
-    expect(counts).toEqual({ fatal: 22, unguarded: 89, guarded: 1, rethrow: 10 });
+    // 89 -> 98 unguarded and 10 -> 11 rethrow in v3.215: `itbench-roundtrip.mjs` adds ten
+    // throws -- the scenario refusal and eight YAML-reader refusals are unguarded, and the
+    // unreadable metrics table is rethrown; `fatal` and `guarded` did not move.
+    expect(counts).toEqual({ fatal: 22, unguarded: 98, guarded: 1, rethrow: 11 });
   });
 
   it('refuses a file it cannot parse, rather than classifying part of it', () => {

@@ -1,6 +1,6 @@
 # Audit · volume 16
 
-Findings 781–793, from the rounds recorded in `progress/volume-25.md` as `v3.210`, `v3.211`, `v3.212` and `v3.213`.
+Findings 781–802, from the rounds recorded in `progress/volume-25.md` as `v3.210`, `v3.211`, `v3.212`, `v3.213`, `v3.214` and `v3.215`.
 
 ## Finding 781 — three Hugging Face trees are pinned by listing digest, and `fetch-hf-tree.mjs` verifies every byte
 
@@ -270,3 +270,108 @@ count equals the row count (8/8). The type-miss injection battery's two Cloud-Op
 re-aimed at the grounded table -- the key-set drift now anchors on `unknown: 'Scheduling_Fault'`
 and the merge remaps `config: 'Startup_Fault'` onto `'Performance_Fault'`, a word the table already
 carries -- and the battery is back to 74 caught / 0 survived / 0 inert / 0 blind.
+
+## Finding 798 — the 102nd reading moves `lane-drift` to 53
+
+Run `51829472896` (commit `ed76a82…`, 10 of 10 jobs, 96 steps, 2 of 10 machine lines: `sensitivity`
+load 0.96 / 16,366,600 kB, `batteries` load 1.57 / 16,366,596 kB) is the 102nd entry in
+`golden-master/ci-readings.json`; the history spans readings 1..102. `lane-drift` now prices **53**
+eligible readings (50..102). The frozen observation table still quotes reading 65, so its drift
+stays zero.
+
+## Finding 799 — a declared service id and a non-service root cause both survive prime ingest
+
+`ingestPrimeDataset` registered a canonical `service:<system>/<name>` entity for every name that
+telemetry or a root-cause component vouched for. A caller that declares its own service entity
+under a different id -- ITBench-Lite names a service with the answer key's group id, not a
+canonical `service:<system>/<name>` -- then held two service entities sharing one name, and
+`findAmbiguousAliases` refused the root cause as `ambiguous; it names ad-service-1,
+service:otel-demo/ad-service-1`. The lookup now runs `hasServiceNamed` before registering the
+canonical form, so a declared service keeps its id and telemetry naming the same service adds
+nothing beside it.
+
+The vouched set had a second gap: it collected only `kind === 'service'` declarations, so a root
+cause that is a ConfigMap, a Deployment or a chaos object -- the shape **all 35** ITBench-Lite keys
+take: `ConfigMap` 12, `NetworkChaos` 6, `Deployment` 5, `Pod` 3, `StressChaos` 2, `JVMChaos` 2,
+`HorizontalPodAutoscaler` 1, `Namespace` 1, `PodChaos` 1, `Schedule` 1, `NetworkPolicy` 1, and no
+`Service` at all -- could not resolve. Every declared `extraEntities` name is now vouched for; a
+separate `serviceNames` set keeps only the service declarations that may need the canonical entity,
+so a non-service entity is never contested by one. Three tests in `prime.test.ts` hold the three
+behaviours: a declared service id that is the root cause, a declared service id that telemetry also
+names, and a non-service root cause with no invented service (the suite is 108 tests).
+
+## Finding 800 — ITBench-Lite's answer keys are read by a subset YAML reader, one scenario at a time
+
+`ibm-research/ITBench-Lite@d0916b08ba421ce5e672e9ad68aa947d938dfef0` (3,840 files, 31,034,154,126
+bytes over 5 listing pages) holds 35 SRE scenarios under
+`snapshots/sre/v0.2-B96DF826-…/Scenario-N`; each carries a `ground_truth.yaml` answer key and a
+observability snapshot whose metrics tables run 317–820 MB per scenario. The keys are written in
+two spellings -- 31 bare documents and 4 wrapped in `apiVersion` / `kind: GroundTruth` with the body
+under `spec` -- and both carry the same body once the wrapper is opened. The repository has no YAML
+dependency and none is added: `scripts/itbench-roundtrip.mjs` reads the subset grammar the 35 keys
+use (block mappings, block sequences including an indentless sequence under a key and a sequence
+whose item is itself a sequence, double- and single-quoted scalars with escapes, `true` / `false` /
+`null`, and a plain scalar folded across lines when it is indented under its key), refuses block
+scalars, flow collections, anchors and comments with the line number, and never guesses at a
+construct it does not read.
+
+The corpus shaped the adapter as much as the contract did. Each key has exactly one group whose
+`root_cause` is true; Scenario-17 states a propagation condition as a plain scalar continued on a
+second line (folded with a space); Scenario-18 declares the same `Schedule` group twice with
+identical fields, collapsed to one declaration and counted as `duplicateGroups` while a differing
+redeclaration stays refused; Scenario-19 repeats one alert (collapsed and counted); Scenario-1
+states one propagation edge twice under two conditions; Scenario-23 carries `effect: ''`;
+Scenario-38 spells an alert with `text` rather than `metadata.description`; Scenario-31, 33 and 91
+name three propagation endpoints the key never declares (added as `external` entities and counted
+as `danglingEndpoints` rather than hidden). All 35 root groups project through a table of the
+eleven fault-category words the keys actually use (`Change` -> `code`, `Infrastructure` ->
+`network`, `Other` and `custom` -> `unknown`); a word outside the table is refused. `Service` and
+`Pod` groups read as `service` and `pod`; every other kind is carried as `external` with its kind
+in `attributes.sourceKind`. Alerts become checkpoints with comparator `==`, value `'firing'`, and a
+`signal_ref` of `<group id>|<alert id>`.
+
+The metrics tables are read as the telemetry ingest reads them: long format with `metric_name`,
+`timestamp`, `value` and either `pod_name` or `service_name`, naive timestamps interpreted as UTC
+(`assumeOffsetMinutes: 0`, since the alert snapshots stamp the same second with `Z`), and a blank
+or `NaN` / `nan` value cell counted as a missing row and sent as `NaN`. A table with a header and
+no data row, a row with the wrong column count, a non-numeric value or a timestamp that does not
+parse is refused with the file and line. A defect in one scenario's key or tables throws
+`ScenarioRefusal` instead of exiting, so the scenario is recorded as failed in the report and the
+remaining scenarios still round-trip; the report is written atomically through a `.partial` file
+and the process exits non-zero if any scenario failed. Each scenario is compared field by field
+after export -- name, description, class, diagnosis entities, every propagation step, every
+checkpoint -- and then scored by `runAllOfficialRegressions`. Thirteen fixture tests in
+`itbench-roundtrip.test.ts` hold both spellings, the folding, the duplicate group and alert
+collapses, the dangling endpoint, the malformed key and metrics refusals and per-scenario failure
+isolation.
+
+## Finding 801 — a token a key repeats does not halve the rate of an answer that reproduces it
+
+`rateOf` in `score/official.ts` divided `intersectCount(predicted, expected)` -- a distinct-token
+count -- by `expected.length`, which counts duplicates. ITBench's Scenario-1 states one propagation
+edge twice under two conditions, so the key's own chain carried a repeated token and the oracle's
+copy of the key scored `2/3` (`chainMatch` 0.5) instead of `1.00`. Both sides are sets now: the
+denominator is `new Set(expected).size`, and an empty expected set still reports `undefined`. A
+test in `official.test.ts` failed with `chainMatch` 0.5 before the change and joins the suite at
+130 tests.
+
+## Finding 802 — the whole ITBench-Lite corpus round-trips, 35 of 35 at `oracle=1.00`
+
+`scripts/itbench-roundtrip.mjs` ran over all 35 scenarios of the fetched
+`ibm-research/ITBench-Lite@d0916b08ba42` tree -- 29 GB on disk, with metrics tables up to 820 MB in
+Scenario-91 -- and **35 of 35** scored `oracle=1.00` with **0 failed**: **22,460,756 signals**,
+**34,909 missing rows** (Scenario-38 alone 31,886), **1** repeated alert collapsed, **1** repeated
+group collapsed and **3** dangling endpoints (Scenario-31, 33, 91). The run used a 6,912 MB heap
+limit (`--max-old-space-size=6144 --max-semi-space-size=256`): **4,486 MB peak** (Scenario-31) and
+**1,549,749 ms** in total (25 m 50 s; slowest single scenario Scenario-91 at 75 s, then Scenario-1
+at 61 s). The semi-space was sized from a measurement: a CPU profile of Scenario-102 spent **70.6%**
+of its 30.3 s in GC, and raising the semi-space to 256 MB took that isolated run to 15.4 s with the
+heap down from 3,504 to 2,805 MB. The report is written to the `--report` path as schema
+`rca-bench-itbench-scores/1` after every scenario, carrying the summary, the oracle distribution and
+one case row per scenario.
+
+What is not claimed: that the 35 scenarios round-trip inside the default 2,096 MB heap -- the run
+needed a 6,912 MB limit; that `oracle=1.00` is a solver's accuracy, which it is not; or that the
+scenario window is the injected fault window -- the SRE answer key stamps no onset and only the
+metrics extent is observed. No LLM call is made and the cost is zero.
+

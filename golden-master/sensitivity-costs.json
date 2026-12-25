@@ -288,7 +288,7 @@
         "scripts/measure-ci-baseline.mjs:292": "records nothing when it is given no token or no run, and says how to call it",
         "scripts/measure-ci-baseline.mjs:301": "refuses to be given a measurement, because it measures nothing",
         "scripts/measure-ci-baseline.mjs:322": "refuses a run that holds no job of that name, and a run the API will not answer",
-        "scripts/measure-ci-baseline.mjs:414": "refuses a seed whose day’s workflow does not parse, for the same reason a missing one is refused",
+        "scripts/measure-ci-baseline.mjs:414": "refuses a seed whose day\u2019s workflow does not parse, for the same reason a missing one is refused",
         "scripts/measure-ci-baseline.mjs:589": "refuses a history it cannot parse, and one with no reading in it",
         "scripts/measure-ci-baseline.mjs:597": "refuses a history it cannot parse, and one with no reading in it",
         "scripts/measure-ci-baseline.mjs:614": "refuses a commit whose workflow cannot be read, naming the run that records it",
@@ -884,6 +884,26 @@
         "scripts/verify-sites-are-sensitive.mjs:251": "refuses a pool size that would measure nothing",
         "scripts/verify-sites-are-sensitive.mjs:261": "refuses an inventory it cannot read instead of reporting no survivors",
         "scripts/verify-sites-are-sensitive.mjs:1242": "fails when the claimant reaches the exit and passes whatever it does"
+      }
+    },
+    "packages/core/test/itbench-roundtrip.test.ts": {
+      "claims": 12,
+      "runs": 13,
+      "baselineMs": 6491,
+      "mutantMs": 180159,
+      "witnesses": {
+        "scripts/itbench-roundtrip.mjs:87": "refuses a missing --tree and a missing --report, naming the flag",
+        "scripts/itbench-roundtrip.mjs:944": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:99": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:214": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:231": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:236": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:249": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:253": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:260": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:315": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:361": "refuses malformed ground-truth documents, naming the defect",
+        "scripts/itbench-roundtrip.mjs:928": "crashes with the system error when a metrics table cannot be read at all"
       }
     }
   }

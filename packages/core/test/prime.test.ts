@@ -1032,6 +1032,57 @@ describe('ingestPrimeDataset · entity graph', () => {
     expect(result.bundle.cases[0]?.groundTruth.rootCauseEntityId).toBe('service:tt/ts-db');
   });
 
+  it('keeps a declared service entity id when that name is also the root cause', () => {
+    const result = ingestPrimeDataset(
+      METRIC_FILE,
+      options({
+        cases: [{ ...BASE_CASE, component: 'ad-service-1' }],
+        extraEntities: [
+          { entityId: 'ad-service-1', kind: 'service', name: 'ad-service-1', namespace: 'tt', aliases: [] },
+        ],
+      }),
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.bundle.cases[0]?.groundTruth.rootCauseEntityId).toBe('ad-service-1');
+    const named = result.bundle.graph.entities.filter((e) => e.name === 'ad-service-1');
+    expect(named).toHaveLength(1);
+    expect(named[0]?.entityId).toBe('ad-service-1');
+  });
+
+  it('keeps a declared service entity id when telemetry carries the same service name', () => {
+    const result = ingestPrimeDataset(
+      METRIC_FILE,
+      options({
+        cases: [{ ...BASE_CASE, component: 'ts-order-service' }],
+        extraEntities: [
+          { entityId: 'order-svc', kind: 'service', name: 'ts-order-service', namespace: 'tt', aliases: [] },
+        ],
+      }),
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.bundle.cases[0]?.groundTruth.rootCauseEntityId).toBe('order-svc');
+    const named = result.bundle.graph.entities.filter((e) => e.name === 'ts-order-service');
+    expect(named).toHaveLength(1);
+    expect(named[0]?.entityId).toBe('order-svc');
+  });
+
+  it('accepts a root cause declared as a non-service entity without inventing a service', () => {
+    const result = ingestPrimeDataset(
+      METRIC_FILE,
+      options({
+        cases: [{ ...BASE_CASE, component: 'cfg-1' }],
+        extraEntities: [
+          { entityId: 'cfg-1', kind: 'external', name: 'cfg-1', namespace: 'tt', aliases: [], attributes: { sourceKind: 'ConfigMap' } },
+        ],
+      }),
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.bundle.cases[0]?.groundTruth.rootCauseEntityId).toBe('cfg-1');
+    const named = result.bundle.graph.entities.filter((e) => e.name === 'cfg-1');
+    expect(named).toHaveLength(1);
+    expect(named[0]?.kind).toBe('external');
+  });
+
   // The next four cases exist as a set. "Ambiguous" and "unresolvable" are
   // different diagnoses with opposite remedies -- disambiguate versus declare --
   // so the ingest must never report one when it means the other. A collision can

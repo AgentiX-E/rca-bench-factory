@@ -189,6 +189,11 @@ before the layer above it is meaningful.
 | A fetch holds a stated number of files in flight | v3.214 |
 | The Cloud-OpsBench taxonomy is the eight words the corpus writes | v3.214 |
 | The whole Cloud-OpsBench corpus round-trips, 754 of 754 | v3.214 |
+| The 102nd reading moves `lane-drift` to 53 | v3.215 |
+| Prime ingest keeps a declared service id and accepts a non-service root cause | v3.215 |
+| The ITBench-Lite answer keys meet a subset YAML reader | v3.215 |
+| A repeated token in a key does not halve the oracle | v3.215 |
+| The ITBench-Lite corpus round-trips, 35 of 35 | v3.215 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -279,7 +284,7 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   the `sensitivity` job runs `verify-sites-are-sensitive.mjs`, which asks whether that
   file **notices** the exit's absence -- one run per claim with that site's code
   replaced by success, and a baseline run per file so a red claimant cannot be
-  credited with catching anything. Measured at **275 of 275** claim(s) across 76 file(s) -- two more
+  credited with catching anything. Measured at **287 of 287** claim(s) across 77 file(s) -- two more
   than v3.140's 232, because an attempt that does not exist and an attempt with no job in it are two
   refusals `measure-ci-baseline.mjs` did not have before, and each carries a proof; two more again
   at v3.144, because a recording that cannot say which measurement is the newest and a measurement
@@ -320,6 +325,9 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   Two more at v3.214, because `cloudopsbench-roundtrip.mjs`'s two exits -- an argument set it
   refuses and a case that did not round-trip -- are each proved by the new test file that drives
   it.
+  Twelve more at v3.215, because `itbench-roundtrip.mjs` adds two exits (a refused argument set and
+  the computed verdict) and ten proved throws (the scenario refusal, eight YAML-reader refusals and
+  the rethrow of an unreadable metrics table), all witnessed and bent by `itbench-roundtrip.test.ts`.
   The figure was 105 of 105 in both halves at v3.41, and it drifted for twenty-four rounds
   because nothing read the sentence -- an external reviewer quoted the 105 as the current
   state, which is what a number with no reader costs. `check-doc-counts` reads it now:
@@ -4675,3 +4683,49 @@ claim.
   runs the official regressions. 10,610,330 signals, 502,586 dropped lines, 2,862 missing rows,
   233 MB peak and 98,318 ms in total; 13 fixture tests hold the line shapes and the refusals.
   (`v3.214`, finding 796)
+
+### The 102nd reading moves `lane-drift` to 53 (v3.215)
+
+- **Reading 102 is recorded.** Run `51829472896` (commit `ed76a82…`, 10 of 10 jobs, 96 steps, 2 of
+  10 machine lines; `sensitivity` load 0.96 / 16,366,600 kB, `batteries` load 1.57 / 16,366,596 kB)
+  is the 102nd entry in `golden-master/ci-readings.json`, and `lane-drift` prices 53 eligible
+  readings. (`v3.215`, finding 798)
+
+### Prime ingest keeps a declared service id and accepts a non-service root cause (v3.215)
+
+- **A declared service id is not duplicated, and a non-service root resolves.** `ingestPrimeDataset`
+  registers the canonical `service:<system>/<name>` only when no declared service already owns that
+  name, and vouches for every `extraEntities` name rather than services alone, so a root cause
+  declared as a ConfigMap, Deployment or chaos object resolves without an invented service beside
+  it. Three tests in `prime.test.ts` cover a declared service id as root cause, telemetry naming
+  the same service, and a non-service root (108 tests). (`v3.215`, finding 799)
+
+### The ITBench-Lite answer keys meet a subset YAML reader (v3.215)
+
+- **31 bare documents and 4 `GroundTruth` wrappers, read by one grammar.** `itbench-roundtrip.mjs`
+  reads block mappings and sequences, quoted scalars with escapes and multiline plain-scalar
+  folding, refusing anything outside that subset with a line number; it opens the `spec` wrapper,
+  collapses an exactly repeated group (Scenario-18) and an exactly repeated alert (Scenario-19),
+  adds the three unlisted propagation endpoints as `external` entities, projects the eleven fault
+  category words, and reads both metrics layouts (`pod_name` / `service_name`) at UTC with blanks
+  and `NaN` counted as missing. A scenario defect throws `ScenarioRefusal` so the rest still
+  round-trip. Thirteen tests in `itbench-roundtrip.test.ts` hold it.
+  (`v3.215`, finding 800)
+
+### A repeated token in a key does not halve the oracle (v3.215)
+
+- **`rateOf` divides by the distinct expected tokens.** Scenario-1 states one propagation edge
+  twice; the key's own answer scored `2/3` (`chainMatch` 0.5). The denominator is now
+  `new Set(expected).size`; the new `official.test.ts` case failed at 0.5 before the change, and
+  the suite is 130 tests. (`v3.215`, finding 801)
+
+### The ITBench-Lite corpus round-trips, 35 of 35 (v3.215)
+
+- **35 of 35 at `oracle=1.00`, 0 failed.** Over the fetched 29 GB tree, `scripts/itbench-roundtrip.mjs`
+  scored every scenario with 22,460,756 signals, 34,909 missing rows, one repeated alert and one
+  repeated group collapsed, and three dangling endpoints, on a 6,912 MB heap limit
+  (`--max-old-space-size=6144 --max-semi-space-size=256`): 4,486 MB peak, 1,549,749 ms total
+  (25 m 50 s; slowest Scenario-91 at 75 s). Thirteen tests hold the reader, the adapter and the
+  per-scenario refusal. (`v3.215`, finding 802)
+
+
