@@ -159,6 +159,11 @@ before the layer above it is meaningful.
 | A window that crosses midnight ends on the next day | v3.207 |
 | Two cases sharing a half-hour both receive the rows | v3.207 |
 | All six OpenRCA 1.0 slices round-trip at 335 of 335, and the log tables stay O-150 | v3.207 |
+| The 95th reading moves `lane-drift` to 46 | v3.208 |
+| OpenRCA 1.0's log tables are read through a streaming RFC 4180 parser | v3.208 |
+| The slicer writes a MiB at a time instead of a row at a time | v3.208 |
+| Market round-trips both slices with the log tables | v3.208 |
+| All six OpenRCA 1.0 slices round-trip at 335 of 335 with the log tables | v3.208 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -249,7 +254,7 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   the `sensitivity` job runs `verify-sites-are-sensitive.mjs`, which asks whether that
   file **notices** the exit's absence -- one run per claim with that site's code
   replaced by success, and a baseline run per file so a red claimant cannot be
-  credited with catching anything. Measured at **266 of 266** claim(s) across 71 file(s) -- two more
+  credited with catching anything. Measured at **267 of 267** claim(s) across 71 file(s) -- two more
   than v3.140's 232, because an attempt that does not exist and an attempt with no job in it are two
   refusals `measure-ci-baseline.mjs` did not have before, and each carries a proof; two more again
   at v3.144, because a recording that cannot say which measurement is the newest and a measurement
@@ -277,6 +282,8 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   refusing to price the half of an inventory it skipped -- and two throws inside `gateShardPlan`, a
   table with no `gates` map and a gate it has not priced, which hand control to the caller the way
   `assignShards`' two do.
+  One more at v3.208, because the streaming RFC 4180 log parser refuses an unterminated quoted
+  field.
   The figure was 105 of 105 in both halves at v3.41, and it drifted for twenty-four rounds
   because nothing read the sentence -- an external reviewer quoted the 105 as the current
   state, which is what a number with no reader costs. `check-doc-counts` reads it now:
@@ -4404,3 +4411,34 @@ claim.
 - **Bank 56 + 80 of 56 + 80; Telecom still 51 of 51.** Six slices: 335 of 335 at `oracle=1.00`, 0 failed,
   397,962,746 rows read / 156,816,033 kept / 197 dropped, 173,437,723 signals, 1,601 case files. O-149 is
   closed; Market and Bank's unread `log/` tables are O-150. (`v3.207`, finding 767)
+
+### The 95th reading moves `lane-drift` to 46 (v3.208)
+
+- **Reading 95 is recorded.** Run `51620943595` (commit `1ab8b6ae5862…`, 10 of 10 jobs, 96 steps,
+  2 of 10 machine lines) is the 95th entry in `golden-master/ci-readings.json`, and `lane-drift` prices
+  46 eligible readings. (`v3.208`, finding 768)
+
+### OpenRCA 1.0's log tables are read through a streaming RFC 4180 parser (v3.208)
+
+- **Market and Bank logs map to `timestamp,service,message`.** A character state machine read 64 KiB at a
+  time handles quoted multi-line bodies, doubled quotes, CRLF inside quotes, blank records, a body across
+  a chunk boundary, empty `cmdb_id` rows (counted as dropped) and an unterminated quote (refused by name);
+  Telecom declares no log schema. (`v3.208`, finding 769)
+
+### The slicer writes a MiB at a time instead of a row at a time (v3.208)
+
+- **32 open writers flush per 1 MiB.** Replacing a stream write per row with a buffered `writeSync` keeps
+  the log pass out of the thread pool. (`v3.208`, finding 770)
+
+### Market round-trips both slices with the log tables (v3.208)
+
+- **70 of 70 and 78 of 78 at `oracle=1.00`.** `cloudbed-1` 44,343,108 signals, 560 files, 59,388,046 rows
+  read / 35,803,145 kept; `cloudbed-2` 55,083,103 signals, 624 files, 62,007,223 read / 43,655,524 kept;
+  the log tables contribute 25,772,490 + 29,578,320 rows read, peak heap 3,601 MB. (`v3.208`, finding 771)
+
+### All six OpenRCA 1.0 slices round-trip at 335 of 335 with the log tables (v3.208)
+
+- **Bank 80 + 56 with logs and Telecom re-read.** Six slices: **335 of 335 at `oracle=1.00`**, 0 failed,
+  474,220,065 rows read / 200,387,579 kept / 197 dropped, 226,993,539 signals, 2,027 case files; the log
+  tables contribute 76,257,319 read / 43,571,546 kept. O-150 is closed; 10 entries stay open.
+  (`v3.208`, finding 772)

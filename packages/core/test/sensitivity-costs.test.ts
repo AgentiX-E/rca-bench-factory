@@ -229,7 +229,9 @@ describe('the witness behind each claim', () => {
     // 263 -> 266 in v3.205: two new gate scripts, `gen-openrca-cases.mjs` (one exit) and
     // `openrca-roundtrip.mjs` (its `fail()` and its computed verdict exit), each with a
     // witness named in its new test file.
-    expect(named).toBe(266);
+    // 266 -> 267 in v3.208: the streaming log parser's unterminated-quote throw, witnessed by
+    // the refusal test in `openrca-roundtrip.test.ts`.
+    expect(named).toBe(267);
   });
 
   // What this file cannot check, and why it is not checked badly instead.

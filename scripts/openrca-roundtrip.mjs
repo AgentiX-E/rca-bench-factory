@@ -44,7 +44,7 @@
  *   node scripts/openrca-roundtrip.mjs --slice /tmp/slice --cases /tmp/cases.json --report /tmp/report.json
  */
 
-import { createReadStream, createWriteStream, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { closeSync, createReadStream, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync, writeSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -142,6 +142,7 @@ mkdirSync(workDir, { recursive: true });
  */
 const APP_HEADER = 'timestamp,service,metric,value,node';
 const TRACE_HEADER = 'timestamp,trace_id,span_id,parent_span_id,service,span_name,duration_ms,status';
+const LOG_HEADER = 'timestamp,service,message';
 
 /**
  * How each OpenRCA 1.0 system spells its tables.
@@ -173,6 +174,7 @@ const SCHEMAS = {
       },
     },
     longMetric: { time: 'timestamp', service: 'cmdb_id', metric: 'name', value: 'value', node: 'bomc_id' },
+    log: null,
     trace: {
       time: 'startTime',
       traceId: 'traceId',
@@ -193,6 +195,7 @@ const SCHEMAS = {
       'metric_service.csv': { time: 'timestamp', service: 'service', readings: ['rr', 'sr', 'mrt', 'count'] },
     },
     longMetric: { time: 'timestamp', service: 'cmdb_id', metric: 'kpi_name', value: 'value' },
+    log: { time: 'timestamp', service: 'cmdb_id', body: 'value' },
     trace: {
       time: 'timestamp',
       traceId: 'trace_id',
@@ -209,6 +212,7 @@ const SCHEMAS = {
       'metric_app.csv': { time: 'timestamp', service: 'tc', readings: ['rr', 'sr', 'cnt', 'mrt'] },
     },
     longMetric: { time: 'timestamp', service: 'cmdb_id', metric: 'kpi_name', value: 'value' },
+    log: { time: 'timestamp', service: 'cmdb_id', body: 'value' },
     trace: {
       time: 'timestamp',
       traceId: 'trace_id',
@@ -276,6 +280,151 @@ function cellText(value) {
 }
 
 /**
+ * A streaming RFC 4180 record parser.
+ *
+ * `cells` splits one physical line and is enough for the metric and trace
+ * tables, whose fields never span a line. A log table's quoted body can: the
+ * `value` column carries multi-line text and doubled quotes, so a line-at-a-time
+ * reader splits one record into several and reads the rest as garbage. This
+ * state machine yields records as their terminating newline arrives, across
+ * arbitrary read chunks, so a log table whose day is 3 GB is never held in
+ * memory. `push` consumes a chunk and yields the records it completed; `end`
+ * yields the last record and refuses an unterminated quote.
+ *
+ * A CR or CRLF inside a quoted field becomes one LF: the IR reader normalises
+ * both to `\n`, and writing a CRLF pair through would be read back as two
+ * breaks instead of one.
+ */
+function csvRecordParser() {
+  let field = '';
+  let fields = [];
+  let inQuotes = false;
+  let afterQuote = false;
+  let pendingCR = false;
+  let quotedCR = false;
+
+  return {
+    *push(chunk) {
+      for (let i = 0; i < chunk.length; i += 1) {
+        const ch = chunk[i];
+        if (inQuotes) {
+          if (afterQuote) {
+            afterQuote = false;
+            if (ch === '"') {
+              field += '"';
+              continue;
+            }
+            inQuotes = false;
+            i -= 1;
+            continue;
+          }
+          if (quotedCR) {
+            quotedCR = false;
+            field += '\n';
+            if (ch === '\n') continue;
+            i -= 1;
+            continue;
+          }
+          if (ch === '"') {
+            afterQuote = true;
+            continue;
+          }
+          if (ch === '\r') {
+            quotedCR = true;
+            continue;
+          }
+          if (ch === '\n') {
+            field += '\n';
+            continue;
+          }
+          field += ch;
+          continue;
+        }
+        if (pendingCR) {
+          pendingCR = false;
+          if (ch === '\n') continue;
+        }
+        if (ch === '"' && field === '') {
+          inQuotes = true;
+          continue;
+        }
+        if (ch === ',') {
+          fields.push(field);
+          field = '';
+          continue;
+        }
+        if (ch === '\r' || ch === '\n') {
+          if (ch === '\r') pendingCR = true;
+          fields.push(field);
+          field = '';
+          yield fields;
+          fields = [];
+          continue;
+        }
+        field += ch;
+      }
+    },
+    *end() {
+      if (inQuotes || afterQuote) throw new Error('unterminated quoted field');
+      if (quotedCR) {
+        quotedCR = false;
+        field += '\n';
+      }
+      if (field !== '' || fields.length > 0) {
+        fields.push(field);
+        yield fields;
+        fields = [];
+        field = '';
+      }
+    },
+  };
+}
+
+/** True for a record that holds only empty or whitespace-only cells. */
+function blankRecord(record) {
+  return record.every((cell) => cell.trim() === '');
+}
+
+/**
+ * Yield the non-blank records of a CSV file without reading the file whole.
+ *
+ * Reads 64 KiB at a time: large enough that a per-character state machine is
+ * not dominated by syscalls, small enough that a 3 GB table costs no more than
+ * the chunk. A record whose quoted body crosses a chunk boundary is completed
+ * from the parser's carried state.
+ */
+async function* csvRecords(path) {
+  const parser = csvRecordParser();
+  const stream = createReadStream(path, { encoding: 'utf8', highWaterMark: 64 * 1024 });
+  for await (const chunk of stream) {
+    for (const record of parser.push(chunk)) {
+      if (!blankRecord(record)) yield record;
+    }
+  }
+  for (const record of parser.end()) {
+    if (!blankRecord(record)) yield record;
+  }
+}
+
+/** Count the data records in an adapted CSV text, header excluded. */
+function countCsvRecords(text) {
+  const parser = csvRecordParser();
+  let seenHeader = false;
+  let count = 0;
+  const visit = (record) => {
+    if (blankRecord(record)) return;
+    if (!seenHeader) {
+      seenHeader = true;
+      return;
+    }
+    count += 1;
+  };
+  for (const record of parser.push(text)) visit(record);
+  for (const record of parser.end()) visit(record);
+  return count;
+}
+
+/**
  * Epoch milliseconds from a cell that may hold seconds or milliseconds.
  *
  * Bank's `2021_03_12` trace table writes milliseconds (13 digits) while its
@@ -335,27 +484,44 @@ async function sliceDate(date, dateCases) {
     startMs: Date.parse(entry.window.start),
     endMs: Date.parse(entry.window.end),
   }));
-  const streams = new Map();
+  const writers = new Map();
   const tableRows = {};
   /** The header each table's adapted file opens with. */
   const headers = new Map();
+  /** Flush a writer's accumulated lines in one system call. */
+  const flush = (writer) => {
+    if (writer.pending.length > 0) {
+      writeSync(writer.fd, writer.pending.join(''));
+      writer.pending.length = 0;
+      writer.size = 0;
+    }
+  };
 
+  // One buffered append per byte, not one write per row: a day's log tables
+  // keep a hundred thousand rows and more per case, and a per-row write on
+  // thirty open files spent most of the pass in the thread pool.
   const writerFor = (caseId, table) => {
     const key = `${caseId}\u0000${table}`;
-    let stream = streams.get(key);
-    if (stream === undefined) {
+    let writer = writers.get(key);
+    if (writer === undefined) {
       const caseDir = join(workDir, caseId);
       mkdirSync(caseDir, { recursive: true });
-      stream = createWriteStream(join(caseDir, table));
+      writer = { fd: openSync(join(caseDir, table), 'w'), pending: [], size: 0 };
       const header = headers.get(table);
-      if (header !== undefined) stream.write(`${header}\n`);
-      streams.set(key, stream);
+      if (header !== undefined) {
+        writer.pending.push(`${header}\n`);
+        writer.size += header.length + 1;
+      }
+      writers.set(key, writer);
     }
-    return stream;
+    return writer;
   };
 
   const writeLine = (caseId, table, line) => {
-    writerFor(caseId, table).write(`${line}\n`);
+    const writer = writerFor(caseId, table);
+    writer.pending.push(`${line}\n`);
+    writer.size += line.length + 1;
+    if (writer.size >= 1 << 20) flush(writer);
   };
 
   const metricDir = join(dateDir, 'metric');
@@ -465,14 +631,52 @@ async function sliceDate(date, dateCases) {
     tableRows[file] = rows;
   }
 
-  await Promise.all(
-    [...streams.values()].map(
-      (stream) =>
-        new Promise((done) => {
-          stream.end(() => done(undefined));
-        }),
-    ),
-  );
+  const logDir = join(dateDir, 'log');
+  const logFiles = existsSync(logDir) ? readdirSync(logDir).filter((name) => name.endsWith('.csv')).sort() : [];
+  const logSpec = schema.log;
+  for (const file of logFiles) {
+    if (logSpec === null) fail(`${date}/${file}: system '${system}' declares no log schema`);
+    const rows = { total: 0, kept: 0, dropped: 0 };
+    let index = null;
+    let timeIndex = -1;
+    try {
+      for await (const record of csvRecords(join(logDir, file))) {
+        if (index === null) {
+          index = new Map(record.map((name, column) => [name.trim(), column]));
+          timeIndex = indexOf(index, logSpec.time);
+          for (const column of [logSpec.time, logSpec.service, logSpec.body]) {
+            if (indexOf(index, column) === -1) fail(`${date}/${file}: no '${column}' column`);
+          }
+          headers.set(file, LOG_HEADER);
+          continue;
+        }
+        rows.total += 1;
+        const ts = epochMs(record[timeIndex]);
+        if (!Number.isFinite(ts)) continue;
+        const hits = windows.filter((one) => ts >= one.startMs && ts < one.endMs);
+        if (hits.length === 0) continue;
+        const service = record[indexOf(index, logSpec.service)] ?? '';
+        // A log line with no source component has no entity to attribute it to,
+        // exactly as a span without one: the ingest would quarantine it, so it is
+        // counted here rather than written and refused later.
+        if (service === '') {
+          rows.dropped += 1;
+          continue;
+        }
+        rows.kept += 1;
+        const written = [ts, cellText(service), cellText(record[indexOf(index, logSpec.body)])].join(',');
+        for (const hit of hits) writeLine(hit.caseId, file, written);
+      }
+    } catch (error) {
+      fail(`${date}/${file}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    tableRows[file] = rows;
+  }
+
+  for (const writer of writers.values()) {
+    flush(writer);
+    closeSync(writer.fd);
+  }
   return { missing: false, tables: tableRows };
 }
 
@@ -503,6 +707,19 @@ function specsFor(paths) {
         timeLayout: 'unix_ms',
       };
     }
+    if (name.startsWith('log_')) {
+      return {
+        path,
+        format: 'csv',
+        signalKind: 'log',
+        layout: {
+          timestamp: 'timestamp',
+          service: 'service',
+          logBody: 'message',
+        },
+        timeLayout: 'unix_ms',
+      };
+    }
     return {
       path,
       format: 'csv',
@@ -525,7 +742,7 @@ function readCaseFiles(caseId) {
   if (!existsSync(caseDir)) return {};
   const files = {};
   for (const name of readdirSync(caseDir).sort()) {
-    const kind = name.startsWith('trace_') ? 'trace' : 'metric';
+    const kind = name.startsWith('trace_') ? 'trace' : name.startsWith('log_') ? 'log' : 'metric';
     files[`${kind}/${name}`] = readFileSync(join(caseDir, name), 'utf8');
   }
   return files;
@@ -621,10 +838,12 @@ for (const [date, dateCases] of groupByDate()) {
     }
 
     // What the ingest must report, from the rows the slicer kept: the adapted
-    // files are already long tables, so every data row is one reading.
+    // files are already long tables, so every data row is one signal. Counted
+    // with the record parser, not by newlines: an adapted log row may carry a
+    // quoted body with newlines inside it.
     let expectedSignals = 0;
     for (const path of paths) {
-      expectedSignals += files[path].split('\n').filter((line) => line.trim() !== '').length - 1;
+      expectedSignals += countCsvRecords(files[path]);
     }
 
     const ingested = ingestPrimeDataset(files, {

@@ -1103,10 +1103,10 @@ window and writes the row to each; the test written first expects two cases, two
 | the subject | OpenRCA 1.0's six shard slices complete at 335 of 335, the three-system table adapter and the two window defects the Market slices exposed (findings 763-767) |
 | the string | `10 job(s) and 96 step(s) from run 51557676841; the history holds 94 reading(s)` |
 | the assertion | 94 readings in the ledger; `lane-drift` eligible 45; 11 entries open; 150 acceptance clauses indexed; all gates green |
-| `core` test suite | **279 files, 7,562 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **283 files, 7,782 tests passed** (as of this commit) |
+| `core` test suite | **279 files, 7,562 tests passed** (at v3.207) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.207) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.207) |
+| repo test suite | **283 files, 7,782 tests passed** (at v3.207) |
 | new tests | **7,557 -> 7,562 core (+5)** |
 | test lines | **130,223 -> 130,468 core** |
 | `Source lines` | **37,984**; `Tracked files` **723** |
@@ -1121,3 +1121,72 @@ and their quoted bodies can span lines), that the five remaining score targets a
 That `oracle=1.00` says a solver was right: the answer key is derived from the descriptor. That a green
 `docs:check` on a dirty tree proves the numbers equal the eventual commit. No LLM call is made and the
 cost is zero.
+
+## v3.208 — OpenRCA 1.0's log tables read through a streaming RFC 4180 parser, and six slices hold 335 of 335
+
+`O-150` held Market's `log_proxy.csv`/`log_service.csv` and Bank's `log_service.csv` unread because their
+quoted bodies span lines. This round adds a streaming RFC 4180 parser and a per-system log schema,
+buffers the slicer's writes, and re-runs all six shard slices with the log tables.
+
+**Finding 768 — the 95th reading.** Run `51620943595` (commit `1ab8b6ae5862…`, 10 of 10 jobs, 96 steps,
+2 of 10 machine lines; `sensitivity` load 1.09, `batteries` load 1.63, 16,366,600 kB) is recorded in
+`golden-master/ci-readings.json`, and `lane-drift` now prices **46** eligible readings (50..95).
+
+**Finding 769 — the log tables are read through a streaming RFC 4180 parser.** `csvRecordParser()` is a
+character state machine fed 64 KiB at a time: quoted multi-line bodies, doubled quotes, commas and CRLF
+inside quotes, blank records, and an unterminated quote refused at end of file. `SCHEMAS[system].log`
+names `time`, `service` and `body`; rows write `timestamp,service,message`, an empty `cmdb_id` is counted
+as `dropped`, every matching window receives the row, and Telecom's `log: null` refuses a `log/` table by
+name. Four red-first tests in `openrca-roundtrip.test.ts` cover Market's multi-line quoted body, Bank's
+seconds epochs and empty body, a 65,500-character body crossing the read chunk, and the three refusals;
+the file holds 20 tests. The refusal is a proved unguarded throw: `gate-sites.json` re-derived to 160 sites and 121
+throws (88 unguarded), sensitivity re-measured 267 of 267 claims across 71 files.
+
+**Finding 770 — a MiB buffer replaces one write per row.** The slicer opened a write stream per case and
+table (32 open case directories in Market's log pass); the first log run had written 3.75 GB in 4 m 55 s
+and had not finished the first date. Each writer now accumulates lines and flushes at 1 MiB with
+`writeSync`.
+
+**Finding 771 — Market round-trips both slices with logs.** `cloudbed-1` **70 of 70 at `oracle=1.00`**
+(44,343,108 signals, 560 files, 59,388,046 rows read / 35,803,145 kept, log tables 25,772,490 read /
+15,418,405 kept, peak heap 3,601 MB, slowest 45.0 s) and `cloudbed-2` **78 of 78 at `oracle=1.00`**
+(55,083,103 signals, 624 files, 62,007,223 read / 43,655,524 kept, log tables 29,578,320 read /
+21,193,287 kept, peak 3,533 MB, slowest 57.2 s).
+
+**Finding 772 — Bank round-trips with logs, Telecom re-reads, six slices hold 335 of 335.** Bank
+`dates-early` **80 of 80** (42,765,595 signals, 314 files, 125,802,675 read / 39,596,596 kept, log tables
+10,404,441 read / 3,267,227 kept, peak 4,020 MB, slowest 39.5 s), `dates-late` **56 of 56** (43,853,743
+signals, 224 files, 115,097,031 read / 40,389,448 kept, log tables 10,502,068 read / 3,692,627 kept, peak
+4,427 MB, slowest 46.7 s). Telecom re-read unchanged: early 22 of 22 (18,139,951 signals, 131 files),
+late 29 of 29 (22,808,039 signals, 174 files, 197 dropped). Six slices: **335 of 335 at `oracle=1.00`**,
+0 failed, **474,220,065** rows read / **200,387,579** kept / **197** dropped, **226,993,539** signals,
+**2,027** case files; log tables **76,257,319** read / **43,571,546** kept. `O-150` is closed; O-001 and
+the L4 row carry the new totals.
+
+### Readings
+
+> Ledger for `v3.208`.
+
+| item | value |
+| --- | --- |
+| the subject | OpenRCA 1.0's log tables through a streaming RFC 4180 parser, buffered slicer writes, and six slices at 335 of 335 (findings 768-772) |
+| the string | `10 job(s) and 96 step(s) from run 51620943595; the history holds 95 reading(s)` |
+| the assertion | 95 readings in the ledger; `lane-drift` eligible 46; 10 entries open; 155 acceptance clauses indexed; all gates green |
+| `core` test suite | **279 files, 7,566 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **283 files, 7,786 tests passed** (as of this commit) |
+| new tests | **7,562 -> 7,566 core (+4)** |
+| test lines | **130,468 -> 130,722 core** |
+| `Source lines` | **37,984**; `Tracked files` **723** |
+| CI | run `51620943595`: **10 of 10 jobs success** -- recorded as the 95th reading; `lane-drift` eligible 45 -> **46**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 768-772 added under five clauses; 150 -> 155 clauses |
+
+### What is not claimed
+
+That the log tables change a solver's answer: `oracle=1.00` is a descriptor-derived key, and the log rows
+only count as signals. That a streaming parser handles every RFC 4180 extension (only quoting, doubled
+quotes and CR/LF inside quotes are exercised). That the five remaining score targets are fetchable here
+(O-001 stays open), or that the workflow fetches the labels or runs this round trip on a runner yet.
+That a green `docs:check` on a dirty tree proves the numbers equal the eventual commit. No LLM call is
+made and the cost is zero.

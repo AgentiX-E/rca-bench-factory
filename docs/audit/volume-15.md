@@ -3616,3 +3616,68 @@ does not read is Market's `log_proxy.csv` (3.2 GB a date) and Bank's `log_servic
 bodies can span lines, which the line-at-a-time reader cannot parse; that limit is entered as **O-150**.
 The live list reads **11** entries open and **139** closures (150 = 11 + 139); O-001's bracket now says
 all six OpenRCA 1.0 slices round-trip and the five remaining score targets still lack a fetch mode.
+
+## Finding 768 — the 95th reading
+
+Run `51620943595` (commit `1ab8b6ae5862…`, 10 of 10 jobs, 96 steps, 2 of 10 machine lines;
+`sensitivity` load 1.09, `batteries` load 1.63, 16,366,600 kB) is recorded in
+`golden-master/ci-readings.json`, and `lane-drift` now prices **46** eligible readings (50..95).
+
+## Finding 769 — the log tables are read through a streaming RFC 4180 parser
+
+Market's `log_proxy.csv` and `log_service.csv` and Bank's `log_service.csv` carry
+`log_id,timestamp,cmdb_id,log_name,value`; the `value` column is quoted and its body can span
+lines, so the line-at-a-time reader that serves metrics and traces splits one record into several.
+Market's proxy log alone is 3.0 GB and 8.3 million records for a date. `csvRecordParser()` is a
+character state machine fed 64 KiB at a time: it follows RFC 4180 quoting (doubled quotes, commas
+and newlines inside quotes), normalises a CR or CRLF inside a quoted body to one LF (the IR reader
+normalises both to `\n`), skips blank records, and refuses an unterminated quote at end of file.
+`SCHEMAS[system].log` names `time`, `service` and `body`; adapted rows write
+`timestamp,service,message`, a row whose `cmdb_id` is empty is counted as `dropped` rather than
+written (the ingest would quarantine it), and every window matching a row receives it. Telecom
+declares `log: null` and a `log/` directory under it is refused by name.
+
+Four tests were written red first in `openrca-roundtrip.test.ts`: Market's multi-line quoted body
+with doubled quotes and a CRLF, Bank's seconds epochs and a row with an empty body, a 65,500-character
+body crossing a 64 KiB read boundary, and the three refusals (unterminated quote, missing `value`
+column, a log table under a system with no schema). The suite now holds 20 tests. The new refusal is a proved
+unguarded throw: `gate-sites.json` re-derived to **160** failure sites and **121** throws (88 unguarded),
+and the sensitivity table was re-measured at **267 of 267** claims across 71 files.
+
+## Finding 770 — one buffer per sliced file instead of one write per row
+
+The slicer opened a write stream per case and table; Market's log pass holds 32 case directories
+open at once and writes a hundred thousand rows per case. Writing each row as its own stream write
+spent the pass in the thread pool: at 4 m 55 s the first run of `cloudbed-1` had written 3.75 GB
+and had not finished the first date. Each writer now accumulates lines and flushes once at 1 MiB
+with `writeSync`, so a pass issues one system call per MiB instead of one per row.
+
+## Finding 771 — Market round-trips both slices with the log tables
+
+`cloudbed-1`: **70 of 70 at `oracle=1.00`**, 0 failed -- 44,343,108 signals (+19,159,616 over
+v3.207), 560 case files (+140, two log files per case), 59,388,046 rows read / 35,803,145 kept,
+0 dropped; the log tables contribute 25,772,490 read / 15,418,405 kept. Peak heap 3,601 MB,
+slowest case 45.0 s, wall 38 m 44 s.
+`cloudbed-2`: **78 of 78 at `oracle=1.00`**, 0 failed -- 55,083,103 signals, 624 files,
+62,007,223 rows read / 43,655,524 kept, 0 dropped; log tables 29,578,320 read / 21,193,287 kept.
+Peak heap 3,533 MB, slowest case 57.2 s, wall 49 m 36 s. Each case's eight files are five metric
+tables, one trace table and the two log tables.
+
+## Finding 772 — Bank round-trips with logs, Telecom re-reads, and six slices hold 335 of 335
+
+Bank `dates-early`: **80 of 80 at `oracle=1.00`** -- 42,765,595 signals, 314 files,
+125,802,675 rows read / 39,596,596 kept, 0 dropped; log tables 10,404,441 read / 3,267,227 kept.
+Peak heap 4,020 MB, slowest 39.5 s, wall 27 m 24 s.
+Bank `dates-late`: **56 of 56 at `oracle=1.00`** -- 43,853,743 signals, 224 files,
+115,097,031 read / 40,389,448 kept, 0 dropped; log tables 10,502,068 read / 3,692,627 kept.
+Peak heap 4,427 MB, slowest 46.7 s, wall 28 m 48 s. Bank's log table is `log_service.csv`; a case
+has four files (wide app, long container, trace, log) with no `metric_node`/`metric_mesh` equivalent.
+Telecom was re-read through the same normaliser and is unchanged: early 22 of 22 (18,139,951
+signals, 131 files, 51,861,093 read / 18,137,752 kept) and late 29 of 29 (22,808,039 signals,
+174 files, 60,063,997 read / 22,805,114 kept / 197 dropped); its slices carry no `log/` directory.
+
+Across the six shard slices: **335 of 335 at `oracle=1.00`**, 0 failed -- **474,220,065** rows read,
+**200,387,579** kept, **197** dropped, **226,993,539** signals, **2,027** case files; the log tables
+contribute **76,257,319** rows read / **43,571,546** kept / **0** dropped. `O-150` is closed; the
+live list reads **10** entries open and **140** closures (150 = 10 + 140); O-001 and the L4 row
+carry the new totals.

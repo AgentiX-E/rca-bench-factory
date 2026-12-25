@@ -1336,3 +1336,12 @@
   slices: **284 of 284 at `oracle=1.00`** -- Market **70 + 78**, Bank **80 + 56** -- with Bank's trace span name
   written as the literal `unknown` and its absent status column left empty. In all six shard slices that is
   **335 of 335**; the `log/` tables are still unread and stay open as `O-150`.
+
+- O-150 · ~~**OpenRCA 1.0's log tables are not read by the round trip.**~~ **Closed by finding 772**, which
+  maps Market's `log_proxy.csv`/`log_service.csv` and Bank's `log_service.csv`
+  (`log_id,timestamp,cmdb_id,log_name,value`) to `timestamp,service,message` through a streaming RFC 4180
+  parser (finding 769), buffers the slicer's writes per MiB (finding 770), and runs all six shard slices
+  with the log tables: **335 of 335 at `oracle=1.00`**, **226,993,539** signals, **2,027** case files,
+  **474,220,065** rows read / **200,387,579** kept / **197** dropped; the log tables themselves contribute
+  **76,257,319** rows read / **43,571,546** kept / **0** dropped (findings 771, 772). The live list reads
+  **10** entries open and **140** closures (150 = 10 + 140).

@@ -50,7 +50,7 @@ described as *already replayed* while the registry lists its telemetry as unreac
 
 | Format | L4 fetchability | L4 reading | Note |
 | --- | --- | --- | --- |
-| `openrca-1.0` | pinned | `openrca-roundtrip.mjs` | **335 of 335 at `oracle=1.00`** on the six shard slices -- 51 Telecom (22 early + 29 late), 148 Market (70 cloudbed-1 + 78 cloudbed-2) and 136 Bank (80 early + 56 late); 397,962,746 rows read / 156,816,033 kept / 197 dropped, 173,437,723 signals, 1,601 case files (findings 756, 761, 763, 766); Market and Bank `log/` tables are not read (O-150, finding 766) |
+| `openrca-1.0` | pinned | `openrca-roundtrip.mjs` | **335 of 335 at `oracle=1.00`** on the six shard slices -- 51 Telecom (22 early + 29 late), 148 Market (70 cloudbed-1 + 78 cloudbed-2) and 136 Bank (80 early + 56 late); 474,220,065 rows read / 200,387,579 kept / 197 dropped, 226,993,539 signals, 2,027 case files, including Market and Bank `log/` tables read through a streaming RFC 4180 parser (76,257,319 log rows read / 43,571,546 kept; findings 769-772) |
 | `openrca-2.0` | unfetchable | — | PAVE annotations are not published as a bulk archive |
 | `rcaeval-re1` | pinned | `official-data.yml` | 253 of 375 at `oracle=1.00`; the other 122 were one `NaN` family, fixed and measured on five cases, one per faulted component |
 | `rcaeval-re2` | pinned | `official-data.yml` | **270 of 270 at `oracle=1.00`** (run `40400190945`), all three pins measured and agreeing |

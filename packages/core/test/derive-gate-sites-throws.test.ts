@@ -341,7 +341,9 @@ describe('the four baskets are a partition of the throws, not a remainder', { ti
     // `relabelActions`, which is the basket below rather than this one. Both counts are asserted because
     // the two questions are different: this one is "how many throw statements", the other is "which of
     // them nothing can catch".
-    expect(total).toBe(120);
+    // 120 -> 121 in v3.208: the unterminated-quote refusal in `csvRecordParser().end` -- unguarded,
+    // because the parser's caller turns it into a diagnosis naming the file.
+    expect(total).toBe(121);
   });
 
   it('names every throw that ends a process without any of its own code running', () => {
@@ -440,7 +442,8 @@ describe('the four baskets are a partition of the throws, not a remainder', { ti
     // gate the table has not priced -- are both inside a function with no `try`, so they are
     // `unguarded` for the syntactic reason the two above are, and the other three dispositions did
     // not move.
-    expect(counts).toEqual({ fatal: 22, unguarded: 87, guarded: 1, rethrow: 10 });
+    // 87 -> 88 in v3.208: the unterminated-quote refusal added with the streaming log parser.
+    expect(counts).toEqual({ fatal: 22, unguarded: 88, guarded: 1, rethrow: 10 });
   });
 
   it('refuses a file it cannot parse, rather than classifying part of it', () => {
