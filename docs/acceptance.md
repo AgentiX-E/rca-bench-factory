@@ -169,6 +169,7 @@ before the layer above it is meaningful.
 | A slice's label tables are fetched through the existing pins | v3.209 |
 | `official-data.yml` dispatches one OpenRCA 1.0 slice | v3.209 |
 | The workflow header and O-001 describe the runner's OpenRCA round trip | v3.209 |
+| A dispatched run round-trips the OpenRCA slice on the runner | v3.209 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4484,3 +4485,11 @@ claim.
   labels-outside-the-artefact rule and the unfetchable five; `workflow-claims.test.ts` asserts
   the new wording; O-001 moves to 25 fetchable assets and stays open for the five remaining
   targets. (`v3.209`, finding 777)
+
+### A dispatched run round-trips the OpenRCA slice on the runner (v3.209)
+
+- **Run `51768653496` succeeded in 8 m 04 s.** Dispatched on `master` with `openrca-1.0` and
+  `openrca-telecom-dates-early`: the three RCAEval-only steps skipped, the label fetch,
+  descriptor derivation and OpenRCA round trip passed; **22 of 22 at `oracle=1.00`**, 18,139,951
+  signals, 131 files, 6,063 MB peak heap, slowest case 24.8 s. The artefact
+  `openrca-telecom-dates-early-round-trip` holds no label CSV. (`v3.209`, finding 778)

@@ -3759,3 +3759,25 @@ dispatch sentence and the round trip rather than the absence; the old "does not 
 nonexistent workflow handles OpenRCA" assertions remain. `O-001` moves from 17 to 25
 fetchable assets and names `fetch-openrca-labels.mjs`; still five remaining score
 targets, so O-001 stays open.
+
+## Finding 778 — the dispatched OpenRCA slice round-trips on the runner: 22 of 22 at `oracle=1.00`
+
+`official-data.yml` run `51768653496` was dispatched on `master` with anchor `openrca-1.0` and
+slice `openrca-telecom-dates-early`, after the commit that ships findings 773-777. The job
+started 2026-12-25T10:16:51Z and finished 10:24:55Z (8 m 04 s), **success**. The three
+RCAEval-only steps were skipped (both descriptor and round-trip steps, and the aggregate table
+step); the label fetch, OpenRCA descriptor derivation and OpenRCA round trip all succeeded.
+The uploaded artefact is named `openrca-telecom-dates-early-round-trip` (4,410 bytes) and holds
+exactly `openrca-cases.json` (22 descriptors), `openrca-scores.json` and `pins.json` -- no
+`query.csv` or `record.csv`, so `$LABELS` stayed outside the artefact.
+
+The score report: **22 declared / 22 scored / 0 failed**, `oracle` min = max = mean = 1 with
+distribution `{1: 22}`, **18,139,951 signals**, **131** case files -- the same totals as the
+local early Telecom run (finding 756). The runner measured **6,063 MB** peak heap against the
+12,336 MB budget (`NODE_OPTIONS=--max-old-space-size=12288`), the slowest case 24.8 s and
+346,521 ms of case work. That peak is 58% higher than the 3,837 MB measured locally
+(finding 756), which is why the heap was declared at 12288 rather than sized from one day.
+
+This is the first observed runner execution of an OpenRCA 1.0 slice through the new dispatch
+path. It does not say anything about the other five slices' wall clock on a runner, nor about
+the five unfetchable targets; O-001 stays open for those.

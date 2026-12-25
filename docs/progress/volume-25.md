@@ -1239,6 +1239,14 @@ holds five text rules with six mutation controls (12 tests), and
 every `fetch-official.mjs` invocation writes to a declared destination, and its executed
 naming step asserts the three new variables.
 
+**Finding 778 — a dispatched run round-trips the slice on the runner.** Run `51768653496`
+(anchor `openrca-1.0`, slice `openrca-telecom-dates-early`, 8 m 04 s) succeeded: the three
+RCAEval-only steps skipped, the label fetch, descriptor derivation and OpenRCA round trip all
+passed; **22 declared / 22 scored / 0 failed**, `oracle` 1.00 (`22` at 1), **18,139,951
+signals**, **131** files, peak heap 6,063 MB of the 12,336 MB budget, slowest case 24.8 s.
+The artefact `openrca-telecom-dates-early-round-trip` (4,410 bytes) holds `openrca-cases.json`,
+`openrca-scores.json` and `pins.json` and no label CSV.
+
 **Finding 777 — the header and O-001 stop saying the runner does not run OpenRCA.**
 The workflow header's "What this workflow does not fetch" said the shard releases' round
 trip was not run here (finding 751's statement, true then); it now says what a dispatch
@@ -1255,7 +1263,8 @@ the five remaining targets stay open.
 | --- | --- |
 | the subject | OpenRCA 1.0 label tables as pinned assets, `fetch-openrca-labels.mjs`, and the dispatched slice round trip in `official-data.yml` (findings 773-777) |
 | the string | `node scripts/measure-ci-baseline.mjs 51760863943` recorded `10 job(s) and 96 step(s) from run 51760863943; the history holds 96 reading(s)` |
-| the assertion | 96 readings in the ledger; `lane-drift` eligible 47; 10 entries open; 160 acceptance clauses indexed; all gates green |
+| the assertion | 96 readings in the ledger; `lane-drift` eligible 47; 10 entries open; 161 acceptance clauses indexed; all gates green |
+| runner dispatch | run `51768653496`: `openrca-1.0` / `openrca-telecom-dates-early`, **success** in 8 m 04 s; 22 of 22 at `oracle=1.00`, 18,139,951 signals, 131 files, 6,063 MB peak heap; artefact `openrca-telecom-dates-early-round-trip` 4,410 bytes |
 | `core` test suite | **281 files, 7,589 tests passed** (as of this commit) |
 | coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
 | `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
@@ -1264,13 +1273,12 @@ the five remaining targets stay open.
 | test lines | **130,722 -> 131,335 core** |
 | `Source lines` | **37,984**; `Tracked files` **726** |
 | CI | run `51760863943`: **10 of 10 jobs success** -- recorded as the 96th reading; `lane-drift` eligible 46 -> **47**; the run of the commit that ships this round is recorded next |
-| acceptance | findings 773-777 added under five clauses; 155 -> 160 clauses |
+| acceptance | findings 773-778 added under six clauses; 155 -> 161 clauses |
 
 ### What is not claimed
 
-That a runner has yet executed the OpenRCA branch: the workflow is tested as text with
-mutation controls and the label fetch and round trip are tested locally, but no dispatch
-of `openrca-1.0` has been observed. That the five remaining score targets are fetchable
-here (O-001 stays open). That the labels are re-published: the registry pins the upstream
-files and the workflow downloads them to the runner. No LLM call is made and the cost is
-zero.
+That the other five slices have been run on a runner (only `openrca-telecom-dates-early`
+was), or that a slower runner day fits inside the 240-minute bound. That the five remaining
+score targets are fetchable here (O-001 stays open). That the labels are re-published: the
+registry pins the upstream files and the workflow downloads them to the runner. No LLM call
+is made and the cost is zero.
