@@ -327,6 +327,20 @@ describe('ingestFile - log CSV', () => {
     expect(signals[0]?.payload).toMatchObject({ severityText: 'WARN' });
   });
 
+  it('reads the two java.util.logging spellings OpenRCA 2.0 writes', () => {
+    // Java's java.util.logging spells `INFO` as `INFORMATION` and `ERROR` as
+    // `SEVERE`. Measured in the first OpenRCA 2.0 round trip over four
+    // instances: 170 `INFORMATION` rows in one otel-demo instance and one
+    // `SEVERE` row in a TrainTicket instance.
+    const src =
+      'timestamp,cmdb_id,level,message\n' +
+      '2026-09-06T00:00:00Z,order,INFORMATION,started\n' +
+      '2026-09-06T00:00:01Z,order,SEVERE,failed\n';
+    const { signals, quarantine } = ingestFile(src, { format: 'csv', signalKind: 'log', layout });
+    expect(quarantine).toEqual([]);
+    expect(signals.map((s) => s.payload.severityText)).toEqual(['INFO', 'ERROR']);
+  });
+
   it('reads one severity written in two cases as one severity', () => {
     // The same archive writes `info` 6 202 823 times and `INFO` 2 138 278 times, in
     // one column, because two services use two log libraries. Two spellings, one

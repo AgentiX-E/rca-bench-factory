@@ -949,6 +949,50 @@ describe('ingestPrimeDataset · entity graph', () => {
     expect(gt?.rootCauseReason).toBe('cpu');
   });
 
+  it('carries a descriptor\'s causal chain and evidence checkpoints into the case, and omits them when it states none', () => {
+    // The chain and its evidence are labels, like the root cause: the ingest
+    // copies the descriptor's statement rather than deriving one, and a
+    // descriptor that states none gets a ground truth with neither field.
+    const causalChain = [
+      {
+        step: 1,
+        fromEntityId: 'service:tt/ts-order-service',
+        toEntityId: 'service:tt/ts-payment-service',
+        mechanism: 'propagation from the order service to the payment service',
+        evidenceRefs: ['cp-1'],
+      },
+    ];
+    const evidenceCheckpoints = [
+      {
+        checkpointId: 'cp-1',
+        entityRef: 'service:tt/ts-payment-service',
+        signalRef: 'span_duration_ms',
+        comparator: '<' as const,
+        value: 12.5,
+        unit: 'ms',
+        description: 'mean span duration on the payment service over the normal window',
+      },
+    ];
+    const withChain = ingestPrimeDataset(
+      METRIC_FILE,
+      options({
+        cases: [{ ...BASE_CASE, causalChain, evidenceCheckpoints }],
+        extraEntities: [
+          ORDER_SERVICE_ENTITY,
+          { entityId: 'service:tt/ts-payment-service', kind: 'service', name: 'ts-payment-service', namespace: 'tt', aliases: [] },
+        ],
+      }),
+    );
+    if (!withChain.ok) throw new Error(withChain.error);
+    expect(withChain.bundle.cases[0]?.groundTruth.causalChain).toEqual(causalChain);
+    expect(withChain.bundle.cases[0]?.groundTruth.evidenceCheckpoints).toEqual(evidenceCheckpoints);
+
+    const withoutChain = ingestPrimeDataset(METRIC_FILE, options());
+    if (!withoutChain.ok) throw new Error(withoutChain.error);
+    expect(withoutChain.bundle.cases[0]?.groundTruth.causalChain).toBeUndefined();
+    expect(withoutChain.bundle.cases[0]?.groundTruth.evidenceCheckpoints).toBeUndefined();
+  });
+
   it('fails loudly when the root cause is not in the graph and no extra entity declares it', () => {
     // A bare name must not resolve onto a coincidentally-named service: the
     // reproduction would then score against the wrong answer.

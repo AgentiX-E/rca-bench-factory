@@ -175,6 +175,10 @@ before the layer above it is meaningful.
 | Three Hugging Face trees are pinned by listing digest and fetched with per-file verification | v3.210 |
 | The L4 fetch axis reads tree pins and leaves a pinned tree's reading empty until measured | v3.210 |
 | Five slice dispatches produced no run, and no result is claimed for them | v3.210 |
+| The 98th reading moves `lane-drift` to 49 | v3.211 |
+| OpenRCA 2.0's required faults are described from the tree's own labels | v3.211 |
+| The OpenRCA 2.0 round trip reads the tree's parquet and scores 5 of 473 descriptors | v3.211 |
+| The site inventory moves to 165 sites, 75 scripts and 187 calls | v3.211 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -265,7 +269,7 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   the `sensitivity` job runs `verify-sites-are-sensitive.mjs`, which asks whether that
   file **notices** the exit's absence -- one run per claim with that site's code
   replaced by success, and a baseline run per file so a red claimant cannot be
-  credited with catching anything. Measured at **270 of 270** claim(s) across 73 file(s) -- two more
+  credited with catching anything. Measured at **273 of 273** claim(s) across 75 file(s) -- two more
   than v3.140's 232, because an attempt that does not exist and an attempt with no job in it are two
   refusals `measure-ci-baseline.mjs` did not have before, and each carries a proof; two more again
   at v3.144, because a recording that cannot say which measurement is the newest and a measurement
@@ -300,6 +304,9 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   Two more at v3.210, because the tree fetch refuses an unreadable backoff setting before any
   request is made and routes every listing or download refusal through one throw; both are proved
   by the new script's test file.
+  Three more at v3.211, because the OpenRCA 2.0 descriptor generator and its parquet round trip
+  add two gate scripts with three `fail()` sites between them, each proved by the new test file
+  that drives the script.
   The figure was 105 of 105 in both halves at v3.41, and it drifted for twenty-four rounds
   because nothing read the sentence -- an external reviewer quoted the 105 as the current
   state, which is what a number with no reader costs. `check-doc-counts` reads it now:
@@ -4535,3 +4542,37 @@ claim.
 - **HTTP 204 is not a run.** Five `openrca-1.0` slice dispatches and a repeat of the known-good
   slice returned HTTP 204 with no workflow run appearing while observed; the six slices' local
   335 of 335 and the one dispatched run of finding 778 are unchanged. (`v3.210`, finding 783)
+
+### The 98th reading moves `lane-drift` to 49 (v3.211)
+
+- **Reading 98 is recorded.** Run `51781039764` (commit `348a658…`, 10 of 10 jobs, 96 steps, 2 of
+  10 machine lines; `sensitivity` load 1.42 / 16,366,604 kB, `batteries` load 1.50 / 16,366,600 kB)
+  is the 98th entry in `golden-master/ci-readings.json`, and `lane-drift` prices 49 eligible
+  readings. (`v3.211`, finding 784)
+
+### OpenRCA 2.0's required faults are described from the tree's own labels (v3.211)
+
+- **473 descriptors from 455 instances, 0 refused.** `scripts/gen-openrca2-cases.mjs` projects
+  `causal_graph.json` to service edges, walks a BFS chain from the faulting component and writes
+  one `rca-bench-openrca2-cases/1` descriptor per required fault; `label.service_edges` agrees
+  with the projection on 455 of 455 instances, 258 list-shaped `engine_config` records are
+  cross-checked against `label.faults` and 197 string-shaped ones are counted as uncheckable, 29
+  chains are empty and 18 instances are `process_applicable=false`. Sixteen tests drive the
+  script's refusals and its ordering. (`v3.211`, finding 785)
+
+### The OpenRCA 2.0 round trip reads the tree's parquet and scores 5 of 473 descriptors (v3.211)
+
+- **5 of 5 at `oracle=1.00`, 14 of 14 steps with measured evidence.** `scripts/openrca2-roundtrip.mjs`
+  reads ten parquet tables per instance through `hyparquet`, drops and counts empty-service rows
+  (31,448), writes null/NaN metrics as the `'NaN'` marker and counts them (5,585), and admits
+  `information`/`severe` as severity spellings; `PrimeCaseSource` carries a descriptor's causal
+  chain and evidence checkpoints into `groundTruth`. Twelve tests cover the fixture and its
+  variants; the real four-instance run scored five descriptors at `oracle=1.00` with
+  81,394 / 81,394 / 90,847 / 95,888 / 574,028 signals and a 794 MB peak heap. (`v3.211`,
+  finding 786)
+
+### The site inventory moves to 165 sites, 75 scripts and 187 calls (v3.211)
+
+- **Three `fail()` sites in two new gate scripts.** `gate-sites.json` moves from 162 sites across
+  73 of 112 scripts / 184 calls to 165 sites across 75 of 114 scripts / 187 calls, throws stay at
+  122, and the tally and proof gates hold the new counts. (`v3.211`, finding 787)

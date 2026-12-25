@@ -234,7 +234,9 @@ describe('the witness behind each claim', () => {
     // 267 -> 268 in v3.209: `fetch-openrca-labels.mjs`'s single `fail()` site, witnessed by
     // `fetch-openrca-labels.test.ts`. 268 -> 270 in v3.210: `fetch-hf-tree.mjs`'s `fail()`
     // site and its one `refuse()` throw, both witnessed by `fetch-hf-tree.test.ts`.
-    expect(named).toBe(270);
+    // 270 -> 273 in v3.211: `gen-openrca2-cases.mjs`'s `fail()` site (one) and
+    // `openrca2-roundtrip.mjs`'s two `fail()` sites, witnessed by their new test files.
+    expect(named).toBe(273);
   });
 
   // What this file cannot check, and why it is not checked badly instead.

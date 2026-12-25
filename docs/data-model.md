@@ -48,6 +48,11 @@ both directions and in order.
 | `EvidenceCheckpoint.signalKind` | `CHECKPOINT_REFERENCES` | `series`, `derived`, `configuration`, `log` |
 | `EntityEdge.relation` | `EDGE_RELATIONS` | `contains`, `hosts`, `calls`, `same_as`, `routes` |
 
+The six `severityText` values are canonical; a source that spells them differently is
+normalized on read through `LOG_SEVERITY_SPELLINGS` in `ir/types.ts`. OpenRCA 2.0's corpora
+ship `java.util.logging` spellings, so `information` maps to `INFO`, `severe` maps to `ERROR`
+and `warning` maps to `WARN`; a spelling outside that map is refused rather than guessed at.
+
 ## Layer 2 — `EntityGraph`
 
 The topology. `Entity.id` is globally unique as `${kind}:${namespace}/${name}`.

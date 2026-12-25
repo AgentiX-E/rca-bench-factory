@@ -1339,10 +1339,10 @@ within the observation window; no result is claimed for them.
 | the string | `node scripts/measure-ci-baseline.mjs 51770408069` recorded `10 job(s) and 96 step(s) from run 51770408069; the history holds 97 reading(s)` |
 | the assertion | 97 readings in the ledger; `lane-drift` eligible 48; 10 entries open; 166 acceptance clauses indexed; all gates green |
 | real tree fetch | `openrca-2.0`: **6,374 files / 2,872,924,770 bytes** verified in 12 m 09 s; 455 case directories and `manifest.jsonl` |
-| `core` test suite | **282 files, 7,609 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **286 files, 7,829 tests passed** (as of this commit) |
+| `core` test suite | **282 files, 7,609 tests passed** (at v3.210) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.210) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.210) |
+| repo test suite | **286 files, 7,829 tests passed** (at v3.210) |
 | new tests | **7,589 -> 7,609 core (+20)** |
 | test lines | **131,335 -> 131,814 core** |
 | `Source lines` | **37,984**; `Tracked files` **730** |
@@ -1357,3 +1357,71 @@ listing-derived, and only `openrca-2.0` was downloaded end to end. That the five
 OpenRCA slices ran on the runner: their five dispatches were accepted and produced no
 run while observed. That `oracle=1.00` says anything about a solver. No LLM call is made
 and the cost is zero.
+
+## v3.211 — OpenRCA 2.0's required faults get descriptors, and a parquet round trip reads the tree
+
+OpenRCA 2.0's tree carries labels, a causal graph and ten parquet tables per instance. This
+round derives one descriptor per **required** fault from the labels, and drives a slice
+through the real tables into the exporter and the official scorer.
+
+**Finding 784 — the 98th reading.** Run `51781039764` (commit
+`348a658621705d555fe43627953c665c37f6d325`, 10 of 10 jobs, 96 steps, 2 of 10 machine
+lines; `sensitivity` load 1.42 / 16,366,604 kB, `batteries` load 1.50 / 16,366,600 kB) is
+recorded in `golden-master/ci-readings.json`, and `lane-drift` now prices **49** eligible
+readings (50..98).
+
+**Finding 785 — 455 instances, 473 required faults, 0 refused.**
+`scripts/gen-openrca2-cases.mjs` projects `causal_graph.json` through `component_to_service`
+to service edges, walks a breadth-first chain from the faulting component and writes one
+`rca-bench-openrca2-cases/1` descriptor per required fault. `label.service_edges` agrees
+with the projection on all 455 instances; list-shaped `injection.engine_config` records
+(258) are cross-checked against `label.faults` and string-shaped ones (197) are counted as
+unverifiable; 81 optional and 77 not-effective faults are left out. Twenty-nine chains are
+empty and 18 instances declare `process_applicable=false`. Sixteen tests cover the script.
+
+**Finding 786 — the round trip reads the tree's parquet and scores 5 of 473 at `oracle=1.00`.**
+`scripts/openrca2-roundtrip.mjs` reads the ten tables per instance with `hyparquet` and
+`hyparquet-compressors` (ZSTD, nanosecond UTC timestamps, `BigInt` durations), adapts them
+to the IR, and derives each step's evidence from normal-versus-abnormal span durations
+(`span_duration_ms`). Null or NaN metric values are written as the `'NaN'` marker (5,585);
+empty-service rows are dropped (31,448). Two `java.util.logging` severity spellings were
+admitted after the real data refused them: `information` to `INFO` (170 rows, `otel-demo`)
+and `severe` to `ERROR` (1 row, `ts`). `PrimeCaseSource` gains optional `causalChain` and
+`evidenceCheckpoints`, carried into `groundTruth` only when present. On four instances
+(five descriptors, 14 chain steps) the round trip scored **5 of 5 at `oracle=1.00`**, with
+81,394 / 81,394 / 90,847 / 95,888 / 574,028 signals, **14 of 14 steps with measured
+evidence**, and a 794 MB peak heap of the 2,096 MB budget.
+
+**Finding 787 — the inventory moves to 165 sites.** Registering the two scripts as `gate`
+moves `gate-sites.json` to **165 sites across 75 of 114 scripts / 187 calls** (excluded
+zero exits 22); throws stay at 122 (22 fatal, 89 unguarded, 1 guarded, 10 rethrow). Three
+`fail()` sites, each proved by its new test file.
+
+### Readings
+
+> Ledger for `v3.211`.
+
+| item | value |
+| --- | --- |
+| the subject | OpenRCA 2.0's required-fault descriptors and a parquet round trip through the real tree (findings 784-787) |
+| the string | `node scripts/measure-ci-baseline.mjs 51781039764` recorded `10 job(s) and 96 step(s) from run 51781039764; the history holds 98 reading(s)` |
+| the assertion | 98 readings in the ledger; `lane-drift` eligible 49; 10 entries open; 170 acceptance clauses indexed; all gates green |
+| real descriptor corpus | `anon-ops/ops-lite`: 455 instances, **473 required-fault descriptors**, 0 refused; 258 injection lists cross-checked, 197 uncheckable; 29 empty chains, 18 `process_applicable=false` |
+| real round trip | four instances / five descriptors: **5 of 5 at `oracle=1.00`**, 81,394 / 81,394 / 90,847 / 95,888 / 574,028 signals, 14 of 14 steps with measured evidence, 31,448 dropped rows, 5,585 missing values, 794 MB peak heap |
+| `core` test suite | **284 files, 7,639 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **288 files, 7,859 tests passed** (as of this commit) |
+| new tests | **7,609 -> 7,639 core (+30)** |
+| test lines | **131,814 -> 132,787 core** |
+| `Source lines` | **38,017**; `Tracked files` **735** |
+| CI | run `51781039764`: **10 of 10 jobs success** -- recorded as the 98th reading; `lane-drift` eligible 48 -> **49**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 784-787 added under four clauses; 166 -> 170 clauses |
+
+### What is not claimed
+
+That all 473 descriptors round-trip: five across four instances did, and the other 468 have
+not been read. That the 197 string-shaped `engine_config` records are cross-checked, or that
+an empty chain is a verified absence of propagation. That Cloud-OpsBench or ITBench is read
+by any round trip. That `oracle=1.00` says anything about a solver. No LLM call is made and
+the cost is zero.

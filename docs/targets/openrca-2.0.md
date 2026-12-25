@@ -181,6 +181,27 @@ Four of the paper's nine quantities are **not** implemented, and the reason is i
 one-pair set are three names for `em`; SQL Exec needs queries this contract does not have;
 Mean Time to Diagnosis needs per-attempt timestamps the contract does not carry.
 
+### Corpus evidence
+
+The corpus is the Hugging Face tree `anon-ops/ops-lite@581eba39d0bf` (455 instances across
+`ts`, `hs` and `otel-demo`), pinned in `golden-master/hf-trees.json` and fetched by
+`scripts/fetch-hf-tree.mjs`. `scripts/gen-openrca2-cases.mjs` turns its labels into
+**473 descriptors, one per required fault, 0 refused**: the causal chain is a breadth-first
+walk of the service graph projected from `causal_graph.json`, `label.service_edges` agrees
+with that projection on all 455 instances, list-shaped `injection.engine_config` records
+(258) are cross-checked against `label.faults` and string-shaped ones (197) are counted as
+unverifiable rather than guessed at. Twenty-nine chains are empty and 18 instances declare
+`process_applicable=false`; both are descriptor facts.
+
+`scripts/openrca2-roundtrip.mjs` reads the ten parquet tables of an instance (`normal` and
+`abnormal` metrics, sum, histogram, traces and logs) through `hyparquet`, derives each
+step's evidence from normal-versus-abnormal span durations, ingests the descriptor and
+scores the export. On four real instances (five descriptors, 14 chain steps) it scored
+**5 of 5 at `oracle=1.00`**, every step carrying measured evidence, with
+81,394 / 81,394 / 90,847 / 95,888 / 574,028 signals, 31,448 empty-service rows dropped,
+5,585 null/NaN metric values written as the `'NaN'` marker, and a 794 MB peak heap. The
+remaining 468 descriptors have not been round-tripped yet.
+
 ## Failure modes
 
 | Symptom | Cause | Fix |

@@ -25,6 +25,8 @@ import type {
   EntityEdge,
   EntityGraph,
   FaultCase,
+  CausalStep,
+  EvidenceCheckpoint,
   FaultCategory,
   IrBundle,
   TelemetrySignal,
@@ -139,6 +141,18 @@ export interface PrimeCaseSource {
   injectTime: string;
   /** Observation window; derived from `leadMs` / `lagMs` when absent. */
   window?: { start: string; end: string };
+  /**
+   * The propagation edges the label states, when the answer key is process-level.
+   *
+   * A dataset whose label is an outcome only (a root-cause service and a fault
+   * kind) leaves this out. A dataset that annotates the path from the
+   * intervention to the symptom states the edges here, beside the root cause
+   * they start from, because they are the same kind of fact: both are labels
+   * the caller supplies, and neither is derived from the telemetry.
+   */
+  causalChain?: CausalStep[];
+  /** The evidence checkpoints the chain's steps reference. */
+  evidenceCheckpoints?: EvidenceCheckpoint[];
   /** Natural-language task text, required by OpenRCA-style benchmarks. */
   query?: string;
   difficulty?: 'L1' | 'L2' | 'L3' | 'L4';
@@ -760,6 +774,10 @@ export function ingestPrimeDataset(
         rootCauseEntityId: '',
         rootCauseComponent: spec.component,
         rootCauseReason: fault.type,
+        ...(spec.causalChain !== undefined ? { causalChain: spec.causalChain } : {}),
+        ...(spec.evidenceCheckpoints !== undefined
+          ? { evidenceCheckpoints: spec.evidenceCheckpoints }
+          : {}),
       },
       ...(spec.query !== undefined ? { query: spec.query } : {}),
       ...(spec.difficulty !== undefined ? { difficulty: spec.difficulty } : {}),
@@ -846,7 +864,11 @@ export function ingestPrimeDataset(
   // `parsed.data` would erase the very type the caller depends on.
   const parsed = irBundleSchema.safeParse(bundle);
   if (!parsed.success) {
-    return { ok: false, error: `assembled bundle failed validation: ${parsed.error.issues[0]!.message}` };
+    const issue = parsed.error.issues[0]!;
+    // A root-level issue has an empty path; the trailing space is trimmed rather than
+    // branched on so the message has one shape for both.
+    const at = ` at ${issue.path.map(String).join('.')}`.replace(/ at $/, '');
+    return { ok: false, error: `assembled bundle failed validation${at}: ${issue.message}` };
   }
   return { ok: true, bundle, report, unclaimed, hardErrors };
 }

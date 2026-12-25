@@ -77,13 +77,24 @@ export type LogSeverity = (typeof LOG_SEVERITIES)[number];
  * vocabulary nor this table stays a rejection, which is how an unseen one remains
  * visible instead of being folded into its nearest neighbour.
  *
+ * `information` and `severe` are here for the same reason, measured in OpenRCA 2.0:
+ * Java's `java.util.logging` writes `INFORMATION` and `SEVERE`, and the first
+ * round trip over four instances hit 170 `INFORMATION` rows in one otel-demo
+ * instance and one `SEVERE` row in a TrainTicket instance. Both are the log
+ * library's own names for `INFO` and `ERROR`, which is the same case `warning`
+ * states for `WARN`.
+ *
  * It is a lookup and not a `ColumnTransform` of its own because two readers need the
  * same answer: the ingest when it builds a signal, and `score/modalities.ts` when it
  * decides whether the exported cell reproduces the corpus's. Two implementations of
  * one normalisation is the shape of finding 316 (a conversion that agreed with
  * itself in two places and with the corpus in neither).
  */
-export const LOG_SEVERITY_SPELLINGS: Readonly<Record<string, LogSeverity>> = { warning: 'WARN' };
+export const LOG_SEVERITY_SPELLINGS: Readonly<Record<string, LogSeverity>> = {
+  warning: 'WARN',
+  information: 'INFO',
+  severe: 'ERROR',
+};
 
 /**
  * The severity a cell means, or `undefined` when the spelling is not one this IR

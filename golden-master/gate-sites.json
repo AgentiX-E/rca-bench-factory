@@ -1,6 +1,6 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 112,
+  "scanned": 114,
   "excluded": {
     "zero": 22
   },
@@ -647,6 +647,13 @@
       "provedBy": "packages/core/test/gen-openrca-cases.test.ts"
     },
     {
+      "script": "scripts/gen-openrca2-cases.mjs",
+      "line": 52,
+      "diagnostic": "error: ${message}",
+      "status": "proved",
+      "provedBy": "packages/core/test/gen-openrca2-cases.test.ts"
+    },
+    {
       "script": "scripts/gen-rcaeval-cases.mjs",
       "line": 65,
       "diagnostic": "error: ${message}",
@@ -720,6 +727,20 @@
       "diagnostic": "OPENRCA FAIL ${one.caseId}: ${one.reason}",
       "status": "proved",
       "provedBy": "packages/core/test/openrca-roundtrip.test.ts"
+    },
+    {
+      "script": "scripts/openrca2-roundtrip.mjs",
+      "line": 69,
+      "diagnostic": "error: ${message}",
+      "status": "proved",
+      "provedBy": "packages/core/test/openrca2-roundtrip.test.ts"
+    },
+    {
+      "script": "scripts/openrca2-roundtrip.mjs",
+      "line": 549,
+      "diagnostic": "OPENRCA2 FAIL ${one.caseId}: ${one.reason}",
+      "status": "proved",
+      "provedBy": "packages/core/test/openrca2-roundtrip.test.ts"
     },
     {
       "script": "scripts/probe-agreement-baseline.mjs",

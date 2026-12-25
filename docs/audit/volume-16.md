@@ -1,6 +1,6 @@
 # Audit · volume 16
 
-Findings 781–783, from the round recorded in `progress/volume-25.md` as `v3.210`.
+Findings 781–787, from the rounds recorded in `progress/volume-25.md` as `v3.210` and `v3.211`.
 
 ## Finding 781 — three Hugging Face trees are pinned by listing digest, and `fetch-hf-tree.mjs` verifies every byte
 
@@ -53,3 +53,69 @@ known-good `openrca-telecom-dates-early` input also returned 204. No workflow ru
 runs list for the following 20 minutes, the action's state stayed `active`, and the repository's
 push runs were unaffected. No result is claimed for the five slices: their local round trips stand
 at the 335 of 335 of finding 772, and the single dispatched run remains the one of finding 778.
+
+## Finding 784 — the 98th reading moves `lane-drift` to 49
+
+Run `51781039764` (commit `348a658621705d555fe43627953c665c37f6d325`, 10 of 10 jobs, 96 steps,
+2 of 10 machine lines; `sensitivity` load 1.42 / 16,366,604 kB, `batteries` load 1.50 /
+16,366,600 kB) is recorded as the 98th entry in `golden-master/ci-readings.json` by
+`measure-ci-baseline.mjs`, and `lane-drift` prices **49** eligible readings (50..98).
+
+## Finding 785 — OpenRCA 2.0's required faults are described from the tree's own labels
+
+`scripts/gen-openrca2-cases.mjs` reads a fetched `anon-ops/ops-lite` tree and writes one
+descriptor per **required** fault (`rca-bench-openrca2-cases/1`). The real tree yields
+**473 descriptors from 455 instances** (275 `ts`, 148 `hs`, 32 `otel-demo`), with 81
+optional and 77 not-effective faults left out and **0 refused**. Each descriptor carries the
+case's injection time and window (from `env.json`), the faulting component, fault type
+(`chaos_type`), containers, service edges, `process_applicable`, and a causal chain.
+
+The chain is a breath-first walk of the service-level graph projected from
+`causal_graph.json` through `component_to_service`, self-loops removed, steps numbered from
+1. Every edge in `label.service_edges` agrees with that projection on all 455 instances
+(455/455). The script refuses two names that disagree with their directory, a missing
+system, a fault with missing fields, a malformed label, and `injection.engine_config` (a
+list on 258 instances) whose length or `app`/`chaos_type` differ from `label.faults`; the
+197 instances whose `engine_config` is a string are counted as `injectionUncheckable`
+rather than guessed at. The manifest and the `cases/` directory must hold the same names,
+every manifest row must parse and have a unique name. **29** instances hold a required
+fault with an empty chain and **18** declare `process_applicable=false`; both are
+descriptor facts, not refusals. `gen-openrca2-cases.test.ts` holds 16 tests.
+
+## Finding 786 — the OpenRCA 2.0 round trip reads the tree's parquet and scores 5 of 473 descriptors at `oracle=1.00`
+
+`scripts/openrca2-roundtrip.mjs` drives one instance at a time through ten parquet tables
+(`normal`/`abnormal` x metrics, metrics_sum, metrics_histogram, traces, logs), read with
+`hyparquet` and `hyparquet-compressors` (ZSTD; timestamps are nanosecond UTC, trace
+durations arrive as `BigInt`). Gauge rows become `{time,service,metric,value}`, histogram
+rows four readings (`count`/`sum`/`min`/`max`), trace rows
+`{time,service,duration_ms,trace_id,span_id,parent_span_id,span_name,status}` and log rows
+`{time,service,message,level}`. A null or NaN metric value is written as the IR's missing
+marker `'NaN'` and counted in `missingRows`; a row with an empty service is dropped and
+counted in `droppedRows`.
+
+Two severity spellings the real data carries were admitted after the reader refused them:
+`information -> INFO` (170 `otel-demo` log rows) and `severe -> ERROR` (1 `ts` row), added to
+`LOG_SEVERITY_SPELLINGS` and covered by `ingest.test.ts`. `PrimeCaseSource` gained optional
+`causalChain` and `evidenceCheckpoints`, carried into `groundTruth` only when present, and an
+invalid assembled bundle now names the failing path in its message.
+
+Each step's evidence checkpoint compares the downstream service's mean span duration in
+normal traffic (all rows before `injectTime`) with abnormal traffic (rows at or after it),
+as `>` or `<` on `span_duration_ms`; a step with no samples is skipped rather than given a
+number. On four real instances (two `hs`, one `otel-demo`, one `ts`; five descriptors,
+chain steps 1, 2, 3, 0 and 8) the round trip **scored 5 of 5 at `oracle=1.00`** with
+**81,394 / 81,394 / 90,847 / 95,888 / 574,028 signals**, **14 of 14 steps with measured
+evidence**, 31,448 dropped rows, 5,585 missing values and a 794 MB peak heap of the 2,096 MB
+budget. `openrca2-roundtrip.test.ts` holds 12 tests over a committed fixture of tiny ZSTD
+parquet tables (10 tables plus four variants) and `hyparquet` is a root devDependency.
+The L4 table's reading cell for `openrca-2.0` is no longer empty.
+
+## Finding 787 — the site inventory moves to 165 sites, 75 scripts and 187 calls
+
+Registering the two scripts as `gate` and deriving their rows moves `gate-sites.json` from
+**162 sites across 73 of 112 scripts / 184 calls** to **165 sites across 75 of 114 scripts /
+187 calls** (excluded zero exits unchanged at 22); throws stay at **122** (22 fatal, 89
+unguarded, 1 guarded, 10 rethrow). All three new sites are `fail()` calls proved by
+`gen-openrca2-cases.test.ts` (one) and `openrca2-roundtrip.test.ts` (two), so every refusal
+still passes through one exit per script.

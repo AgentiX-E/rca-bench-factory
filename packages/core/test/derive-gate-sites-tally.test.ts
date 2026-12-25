@@ -410,8 +410,12 @@ describe('the two baskets are a partition of the calls, not a remainder', { time
     // 182/161 -> 184/162 in v3.210: `fetch-hf-tree.mjs` pins three Hugging Face trees
     // and verifies every downloaded file; its refusals go through one `fail()`, and its
     // `--plan` exit is the literal zero, so again one site and one zero exit.
-    expect(calls).toBe(184);
-    expect(sites).toBe(162);
+    // 184/162 -> 187/165 in v3.211: `gen-openrca2-cases.mjs` describes OpenRCA 2.0's
+    // required faults and `openrca2-roundtrip.mjs` ingests them back through the adapter;
+    // three `fail()` calls in two scripts, no new zero exit, so the pair moves by three and
+    // the rule that every refusal goes through one `fail()` holds for the third round running.
+    expect(calls).toBe(187);
+    expect(sites).toBe(165);
     // Both were filed as `indirect` before v3.44: a real exit whose statement it is
     // not, and the one that carries `main()`'s verdict.
     expect(continuationSites).toEqual([
