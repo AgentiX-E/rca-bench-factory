@@ -170,6 +170,11 @@ before the layer above it is meaningful.
 | `official-data.yml` dispatches one OpenRCA 1.0 slice | v3.209 |
 | The workflow header and O-001 describe the runner's OpenRCA round trip | v3.209 |
 | A dispatched run round-trips the OpenRCA slice on the runner | v3.209 |
+| The 97th reading moves `lane-drift` to 48 | v3.210 |
+| The five-target endpoint table is a paginated listing, not a first page | v3.210 |
+| Three Hugging Face trees are pinned by listing digest and fetched with per-file verification | v3.210 |
+| The L4 fetch axis reads tree pins and leaves a pinned tree's reading empty until measured | v3.210 |
+| Five slice dispatches produced no run, and no result is claimed for them | v3.210 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -260,7 +265,7 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   the `sensitivity` job runs `verify-sites-are-sensitive.mjs`, which asks whether that
   file **notices** the exit's absence -- one run per claim with that site's code
   replaced by success, and a baseline run per file so a red claimant cannot be
-  credited with catching anything. Measured at **268 of 268** claim(s) across 72 file(s) -- two more
+  credited with catching anything. Measured at **270 of 270** claim(s) across 73 file(s) -- two more
   than v3.140's 232, because an attempt that does not exist and an attempt with no job in it are two
   refusals `measure-ci-baseline.mjs` did not have before, and each carries a proof; two more again
   at v3.144, because a recording that cannot say which measurement is the newest and a measurement
@@ -292,6 +297,9 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   field.
   One more at v3.209, because the label fetch for an OpenRCA slice refuses a slice id it does not
   know rather than guessing which system's label tables it means.
+  Two more at v3.210, because the tree fetch refuses an unreadable backoff setting before any
+  request is made and routes every listing or download refusal through one throw; both are proved
+  by the new script's test file.
   The figure was 105 of 105 in both halves at v3.41, and it drifted for twenty-four rounds
   because nothing read the sentence -- an external reviewer quoted the 105 as the current
   state, which is what a number with no reader costs. `check-doc-counts` reads it now:
@@ -4493,3 +4501,37 @@ claim.
   descriptor derivation and OpenRCA round trip passed; **22 of 22 at `oracle=1.00`**, 18,139,951
   signals, 131 files, 6,063 MB peak heap, slowest case 24.8 s. The artefact
   `openrca-telecom-dates-early-round-trip` holds no label CSV. (`v3.209`, finding 778)
+
+### The 97th reading moves `lane-drift` to 48 (v3.210)
+
+- **Reading 97 is recorded.** Run `51770408069` (commit `ec7a55e…`, 10 of 10 jobs, 96 steps,
+  2 of 10 machine lines) is the 97th entry in `golden-master/ci-readings.json`, and `lane-drift`
+  prices 48 eligible readings. (`v3.210`, finding 779)
+
+### The five-target endpoint table is a paginated listing, not a first page (v3.210)
+
+- **`openrca-2.0` is 6,374 files / 2,872,924,770 bytes over 7 pages; `itbench` is 3,840 files /
+  31,034,154,126 bytes over 5 pages; `cloud-opsbench` is 27,110 files / 3,841,554,302 bytes over
+  42 pages.** Finding 753's 544-file and 692-file counts were 1000-entry API pages; the
+  `openrca-2.0` "PAVE not published" reason is withdrawn because the tree carries `label.json` and
+  `causal_graph.json`. (`v3.210`, finding 780)
+
+### Three Hugging Face trees are pinned by listing digest and fetched with per-file verification (v3.210)
+
+- **`golden-master/hf-trees.json` and `scripts/fetch-hf-tree.mjs`.** Each pin is a file count, byte
+  total, page count and sha256 over the sorted `path<TAB>size<TAB>digest<LF>` listing; the script
+  walks every page, refuses an unsafe path, a pin mismatch or a digest mismatch, fetches four files
+  at once and retries 429/5xx with backoff and `Retry-After`. Eighteen tests cover it; a real
+  fetch verified 6,374 files / 2,872,924,770 bytes in 12 m 09 s. (`v3.210`, finding 781)
+
+### The L4 fetch axis reads tree pins and leaves a pinned tree's reading empty until measured (v3.210)
+
+- **Seven pinned targets, four readings, three pinned trees, two unfetchable.** `check-l4-status.mjs`
+  reads both registries and enforces only that a reading requires a pin; `official-assets.json`
+  keeps 25 assets and 3 unfetchable entries. (`v3.210`, finding 782)
+
+### Five slice dispatches produced no run, and no result is claimed for them (v3.210)
+
+- **HTTP 204 is not a run.** Five `openrca-1.0` slice dispatches and a repeat of the known-good
+  slice returned HTTP 204 with no workflow run appearing while observed; the six slices' local
+  335 of 335 and the one dispatched run of finding 778 are unchanged. (`v3.210`, finding 783)

@@ -6,8 +6,8 @@
     "packages/core/test/apply-pins.test.ts": {
       "claims": 2,
       "runs": 4,
-      "baselineMs": 1688,
-      "mutantMs": 1616,
+      "baselineMs": 1610,
+      "mutantMs": 1652,
       "witnesses": {
         "scripts/apply-pins.mjs:62": "refuses to pin an id the registry does not contain",
         "scripts/apply-pins.mjs:190": "--check fails on a mismatch and writes nothing"
@@ -16,8 +16,8 @@
     "packages/core/test/audit-citations.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 822,
-      "mutantMs": 586,
+      "baselineMs": 787,
+      "mutantMs": 566,
       "witnesses": {
         "scripts/check-citations.mjs:86": "refuses a corpus whose citation names no heading, and says so in the exit code"
       }
@@ -25,8 +25,8 @@
     "packages/core/test/audit-volumes.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 802,
-      "mutantMs": 597,
+      "baselineMs": 832,
+      "mutantMs": 598,
       "witnesses": {
         "scripts/check-audit-volumes.mjs:44": "exits non-zero on a volume the index never names, and the sentence says which"
       }
@@ -34,8 +34,8 @@
     "packages/core/test/build-example-bundle.test.ts": {
       "claims": 3,
       "runs": 4,
-      "baselineMs": 4248,
-      "mutantMs": 4368,
+      "baselineMs": 4278,
+      "mutantMs": 4608,
       "witnesses": {
         "scripts/build-example-bundle.mjs:202": "refuses a stale archive",
         "scripts/build-example-bundle.mjs:55": "refuses an example directory holding no files at all",
@@ -45,8 +45,8 @@
     "packages/core/test/census-corpus-script.test.ts": {
       "claims": 3,
       "runs": 4,
-      "baselineMs": 2635,
-      "mutantMs": 2150,
+      "baselineMs": 2756,
+      "mutantMs": 2308,
       "witnesses": {
         "scripts/census-corpus.mjs:67": "exits 2 when it was given nothing to census",
         "scripts/census-corpus.mjs:224": "names the row whose count moved",
@@ -56,8 +56,8 @@
     "packages/core/test/check-acceptance-shape.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 689,
-      "mutantMs": 673,
+      "baselineMs": 707,
+      "mutantMs": 623,
       "witnesses": {
         "scripts/check-acceptance-shape.mjs:30": "refuses a flag that is neither --write nor --check, rather than quietly checking"
       }
@@ -65,8 +65,8 @@
     "packages/core/test/check-aggregate-tables.test.ts": {
       "claims": 3,
       "runs": 4,
-      "baselineMs": 2767,
-      "mutantMs": 2058,
+      "baselineMs": 2888,
+      "mutantMs": 2170,
       "witnesses": {
         "scripts/check-aggregate-tables.mjs:57": "refuses a corpus root that holds no logts.csv at all",
         "scripts/check-aggregate-tables.mjs:798": "names the cell when the published table disagrees with the reduction",
@@ -76,8 +76,8 @@
     "packages/core/test/check-backend-support.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 1063,
-      "mutantMs": 1238,
+      "baselineMs": 1120,
+      "mutantMs": 1293,
       "witnesses": {
         "scripts/check-backend-support.mjs:51": "refuses a document with no such table, rather than passing on nothing to read",
         "scripts/derive-backend-support.mjs:61": "reports a stale snapshot rather than rewriting it"
@@ -86,8 +86,8 @@
     "packages/core/test/check-cli-reference.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 42102,
-      "mutantMs": 6041,
+      "baselineMs": 42982,
+      "mutantMs": 6235,
       "witnesses": {
         "scripts/check-cli-reference.mjs:51": "refuses a reference with no command table, rather than reporting zero drift",
         "scripts/check-cli-reference.mjs:301": "refuses a command the binary implements but the reference omits"
@@ -96,8 +96,8 @@
     "packages/core/test/check-comments-language.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 2522,
-      "mutantMs": 658,
+      "baselineMs": 2553,
+      "mutantMs": 703,
       "witnesses": {
         "scripts/check-comments-language.mjs:25": "refuses a comment of Han prose, naming the line and the run"
       }
@@ -105,8 +105,8 @@
     "packages/core/test/check-coverage-readings.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 883,
-      "mutantMs": 606,
+      "baselineMs": 859,
+      "mutantMs": 639,
       "witnesses": {
         "scripts/check-coverage-readings.mjs:76": "names the dimension, both numbers and the instrument when the page is stale"
       }
@@ -114,8 +114,8 @@
     "packages/core/test/check-doc-counts.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 6158,
-      "mutantMs": 775,
+      "baselineMs": 6197,
+      "mutantMs": 781,
       "witnesses": {
         "scripts/check-doc-counts.mjs:492": "refuses two rows that share a label but not a scope"
       }
@@ -123,8 +123,8 @@
     "packages/core/test/check-docs-language.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1769,
-      "mutantMs": 599,
+      "baselineMs": 1757,
+      "mutantMs": 655,
       "witnesses": {
         "scripts/check-docs-language.mjs:24": "refuses a paragraph of Han prose, naming the line and the run"
       }
@@ -132,8 +132,8 @@
     "packages/core/test/check-fault-cases.test.ts": {
       "claims": 9,
       "runs": 10,
-      "baselineMs": 34146,
-      "mutantMs": 7798,
+      "baselineMs": 34748,
+      "mutantMs": 8104,
       "witnesses": {
         "scripts/check-fault-cases.mjs:77": "refuses an unknown argument and explains itself on --help",
         "scripts/check-fault-cases.mjs:92": "refuses a missing index and a missing key by name",
@@ -149,17 +149,17 @@
     "packages/core/test/check-l4-status.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1158,
-      "mutantMs": 615,
+      "baselineMs": 1110,
+      "mutantMs": 735,
       "witnesses": {
-        "scripts/check-l4-status.mjs:69": "fails when a row states a fetchability the registry contradicts"
+        "scripts/check-l4-status.mjs:75": "fails when a row states a fetchability the registry contradicts"
       }
     },
     "packages/core/test/check-no-absolute-paths.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1973,
-      "mutantMs": 570,
+      "baselineMs": 1988,
+      "mutantMs": 553,
       "witnesses": {
         "scripts/check-no-absolute-paths.mjs:152": "fails a string literal under a home directory"
       }
@@ -167,8 +167,8 @@
     "packages/core/test/check-no-unsafe-shell.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 3843,
-      "mutantMs": 1370,
+      "baselineMs": 3904,
+      "mutantMs": 1352,
       "witnesses": {
         "scripts/check-no-unsafe-shell.mjs:598": "rejects a positional argument instead of silently scanning the tree",
         "scripts/check-no-unsafe-shell.mjs:674": "scans a non-empty set of files, so the pass is not vacuous"
@@ -177,8 +177,8 @@
     "packages/core/test/check-no-vendored-data.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1126,
-      "mutantMs": 605,
+      "baselineMs": 1122,
+      "mutantMs": 618,
       "witnesses": {
         "scripts/check-no-vendored-data.mjs:188": "catches an extracted corpus tree"
       }
@@ -186,8 +186,8 @@
     "packages/core/test/check-official-registry.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1091,
-      "mutantMs": 617,
+      "baselineMs": 1080,
+      "mutantMs": 578,
       "witnesses": {
         "scripts/check-official-registry.mjs:58": "fails when a digest is recorded without a byte count, or the reverse"
       }
@@ -195,8 +195,8 @@
     "packages/core/test/check-official-roundtrip.test.ts": {
       "claims": 5,
       "runs": 6,
-      "baselineMs": 14286,
-      "mutantMs": 6066,
+      "baselineMs": 15230,
+      "mutantMs": 6026,
       "witnesses": {
         "scripts/check-official.mjs:1041": "rejects a flag with no value instead of reading the next flag as one",
         "scripts/check-official.mjs:1102": "still prints its verdict and exits 1 when the failure list is non-empty",
@@ -208,8 +208,8 @@
     "packages/core/test/check-open-list.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 6223,
-      "mutantMs": 739,
+      "baselineMs": 6154,
+      "mutantMs": 760,
       "witnesses": {
         "scripts/check-open-list.mjs:2139": "reads every Open list, not only the first one"
       }
@@ -217,8 +217,8 @@
     "packages/core/test/check-readme-sample.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 1298,
-      "mutantMs": 1384,
+      "baselineMs": 1348,
+      "mutantMs": 1357,
       "witnesses": {
         "scripts/check-readme-sample.mjs:48": "refuses a README with no sample block, and says what to do about it",
         "scripts/check-readme-sample.mjs:84": "fails the sample when the call does not match the real signature"
@@ -227,8 +227,8 @@
     "packages/core/test/check-repository-table.test.ts": {
       "claims": 5,
       "runs": 6,
-      "baselineMs": 2870,
-      "mutantMs": 5107,
+      "baselineMs": 2917,
+      "mutantMs": 5295,
       "witnesses": {
         "scripts/check-repository-table.mjs:483": "refuses a value that drifted, and says both numbers",
         "scripts/check-repository-table.mjs:261": "refuses a suite measurement that carries no scope for a row it must derive",
@@ -240,8 +240,8 @@
     "packages/core/test/check-roundtrip-record.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1774,
-      "mutantMs": 654,
+      "baselineMs": 1889,
+      "mutantMs": 700,
       "witnesses": {
         "scripts/check-roundtrip-record.mjs:63": "refuses a record with no anchor"
       }
@@ -249,8 +249,8 @@
     "packages/core/test/check-test-budgets.test.ts": {
       "claims": 3,
       "runs": 4,
-      "baselineMs": 1905,
-      "mutantMs": 1916,
+      "baselineMs": 1909,
+      "mutantMs": 2055,
       "witnesses": {
         "scripts/check-test-budgets.mjs:116": "refuses an invocation that names no report",
         "scripts/check-test-budgets.mjs:250": "fails a file whose slowest test takes more than half its own budget",
@@ -260,8 +260,8 @@
     "packages/core/test/check-user-guide.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 4274,
-      "mutantMs": 3020,
+      "baselineMs": 4341,
+      "mutantMs": 3018,
       "witnesses": {
         "scripts/check-user-guide.mjs:114": "executes a bash fence that is indented inside a list item"
       }
@@ -269,8 +269,8 @@
     "packages/core/test/check-workflow-language.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1715,
-      "mutantMs": 681,
+      "baselineMs": 1764,
+      "mutantMs": 700,
       "witnesses": {
         "scripts/check-workflow-language.mjs:26": "refuses a workflow comment of Han prose, naming the row and the run"
       }
@@ -278,8 +278,8 @@
     "packages/core/test/ci-budget.test.ts": {
       "claims": 30,
       "runs": 31,
-      "baselineMs": 9514,
-      "mutantMs": 49342,
+      "baselineMs": 9041,
+      "mutantMs": 47550,
       "witnesses": {
         "scripts/check-ci-budget.mjs:83": "exits non-zero on a workflow it cannot read, rather than checking nothing",
         "scripts/check-ci-budget.mjs:91": "exits non-zero when the recording it is told to read is not there",
@@ -316,8 +316,8 @@
     "packages/core/test/ci-readings.test.ts": {
       "claims": 5,
       "runs": 6,
-      "baselineMs": 2644,
-      "mutantMs": 7938,
+      "baselineMs": 2645,
+      "mutantMs": 7050,
       "witnesses": {
         "scripts/check-ci-budget.mjs:110": "refuses when the history it needs is not there, and names the file it looked for",
         "scripts/measure-ci-baseline.mjs:311": "refuses --seed with --borrow, because a borrowed seed measured nothing",
@@ -329,8 +329,8 @@
     "packages/core/test/claims-are-sensitive.test.ts": {
       "claims": 6,
       "runs": 7,
-      "baselineMs": 1410,
-      "mutantMs": 4155,
+      "baselineMs": 1433,
+      "mutantMs": 3982,
       "witnesses": {
         "scripts/verify-claims-are-sensitive.mjs:103": "refuses an argument it does not know",
         "scripts/verify-claims-are-sensitive.mjs:116": "refuses an inventory it cannot read",
@@ -343,8 +343,8 @@
     "packages/core/test/data-model-vocabularies.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 861,
-      "mutantMs": 647,
+      "baselineMs": 809,
+      "mutantMs": 589,
       "witnesses": {
         "scripts/check-data-model-vocabularies.mjs:76": "reports a schema that re-spells a member instead of reading the tuple"
       }
@@ -352,8 +352,8 @@
     "packages/core/test/derive-gate-sites-refusals.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 832,
-      "mutantMs": 2907,
+      "baselineMs": 889,
+      "mutantMs": 2536,
       "witnesses": {
         "scripts/derive-gate-sites.mjs:477": "refuses a file it cannot parse, rather than answering from part of one",
         "scripts/derive-gate-sites.mjs:546": "refuses `process.exitCode = 1`"
@@ -362,8 +362,8 @@
     "packages/core/test/derive-gate-sites-throws.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 2363,
-      "mutantMs": 1402,
+      "baselineMs": 2498,
+      "mutantMs": 1423,
       "witnesses": {
         "scripts/derive-gate-sites.mjs:633": "refuses a file it cannot parse, rather than classifying part of it"
       }
@@ -371,8 +371,8 @@
     "packages/core/test/derive-openrca-archive.test.ts": {
       "claims": 3,
       "runs": 4,
-      "baselineMs": 1617,
-      "mutantMs": 3540,
+      "baselineMs": 1839,
+      "mutantMs": 3349,
       "witnesses": {
         "scripts/derive-openrca-archive.mjs:295": "refuses to guess without an archive, and says how to supply one",
         "scripts/derive-openrca-archive.mjs:309": "succeeds on --check against what it just wrote, and fails against anything else",
@@ -382,8 +382,8 @@
     "packages/core/test/fault-extraction-scripts.test.ts": {
       "claims": 8,
       "runs": 9,
-      "baselineMs": 5896,
-      "mutantMs": 8247,
+      "baselineMs": 5231,
+      "mutantMs": 7701,
       "witnesses": {
         "scripts/derive-fault-golden.mjs:260": "refuses to run without a key, and names the variable",
         "scripts/derive-fault-golden.mjs:263": "rejects an unknown argument rather than ignoring it",
@@ -395,11 +395,21 @@
         "scripts/score-fault-extraction.mjs:96": "exits 1 on a prediction artefact with the wrong schema"
       }
     },
+    "packages/core/test/fetch-hf-tree.test.ts": {
+      "claims": 2,
+      "runs": 3,
+      "baselineMs": 1692,
+      "mutantMs": 3700,
+      "witnesses": {
+        "scripts/fetch-hf-tree.mjs:78": "refuses a missing --tree and names the trees the registry holds",
+        "scripts/fetch-hf-tree.mjs:90": "refuses a listing whose bytes disagree with the pin, and writes nothing"
+      }
+    },
     "packages/core/test/fetch-official.test.ts": {
       "claims": 5,
       "runs": 6,
-      "baselineMs": 28058,
-      "mutantMs": 4450,
+      "baselineMs": 27717,
+      "mutantMs": 3823,
       "witnesses": {
         "scripts/fetch-official.mjs:144": "refuses an absolute --out inside the repository",
         "scripts/fetch-official.mjs:1072": "refuses an extraction the destination cannot hold, and names both numbers",
@@ -411,8 +421,8 @@
     "packages/core/test/fetch-openrca-labels.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1867,
-      "mutantMs": 1494,
+      "baselineMs": 1809,
+      "mutantMs": 612,
       "witnesses": {
         "scripts/fetch-openrca-labels.mjs:71": "requires --slice and names the slices it knows"
       }
@@ -420,8 +430,8 @@
     "packages/core/test/gate-costs.test.ts": {
       "claims": 6,
       "runs": 7,
-      "baselineMs": 12647,
-      "mutantMs": 8728,
+      "baselineMs": 7640,
+      "mutantMs": 8444,
       "witnesses": {
         "scripts/verify-gates-are-testable.mjs:149": "refuses `--costs` beside a shard or a list, because neither measured every gate",
         "scripts/verify-gates-are-testable.mjs:549": "refuses a shard with no table, with a stale one, and with a row for a gate that is gone",
@@ -434,8 +444,8 @@
     "packages/core/test/gate-receipt.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 7041,
-      "mutantMs": 1024,
+      "baselineMs": 969,
+      "mutantMs": 970,
       "witnesses": {
         "scripts/gate-receipt.mjs:82": "refuses a name that is not a tree SHA-1, and says what to resolve instead"
       }
@@ -443,8 +453,8 @@
     "packages/core/test/gate-sites-are-proven.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 26801,
-      "mutantMs": 1935,
+      "baselineMs": 19453,
+      "mutantMs": 1946,
       "witnesses": {
         "scripts/derive-gate-sites.mjs:221": "refuses to write when --check is given and the file has drifted"
       }
@@ -452,8 +462,8 @@
     "packages/core/test/gate-steps.test.ts": {
       "claims": 5,
       "runs": 6,
-      "baselineMs": 2661,
-      "mutantMs": 4758,
+      "baselineMs": 3884,
+      "mutantMs": 4451,
       "witnesses": {
         "scripts/verify-local.mjs:146": "prints 'VOID' and exits 1 for the 'moved' shape",
         "scripts/verify-local.mjs:213": "refuses a workflow the plan does not describe, naming the step",
@@ -465,8 +475,8 @@
     "packages/core/test/gates-are-testable-is-enumerated.test.ts": {
       "claims": 10,
       "runs": 11,
-      "baselineMs": 21087,
-      "mutantMs": 14477,
+      "baselineMs": 16842,
+      "mutantMs": 14026,
       "witnesses": {
         "scripts/verify-gates-are-testable.mjs:536": "splits the subject list into shards that cover it once, and refuses one that covers nothing",
         "scripts/verify-gates-are-testable.mjs:584": "splits the subject list into shards that cover it once, and refuses one that covers nothing",
@@ -483,8 +493,8 @@
     "packages/core/test/gates-are-testable.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 5060,
-      "mutantMs": 1304,
+      "baselineMs": 1424,
+      "mutantMs": 1272,
       "witnesses": {
         "scripts/check-no-mock.mjs:51": "fails a tree for every construct the gate must keep banning",
         "scripts/check-no-secrets.mjs:47": "fails a tree carrying a GitHub PAT"
@@ -493,8 +503,8 @@
     "packages/core/test/gen-examples.test.ts": {
       "claims": 8,
       "runs": 9,
-      "baselineMs": 7469,
-      "mutantMs": 12483,
+      "baselineMs": 4945,
+      "mutantMs": 12004,
       "witnesses": {
         "scripts/gen-examples.mjs:268": "refuses --check when the data file does not exist at all",
         "scripts/gen-examples.mjs:272": "refuses a stale data file and names the command that fixes it",
@@ -509,8 +519,8 @@
     "packages/core/test/gen-openrca-cases.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 3556,
-      "mutantMs": 755,
+      "baselineMs": 2360,
+      "mutantMs": 757,
       "witnesses": {
         "scripts/gen-openrca-cases.mjs:59": "refuses a row whose task text states a window the record clock does not fall in"
       }
@@ -518,8 +528,8 @@
     "packages/core/test/gen-rcaeval-cases.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 3380,
-      "mutantMs": 661,
+      "baselineMs": 2874,
+      "mutantMs": 787,
       "witnesses": {
         "scripts/gen-rcaeval-cases.mjs:65": "fails when the corpus holds no case directories at all"
       }
@@ -527,8 +537,8 @@
     "packages/core/test/git-hooks.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 930,
-      "mutantMs": 1319,
+      "baselineMs": 3161,
+      "mutantMs": 1296,
       "witnesses": {
         "scripts/install-git-hooks.mjs:19": "refuses an argument list it cannot honour rather than installing somewhere unintended",
         "scripts/install-git-hooks.mjs:41": "refuses a checkout with no hook file, because the clone would be unguarded and silent about it"
@@ -537,8 +547,8 @@
     "packages/core/test/measure-doc-counts-readings.test.ts": {
       "claims": 6,
       "runs": 7,
-      "baselineMs": 821,
-      "mutantMs": 6503,
+      "baselineMs": 829,
+      "mutantMs": 6059,
       "witnesses": {
         "scripts/doc-counts-rows.mjs:279": "says the format may have changed only when there is no summary at all",
         "scripts/doc-counts-rows.mjs:294": "refuses a red summary instead of calling it an unreadable format",
@@ -551,8 +561,8 @@
     "packages/core/test/measure-doc-counts-red-run.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 526,
-      "mutantMs": 1327,
+      "baselineMs": 508,
+      "mutantMs": 1153,
       "witnesses": {
         "scripts/measure-doc-counts.mjs:182": "prints the diagnosis and no stack trace"
       }
@@ -560,8 +570,8 @@
     "packages/core/test/openrca-roundtrip.test.ts": {
       "claims": 3,
       "runs": 4,
-      "baselineMs": 4875,
-      "mutantMs": 3099,
+      "baselineMs": 4314,
+      "mutantMs": 2805,
       "witnesses": {
         "scripts/openrca-roundtrip.mjs:68": "requires --slice, --cases, --report and a valid --heap-budget",
         "scripts/openrca-roundtrip.mjs:956": "fails a case when no row falls inside its window",
@@ -571,8 +581,8 @@
     "packages/core/test/pack-verify-script.test.ts": {
       "claims": 4,
       "runs": 5,
-      "baselineMs": 2949,
-      "mutantMs": 8349,
+      "baselineMs": 2369,
+      "mutantMs": 7621,
       "witnesses": {
         "scripts/verify-example-pack.mjs:79": "refuses a directory that holds no files, which is the one refusal no pack can produce",
         "scripts/verify-example-pack.mjs:85": "refuses an extraction that carries no manifest at all",
@@ -583,8 +593,8 @@
     "packages/core/test/probe-built-module-guards.test.ts": {
       "claims": 5,
       "runs": 6,
-      "baselineMs": 1706,
-      "mutantMs": 3175,
+      "baselineMs": 1332,
+      "mutantMs": 3056,
       "witnesses": {
         "scripts/measure-doc-counts.mjs:162": "fails with a readable remedy when there is no committed measurement",
         "scripts/probe-agreement-baseline.mjs:61": "refuses to run when the built module is absent",
@@ -596,8 +606,8 @@
     "packages/core/test/probe-modality-memory.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 798,
-      "mutantMs": 1136,
+      "baselineMs": 720,
+      "mutantMs": 1076,
       "witnesses": {
         "scripts/probe-modality-memory.mjs:50": "refuses when the built module it reads is not there, rather than reporting zero",
         "scripts/probe-modality-memory.mjs:60": "refuses a row count it cannot use, and says what it got"
@@ -606,8 +616,8 @@
     "packages/core/test/probe-type-misses-refusals.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 1301,
-      "mutantMs": 3718,
+      "baselineMs": 1231,
+      "mutantMs": 3261,
       "witnesses": {
         "scripts/type-miss-readings.mjs:104": "refuses a run it has not recorded, naming the runs it has",
         "scripts/type-miss-readings.mjs:143": "refuses a corpus that carries no samples array, and names the file it read"
@@ -616,8 +626,8 @@
     "packages/core/test/probe-z-floor.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 983,
-      "mutantMs": 906,
+      "baselineMs": 816,
+      "mutantMs": 899,
       "witnesses": {
         "scripts/probe-z-floor.mjs:86": "refuses a corpus directory that is not one, rather than reporting zero cases"
       }
@@ -625,8 +635,8 @@
     "packages/core/test/progress-volumes.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 773,
-      "mutantMs": 733,
+      "baselineMs": 710,
+      "mutantMs": 709,
       "witnesses": {
         "scripts/check-progress-volumes.mjs:28": "exits non-zero on a stale row, and the sentence says which file and which numbers"
       }
@@ -634,8 +644,8 @@
     "packages/core/test/publish-plan.test.ts": {
       "claims": 11,
       "runs": 12,
-      "baselineMs": 1859,
-      "mutantMs": 11516,
+      "baselineMs": 1487,
+      "mutantMs": 11218,
       "witnesses": {
         "scripts/publish-plan.mjs:78": "refuses when git cannot answer, quoting the command and not a stack frame",
         "scripts/publish-plan.mjs:80": "refuses when git cannot answer, quoting the command and not a stack frame",
@@ -653,8 +663,8 @@
     "packages/core/test/publish-readings.test.ts": {
       "claims": 5,
       "runs": 6,
-      "baselineMs": 1479,
-      "mutantMs": 5667,
+      "baselineMs": 1364,
+      "mutantMs": 5574,
       "witnesses": {
         "scripts/publish-readings-cli.mjs:43": "refuses --file with no value, and an argument it does not know",
         "scripts/publish-readings-cli.mjs:51": "refuses a file that holds no readings, and names the file it read",
@@ -666,8 +676,8 @@
     "packages/core/test/publish.test.ts": {
       "claims": 29,
       "runs": 30,
-      "baselineMs": 17237,
-      "mutantMs": 43835,
+      "baselineMs": 15041,
+      "mutantMs": 44343,
       "witnesses": {
         "scripts/publish-cli.mjs:249": "refuses an argument it does not know rather than falling back to a default",
         "scripts/publish-cli.mjs:252": "refuses to publish without a token, naming what is missing",
@@ -703,8 +713,8 @@
     "packages/core/test/published-refusals.test.ts": {
       "claims": 8,
       "runs": 9,
-      "baselineMs": 1312,
-      "mutantMs": 8851,
+      "baselineMs": 1219,
+      "mutantMs": 8985,
       "witnesses": {
         "scripts/check-citations.mjs:50": "rethrows when a document is a directory rather than absent",
         "scripts/check-citations.mjs:60": "rethrows when a volume directory is a file rather than absent",
@@ -719,8 +729,8 @@
     "packages/core/test/read-remote-index.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 1570,
-      "mutantMs": 772,
+      "baselineMs": 1460,
+      "mutantMs": 758,
       "witnesses": {
         "scripts/read-remote-index.mjs:76": "exits 1 when the host keeps refusing, and writes nothing"
       }
@@ -728,8 +738,8 @@
     "packages/core/test/reader-against-backend.test.ts": {
       "claims": 3,
       "runs": 4,
-      "baselineMs": 11610,
-      "mutantMs": 4804,
+      "baselineMs": 11406,
+      "mutantMs": 4849,
       "witnesses": {
         "scripts/verify-reader-against-backend.mjs:81": "refuses a flag with no value instead of reading the next flag as one",
         "scripts/verify-reader-against-backend.mjs:290": "stops the server even when the reading fails",
@@ -739,8 +749,8 @@
     "packages/core/test/readings-reconcile.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 664,
-      "mutantMs": 992,
+      "baselineMs": 549,
+      "mutantMs": 1002,
       "witnesses": {
         "scripts/reconcile-readings.mjs:48": "refuses a payload that is not the API shape, instead of reading it as \"no runs\"",
         "scripts/reconcile-readings.mjs:128": "names an unrecorded run and fails, rather than reporting a total"
@@ -749,8 +759,8 @@
     "packages/core/test/record-reading.test.ts": {
       "claims": 3,
       "runs": 4,
-      "baselineMs": 2837,
-      "mutantMs": 1606,
+      "baselineMs": 2538,
+      "mutantMs": 1611,
       "witnesses": {
         "scripts/record-reading.mjs:69": "refuses to check a run the record does not carry",
         "scripts/record-reading.mjs:244": "fails on one wrong answer, naming the sample, the field and both values",
@@ -760,8 +770,8 @@
     "packages/core/test/rulegen-agreement.test.ts": {
       "claims": 6,
       "runs": 7,
-      "baselineMs": 1083,
-      "mutantMs": 6289,
+      "baselineMs": 958,
+      "mutantMs": 5703,
       "witnesses": {
         "scripts/check-rulegen-agreement.mjs:68": "refuses an argument it does not understand rather than ignoring it",
         "scripts/check-rulegen-agreement.mjs:77": "refuses a file it cannot read, and names the check that failed",
@@ -774,8 +784,8 @@
     "packages/core/test/sensitivity-shards.test.ts": {
       "claims": 6,
       "runs": 7,
-      "baselineMs": 840,
-      "mutantMs": 5523,
+      "baselineMs": 750,
+      "mutantMs": 4955,
       "witnesses": {
         "scripts/verify-sites-are-sensitive.mjs:226": "refuses a malformed --shard before any claimant could be spawned",
         "scripts/verify-sites-are-sensitive.mjs:344": "refuses a shard it cannot derive, rather than falling back to a second split",
@@ -788,8 +798,8 @@
     "packages/core/test/site-proofs.test.ts": {
       "claims": 5,
       "runs": 6,
-      "baselineMs": 3630,
-      "mutantMs": 4199,
+      "baselineMs": 3598,
+      "mutantMs": 4182,
       "witnesses": {
         "scripts/verify-site-proofs.mjs:117": "refuses an argument it does not understand, rather than measuring anyway",
         "scripts/verify-site-proofs.mjs:121": "refuses a --jobs count it cannot honour, rather than running one file at a time",
@@ -801,8 +811,8 @@
     "packages/core/test/staged-mutation.test.ts": {
       "claims": 2,
       "runs": 3,
-      "baselineMs": 1069,
-      "mutantMs": 1473,
+      "baselineMs": 1047,
+      "mutantMs": 1467,
       "witnesses": {
         "scripts/check-staged-mutation.mjs:41": "refuses the argument list it cannot honour rather than checking nothing",
         "scripts/check-staged-mutation.mjs:143": "says the directory is not a checkout, because a hook that cannot see an index has not checked one"
@@ -811,8 +821,8 @@
     "packages/core/test/tree-repair.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 782,
-      "mutantMs": 803,
+      "baselineMs": 763,
+      "mutantMs": 709,
       "witnesses": {
         "scripts/verify-local.mjs:261": "stops the gate session before its first step, when the tree is not the repository's"
       }
@@ -820,8 +830,8 @@
     "packages/core/test/unit-nouns.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 8355,
-      "mutantMs": 806,
+      "baselineMs": 7851,
+      "mutantMs": 785,
       "witnesses": {
         "scripts/check-unit-nouns.mjs:164": "refuses an inventory whose vocabulary has stopped describing the gates"
       }
@@ -829,8 +839,8 @@
     "packages/core/test/verify-scorer-stability-script.test.ts": {
       "claims": 1,
       "runs": 2,
-      "baselineMs": 788,
-      "mutantMs": 663,
+      "baselineMs": 759,
+      "mutantMs": 591,
       "witnesses": {
         "scripts/verify-scorer-stability.mjs:306": "reports a failed property as a property failure, not as a crash"
       }
@@ -838,8 +848,8 @@
     "packages/core/test/verify-sites-are-sensitive.test.ts": {
       "claims": 4,
       "runs": 5,
-      "baselineMs": 5651,
-      "mutantMs": 2754,
+      "baselineMs": 5351,
+      "mutantMs": 2496,
       "witnesses": {
         "scripts/verify-sites-are-sensitive.mjs:242": "refuses to write a cost table from a shard, which measured half an inventory",
         "scripts/verify-sites-are-sensitive.mjs:251": "refuses a pool size that would measure nothing",

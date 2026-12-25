@@ -1265,10 +1265,10 @@ the five remaining targets stay open.
 | the string | `node scripts/measure-ci-baseline.mjs 51760863943` recorded `10 job(s) and 96 step(s) from run 51760863943; the history holds 96 reading(s)` |
 | the assertion | 96 readings in the ledger; `lane-drift` eligible 47; 10 entries open; 161 acceptance clauses indexed; all gates green |
 | runner dispatch | run `51768653496`: `openrca-1.0` / `openrca-telecom-dates-early`, **success** in 8 m 04 s; 22 of 22 at `oracle=1.00`, 18,139,951 signals, 131 files, 6,063 MB peak heap; artefact `openrca-telecom-dates-early-round-trip` 4,410 bytes |
-| `core` test suite | **281 files, 7,589 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **285 files, 7,809 tests passed** (as of this commit) |
+| `core` test suite | **281 files, 7,589 tests passed** (at v3.209) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.209) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.209) |
+| repo test suite | **285 files, 7,809 tests passed** (at v3.209) |
 | new tests | **7,566 -> 7,589 core (+23)** |
 | test lines | **130,722 -> 131,335 core** |
 | `Source lines` | **37,984**; `Tracked files` **726** |
@@ -1282,3 +1282,78 @@ was), or that a slower runner day fits inside the 240-minute bound. That the fiv
 score targets are fetchable here (O-001 stays open). That the labels are re-published: the
 registry pins the upstream files and the workflow downloads them to the runner. No LLM call
 is made and the cost is zero.
+
+## v3.210 — three Hugging Face trees get a pin and a fetch mode, and the five-target endpoint table is corrected
+
+Three of the five remaining score targets are Hugging Face repository trees, not single
+archives. Finding 753 had recorded their sizes from the first page of the tree API, and
+two of those counts were a 1000-entry page rather than the tree. This round walks every
+page, pins each tree by a canonical listing digest, adds a fetch mode that verifies every
+downloaded file, and moves the three targets from `notFetchable` to the new registry.
+
+**Finding 779 — the 97th reading.** Run `51770408069` (commit
+`ec7a55ecad03ac13b68812ad1ab74ac3d4ccdb7b`, 10 of 10 jobs, 96 steps, 2 of 10 machine
+lines; `sensitivity` load 1.42 / 16,366,604 kB, `batteries` load 1.50 / 16,366,600 kB) is
+recorded in `golden-master/ci-readings.json`, and `lane-drift` now prices **48** eligible
+readings (50..97).
+
+**Finding 780 — the endpoint table was a first page.** Paginated listings read
+`openrca-2.0` as **6,374 files / 2,872,924,770 bytes over 7 pages** (not 544 files /
+~0.34 GB), `cloud-opsbench` as **27,110 files / 3,841,554,302 bytes over 42 pages**, and
+`itbench` as **3,840 files / 31,034,154,126 bytes over 5 pages** (not 692 files / ~1.9 GB).
+The `openrca-2.0` reason "PAVE annotations are not published as a bulk archive" was false:
+`anon-ops/ops-lite` carries `label.json`, `causal_graph.json` and `manifest.jsonl` beside
+each case's telemetry, and the three targets leave `notFetchable`.
+
+**Finding 781 — `golden-master/hf-trees.json` and `scripts/fetch-hf-tree.mjs`.** Each tree
+is pinned by file count, total bytes and a sha256 over the sorted
+`path<TAB>size<TAB>digest<LF>` listing (`sha256:` for LFS files, `git:` for git blobs).
+The script walks every listing page, refuses a next link leaving the host, a path escape,
+a pin mismatch, a file whose digest differs and a destination inside the working tree or
+non-empty; it downloads four files at once and retries 429/5xx with exponential backoff
+and `Retry-After` (`RCA_BENCH_TREE_BACKOFF`, refused when unreadable). Eighteen tests
+cover the contract, the refusals and a loopback tree. A real fetch verified **6,374 files
+/ 2,872,924,770 bytes in 12 m 09 s**; the first real run failed the pin check because the
+pin had been computed with an `lfs:` label, which is the check catching its own
+transcription. `gate-sites.json` moves to **162 sites across 73 of 112 scripts**, 184
+calls, throws 122 (22 fatal, 89 unguarded, 1 guarded, 10 rethrow).
+
+**Finding 782 — the L4 table reads tree pins.** `check-l4-status.mjs` reads the second
+registry: a tree anchor contributes `pinned`, and only a pinned row may claim a reading --
+a pinned tree need not claim one until a round trip runs. The table now shows 7 pinned
+targets (4 readings), 3 pinned trees with an empty reading cell and 2 unfetchable
+targets; `official-assets.json` keeps 25 assets and 3 unfetchable entries. O-001 states
+which targets have pins and a fetch mode and which two have neither.
+
+**Finding 783 — five slice dispatches accepted, none run while observed.** Five dispatches
+(and a repeat of the known-good slice) returned HTTP 204 and produced no workflow run
+within the observation window; no result is claimed for them.
+
+### Readings
+
+> Ledger for `v3.210`.
+
+| item | value |
+| --- | --- |
+| the subject | paginated Hugging Face tree pins, `scripts/fetch-hf-tree.mjs`, the L4 tree-pin state and the corrected endpoint counts (findings 779-783) |
+| the string | `node scripts/measure-ci-baseline.mjs 51770408069` recorded `10 job(s) and 96 step(s) from run 51770408069; the history holds 97 reading(s)` |
+| the assertion | 97 readings in the ledger; `lane-drift` eligible 48; 10 entries open; 166 acceptance clauses indexed; all gates green |
+| real tree fetch | `openrca-2.0`: **6,374 files / 2,872,924,770 bytes** verified in 12 m 09 s; 455 case directories and `manifest.jsonl` |
+| `core` test suite | **282 files, 7,609 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **286 files, 7,829 tests passed** (as of this commit) |
+| new tests | **7,589 -> 7,609 core (+20)** |
+| test lines | **131,335 -> 131,814 core** |
+| `Source lines` | **37,984**; `Tracked files` **730** |
+| CI | run `51770408069`: **10 of 10 jobs success** -- recorded as the 97th reading; `lane-drift` eligible 47 -> **48**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 779-783 added under five clauses; 161 -> 166 clauses |
+
+### What is not claimed
+
+That a round trip reads any of the three trees, or that `official-data.yml` fetches them.
+That the `cloud-opsbench` or `itbench` pins were verified by a downloaded tree: both are
+listing-derived, and only `openrca-2.0` was downloaded end to end. That the five other
+OpenRCA slices ran on the runner: their five dispatches were accepted and produced no
+run while observed. That `oracle=1.00` says anything about a solver. No LLM call is made
+and the cost is zero.

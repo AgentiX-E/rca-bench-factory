@@ -232,8 +232,9 @@ describe('the witness behind each claim', () => {
     // 266 -> 267 in v3.208: the streaming log parser's unterminated-quote throw, witnessed by
     // the refusal test in `openrca-roundtrip.test.ts`.
     // 267 -> 268 in v3.209: `fetch-openrca-labels.mjs`'s single `fail()` site, witnessed by
-    // `fetch-openrca-labels.test.ts`.
-    expect(named).toBe(268);
+    // `fetch-openrca-labels.test.ts`. 268 -> 270 in v3.210: `fetch-hf-tree.mjs`'s `fail()`
+    // site and its one `refuse()` throw, both witnessed by `fetch-hf-tree.test.ts`.
+    expect(named).toBe(270);
   });
 
   // What this file cannot check, and why it is not checked badly instead.

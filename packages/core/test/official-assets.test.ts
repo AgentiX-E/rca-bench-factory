@@ -25,6 +25,7 @@ import { SCORE_TARGET_IDS } from '../src/score/score.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const REGISTRY = resolve(ROOT, 'golden-master', 'official-assets.json');
+const TREE_REGISTRY = resolve(ROOT, 'golden-master', 'hf-trees.json');
 
 interface Asset {
   id: string;
@@ -64,6 +65,7 @@ interface Registry {
 }
 
 const registry: Registry = JSON.parse(readFileSync(REGISTRY, 'utf8'));
+const trees = (JSON.parse(readFileSync(TREE_REGISTRY, 'utf8')) as { trees: { id: string; anchor: string }[] }).trees;
 
 describe('golden-master/official-assets.json · the registry contract', () => {
   it('declares its own schema so a reader can refuse an unknown one', () => {
@@ -72,12 +74,23 @@ describe('golden-master/official-assets.json · the registry contract', () => {
 
   // Completeness in both directions. Missing either half lets the registry
   // drift into describing a project that no longer matches the scorer.
-  it('names every score target the scorer declares, in assets or in notFetchable', () => {
+  it('names every score target the scorer declares, in assets, in notFetchable or in the tree registry', () => {
     const covered = new Set<string>();
     for (const a of registry.assets) if (a.anchor !== null) covered.add(a.anchor);
     for (const n of registry.notFetchable) if (n.anchor !== null) covered.add(n.anchor);
+    for (const t of trees) if (t.anchor !== '') covered.add(t.anchor);
     for (const target of SCORE_TARGET_IDS) {
       expect(covered.has(target), `score target '${target}' is absent from the registry`).toBe(true);
+    }
+  });
+
+  it('never describes one target in both the single-file registry and the tree registry', () => {
+    const treeAnchors = new Set(trees.map((t) => t.anchor));
+    for (const a of registry.assets) {
+      expect(treeAnchors.has(a.anchor ?? ''), `'${a.id}' anchors to a tree target`).toBe(false);
+    }
+    for (const n of registry.notFetchable) {
+      expect(treeAnchors.has(n.anchor ?? ''), `'${n.id}' is declared both unfetchable and tree-pinned`).toBe(false);
     }
   });
 

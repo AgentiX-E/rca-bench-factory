@@ -1,8 +1,8 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 111,
+  "scanned": 112,
   "excluded": {
-    "zero": 21
+    "zero": 22
   },
   "sites": [
     {
@@ -271,7 +271,7 @@
     },
     {
       "script": "scripts/check-l4-status.mjs",
-      "line": 69,
+      "line": 75,
       "diagnostic": "check-l4-status: FAILED",
       "status": "proved",
       "provedBy": "packages/core/test/check-l4-status.test.ts"
@@ -561,6 +561,13 @@
       "diagnostic": "committed ${current.length} bytes, derived ${text.length} bytes",
       "status": "proved",
       "provedBy": "packages/core/test/derive-openrca-archive.test.ts"
+    },
+    {
+      "script": "scripts/fetch-hf-tree.mjs",
+      "line": 78,
+      "diagnostic": "error: ${message}",
+      "status": "proved",
+      "provedBy": "packages/core/test/fetch-hf-tree.test.ts"
     },
     {
       "script": "scripts/fetch-official.mjs",
@@ -1261,7 +1268,7 @@
     "rule": "every throw statement, partitioned four ways: `fatal` (no enclosing function, no enclosing try) ends the process and is proved like a site; `unguarded` (in a function, no enclosing try) hands control to its caller, which decides; `guarded` (in a try block) is caught here; `rethrow` (in a catch, rethrowing the caught binding) carries a decision made above. A try or a catch stops at a function boundary, because neither is on the stack when the function runs elsewhere. fatal + unguarded + guarded + rethrow is the number of throw statements; see scripts/derive-gate-sites.mjs",
     "counts": {
       "fatal": 22,
-      "unguarded": 88,
+      "unguarded": 89,
       "guarded": 1,
       "rethrow": 10
     },
@@ -1490,6 +1497,14 @@
         "message": "new MeasurementUnavailable(lines[0] ?? 'the measurement is unavailable', lines)",
         "status": "proved",
         "provedBy": "packages/core/test/measure-doc-counts-readings.test.ts"
+      },
+      {
+        "script": "scripts/fetch-hf-tree.mjs",
+        "line": 90,
+        "disposition": "unguarded",
+        "message": "new Error(message)",
+        "status": "proved",
+        "provedBy": "packages/core/test/fetch-hf-tree.test.ts"
       },
       {
         "script": "scripts/format-spec.mjs",

@@ -34,7 +34,7 @@ name: Official data
 # `scripts/openrca-roundtrip.mjs`. One slice per dispatch because the six total
 # 7.8 GB compressed and about 34 GB extracted, which no runner holds.
 #
-# The remaining five score targets are declared unfetchable in `golden-master/official-assets.json`, and that file is the authority on each one's reason and its alternative -- this comment does not restate them, because a second copy of a fact is a second thing to drift. Finding 753 verified the five targets' public endpoints; reading them needs a fetch mode this tree does not have yet (O-001).
+# The remaining five score targets split in two. Three of them -- `openrca-2.0`, `cloud-opsbench` and `itbench` -- are Hugging Face trees pinned in `golden-master/hf-trees.json` and fetched by `scripts/fetch-hf-tree.mjs`; this workflow does not run that fetch and no round trip reads the trees yet. The other two, `rca100` and `aiops2025`, stay declared unfetchable in `golden-master/official-assets.json`, and that file is the authority on each one's reason and its alternative -- this comment does not restate them, because a second copy of a fact is a second thing to drift (O-001).
 #
 # The OpenRCA entries are worth one line here, because this header used to get
 # them wrong. It said the OpenRCA corpora "are handled by the

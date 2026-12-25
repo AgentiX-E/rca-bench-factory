@@ -75,6 +75,9 @@ interface Registry {
 }
 
 const registry = JSON.parse(readFileSync(REGISTRY, 'utf8')) as Registry;
+const treeRegistry = JSON.parse(
+  readFileSync(join(ROOT, 'golden-master', 'hf-trees.json'), 'utf8'),
+) as { trees: { anchor: string; treeSha256: string }[] };
 
 const ALL_TARGETS = [
   'rcaeval-re1',
@@ -90,6 +93,8 @@ const ALL_TARGETS = [
 
 /** The same classification the guard computes, so the fixture cannot disagree with it. */
 function fetchState(target: string): 'pinned' | 'pending' | 'unfetchable' {
+  const tree = treeRegistry.trees.find((t) => t.anchor === target);
+  if (tree !== undefined) return tree.treeSha256 !== '' ? 'pinned' : 'pending';
   if (registry.notFetchable.some((n) => n.anchor === target)) return 'unfetchable';
   const assets = registry.assets.filter((a) => a.anchor === target);
   return assets.some((a) => a.sha256 !== null) ? 'pinned' : 'pending';
@@ -234,6 +239,20 @@ describe('scripts/check-l4-status.mjs · the L4 table agrees with the registry',
   it('passes on a fixture table whose rows are all correct', () => {
     const result = run(['--table', writeTable(correctRows())]);
     expect(result.status).toBe(0);
+    expect(result.stdout).toMatch(/9 row\(s\) agree/);
+  });
+
+  it('accepts a tree-pinned target whose reading cell is still empty', () => {
+    // A tree pin makes the target fetchable before a round trip has read it.
+    // The fetch axis says pinned; the reading axis stays empty until measured.
+    const treePinned = treeRegistry.trees[0]!.anchor;
+    const rows = correctRows().map((row) =>
+      row.startsWith(`| \`${treePinned}\` | pinned |`)
+        ? `| \`${treePinned}\` | pinned | — | note |`
+        : row,
+    );
+    const result = run(['--table', writeTable(rows)]);
+    expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toMatch(/9 row\(s\) agree/);
   });
 

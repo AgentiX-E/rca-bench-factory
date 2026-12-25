@@ -342,8 +342,10 @@ describe('the four baskets are a partition of the throws, not a remainder', { ti
     // the two questions are different: this one is "how many throw statements", the other is "which of
     // them nothing can catch".
     // 120 -> 121 in v3.208: the unterminated-quote refusal in `csvRecordParser().end` -- unguarded,
-    // because the parser's caller turns it into a diagnosis naming the file.
-    expect(total).toBe(121);
+    // because the parser's caller turns it into a diagnosis naming the file. 121 -> 122 in
+    // v3.210: `refuse()` in `fetch-hf-tree.mjs` is the one throw every listing and download
+    // refusal passes through; the worker pool converts it to the single `fail()` exit.
+    expect(total).toBe(122);
   });
 
   it('names every throw that ends a process without any of its own code running', () => {
@@ -443,7 +445,7 @@ describe('the four baskets are a partition of the throws, not a remainder', { ti
     // `unguarded` for the syntactic reason the two above are, and the other three dispositions did
     // not move.
     // 87 -> 88 in v3.208: the unterminated-quote refusal added with the streaming log parser.
-    expect(counts).toEqual({ fatal: 22, unguarded: 88, guarded: 1, rethrow: 10 });
+    expect(counts).toEqual({ fatal: 22, unguarded: 89, guarded: 1, rethrow: 10 });
   });
 
   it('refuses a file it cannot parse, rather than classifying part of it', () => {

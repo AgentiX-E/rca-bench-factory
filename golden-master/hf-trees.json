@@ -1,0 +1,45 @@
+{
+  "schema": "rca-bench-hf-trees/1",
+  "note": "Pins for score targets distributed as Hugging Face repository trees rather than as one archive. A tree is pinned by its file count, its total bytes and a digest of the listing at one revision: sort the file paths, then hash one line per file of 'path<TAB>size<TAB>digest<LF>', where digest is 'sha256:<lfs oid>' for an LFS file and 'git:<git blob oid>' otherwise. The listing is read through the API's paginated tree endpoint, so a pin counts every page; a first page alone is not a listing. Metadata only: no upstream file is stored here.",
+  "trees": [
+    {
+      "id": "openrca-2.0",
+      "anchor": "openrca-2.0",
+      "host": "https://huggingface.co",
+      "repository": "anon-ops/ops-lite",
+      "revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+      "files": 6374,
+      "bytes": 2872924770,
+      "pages": 7,
+      "treeSha256": "9190c6c50edc8e996633a7a1dfc9da10d39d9b7391af4423fbfb2cd8fc3c5ec5",
+      "license": "Apache-2.0",
+      "licenseSource": "https://huggingface.co/datasets/anon-ops/ops-lite"
+    },
+    {
+      "id": "cloud-opsbench",
+      "anchor": "cloud-opsbench",
+      "host": "https://huggingface.co",
+      "repository": "LLM4Ops/Cloud-OpsBench",
+      "revision": "6318b7dc500447628d4f4987c0a1685e36ff4b3f",
+      "files": 27110,
+      "bytes": 3841554302,
+      "pages": 42,
+      "treeSha256": "01c6ccde4052877a0dd3bb17d8d988a3ce9aaa74a33fbe9bfaa8bce046e84f4e",
+      "license": "MIT",
+      "licenseSource": "https://huggingface.co/datasets/LLM4Ops/Cloud-OpsBench"
+    },
+    {
+      "id": "itbench",
+      "anchor": "itbench",
+      "host": "https://huggingface.co",
+      "repository": "ibm-research/ITBench-Lite",
+      "revision": "d0916b08ba421ce5e672e9ad68aa947d938dfef0",
+      "files": 3840,
+      "bytes": 31034154126,
+      "pages": 5,
+      "treeSha256": "f52b26a42df3cd019e6c0a6d8a35f67cebeaa51850dc15b624682137d92e22bd",
+      "license": "Apache-2.0",
+      "licenseSource": "https://huggingface.co/datasets/ibm-research/ITBench-Lite"
+    }
+  ]
+}

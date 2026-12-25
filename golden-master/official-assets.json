@@ -286,13 +286,6 @@
   ],
   "notFetchable": [
     {
-      "id": "openrca-2.0",
-      "anchor": "openrca-2.0",
-      "license": "MIT (code)",
-      "reason": "PAVE-style step-wise causal-path annotations are not published as a bulk downloadable archive.",
-      "alternative": null
-    },
-    {
       "id": "rca100",
       "anchor": "rca100",
       "license": "CC BY-NC-SA 4.0",
@@ -304,20 +297,6 @@
       "anchor": "aiops2025",
       "license": "Research terms",
       "reason": "No verified bulk HTTPS endpoint. We target the field contract only, which is defined by this repository.",
-      "alternative": null
-    },
-    {
-      "id": "cloud-opsbench",
-      "anchor": "cloud-opsbench",
-      "license": "Research terms",
-      "reason": "No verified bulk HTTPS endpoint. We target the state-snapshot paradigm, which is defined by this repository.",
-      "alternative": null
-    },
-    {
-      "id": "itbench",
-      "anchor": "itbench",
-      "license": "Apache-2.0 / MIT",
-      "reason": "No verified bulk HTTPS endpoint for the scenario corpus.",
       "alternative": null
     },
     {

@@ -51,14 +51,14 @@ described as *already replayed* while the registry lists its telemetry as unreac
 | Format | L4 fetchability | L4 reading | Note |
 | --- | --- | --- | --- |
 | `openrca-1.0` | pinned | `official-data.yml` | **335 of 335 at `oracle=1.00`** on the six shard slices -- 51 Telecom (22 early + 29 late), 148 Market (70 cloudbed-1 + 78 cloudbed-2) and 136 Bank (80 early + 56 late); 474,220,065 rows read / 200,387,579 kept / 197 dropped, 226,993,539 signals, 2,027 case files, including Market and Bank `log/` tables read through a streaming RFC 4180 parser (76,257,319 log rows read / 43,571,546 kept; findings 769-772). Dispatched on the runner: run `51768653496` (`openrca-telecom-dates-early`) **22 of 22 at `oracle=1.00`**, 18,139,951 signals, 131 files, 6,063 MB peak heap (finding 778) |
-| `openrca-2.0` | unfetchable | — | PAVE annotations are not published as a bulk archive |
+| `openrca-2.0` | pinned | — | Hugging Face tree `anon-ops/ops-lite@581eba39d0bf` -- 6,374 files, 2,872,924,770 bytes over 7 listing pages (labels and `causal_graph.json` included) -- pinned in `golden-master/hf-trees.json` and fetched by `scripts/fetch-hf-tree.mjs`; no round trip yet |
 | `rcaeval-re1` | pinned | `official-data.yml` | 253 of 375 at `oracle=1.00`; the other 122 were one `NaN` family, fixed and measured on five cases, one per faulted component |
 | `rcaeval-re2` | pinned | `official-data.yml` | **270 of 270 at `oracle=1.00`** (run `40400190945`), all three pins measured and agreeing |
 | `rcaeval-re3` | pinned | `official-data.yml` | **90 of 90 at `oracle=1.00`** (run `40430588523`), all five pins measured and agreeing |
 | `rca100` | unfetchable | — | no verified bulk HTTPS endpoint |
 | `aiops2025` | unfetchable | — | no verified bulk HTTPS endpoint |
-| `cloud-opsbench` | unfetchable | — | no verified bulk HTTPS endpoint |
-| `itbench` | unfetchable | — | no verified bulk HTTPS endpoint |
+| `cloud-opsbench` | pinned | — | Hugging Face tree `LLM4Ops/Cloud-OpsBench@6318b7dc5004` -- 27,110 files, 3,841,554,302 bytes over 42 listing pages -- pinned in `golden-master/hf-trees.json` and fetched by `scripts/fetch-hf-tree.mjs`; no round trip yet |
+| `itbench` | pinned | — | Hugging Face tree `ibm-research/ITBench-Lite@d0916b08ba42` -- 3,840 files, 31,034,154,126 bytes over 5 listing pages -- pinned in `golden-master/hf-trees.json` and fetched by `scripts/fetch-hf-tree.mjs`; no round trip yet |
 
 **Reading the table.** `unfetchable` means there is nothing to do: the channel does not
 exist, and three of those targets carry a documented alternative in
@@ -66,8 +66,11 @@ exist, and three of those targets carry a documented alternative in
 -- closing it requires running the fetch, **not** editing a file. Only a `pinned` target
 can carry a reading, because a measured `sha256` is the only thing that records one.
 
-> **Four of nine targets can have a reading.** The other five are all "no reading yet"
-> for two different reasons, which is exactly the distinction a single column erased.
+> **Seven of nine targets are pinned.** Four of them carry a reading; the three Hugging
+> Face trees are fetchable but no round trip reads them yet, so their reading cell is
+> empty rather than filled with a measurement that has not been taken. The two
+> unfetchable targets are all "no reading yet" for a third reason, which is exactly the
+> distinction a single column erased.
 
 A reading here is a *path* measurement, not an anchor reproduction. RE2's row names the
 workflow that ran; RE1's adds the count that run produced, and that count is not all of

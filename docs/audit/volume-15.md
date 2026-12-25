@@ -3781,3 +3781,33 @@ local early Telecom run (finding 756). The runner measured **6,063 MB** peak hea
 This is the first observed runner execution of an OpenRCA 1.0 slice through the new dispatch
 path. It does not say anything about the other five slices' wall clock on a runner, nor about
 the five unfetchable targets; O-001 stays open for those.
+
+## Finding 779 — the 97th reading, and `lane-drift` eligible 47 -> 48
+
+Run `51770408069` (commit `ec7a55ecad03ac13b68812ad1ab74ac3d4ccdb7b`, **10 of 10 jobs success**,
+96 steps, 2 of 10 jobs carrying a machine line) is the **97th** reading in
+`golden-master/ci-readings.json`. Both machine lines report 4 CPUs: `sensitivity` at load 1.42 and
+16,366,604 kB, `batteries` at load 1.50 and 16,366,600 kB. `lane-drift` now prices **48** eligible
+readings (50..97) and `lane-drift.test.ts` asserts 48; the reading of the commit that ships this
+round is recorded next.
+
+## Finding 780 — the five-target endpoint table was a first page, not the listing
+
+Finding 753 recorded the five remaining score targets' endpoints from the Hugging Face tree API and
+reported `openrca-2.0` as 544 files / ~0.34 GB and `itbench` as 692 files / ~1.9 GB. Both were the
+first page: the tree endpoint returns at most 1000 entries and hands the next page in a
+`Link: rel="next"` header, and 544 files + 456 directories is 1000, as is 692 files + 308
+directories. Walking every page on 2026-12-25 reads:
+
+| target | repository at revision | files | bytes | pages |
+| --- | --- | ---: | ---: | ---: |
+| openrca-2.0 | `anon-ops/ops-lite@581eba39d0bf` | 6,374 | 2,872,924,770 | 7 |
+| cloud-opsbench | `LLM4Ops/Cloud-OpsBench@6318b7dc5004` | 27,110 | 3,841,554,302 | 42 |
+| itbench | `ibm-research/ITBench-Lite@d0916b08ba42` | 3,840 | 31,034,154,126 | 5 |
+
+Cloud-OpsBench's file count happened to match the earlier figure; its byte total is now stated with
+the page count behind it. The `openrca-2.0` entry's reason in `golden-master/official-assets.json`
+also said PAVE-style annotations "are not published as a bulk archive"; the repository's README and
+its 455 case directories carry `label.json` and `causal_graph.json` beside the ten telemetry files,
+plus a `manifest.jsonl`, so that reason was withdrawn with the entry: the three targets moved out of
+`notFetchable` into the tree registry of finding 781.

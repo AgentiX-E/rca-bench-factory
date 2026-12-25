@@ -61,6 +61,12 @@ const ROOT = resolve(HERE, '..');
  * needs the data to have a particular shape is a test that expires.
  */
 const REGISTRY = resolve(ROOT, argValue('--registry') ?? 'golden-master/official-assets.json');
+/**
+ * The second registry: targets that are Hugging Face trees rather than single
+ * files. A tree contributes the fetch state `pinned` when it carries a measured
+ * listing digest; it has no single-file asset in the registry above.
+ */
+const TREE_REGISTRY = resolve(ROOT, argValue('--trees') ?? 'golden-master/hf-trees.json');
 const TARGETS_SOURCE = resolve(ROOT, 'packages', 'core', 'src', 'score', 'targets.ts');
 
 function fail(lines) {
@@ -78,6 +84,7 @@ function argValue(flag) {
 }
 
 if (!existsSync(REGISTRY)) fail([`registry '${REGISTRY}' does not exist`]);
+if (!existsSync(TREE_REGISTRY)) fail([`tree registry '${TREE_REGISTRY}' does not exist`]);
 
 let registry;
 try {
@@ -85,6 +92,14 @@ try {
 } catch (error) {
   fail([`registry is not valid JSON: ${error.message}`]);
 }
+
+let trees = [];
+try {
+  trees = JSON.parse(readFileSync(TREE_REGISTRY, 'utf8')).trees ?? [];
+} catch (error) {
+  fail([`tree registry is not valid JSON: ${error.message}`]);
+}
+if (!Array.isArray(trees)) fail([`tree registry '${TREE_REGISTRY}' lists no trees array`]);
 
 // The scorer owns the target list; the registry owns which of them are reachable.
 // Reading the declaration from the module that *declares* it, not one that
@@ -109,7 +124,17 @@ const declaredTargets = [...targetMatch[1].matchAll(/'([^']+)'/g)].map((m) => m[
  */
 function fetchState(target) {
   const assets = registry.assets.filter((a) => a.anchor === target);
+  const tree = trees.find((t) => t.anchor === target);
   const declared = registry.notFetchable.some((n) => n.anchor === target);
+  if (tree !== undefined) {
+    if (declared || assets.length > 0) {
+      fail([
+        `anchor '${target}' appears in the tree registry and in the single-file registry. ` +
+          `The table has one cell for the fetch axis and cannot express two answers.`,
+      ]);
+    }
+    return typeof tree.treeSha256 === 'string' && tree.treeSha256 !== '' ? 'pinned' : 'pending';
+  }
   if (declared) {
     // A target cannot be both. `check-official-registry.mjs` asserts the asset
     // list partitions, but not that the two lists are disjoint by anchor.
@@ -233,11 +258,15 @@ for (const { line, cells } of rows) {
   const actualReading = cells[readingColumn];
   const statesAReading = expectedReading === 'reading';
   const claimsAReading = !/^(—|-|n\/a|none)$/i.test(actualReading);
-  if (statesAReading !== claimsAReading) {
+  // One direction only: a reading requires a measured pin, because nothing else
+  // can record one. The converse is not required -- a target pinned as a
+  // Hugging Face tree is fetchable before any round trip has read it, and the
+  // table says so by leaving its reading cell empty rather than by inventing one.
+  if (claimsAReading && !statesAReading) {
     problems.push(
       `row ${line} ('${target}') claims a reading = '${actualReading}', but the registry ` +
-        `has ${expectedReading === 'reading' ? 'a measured pin' : 'no measured pin'} for it. ` +
-        `A reading requires a measured digest; nothing else records one.`,
+        `has no measured pin for it. A reading requires a measured digest; nothing else ` +
+        `records one.`,
     );
   }
 }

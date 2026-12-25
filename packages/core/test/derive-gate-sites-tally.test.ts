@@ -407,8 +407,11 @@ describe('the two baskets are a partition of the calls, not a remainder', { time
     // label assets and renames what `fetch-official.mjs` verified. Every refusal goes
     // through one `fail()`, so one site; its `--plan` exit is the literal zero and lands
     // in `excluded.zero` (20 -> 21). Two calls, one of each, so the pair moves by two.
-    expect(calls).toBe(182);
-    expect(sites).toBe(161);
+    // 182/161 -> 184/162 in v3.210: `fetch-hf-tree.mjs` pins three Hugging Face trees
+    // and verifies every downloaded file; its refusals go through one `fail()`, and its
+    // `--plan` exit is the literal zero, so again one site and one zero exit.
+    expect(calls).toBe(184);
+    expect(sites).toBe(162);
     // Both were filed as `indirect` before v3.44: a real exit whose statement it is
     // not, and the one that carries `main()`'s verdict.
     expect(continuationSites).toEqual([

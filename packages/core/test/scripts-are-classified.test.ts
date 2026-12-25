@@ -651,6 +651,7 @@ const REGISTER: Record<string, Entry> = {
   'derive-openrca-archive.mjs': { class: 'gate' },
   'fetch-official.mjs': { class: 'gate' },
   'fetch-openrca-labels.mjs': { class: 'gate' },
+  'fetch-hf-tree.mjs': { class: 'gate' },
   'gen-examples.mjs': { class: 'gate' },
   'gen-openrca-cases.mjs': { class: 'gate' },
   'gen-rcaeval-cases.mjs': { class: 'gate' },

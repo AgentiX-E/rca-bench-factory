@@ -174,12 +174,15 @@ describe('workflows · the OpenRCA route is described as measured, not as handle
     // "Three anchors" must not read as "all anchors". The workflow's schedule and
     // default dispatch fetch three RCAEval anchors of nine score targets; a dispatch
     // may also name the OpenRCA 1.0 anchor and one of the six fetchable slices, which
-    // the workflow round-trips; and five targets are declared unfetchable in the
-    // registry, whose endpoints finding 753 verified.
+    // the workflow round-trips; three of the remaining five targets are Hugging Face
+    // trees pinned in `hf-trees.json` (no round trip yet), and the other two stay
+    // declared unfetchable in the registry.
     expect(body).toMatch(/Three anchors/);
     expect(body).toMatch(/six fetchable OpenRCA 1\.0 shard releases/);
     expect(body).toMatch(/dispatch may name that anchor and one slice/);
     expect(body).toMatch(/round-trips it with/);
-    expect(body).toMatch(/five score targets/);
+    expect(body).toMatch(/remaining five score targets split in two/);
+    expect(body).toMatch(/Hugging Face trees pinned in/);
+    expect(body).toMatch(/The other two, `rca100` and `aiops2025`/);
   });
 });
