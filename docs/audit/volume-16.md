@@ -215,3 +215,55 @@ at `oracle=1.00`, 17,409,239 signals, 243 of 243 steps evidenced, 639,651 droppe
 whole corpus is **473 of 473 at `oracle=1.00`**: 455 instances, 461,210,989 signals, 1,278 of
 1,278 steps with measured evidence, 6,176,699 dropped rows and 347,017 missing values. The two
 runs use different heap budgets and are reported as two runs, not as one default-heap sweep.
+
+## Finding 794 — the 101st reading moves `lane-drift` to 52
+
+Run `51816822412` (commit `a589f9c…`, 10 of 10 jobs, 96 steps, 2 of 10 machine lines) is the
+101st entry in `golden-master/ci-readings.json`. It carries the `sensitivity` (load 0.98 /
+16,366,600 kB) and `batteries` (load 1.68 / 16,366,600 kB) machine lines. `lane-drift` now
+prices **52** eligible readings (50..100); the frozen observation table still quotes reading 65,
+so its drift stays zero.
+
+## Finding 795 — a fetch holds a stated number of files in flight
+
+`fetch-hf-tree.mjs` ran one fixed pool of four workers, so a tree of 27,110 files downloaded at
+about four files a second with no way to say otherwise. `--concurrency N` now sizes the pool
+from 1 to 32 (default 4, `DEFAULT_CONCURRENCY` / `MAX_CONCURRENCY`), refuses a non-integer or
+out-of-range value before a request leaves, and spawns `min(N, entries.length)` workers. The
+loopback fixture gained a response delay and in-flight/max-in-flight counters: two new tests
+refuse `0`, `abc`, `1.5`, `33` and `-1`, and hold the count to one for serial and three for the
+default pool on a three-file tree (`fetch-hf-tree.test.ts` is 20 tests). With 16 in flight the
+full Cloud-OpsBench tree -- 27,110 files, 3,841,554,302 bytes over 42 listing pages -- downloaded
+and verified every per-file digest against the pin in 707 s (about 12 minutes).
+
+## Finding 796 — the whole Cloud-OpsBench corpus round-trips, 754 of 754 at `oracle=1.00`
+
+`scripts/cloudopsbench-roundtrip.mjs` adapts all 754 cases of `LLM4Ops/Cloud-OpsBench@6318b7dc5004`
+v1.0.1 (boutique 550, trainticket 204) and runs each through the prime ingest, the exporter, the
+structure check, a six-field comparison with the corpus's `metadata.json` and `runAllOfficialRegressions`.
+The adapter reads `metrics.csv` (170 boutique files, naive `YYYY-MM-DD HH:MM:SS` times interpreted
+at `+08:00`, BOM and empty cells handled as missing rows), per-service `logs.json` in both shapes
+the corpus ships -- an array of lines in three formats (ISO-prefixed log4j, ISO-prefixed text,
+bare JSON) and, for trainticket, a newline-joined string, the case that the first full sweep
+refused with `logs.json['nacos'] is not an array` -- and `alert.json` for the injection time (the
+earliest `time_range` start when it falls in the window, else the window start).
+
+All **754 of 754** score `oracle=1.00` on the default 2,096 MB heap: **10,610,330 signals**
+(boutique 5,998,537, trainticket 4,611,793), **502,586 dropped lines** (177,975 boutique, 324,611
+trainticket -- lines without a timestamp, such as .NET continuation lines), **2,862 missing rows**
+(boutique), a **233 MB peak heap** and **98,318 ms** in total (slowest single case 958 ms;
+59 cases with zero dropped lines). Thirteen tests in `cloudopsbench-roundtrip.test.ts` hold the
+four line shapes and the refusals; one of them is the trainticket string-log case.
+
+## Finding 797 — the Cloud-OpsBench taxonomy is the eight words the corpus writes
+
+The projection table published `Service_Fault` and `Code_Fault` and shared `Runtime_Fault` between
+two rows. Over the 754 real `metadata.json` files the corpus writes exactly eight taxonomy values
+-- `Scheduling_Fault` (164), `Runtime_Fault` (141), `Application_Code_Defect` (98),
+`Service_Routing_Fault` (91), `Startup_Fault` (86), `Performance_Fault` (76), `Admission_Fault`
+(58), `Infrastructure_Fault` (40) -- so **411 of the 754** files were refused by
+`checkCloudOpsBenchStructure` as carrying a word outside the vocabulary. `TAXONOMY_BY_CATEGORY` is
+now a bijection with the corpus words (`middleware` -> `Service_Routing_Fault`, `code` ->
+`Application_Code_Defect`, `dependency` -> `Admission_Fault`, `unknown` -> `Scheduling_Fault`);
+the format spec, target document, tests and vocabulary probe moved with it, and the distinct-word
+count equals the row count (8/8).

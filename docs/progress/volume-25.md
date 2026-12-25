@@ -1529,10 +1529,10 @@ missing values -- as two runs under different heap budgets, not one default-heap
 | the assertion | 100 readings in the ledger; `lane-drift` eligible 51; 10 entries open; 176 acceptance clauses indexed; all gates green |
 | real descriptor corpus | `anon-ops/ops-lite`: 455 instances, **473 required-fault descriptors**, 0 refused; 258 injection lists cross-checked, 197 uncheckable; 29 empty chains, 18 `process_applicable=false` |
 | real round trip | **473 of 473** at `oracle=1.00` in two runs: `ts` 281 of 281 under a 6,144 MB budget (275 instances, 443,801,750 signals, 1,035 of 1,035 steps evidenced, 5,537,048 dropped, 347,017 missing, 5,230 MB peak, 60 m 01 s) and `hs` + `otel-demo` 192 of 192 on the default 2,096 MB heap (17,409,239 signals, 243 of 243 steps, 639,651 dropped, 0 missing, 366 MB peak, 90 s) |
-| `core` test suite | **284 files, 7,647 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **288 files, 7,867 tests passed** (as of this commit) |
+| `core` test suite | **284 files, 7,647 tests passed** (at v3.213) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.213) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.213) |
+| repo test suite | **288 files, 7,867 tests passed** (at v3.213) |
 | new tests | **7,641 -> 7,647 core (+6)** |
 | test lines | **132,847 -> 132,975 core** |
 | `Source lines` | **38,137**; `Tracked files` **735** |
@@ -1546,3 +1546,61 @@ That the 473 descriptors round-trip in one process: they ran as two sweeps, 192 
 `oracle=1.00` is a solver's accuracy: it is the published metric's ceiling. That the 29 empty-chain
 descriptors carry propagation evidence: an empty chain is a descriptor fact. No LLM call is made and
 the cost is zero.
+
+## v3.214 — the Cloud-OpsBench taxonomy and corpus round-trip, a fetch that holds a stated number of files in flight, and reading 101 lands (findings 794-797)
+
+Run `51816822412` (the `CI` run of the commit that shipped finding 793 on master) is recorded as the
+101st reading; `lane-drift` moves from 51 to 52 eligible readings (finding 794).
+
+`fetch-hf-tree.mjs` kept a fixed four requests in flight with no way to state another number, so
+the full Cloud-OpsBench tree -- 27,110 files, 3,841,554,302 bytes over 42 listing pages -- downloaded
+at about four files a second. `--concurrency N` now sizes the pool from 1 to 32 (default 4), five
+out-of-range values are refused before any request leaves, and a timing fixture holds the in-flight
+count to one for a serial run and three for the default pool on a three-file tree (finding 795).
+With 16 in flight the full tree downloaded and verified each file's digest in 707 s (about 12
+minutes).
+
+The projection table then met the corpus. Over the 754 `metadata.json` files of
+`LLM4Ops/Cloud-OpsBench@6318b7dc5004` v1.0.1, `result.fault_taxonomy` takes eight values and no
+others -- `Scheduling_Fault` (164), `Runtime_Fault` (141), `Application_Code_Defect` (98),
+`Service_Routing_Fault` (91), `Startup_Fault` (86), `Performance_Fault` (76), `Admission_Fault` (58),
+`Infrastructure_Fault` (40) -- while the table published `Service_Fault`, `Code_Fault` and a shared
+`Runtime_Fault`, which refused 411 of the 754 real files at `checkCloudOpsBenchStructure`. The eight
+rows now map one-to-one onto the eight words (finding 797).
+
+`scripts/cloudopsbench-roundtrip.mjs` adapts, ingests, exports, checks, compares and scores every
+case: `metrics.csv` with its naive `+08:00` times and empty cells, per-service `logs.json` as an
+array or a newline string in three line shapes, `alert.json` for the injection time, and the six
+metadata fields compared after export. All **754 of 754** score `oracle=1.00` on the default
+2,096 MB heap: **10,610,330 signals**, **502,586 dropped lines**, **2,862 missing rows**, **233 MB
+peak heap** and **98,318 ms** in total (single case at most 958 ms). Thirteen fixture tests hold the
+four line shapes and the refusals (finding 796).
+
+### Readings
+
+> Ledger for `v3.214`.
+
+| item | value |
+| --- | --- |
+| the subject | the Cloud-OpsBench taxonomy and whole-corpus round trip, a bounded fetch concurrency, and reading 101 (findings 794-797) |
+| the string | `node scripts/measure-ci-baseline.mjs 51816822412` recorded `10 job(s) and 96 step(s) from run 51816822412; the history holds 101 reading(s)` |
+| the assertion | 101 readings in the ledger; `lane-drift` eligible 52; 10 entries open; 180 acceptance clauses indexed; all gates green |
+| real descriptor corpus | `LLM4Ops/Cloud-OpsBench@6318b7dc5004` v1.0.1: 754 cases (boutique 550, trainticket 204), **8 taxonomy words**, 0 refused |
+| real round trip | **754 of 754** at `oracle=1.00` on the default 2,096 MB heap: 10,610,330 signals, 502,586 dropped lines, 2,862 missing rows, **233 MB peak heap**, 98,318 ms; fetch 27,110 files / 3,841,554,302 bytes in 707 s at 16 in flight |
+| `core` test suite | **285 files, 7,664 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **289 files, 7,884 tests passed** (as of this commit) |
+| new tests | **7,647 -> 7,664 core (+17)** |
+| test lines | **132,975 -> 133,401 core** |
+| `Source lines` | **38,160**; `Tracked files` **737** |
+| CI | run `51816822412`: **10 of 10 jobs success** -- recorded as the 101st reading; `lane-drift` eligible 51 -> **52**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 794-797 added under four clauses; 176 -> 180 clauses |
+
+### What is not claimed
+
+That `k8s_states.json`, `code/` or `tool_cache.json` are emitted: they require a live cluster
+snapshot or expert annotation, and the exporter does not pretend otherwise. That a dropped line is
+absent from the corpus: the adapter counts the lines it cannot timestamp (continuation lines) rather
+than dropping them silently, and reports the count. That `oracle=1.00` is a solver's accuracy: it is
+the published metric's ceiling. No LLM call is made and the cost is zero.

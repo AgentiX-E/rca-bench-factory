@@ -46,6 +46,17 @@
  *
  *   node scripts/fetch-hf-tree.mjs --tree openrca-2.0 --plan
  *   node scripts/fetch-hf-tree.mjs --tree openrca-2.0 --out /tmp/openrca2
+ *
+ * ## How many files are in flight
+ *
+ * The default is four requests at once, sized for the 6,374-file past the run
+ * that first walked a tree. That default is latency-bound rather than
+ * bandwidth-bound: `cloud-opsbench` holds 27,110 files, most of them small
+ * source and state-snapshot files, and at four in flight the run spends about
+ * nine tenths of an hour waiting on round trips. `--concurrency N` raises the
+ * pool to at most 32, and the retry in `get` still waits a 429 out. The bound
+ * is the same shape as the retry count: one run's window of requests, fixed so
+ * that a busy host meets a stated ceiling rather than a burst.
  */
 
 import { createHash } from 'node:crypto';
@@ -64,8 +75,11 @@ const SCHEMA = 'rca-bench-hf-trees/1';
 /** Attempts per request. A busy host answers 429 and recovers. */
 const MAX_ATTEMPTS = 4;
 
-/** How many files one run downloads at once. */
-const CONCURRENCY = 4;
+/** How many files one run downloads at once unless `--concurrency` raises it. */
+const DEFAULT_CONCURRENCY = 4;
+
+/** The largest `--concurrency` accepted: one run's ceiling on requests in flight. */
+const MAX_CONCURRENCY = 32;
 
 /** Statuses that mean "try again", as opposed to an answer about the resource. */
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);
@@ -155,6 +169,12 @@ if (outDir === ROOT || outDir.startsWith(ROOT + sep)) {
 }
 if (existsSync(outDir) && readdirSync(outDir).length > 0) {
   fail(`--out '${out}' is not empty; point it at an absent or empty directory`);
+}
+
+const concurrencyRaw = flagValue('--concurrency') ?? String(DEFAULT_CONCURRENCY);
+const concurrency = Number(concurrencyRaw);
+if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > MAX_CONCURRENCY) {
+  fail(`--concurrency '${concurrencyRaw}' is not a whole number of requests between 1 and ${String(MAX_CONCURRENCY)}`);
 }
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -358,7 +378,7 @@ async function main() {
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, entries.length) }, () => worker()));
+  await Promise.all(Array.from({ length: Math.min(concurrency, entries.length) }, () => worker()));
   if (failed !== null) refuse(failed.message);
 
   console.log(

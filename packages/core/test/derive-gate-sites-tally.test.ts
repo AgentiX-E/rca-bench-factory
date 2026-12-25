@@ -414,8 +414,11 @@ describe('the two baskets are a partition of the calls, not a remainder', { time
     // required faults and `openrca2-roundtrip.mjs` ingests them back through the adapter;
     // three `fail()` calls in two scripts, no new zero exit, so the pair moves by three and
     // the rule that every refusal goes through one `fail()` holds for the third round running.
-    expect(calls).toBe(187);
-    expect(sites).toBe(165);
+    // 187/165 -> 189/167 in v3.214: `cloudopsbench-roundtrip.mjs` reads the fetched
+    // Cloud-OpsBench tree and scores its exports; its `fail()` and its computed verdict
+    // exit are the two calls and the two sites, and its refusals go through that one `fail()`.
+    expect(calls).toBe(189);
+    expect(sites).toBe(167);
     // Both were filed as `indirect` before v3.44: a real exit whose statement it is
     // not, and the one that carries `main()`'s verdict.
     expect(continuationSites).toEqual([

@@ -57,11 +57,11 @@ describe('buildCloudOpsBenchMetadata', () => {
     ['resource', 'Performance_Fault'],
     ['network', 'Infrastructure_Fault'],
     ['runtime', 'Runtime_Fault'],
-    ['middleware', 'Service_Fault'],
-    ['code', 'Code_Fault'],
+    ['middleware', 'Service_Routing_Fault'],
+    ['code', 'Application_Code_Defect'],
     ['config', 'Startup_Fault'],
-    ['dependency', 'Service_Fault'],
-    ['unknown', 'Runtime_Fault'],
+    ['dependency', 'Admission_Fault'],
+    ['unknown', 'Scheduling_Fault'],
   ] as const)('maps category %s to taxonomy %s', (category, taxonomy) => {
     const bundle = caseWith({ fault: { type: 'cpu', category } });
     expect(buildCloudOpsBenchMetadata(bundle.cases[0]!, bundle.graph).result).toMatchObject({ fault_taxonomy: taxonomy });

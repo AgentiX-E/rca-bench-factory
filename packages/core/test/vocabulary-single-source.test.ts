@@ -157,21 +157,24 @@ const DOCUMENTED_DIFFICULTIES = ['easy', 'medium', 'hard'];
 
 /**
  * `docs/targets/cloud-opsbench.md` — the `result.fault_taxonomy` column, one row
- * per IR category, before deduplication.
+ * per IR category.
  *
- * Two collapses are load-bearing and both are visible here as repeated values:
- * `middleware` and `dependency` share `Service_Fault`, and `runtime` and
- * `unknown` share `Runtime_Fault`. Eight rows, six words.
+ * The corpus attests eight stage words (`metadata.json` `result.fault_taxonomy`
+ * over 754 cases), the IR has eight mechanism categories, and the table is a
+ * bijection: every row is a word the corpus writes and every corpus word has a
+ * row. The three words this table used to publish that the corpus never writes
+ * (`Service_Fault`, `Code_Fault`, and a shared `Runtime_Fault` row) refused
+ * 411 of the 754 upstream files at the structure check (finding 797).
  */
 const DOCUMENTED_TAXONOMY_TABLE = [
   'Performance_Fault', // resource
   'Infrastructure_Fault', // network
   'Runtime_Fault', // runtime
-  'Service_Fault', // middleware
-  'Code_Fault', // code
+  'Service_Routing_Fault', // middleware
+  'Application_Code_Defect', // code
   'Startup_Fault', // config
-  'Service_Fault', // dependency
-  'Runtime_Fault', // unknown
+  'Admission_Fault', // dependency
+  'Scheduling_Fault', // unknown
 ];
 
 /** The `fault_taxonomy` image: the published table, deduplicated. */
@@ -533,13 +536,15 @@ describe('Cloud-OpsBench fault taxonomy · a map image, not a third list', () =>
     }
   });
 
-  it('collapses eight rows to six words, and the collapse is the dedup', () => {
-    // The figure that makes the dedup load-bearing rather than defensive. Two
-    // rows share `Service_Fault` and two share `Runtime_Fault`; without the
-    // `new Set` the vocabulary would carry eight entries and admit nothing extra.
+  it('maps eight categories onto eight distinct corpus words', () => {
+    // The corpus's `result.fault_taxonomy` is drawn from eight stage words over
+    // 754 cases, and the exporter has to be able to publish every one of them.
+    // Eight rows and eight distinct values is that statement as arithmetic: a
+    // repeated value would leave a corpus word unreachable, which is what the
+    // previous six-word table did (finding 797).
     expect(Object.keys(TAXONOMY_BY_CATEGORY).length).toBe(8);
-    expect(CLOUD_OPSBENCH_TAXONOMIES.length).toBe(6);
-    expect(new Set(Object.values(TAXONOMY_BY_CATEGORY)).size).toBe(6);
+    expect(CLOUD_OPSBENCH_TAXONOMIES.length).toBe(8);
+    expect(new Set(Object.values(TAXONOMY_BY_CATEGORY)).size).toBe(8);
   });
 });
 
@@ -786,10 +791,11 @@ describe('each projection table matches its published rows, row by row', () => {
     expect(literalRows(RCA100_SOURCE, 'UMODEL_TYPE').length).toBe(DOCUMENTED_UMODEL_TABLE.length);
     expect(new Set(DOCUMENTED_UMODEL_TABLE).size).toBe(7);
 
-    // The three cases, stated as figures rather than left implicit: itbench does
-    // not collapse, the other two do.
+    // The three cases, stated as figures rather than left implicit: itbench and
+    // Cloud-OpsBench are bijections since finding 797 gave the taxonomy table the
+    // corpus's eight words, and only AIOps2025's UModel table collapses rows.
     expect(new Set(DOCUMENTED_ITBENCH_CLASS_TABLE).size).toBe(DOCUMENTED_ITBENCH_CLASS_TABLE.length);
-    expect(new Set(DOCUMENTED_TAXONOMY_TABLE).size).toBeLessThan(DOCUMENTED_TAXONOMY_TABLE.length);
+    expect(new Set(DOCUMENTED_TAXONOMY_TABLE).size).toBe(DOCUMENTED_TAXONOMY_TABLE.length);
     expect(new Set(DOCUMENTED_UMODEL_TABLE).size).toBeLessThan(DOCUMENTED_UMODEL_TABLE.length);
   });
 });

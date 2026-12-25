@@ -1,6 +1,6 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 114,
+  "scanned": 115,
   "excluded": {
     "zero": 22
   },
@@ -519,6 +519,20 @@
       "provedBy": "packages/core/test/check-workflow-language.test.ts"
     },
     {
+      "script": "scripts/cloudopsbench-roundtrip.mjs",
+      "line": 69,
+      "diagnostic": "error: ${message}",
+      "status": "proved",
+      "provedBy": "packages/core/test/cloudopsbench-roundtrip.test.ts"
+    },
+    {
+      "script": "scripts/cloudopsbench-roundtrip.mjs",
+      "line": 615,
+      "diagnostic": "CLOUDOPS FAIL ${one.caseId}: ${one.reason}",
+      "status": "proved",
+      "provedBy": "packages/core/test/cloudopsbench-roundtrip.test.ts"
+    },
+    {
       "script": "scripts/derive-backend-support.mjs",
       "line": 61,
       "diagnostic": "derive-backend-support: FAILED",
@@ -564,7 +578,7 @@
     },
     {
       "script": "scripts/fetch-hf-tree.mjs",
-      "line": 78,
+      "line": 92,
       "diagnostic": "error: ${message}",
       "status": "proved",
       "provedBy": "packages/core/test/fetch-hf-tree.test.ts"
@@ -806,7 +820,7 @@
     },
     {
       "script": "scripts/probe-type-misses.mjs",
-      "line": 1675,
+      "line": 1676,
       "condition": "process.argv[1] !== undefined && import.meta.url.endsWith(process.argv[1].replace(REPO + '/', ''))",
       "diagnostic": "\\n${counts['form-variant']} form variant(s) found -- the scorer rejected an answer it should",
       "status": "exempt",
@@ -1521,7 +1535,7 @@
       },
       {
         "script": "scripts/fetch-hf-tree.mjs",
-        "line": 90,
+        "line": 104,
         "disposition": "unguarded",
         "message": "new Error(message)",
         "status": "proved",
@@ -1895,7 +1909,7 @@
       },
       {
         "script": "scripts/probe-type-misses.mjs",
-        "line": 269,
+        "line": 270,
         "disposition": "unguarded",
         "message": "checkRca100Structure published no ${id} check",
         "status": "exempt",
@@ -1914,7 +1928,7 @@
       },
       {
         "script": "scripts/probe-type-misses.mjs",
-        "line": 1177,
+        "line": 1178,
         "disposition": "unguarded",
         "message": "unknown argument '${a}'",
         "status": "proved",
@@ -1922,7 +1936,7 @@
       },
       {
         "script": "scripts/probe-type-misses.mjs",
-        "line": 1196,
+        "line": 1197,
         "disposition": "unguarded",
         "message": "new Error( 'input has no `misses` array; pass a scored report (scripts/score-fault-extraction.mjs), ' + 'not a raw predi",
         "status": "proved",
@@ -1930,7 +1944,7 @@
       },
       {
         "script": "scripts/probe-type-misses.mjs",
-        "line": 1268,
+        "line": 1269,
         "disposition": "unguarded",
         "message": "classification partition does not cover the misses: ${covered} != ${classified.length}",
         "status": "exempt",

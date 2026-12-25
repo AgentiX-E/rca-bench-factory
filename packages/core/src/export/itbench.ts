@@ -68,9 +68,9 @@ export const CLASS_BY_CATEGORY: Record<FaultCategory, string> = {
  * receives; a hand-written copy would be the third-source defect this avoids.
  *
  * This table has no two rows sharing a value, so the dedup is a no-op here. It
- * is written anyway so the shape matches `CLOUD_OPSBENCH_TAXONOMIES`, where the
- * dedup is load-bearing (`middleware` and `dependency` both map to
- * `Service_Fault`), and so a future duplicate cannot quietly double a word.
+ * is written anyway so the shape matches `CLOUD_OPSBENCH_TAXONOMIES` -- which is
+ * a bijection too since finding 797 grounded its eight words in the corpus --
+ * and so a future duplicate cannot quietly double a word.
  */
 export const ITBENCH_SCENARIO_CLASSES: readonly string[] = [...new Set(Object.values(CLASS_BY_CATEGORY))];
 

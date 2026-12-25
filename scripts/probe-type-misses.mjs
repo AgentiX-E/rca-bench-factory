@@ -216,9 +216,10 @@ function readScorerCategoryVerdict() {
  * either defect mask the other, which is the wrong-field trap in its structural form.
  *
  * `*Distinct` is published alongside `*Words` so a dedup that stopped deduplicating is
- * visible as a gap between them rather than as an unchanged count. That matters for
- * Cloud-OpsBench specifically: eight table rows produce six words because `middleware` and
- * `dependency` share `Service_Fault`, and `runtime` and `unknown` share `Runtime_Fault`.
+ * visible as a gap between them rather than as an unchanged count. For Cloud-OpsBench both
+ * equal eight since the vocabulary was grounded in the corpus's eight stage words
+ * (finding 797): a repeated row would show as a gap, which is the shape the six-word
+ * table it replaced would have shown if the words had been real.
  */
 function readOutcomeVocabulary() {
   const itbenchWords = ITBENCH_SCENARIO_CLASSES.length;

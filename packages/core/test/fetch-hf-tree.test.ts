@@ -188,6 +188,18 @@ describe('fetch-hf-tree.mjs · the plan and the refusals', () => {
     expect(outcome.stderr).toContain('non-negative number');
     rmSync(out, { recursive: true, force: true });
   });
+
+  it('refuses a --concurrency outside 1..32 or not a whole number, naming the range', async () => {
+    // The 27,110-file Cloud-OpsBench tree is latency-bound at the default four
+    // requests in flight, so the flag exists to raise it -- and a bound that
+    // accepted 0, a fraction or a thousand would either stall or hammer the host.
+    for (const bad of ['0', 'abc', '1.5', '33', '-1']) {
+      const outcome = await runAsync(['--tree', 'fixture', '--registry', fixtureRegistry(), '--out', outDir(), '--concurrency', bad]);
+      expect(outcome.status, bad).toBe(1);
+      expect(outcome.stderr, bad).toContain('--concurrency');
+      expect(outcome.stderr, bad).toContain('1 and 32');
+    }
+  });
 });
 
 /**
@@ -214,6 +226,9 @@ interface FixtureState {
   overSizePath: string | null;
   extraEntry: Record<string, unknown> | null;
   pageOneOnly: boolean;
+  delayMs: number;
+  inFlight: number;
+  maxInFlight: number;
 }
 
 let server: ReturnType<typeof createServer>;
@@ -290,8 +305,15 @@ function makeServer(): void {
         res.end('missing');
         return;
       }
-      res.writeHead(200, { 'content-type': 'application/octet-stream' });
-      res.end(body);
+      const send = (): void => {
+        state.inFlight -= 1;
+        res.writeHead(200, { 'content-type': 'application/octet-stream' });
+        res.end(body);
+      };
+      state.inFlight += 1;
+      state.maxInFlight = Math.max(state.maxInFlight, state.inFlight);
+      if (state.delayMs > 0) setTimeout(send, state.delayMs);
+      else send();
       return;
     }
 
@@ -301,7 +323,7 @@ function makeServer(): void {
 }
 
 beforeAll(async () => {
-  state = { requests: [], failFirst: 0, failAlways: 0, corruptPath: null, overSizePath: null, extraEntry: null, pageOneOnly: false };
+  state = { requests: [], failFirst: 0, failAlways: 0, corruptPath: null, overSizePath: null, extraEntry: null, pageOneOnly: false, delayMs: 0, inFlight: 0, maxInFlight: 0 };
   makeServer();
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -312,7 +334,7 @@ afterAll(() => {
 });
 
 beforeEach(() => {
-  state = { requests: [], failFirst: 0, failAlways: 0, corruptPath: null, overSizePath: null, extraEntry: null, pageOneOnly: false };
+  state = { requests: [], failFirst: 0, failAlways: 0, corruptPath: null, overSizePath: null, extraEntry: null, pageOneOnly: false, delayMs: 0, inFlight: 0, maxInFlight: 0 };
 });
 
 /** Write a fixture registry pinning the fixture tree at the loopback origin. */
@@ -417,6 +439,19 @@ describe('fetch-hf-tree.mjs · a loopback tree', () => {
     expect(outcome.stderr).toContain('failed after 4 attempt(s)');
     expect(outcome.stderr).toContain('HTTP 429');
     expect(existsSync(join(out, 'README.md'))).toBe(false);
+  });
+
+  it('holds exactly --concurrency files in flight at once', async () => {
+    state.delayMs = 40;
+    const registryPath = fixtureRegistry();
+    const serial = await runAsync(['--tree', 'fixture', '--registry', registryPath, '--out', outDir(), '--concurrency', '1']);
+    expect(serial.status, serial.stderr).toBe(0);
+    expect(state.maxInFlight).toBe(1);
+    state.maxInFlight = 0;
+    const defaulted = await runAsync(['--tree', 'fixture', '--registry', registryPath, '--out', outDir()]);
+    expect(defaulted.status, defaulted.stderr).toBe(0);
+    // Three files and the default four workers: all three overlap.
+    expect(state.maxInFlight).toBe(3);
   });
 
   it('refuses a listing entry whose path escapes the destination', async () => {

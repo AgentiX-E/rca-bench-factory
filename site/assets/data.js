@@ -1973,7 +1973,7 @@ window.RBF_DATA = {
               "type": "string",
               "required": true,
               "source": "TAXONOMY_BY_CATEGORY[fault.category]",
-              "notes": "Performance_Fault | Infrastructure_Fault | Runtime_Fault | Service_Fault | Code_Fault | Startup_Fault. Declared as CLOUD_OPSBENCH_TAXONOMIES, the projection table's deduplicated image: eight rows produce six words, because middleware and dependency share Service_Fault and runtime and unknown share Runtime_Fault."
+              "notes": "Performance_Fault | Infrastructure_Fault | Runtime_Fault | Service_Routing_Fault | Application_Code_Defect | Startup_Fault | Admission_Fault | Scheduling_Fault. Declared as CLOUD_OPSBENCH_TAXONOMIES, the projection table's image; the eight words are the eight the corpus writes, one per IR category (finding 797)."
             },
             {
               "name": "result.fault_object",

@@ -236,7 +236,9 @@ describe('the witness behind each claim', () => {
     // site and its one `refuse()` throw, both witnessed by `fetch-hf-tree.test.ts`.
     // 270 -> 273 in v3.211: `gen-openrca2-cases.mjs`'s `fail()` site (one) and
     // `openrca2-roundtrip.mjs`'s two `fail()` sites, witnessed by their new test files.
-    expect(named).toBe(273);
+    // 273 -> 275 in v3.214: `cloudopsbench-roundtrip.mjs`'s two exits -- a refused argument
+    // set and a failed case -- both witnessed by its new test file.
+    expect(named).toBe(275);
   });
 
   // What this file cannot check, and why it is not checked badly instead.

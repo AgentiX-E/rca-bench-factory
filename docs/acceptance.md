@@ -185,6 +185,10 @@ before the layer above it is meaningful.
 | The 100th reading moves `lane-drift` to 51 | v3.213 |
 | A file body can be delivered as chunks, and the JSONL reader scans across seams | v3.213 |
 | The whole OpenRCA 2.0 corpus round-trips, 473 of 473 | v3.213 |
+| The 101st reading moves `lane-drift` to 52 | v3.214 |
+| A fetch holds a stated number of files in flight | v3.214 |
+| The Cloud-OpsBench taxonomy is the eight words the corpus writes | v3.214 |
+| The whole Cloud-OpsBench corpus round-trips, 754 of 754 | v3.214 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -275,7 +279,7 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   the `sensitivity` job runs `verify-sites-are-sensitive.mjs`, which asks whether that
   file **notices** the exit's absence -- one run per claim with that site's code
   replaced by success, and a baseline run per file so a red claimant cannot be
-  credited with catching anything. Measured at **273 of 273** claim(s) across 75 file(s) -- two more
+  credited with catching anything. Measured at **275 of 275** claim(s) across 76 file(s) -- two more
   than v3.140's 232, because an attempt that does not exist and an attempt with no job in it are two
   refusals `measure-ci-baseline.mjs` did not have before, and each carries a proof; two more again
   at v3.144, because a recording that cannot say which measurement is the newest and a measurement
@@ -313,6 +317,9 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   Three more at v3.211, because the OpenRCA 2.0 descriptor generator and its parquet round trip
   add two gate scripts with three `fail()` sites between them, each proved by the new test file
   that drives the script.
+  Two more at v3.214, because `cloudopsbench-roundtrip.mjs`'s two exits -- an argument set it
+  refuses and a case that did not round-trip -- are each proved by the new test file that drives
+  it.
   The figure was 105 of 105 in both halves at v3.41, and it drifted for twenty-four rounds
   because nothing read the sentence -- an external reviewer quoted the 105 as the current
   state, which is what a number with no reader costs. `check-doc-counts` reads it now:
@@ -4633,3 +4640,38 @@ claim.
   192 `hs` and `otel-demo` descriptors re-ran on the default 2,096 MB heap at 192 of 192 with a
   366 MB peak. Together: 473 of 473, 461,210,989 signals, 1,278 of 1,278 steps evidenced.
   (`v3.213`, finding 793)
+
+### The 101st reading moves `lane-drift` to 52 (v3.214)
+
+- **Reading 101 is recorded.** Run `51816822412` (commit `a589f9c…`, 10 of 10 jobs, 96 steps, 2 of 10
+  machine lines; `sensitivity` load 0.98 / 16,366,600 kB, `batteries` load 1.68 / 16,366,600 kB) is
+  the 101st entry in `golden-master/ci-readings.json`, and `lane-drift` prices 52 eligible readings.
+  (`v3.214`, finding 794)
+
+### A fetch holds a stated number of files in flight (v3.214)
+
+- **`--concurrency` sizes the pool from 1 to 32.** `fetch-hf-tree.mjs` runs at most N requests in
+  flight (default 4), refuses five out-of-range values before a request leaves, and a timing fixture
+  holds one in flight for a serial run and three for the default pool on a three-file tree. With 16
+  in flight the full Cloud-OpsBench tree -- 27,110 files, 3,841,554,302 bytes over 42 listing pages
+  -- downloaded with every digest verified in 707 s. (`v3.214`, finding 795)
+
+### The Cloud-OpsBench taxonomy is the eight words the corpus writes (v3.214)
+
+- **One word per IR category.** Over the 754 `metadata.json` files of
+  `LLM4Ops/Cloud-OpsBench@6318b7dc5004` v1.0.1, `result.fault_taxonomy` takes eight values and no
+  others -- `Scheduling_Fault` (164), `Runtime_Fault` (141), `Application_Code_Defect` (98),
+  `Service_Routing_Fault` (91), `Startup_Fault` (86), `Performance_Fault` (76), `Admission_Fault`
+  (58), `Infrastructure_Fault` (40). The table's `Service_Fault`, `Code_Fault` and shared
+  `Runtime_Fault` refused 411 of the 754 real files at the structure check; the eight rows are now a
+  bijection onto the eight words. (`v3.214`, finding 797)
+
+### The whole Cloud-OpsBench corpus round-trips, 754 of 754 (v3.214)
+
+- **754 of 754 at `oracle=1.00` on the default 2,096 MB heap.** `scripts/cloudopsbench-roundtrip.mjs`
+  adapts all 754 cases (boutique 550, trainticket 204) -- `metrics.csv` with naive `+08:00` times,
+  per-service `logs.json` as an array or a newline string in three line shapes, `alert.json` for the
+  injection time -- then ingests, exports, checks the structure, compares the six metadata fields and
+  runs the official regressions. 10,610,330 signals, 502,586 dropped lines, 2,862 missing rows,
+  233 MB peak and 98,318 ms in total; 13 fixture tests hold the line shapes and the refusals.
+  (`v3.214`, finding 796)
