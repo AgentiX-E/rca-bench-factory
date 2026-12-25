@@ -266,4 +266,7 @@ two rows. Over the 754 real `metadata.json` files the corpus writes exactly eigh
 now a bijection with the corpus words (`middleware` -> `Service_Routing_Fault`, `code` ->
 `Application_Code_Defect`, `dependency` -> `Admission_Fault`, `unknown` -> `Scheduling_Fault`);
 the format spec, target document, tests and vocabulary probe moved with it, and the distinct-word
-count equals the row count (8/8).
+count equals the row count (8/8). The type-miss injection battery's two Cloud-OpsBench mutations were
+re-aimed at the grounded table -- the key-set drift now anchors on `unknown: 'Scheduling_Fault'`
+and the merge remaps `config: 'Startup_Fault'` onto `'Performance_Fault'`, a word the table already
+carries -- and the battery is back to 74 caught / 0 survived / 0 inert / 0 blind.

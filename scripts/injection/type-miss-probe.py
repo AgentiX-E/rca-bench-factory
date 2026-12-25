@@ -2675,9 +2675,9 @@ INJECTIONS: list[
         == outcome_vocabulary_baseline()["cloudOpsWords"],
         "the size of the cloud-opsbench fault-taxonomy vocabulary, the figure this mutation shrinks",
         # A literal standing in for `Object.values(TAXONOMY_BY_CATEGORY)`: the vocabulary keeps
-        # its listed type, keeps one legal word, and stops carrying the table's image. Six words
-        # became one, so `cloudOpsWords` moves 6 -> 1 while the ghost verdict does not move at
-        # all -- which is what makes BE and BF separate measurements rather than one.
+        # its listed type, keeps one legal word, and stops carrying the table's image. Eight
+        # words became one, so `cloudOpsWords` moves 8 -> 1 while the ghost verdict does not move
+        # at all -- which is what makes BE and BF separate measurements rather than one.
         lambda t: rename(
             t,
             "export const CLOUD_OPSBENCH_TAXONOMIES: readonly string[] = [...new Set(Object.values(TAXONOMY_BY_CATEGORY))];",
@@ -2805,10 +2805,10 @@ INJECTIONS: list[
                 "export const TAXONOMY_BY_CATEGORY: Record<FaultCategory, string> = {",
                 "const TAXONOMY_BY_CATEGORY_TABLE: Record<FaultCategory, string> = {",
             ),
-            "  unknown: 'Runtime_Fault',\n};",
-            "  unknown: 'Runtime_Fault',\n};\n\n"
+            "  unknown: 'Scheduling_Fault',\n};",
+            "  unknown: 'Scheduling_Fault',\n};\n\n"
             "export const TAXONOMY_BY_CATEGORY: Record<string, string> = "
-            "Object.assign({}, TAXONOMY_BY_CATEGORY_TABLE, { ghostcategory: 'Code_Fault' });",
+            "Object.assign({}, TAXONOMY_BY_CATEGORY_TABLE, { ghostcategory: 'Scheduling_Fault' });",
         ),
         "cloudopsbench",
         'outcomeVocabulary',
@@ -2820,16 +2820,13 @@ INJECTIONS: list[
         == outcome_vocabulary_baseline()["cloudOpsDistinctWords"],
         "the number of distinct taxonomy words, the figure this mutation collapses",
         # The collapse direction, and which row moves is forced by arithmetic rather than
-        # picked for convenience. The table has eight rows and six words, so two pairs already
-        # share. Remapping a row onto a word that is *already present* therefore changes
-        # nothing: `dependency -> 'Code_Fault'` was the first attempt, it left the count at
-        # six, and the battery correctly reported SURVIVED -- a mutation that changes nothing
-        # is not a measurement. To move the figure, a currently-unique word has to be merged
-        # onto another. `config` carries `Startup_Fault` alone, so remapping it to `Code_Fault`
-        # takes six distinct words to five. The replacement is a word the table already
-        # contains, so the mutation stays a legal program whose only difference is the one
-        # being measured.
-        lambda t: rename(t, "  config: 'Startup_Fault',", "  config: 'Code_Fault',"),
+        # picked for convenience. The table is a bijection since finding 797: eight rows and
+        # eight distinct words, so remapping one row onto a word another row already carries
+        # takes the distinct count from eight to seven. `config` carries `Startup_Fault` alone
+        # and `resource` carries `Performance_Fault`, so remapping config to `Performance_Fault`
+        # is the mutation. The replacement is a word the table already contains, so it stays a
+        # legal program whose only difference is the one being measured.
+        lambda t: rename(t, "  config: 'Startup_Fault',", "  config: 'Performance_Fault',"),
         "cloudopsbench",
         'outcomeVocabulary',
     ),
