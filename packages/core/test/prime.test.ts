@@ -1490,3 +1490,54 @@ describe('ingestPrimeDataset · bundle quality', () => {
     expect(result.bundle.graph.entities[0]?.namespace).toBe('order-prod');
   });
 });
+
+describe('ingestPrimeDataset · chunked file bodies', () => {
+  it('reads a CSV whose chunks carry a leading BOM and a seam inside a record', () => {
+    // `normalizeText` strips the BOM before the header is inferred, and the
+    // batch reader sees the chunks joined; a seam inside a line must not
+    // produce a second header or drop a row.
+    const body = `\uFEFF${METRIC_CSV}`;
+    const chunks = [body.slice(0, 25), body.slice(25)];
+    const result = ingestPrimeDataset({ 'metrics.csv': chunks }, options());
+    if (!result.ok) throw new Error(result.error);
+    expect(result.bundle.signals[BASE_CASE.caseId]).toHaveLength(3);
+    expect(result.report[0]?.quarantine).toEqual([]);
+  });
+
+  it('reads a JSONL file delivered as chunks with an explicit layout', () => {
+    const jsonl = METRIC_CSV.trim()
+      .split('\n')
+      .slice(1)
+      .map(
+        (row) =>
+          `{"timestamp":"${row.split(',')[0]}","service":"${row.split(',')[1]}","metric_name":"${row.split(',')[2]}","value":${row.split(',')[3]}}`,
+      )
+      .join('\n');
+    const seam = Math.floor(jsonl.length / 2);
+    const result = ingestPrimeDataset(
+      { 'metric/metrics.jsonl': [jsonl.slice(0, seam), jsonl.slice(seam)] },
+      options({
+        cases: [
+          {
+            ...BASE_CASE,
+            files: [
+              {
+                path: 'metric/metrics.jsonl',
+                format: 'jsonl',
+                signalKind: 'metric',
+                layout: {
+                  timestamp: 'timestamp',
+                  service: 'service',
+                  metricName: 'metric_name',
+                  metricValue: 'value',
+                },
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    if (!result.ok) throw new Error(result.error);
+    expect(result.bundle.signals[BASE_CASE.caseId]).toHaveLength(3);
+  });
+});

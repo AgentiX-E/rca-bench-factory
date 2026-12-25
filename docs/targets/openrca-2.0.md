@@ -196,18 +196,21 @@ unverifiable rather than guessed at. Twenty-nine chains are empty and 18 instanc
 `scripts/openrca2-roundtrip.mjs` reads the ten parquet tables of an instance (`normal` and
 `abnormal` metrics, sum, histogram, traces and logs) through `hyparquet` with only the
 columns the adapter uses, folds trace durations into per-service sums for the evidence, and
-ingests each JSONL body through the streaming reader. On the whole of the two small
-systems -- `hs` (160 descriptors) and `otel-demo` (32) -- it scored **192 of 192 at
-`oracle=1.00`** on the default 2,096 MB heap: 17,409,239 signals (13,810,630 `hs`,
-3,598,609 `otel-demo`), **243 of 243 chain steps with measured evidence**, 639,651
-empty-service rows dropped, 0 missing values, and a 408 MB peak heap (finding 790).
+collects each JSONL body as chunks of 100,000 lines that the streaming reader scans in place (the
+largest joined body would exceed V8's maximum string length). It has scored the whole corpus:
 
-The `ts` system's 281 descriptors over 275 instances are not yet round-tripped as a whole:
-they carry an estimated 430,050,644 readings (74 instances at one million or more, largest
-7,153,740). Two large `ts` cases (3,051,627 and 4,512,799 readings) were measured
-individually at `oracle=1.00` under a 6 GB heap, and one instance of about 6.1 million
-readings exceeds V8's maximum string length for a single metric body, so the whole corpus
-is a larger-heap or adapter decision recorded in finding 790 rather than a finished run.
+- **`ts` (281 descriptors, 275 instances) scored 281 of 281 at `oracle=1.00`** in 60 m 01 s wall
+  under a 6,144 MB heap budget (6,192 MB limit): 443,801,750 signals, **1,035 of 1,035 chain
+  steps with measured evidence**, 5,537,048 empty-service rows dropped, 347,017 missing values,
+  a **5,230 MB peak heap**. The previously failing 6,055,037-reading instance
+  (`batch-01KQJ6TFFXAREAMTFS4YW9C8Y3-f1`) passes at a 4,595 MB heap (finding 793).
+- **`hs` (160) and `otel-demo` (32) re-ran on the default 2,096 MB heap at 192 of 192**, 17,409,239
+  signals, 243 of 243 steps evidenced, 639,651 dropped, 0 missing, a 366 MB peak (down from 408 MB)
+  in 90 s (finding 793).
+- Together: **473 of 473 descriptors at `oracle=1.00`**, 455 instances, **461,210,989 signals**,
+  1,278 of 1,278 steps with measured evidence, 6,176,699 dropped rows and 347,017 missing values.
+  The two systems ran under different heap budgets and are reported as two runs, not as one
+  default-heap sweep.
 
 ## Failure modes
 

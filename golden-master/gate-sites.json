@@ -730,14 +730,14 @@
     },
     {
       "script": "scripts/openrca2-roundtrip.mjs",
-      "line": 86,
+      "line": 87,
       "diagnostic": "error: ${message}",
       "status": "proved",
       "provedBy": "packages/core/test/openrca2-roundtrip.test.ts"
     },
     {
       "script": "scripts/openrca2-roundtrip.mjs",
-      "line": 616,
+      "line": 657,
       "diagnostic": "OPENRCA2 FAIL ${one.caseId}: ${one.reason}",
       "status": "proved",
       "provedBy": "packages/core/test/openrca2-roundtrip.test.ts"

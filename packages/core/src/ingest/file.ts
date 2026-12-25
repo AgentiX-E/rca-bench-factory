@@ -326,8 +326,18 @@ export function* delimitedRows(text: string, delimiter: string): Generator<strin
 }
 
 /**
- * One scanned JSONL line: either the parsed object or the reason the line was refused.
+ * A file body as the caller holds it: one string, or consecutive chunks of it.
+ *
+ * Chunks exist because a body can be larger than the longest string a JS engine
+ * will build. V8 caps a string at about 512 million characters, and an OpenRCA
+ * 2.0 `ts` instance expands to more than six million metric readings -- roughly
+ * 550 MB of JSONL, which no single string can hold and no `join` can produce.
+ * Chunk boundaries carry no meaning of their own: a record may be split across
+ * them, and the JSONL scanner below carries the unfinished line forward.
  */
+export type FileBody = string | readonly string[];
+
+/** One scanned JSONL line: either the parsed object or the reason the line was refused. */
 type ScannedJsonLine =
   | { line: number; data: Record<string, unknown> }
   | { line: number; reason: string };
@@ -343,34 +353,59 @@ type ScannedJsonLine =
  * first reading was built. Streaming keeps one record alive at a time, and the
  * caller may still collect the whole result when it wants to (as `parseJsonl`
  * does).
+ *
+ * Chunks are scanned in place. Only the tail after the last newline is carried
+ * across a seam, so a chunked body costs the chunks themselves and one partial
+ * line, never a concatenation of the whole body.
  */
-function* scanJsonlLines(text: string): Generator<ScannedJsonLine> {
-  let start = 0;
+function* scanJsonlChunks(chunks: readonly string[]): Generator<ScannedJsonLine> {
   let line = 0;
-  while (start <= text.length) {
-    const next = text.indexOf('\n', start);
-    const end = next === -1 ? text.length : next;
-    const raw = text.slice(start, end).trim();
+  let carry = '';
+  const scan = (rawLine: string): ScannedJsonLine | null => {
     line += 1;
-    if (raw !== '') {
-      let value: unknown;
-      try {
-        value = JSON.parse(raw);
-      } catch {
-        yield { line, reason: 'malformed JSON line' };
-        value = undefined;
-      }
-      if (value !== undefined) {
-        if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-          yield { line, reason: 'JSONL line is not an object' };
-        } else {
-          yield { line, data: value as Record<string, unknown> };
-        }
-      }
+    const raw = rawLine.trim();
+    if (raw === '') return null;
+    let value: unknown;
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      return { line, reason: 'malformed JSON line' };
     }
-    if (next === -1) break;
-    start = next + 1;
+    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+      return { line, reason: 'JSONL line is not an object' };
+    }
+    return { line, data: value as Record<string, unknown> };
+  };
+  for (const chunk of chunks) {
+    let start = 0;
+    if (carry !== '') {
+      const next = chunk.indexOf('\n');
+      if (next === -1) {
+        carry += chunk;
+        continue;
+      }
+      const scanned = scan(carry + chunk.slice(0, next));
+      carry = '';
+      if (scanned !== null) yield scanned;
+      start = next + 1;
+    }
+    while (true) {
+      const next = chunk.indexOf('\n', start);
+      if (next === -1) break;
+      const scanned = scan(chunk.slice(start, next));
+      if (scanned !== null) yield scanned;
+      start = next + 1;
+    }
+    if (start < chunk.length) carry = chunk.slice(start);
   }
+  if (carry !== '') {
+    const scanned = scan(carry);
+    if (scanned !== null) yield scanned;
+  }
+}
+
+function scanJsonlLines(text: string): Generator<ScannedJsonLine> {
+  return scanJsonlChunks([text]);
 }
 
 function parseJsonlLines(text: string): { records: ParsedRecord[]; errors: FileParseError[] } {
@@ -768,7 +803,7 @@ function buildSignal(record: Record<string, unknown>, options: FileIngestOptions
 }
 
 /** Ingest a flat file into IR signals with zero silent loss. */
-export function ingestFile(text: string, options: FileIngestOptions): FileIngestResult {
+export function ingestFile(text: FileBody, options: FileIngestOptions): FileIngestResult {
   const { format } = options;
   if (format === 'jsonl') {
     // Parsed lines become signals as they are scanned. Parse errors are kept
@@ -778,7 +813,7 @@ export function ingestFile(text: string, options: FileIngestOptions): FileIngest
     const parseErrors: FileQuarantineRecord[] = [];
     const rejected: FileQuarantineRecord[] = [];
     let missing = 0;
-    for (const scanned of scanJsonlLines(text)) {
+    for (const scanned of scanJsonlChunks(typeof text === 'string' ? [text] : text)) {
       if ('reason' in scanned) {
         parseErrors.push({ line: scanned.line, reason: scanned.reason, record: '' });
         continue;
@@ -795,7 +830,10 @@ export function ingestFile(text: string, options: FileIngestOptions): FileIngest
     return { signals, quarantine: [...parseErrors, ...rejected], missing };
   }
 
-  const { records, errors } = parseByFormat(text, { ...options, format });
+  // Batch formats are one document or one header-led table, with no line
+  // protocol a seam could respect, so chunks are joined back into that document.
+  const body = typeof text === 'string' ? text : text.join('');
+  const { records, errors } = parseByFormat(body, { ...options, format });
   const signals: TelemetrySignal[] = [];
   const quarantine: FileQuarantineRecord[] = [];
   let missing = 0;

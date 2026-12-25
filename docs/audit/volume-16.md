@@ -1,6 +1,6 @@
 # Audit · volume 16
 
-Findings 781–790, from the rounds recorded in `progress/volume-25.md` as `v3.210`, `v3.211` and `v3.212`.
+Findings 781–793, from the rounds recorded in `progress/volume-25.md` as `v3.210`, `v3.211`, `v3.212` and `v3.213`.
 
 ## Finding 781 — three Hugging Face trees are pinned by listing digest, and `fetch-hf-tree.mjs` verifies every byte
 
@@ -174,3 +174,44 @@ heap: 3,051,627 readings (`batch-01KQJ23RSSQ3W1ESP1DJDHDFE2-f1`) and 4,512,799 r
 third, estimated at 6,078,166 readings, writes a metric body longer than V8's maximum string
 length, so it cannot be ingested as one file without a change to the adapter or the ingest
 contract. These limits are recorded rather than worked around.
+
+## Finding 791 — the 100th reading moves `lane-drift` to 51
+
+Run `51802136647` (commit `e9cc68c…`, 10 of 10 jobs, 96 steps, 2 of 10 machine lines) is the
+100th entry in `golden-master/ci-readings.json`: the `anchor` run and the `CI` run of the commit
+that shipped finding 790 once it reached master. `lane-drift` now prices **51** eligible readings
+(50..100); the frozen observation table still quotes reading 65, so its drift stays zero. The
+reading carries the `sensitivity` (load 1.32 / 16,366,600 kB) and `batteries` (load 1.80 /
+16,366,596 kB) machine lines.
+
+## Finding 792 — a file body may be delivered as chunks, and the JSONL reader scans across seams
+
+`ingestFile` accepted one string, so a body larger than V8's string ceiling could not be handed
+over at all — and the six-million-reading `ts` instances produce exactly that. `FileBody` is now
+`string | readonly string[]`: `scanJsonlChunks` carries only the unfinished tail of a line across
+a chunk seam, numbers lines identically to the single-string reader, and keeps the quarantine
+order (parse errors before rejections); batch formats, which have no line protocol, join the
+chunks first. `normalizeText` and `resolveFileOptions` in `ingest/prime.ts` accept the same union
+(BOM stripped on the first chunk only), and `ingestPrimeDataset` passes the chunks straight to
+`ingestFile`. Six tests hold it: chunk cuts mid-record and mid-CRLF, a blank line whose spaces
+are carried across a seam, batch joining, and prime with a BOM-led CSV and a chunked JSONL file.
+Coverage stays at 99.96 / 99.45 / 100 / 99.97 (core, 284 files, 7,647 tests).
+
+## Finding 793 — the whole OpenRCA 2.0 corpus round-trips, 473 of 473 at `oracle=1.00`
+
+`scripts/openrca2-roundtrip.mjs` now collects each instance's JSONL bodies into chunks of
+100,000 whole lines (`shardWriter`) instead of joining them: the joined body of the largest `ts`
+instance is ~550 MB, past the 512-million-character string ceiling that raised `RangeError:
+Invalid string length` at finding 790. With the sharded body the `ts` system round-tripped
+**281 of 281 descriptors (275 instances) at `oracle=1.00`** in 60 m 01 s wall under a 6,144 MB
+heap budget (6,192 MB limit): **443,801,750 signals**, **1,035 of 1,035 chain steps with measured
+evidence**, 5,537,048 empty-service rows dropped, 347,017 missing values, **5,230 MB peak heap**.
+The previously failing instance (`batch-01KQJ6TFFXAREAMTFS4YW9C8Y3`, 6,055,037 readings) passes
+at a 4,595 MB heap; the largest single case (4,512,799 readings) at 2,312 MB.
+
+The two small systems were re-run with the same code on the default 2,096 MB heap: **192 of 192**
+at `oracle=1.00`, 17,409,239 signals, 243 of 243 steps evidenced, 639,651 dropped, 0 missing,
+**366 MB peak** (down from 408 MB, because the line array is gone) in 90 s. Across both runs the
+whole corpus is **473 of 473 at `oracle=1.00`**: 455 instances, 461,210,989 signals, 1,278 of
+1,278 steps with measured evidence, 6,176,699 dropped rows and 347,017 missing values. The two
+runs use different heap budgets and are reported as two runs, not as one default-heap sweep.

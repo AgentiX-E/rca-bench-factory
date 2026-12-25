@@ -293,9 +293,22 @@ function inferSignalKind(path: string): FileSignalKind | undefined {
   const stem = ext === '' ? base : base.slice(0, -(ext.length + 1));
   return KIND_STEMS.find(({ stem: s }) => s === stem)?.kind;
 }
-/** Strip a BOM and normalise line endings so line numbers match the source. */
-function normalizeText(text: string): string {
+/**
+ * Strip a BOM and normalise line endings so line numbers match the source.
+ *
+ * A chunked body is normalised chunk by chunk: the BOM can only sit at the very
+ * start of the body, and a CRLF pair split across a seam still ends the line
+ * with a bare `\r` that the JSONL scanner trims.
+ */
+function normalizeString(text: string): string {
   return text.replace(/\r\n/g, '\n').replace(/^\uFEFF/, '');
+}
+
+function normalizeText(text: string | readonly string[]): string | readonly string[] {
+  if (typeof text === 'string') return normalizeString(text);
+  return text.map((chunk, index) =>
+    index === 0 ? normalizeString(chunk) : chunk.replace(/\r\n/g, '\n'),
+  );
 }
 
 /**
@@ -342,7 +355,7 @@ function splitHeader(line: string, delimiter: string): string[] {
  * perfectly valid file as headerless.
  */
 function inferLayout(text: string, format: FileFormat, signalKind: FileSignalKind): FileLayout | undefined {
-  const normalized = normalizeText(text);
+  const normalized = normalizeString(text);
 
   if (format === 'json') {
     let doc: unknown;
@@ -390,7 +403,7 @@ type ResolvedFile =
 
 function resolveFileOptions(
   path: string,
-  text: string,
+  text: string | readonly string[],
   spec: PrimeFileSpec | undefined,
   defaults: PrimeIngestDefaults | undefined,
 ): ResolvedFile {
@@ -407,7 +420,10 @@ function resolveFileOptions(
     };
   }
 
-  const layout = spec?.layout ?? defaults?.layout ?? inferLayout(text, format, signalKind);
+  const layout =
+    spec?.layout ??
+    defaults?.layout ??
+    inferLayout(typeof text === 'string' ? text : text.join(''), format, signalKind);
   if (layout === undefined) {
     return { ok: false, reason: `'${path}' has no readable header to infer columns from` };
   }
@@ -659,13 +675,14 @@ function deriveWindow(
 /**
  * Build an IR bundle from a prime-dataset slice.
  *
- * `files` maps a relative path to its text body. The finished bundle is checked
+ * `files` maps a relative path to its body: one string, or consecutive chunks
+ * of it when the body would not fit in one. The finished bundle is checked
  * against `irBundleSchema`, so a descriptor that cannot produce a scorable case
  * fails here with an explicit reason instead of surfacing later as a gate
  * violation.
  */
 export function ingestPrimeDataset(
-  files: Record<string, string>,
+  files: Record<string, string | readonly string[]>,
   options: PrimeIngestOptions,
 ): PrimeIngestResult {
   const descriptor = validateDescriptor(options);
@@ -728,12 +745,12 @@ export function ingestPrimeDataset(
     let missing = 0;
 
     for (const path of filesForCase) {
-      const resolved = resolveFileOptions(path, files[path] as string, byPath.get(path), options.defaults);
+      const resolved = resolveFileOptions(path, files[path]!, byPath.get(path), options.defaults);
       if (!resolved.ok) {
         quarantine.push({ file: path, line: 0, reason: resolved.reason, record: '' });
         continue;
       }
-      const ingested = ingestFile(normalizeText(files[path] as string), resolved.options);
+      const ingested = ingestFile(normalizeText(files[path]!), resolved.options);
       // Appended one at a time, not spread.
       //
       // `signals.push(...ingested.signals)` passes every element as a function

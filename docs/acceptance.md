@@ -182,6 +182,9 @@ before the layer above it is meaningful.
 | The 99th reading moves `lane-drift` to 50 | v3.212 |
 | The JSONL ingest streams records instead of holding every parsed one | v3.212 |
 | The OpenRCA 2.0 round trip scores both small systems whole | v3.212 |
+| The 100th reading moves `lane-drift` to 51 | v3.213 |
+| A file body can be delivered as chunks, and the JSONL reader scans across seams | v3.213 |
+| The whole OpenRCA 2.0 corpus round-trips, 473 of 473 | v3.213 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4604,3 +4607,29 @@ claim.
   The 281 `ts` descriptors (430,050,644 estimated readings; largest 7,153,740) remain unread as a
   whole, with two large cases individually at `oracle=1.00` under a 6 GB heap. (`v3.212`,
   finding 790)
+
+### The 100th reading moves `lane-drift` to 51 (v3.213)
+
+- **Reading 100 is recorded.** Run `51802136647` (commit `e9cc68c…`, 10 of 10 jobs, 96 steps, 2 of
+  10 machine lines; `sensitivity` load 1.32 / 16,366,600 kB, `batteries` load 1.80 / 16,366,596 kB)
+  is the 100th entry in `golden-master/ci-readings.json`, and `lane-drift` prices 51 eligible
+  readings. (`v3.213`, finding 791)
+
+### A file body can be delivered as chunks, and the JSONL reader scans across seams (v3.213)
+
+- **`FileBody = string | readonly string[]`.** `scanJsonlChunks` carries the unfinished tail of a
+  line across a chunk boundary, numbers lines as the single-string reader does and keeps the
+  quarantine order; batch formats join their chunks first. Six tests cover a seam mid-record, a
+  seam mid-CRLF, a whitespace-only carried line and tail, batch joining, and prime with a BOM-led
+  CSV and a chunked JSONL file; the core suite is 284 files / 7,647 tests. (`v3.213`, finding 792)
+
+### The whole OpenRCA 2.0 corpus round-trips, 473 of 473 (v3.213)
+
+- **281 `ts` descriptors at `oracle=1.00` under a 6,144 MB budget.** With JSONL bodies collected
+  as 100,000-line chunks instead of one joined string, `openrca2-roundtrip.mjs` scored 281 of 281
+  `ts` descriptors (275 instances) with 443,801,750 signals, 1,035 of 1,035 chain steps
+  evidenced, 5,537,048 dropped rows, 347,017 missing values and a 5,230 MB peak heap; the
+  6,055,037-reading instance that raised `RangeError` at finding 790 now passes at 4,595 MB. The
+  192 `hs` and `otel-demo` descriptors re-ran on the default 2,096 MB heap at 192 of 192 with a
+  366 MB peak. Together: 473 of 473, 461,210,989 signals, 1,278 of 1,278 steps evidenced.
+  (`v3.213`, finding 793)

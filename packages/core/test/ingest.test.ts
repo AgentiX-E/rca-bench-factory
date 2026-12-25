@@ -1038,3 +1038,79 @@ describe('a JSONL body larger than the heap that used to hold its records', { ti
     expect(outcome.stdout.trim()).toBe('streamed 300000');
   });
 });
+
+describe('ingestFile - a JSONL body delivered in chunks', () => {
+  const layout: FileLayout = { timestamp: 'timestamp', service: 'service', metricName: 'metric', metricValue: 'value' };
+
+  // One stream holding every outcome the reader distinguishes, so a chunk
+  // boundary that lost or merged a line would change the result visibly.
+  const lines = [
+    '{"timestamp":"2026-09-06T00:00:00Z","service":"order","metric":"cpu_usage","value":20}',
+    'not-json',
+    '{"timestamp":"2026-09-06T00:01:00Z","service":"order","metric":"cpu_usage","value":95}',
+    '',
+    '{"timestamp":"2026-09-06T00:02:00Z","service":"order","metric":"cpu_usage","value":"NaN"}',
+    '[1,2]',
+    '{"timestamp":"2026-09-06T00:03:00Z","service":"order","metric":"cpu_usage","value":12}',
+  ];
+  const text = lines.join('\n');
+
+  function islice(size: number): string[] {
+    const out: string[] = [];
+    for (let i = 0; i < text.length; i += size) out.push(text.slice(i, i + size));
+    return out;
+  }
+
+  it('reads chunks cut mid-line exactly as it reads the whole body', () => {
+    const chunks = islice(17);
+    // The fixture is only useful if a boundary really falls inside a record.
+    expect(chunks.some((chunk) => !chunk.endsWith('\n'))).toBe(true);
+    const whole = ingestFile(text, { format: 'jsonl', signalKind: 'metric', layout });
+    const fromChunks = ingestFile(chunks, { format: 'jsonl', signalKind: 'metric', layout });
+    expect(fromChunks).toEqual(whole);
+    expect(fromChunks.signals).toHaveLength(3);
+    expect(fromChunks.missing).toBe(1);
+    expect(fromChunks.quarantine.map((q) => q.line)).toEqual([2, 6]);
+  });
+
+  it('treats a CRLF pair split across the seam as one line ending', () => {
+    const crlf = [
+      '{"timestamp":"2026-09-06T00:00:00Z","service":"order","metric":"cpu_usage","value":20}',
+      '{"timestamp":"2026-09-06T00:01:00Z","service":"order","metric":"cpu_usage","value":95}',
+    ].join('\r\n');
+    const cut = crlf.indexOf('\r') + 1;
+    expect(crlf[cut]).toBe('\n');
+    const { signals, quarantine } = ingestFile([crlf.slice(0, cut), crlf.slice(cut)], {
+      format: 'jsonl',
+      signalKind: 'metric',
+      layout,
+    });
+    expect(quarantine).toEqual([]);
+    expect(signals).toHaveLength(2);
+  });
+
+  it('skips blank lines whose spaces are carried across a seam or left as a tail', () => {
+    // Spaces before a newline become the carry; the line completes on the next
+    // chunk as blank and yields nothing. A whitespace-only tail at the end of
+    // the last chunk is the same blank line, scanned and dropped.
+    const row = '{"timestamp":"2026-09-06T00:00:00Z","service":"order","metric":"cpu_usage","value":20}';
+    const { signals, quarantine } = ingestFile([`${row}\n   `, '\n   '], {
+      format: 'jsonl',
+      signalKind: 'metric',
+      layout,
+    });
+    expect(quarantine).toEqual([]);
+    expect(signals).toHaveLength(1);
+  });
+
+  it('joins chunks for a batch format, which has no line protocol', () => {
+    const csv = 'timestamp,service,metric_name,value\n2026-09-06T00:00:00Z,order,cpu_usage,20\n';
+    const { signals, quarantine } = ingestFile([csv.slice(0, 12), csv.slice(12)], {
+      format: 'csv',
+      signalKind: 'metric',
+      layout: { timestamp: 'timestamp', service: 'service', metricName: 'metric_name', metricValue: 'value' },
+    });
+    expect(quarantine).toEqual([]);
+    expect(signals).toHaveLength(1);
+  });
+});

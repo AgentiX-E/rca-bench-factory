@@ -29,7 +29,7 @@ every earlier refusal (unknown scope, duplicate row, wrong shape) is unchanged.
 | the string | `rewritePublishedRows`' `N files, M tests passed` shape reads `\d[\d,]*`; grouping follows the row |
 | the assertion | a grouped row is read, rewritten and leaves its grouping intact; an ungrouped row stays ungrouped; a second rewrite changes nothing |
 | `core` test suite | **275 files, 7,453 tests passed** (at v3.189) -- 2 writer tests |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.189) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.189) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.189) |
 | repo test suite | **279 files, 7,673 tests passed** (at v3.189) |
 | new tests | **7,451 -> 7,453 core (+2)**, **220 cli (+0)** |
@@ -90,7 +90,7 @@ which was re-derived, and its witness key in `sensitivity-costs.json` moved with
 | the string | `paper` in `golden-master/cloud-opsbench-evaluator.json`; `vendor: 'The Chinese University of Hong Kong'`; `venue: 'arXiv preprint'`; `Checked at v3.190: **48** entries open` |
 | the assertion | the reference is `arXiv 2603.00468`; the paper is 2,009,758 bytes at the recorded digest; the vendor is a substring of the quoted author block and the page prints both; three entries leave the live list with their closures recorded |
 | `core` test suite | **275 files, 7,458 tests passed** (at v3.190) -- 4 paper cases, 1 new rendering case |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.190) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.190) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.190) |
 | repo test suite | **279 files, 7,678 tests passed** (at v3.190) |
 | new tests | **7,453 -> 7,458 core (+5)**, **220 cli (+0)** |
@@ -133,7 +133,7 @@ does not make a test faster. No LLM call is added and the cost of this round is 
 | the string | `SUITE_BUDGET_MS = 4_000` on `derive-openrca-archive.test.ts`'s suite |
 | the assertion | the slowest test of the file is at most half the stated budget; 383 ms alone and 1 008 ms in the CI run are both recorded |
 | `core` test suite | **275 files, 7,458 tests passed** (at v3.191) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.191) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.191) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.191) |
 | repo test suite | **279 files, 7,678 tests passed** (at v3.191) |
 | new tests | **7,458 core (+0)**, **220 cli (+0)** |
@@ -187,7 +187,7 @@ round is zero.
 | the string | `golden-master/chaos-mesh-crds.json`; `planInjection` refusing a fractional integer, an out-of-range `workers` or `load`, a unitless `latency` or `jitter`, and an empty `volumePath` |
 | the assertion | every manifest the planner emits validates against the schema of its kind, a renamed field is reported, and each refused parameter names its key and value |
 | `core` test suite | **276 files, 7,487 tests passed** (at v3.192) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.192) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.192) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.192) |
 | repo test suite | **280 files, 7,707 tests passed** (at v3.192) |
 | new tests | **7,458 -> 7,487 core (+29)**, **220 cli (+0)** |
@@ -245,7 +245,7 @@ says it was not measured.
 | the string | `verify-sites-are-sensitive: the longest single test of any mutant run is ... ms of the ... ms it is given (...%)` |
 | the assertion | both sentences divide by the budget that governs the file, and a run without a report prints *unmeasured* rather than zero |
 | `core` test suite | **276 files, 7,489 tests passed** (at v3.193) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.193) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.193) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.193) |
 | repo test suite | **280 files, 7,709 tests passed** (at v3.193) |
 | new tests | **7,487 -> 7,489 core (+2)**, **220 cli (+0)** |
@@ -300,7 +300,7 @@ recorded and `lane-drift` eligible 32 -> 33.
 | the string | the `RCA-MACHINE` line the sites battery prints, parsed into `machine` beside the seconds |
 | the assertion | printer and parser share one field list; a missing file is `unknown`/`null`, never zero; a job without a line stores `null` |
 | `core` test suite | **277 files, 7,496 tests passed** (at v3.194) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.194) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.194) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.194) |
 | repo test suite | **281 files, 7,716 tests passed** (at v3.194) |
 | new tests | **7,489 -> 7,496 core (+7)**, **220 cli (+0)** |
@@ -353,7 +353,7 @@ and `lane-drift` eligible 33 -> 34. `Tests` 7,496 -> 7,499 core; `Test lines` 12
 | the string | `2 of the 22 bound(s) whose step moved carry a movement of more than half the denominator their bound divides by (the widest ...: 1 s of its 1 s, 100%)` |
 | the assertion | strictly more than half; zero printed too; the named bound is the widest share of a denominator, not the widest difference |
 | `core` test suite | **277 files, 7,499 tests passed** (at v3.195) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.195) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.195) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.195) |
 | repo test suite | **281 files, 7,719 tests passed** (at v3.195) |
 | new tests | **7,496 -> 7,499 core (+3)**, **220 cli (+0)** |
@@ -400,7 +400,7 @@ commit that ships this repair is recorded next.
 | the string | `const SUITE_BUDGET_MS = 30_000;` with the reading that crossed 4 000 ms in its comment |
 | the assertion | the file's cases pass under 30 000 ms; `check-test-budgets` holds the slowest test to half the stated budget |
 | `core` test suite | **277 files, 7,499 tests passed** (at v3.196) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.196) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.196) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.196) |
 | repo test suite | **281 files, 7,719 tests passed** (at v3.196) |
 | new tests | **7,499 -> 7,499 core (+0)**, **220 cli (+0)** |
@@ -459,7 +459,7 @@ unchanged, `Test lines` 129,260 -> **129,425** core. All gates green; coverage u
 | the string | `echo hi  # why` is a shell comment; `archive/closed-03.md` refused one directory down; a reordered four-column header refused; `uses: ./tools/gate` refused a bound |
 | the assertion | fixtures red before each change and green after; 12 new tests; remote action still priced; census still sums |
 | `core` test suite | **277 files, 7,511 tests passed** (at v3.197) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.197) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.197) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.197) |
 | repo test suite | **281 files, 7,731 tests passed** (at v3.197) |
 | new tests | **7,499 -> 7,511 core (+12)**, **220 cli (+0)** |
@@ -506,7 +506,7 @@ a defect a round can fix against the tree and its rules, and this round does not
 | the string | `10 job(s) and 96 step(s) from run 51477062869; the history holds 85 reading(s)` |
 | the assertion | the ledger holds 85 readings; `lane-drift` eligible 36; all gates green; coverage unchanged |
 | `core` test suite | **277 files, 7,511 tests passed** (at v3.198) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.198) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.198) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.198) |
 | repo test suite | **281 files, 7,731 tests passed** (at v3.198) |
 | new tests | **7,511 core (+0)**, **220 cli (+0)** |
@@ -573,7 +573,7 @@ unchanged.
 | the string | `2.4x \`batteries / Narrow\`, 86x \`batteries / Wide\``; `### One · ...` across the volumes; `readCorpusFault('f3')?.name === 'Missing Function Call'` |
 | the assertion | synthetic fixtures for the absent level; two fixtures for the middle list; the stricter export rule; 380 headings in one separator; names exported and printed |
 | `core` test suite | **277 files, 7,512 tests passed** (at v3.199) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.199) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.199) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.199) |
 | repo test suite | **281 files, 7,732 tests passed** (at v3.199) |
 | new tests | **7,511 -> 7,512 core (+1)**, **220 cli (+0)** |
@@ -635,7 +635,7 @@ at 314 s of 3 240 s. `lane-drift` eligible 37 -> **38**. The live list reads **3
 | the string | `10 job(s) and 96 step(s) from run 51491646272; the history holds 87 reading(s)` |
 | the assertion | 87 readings in the ledger; `lane-drift` eligible 38; 30 entries open; all gates green; coverage unchanged |
 | `core` test suite | **277 files, 7,512 tests passed** (at v3.200) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.200) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.200) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.200) |
 | repo test suite | **281 files, 7,732 tests passed** (at v3.200) |
 | new tests | **7,512 core (+0)**, **220 cli (+0)** |
@@ -707,7 +707,7 @@ coverage unchanged.
 | the string | `10 job(s) and 96 step(s) from run 51494043600; the history holds 88 reading(s)` |
 | the assertion | 88 readings in the ledger; `lane-drift` eligible 39; 24 entries open; 86 acceptance clauses indexed; all gates green; coverage unchanged |
 | `core` test suite | **277 files, 7,512 tests passed** (at v3.201) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.201) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.201) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.201) |
 | repo test suite | **281 files, 7,732 tests passed** (at v3.201) |
 | new tests | **7,512 core (+0)**, **220 cli (+0)** |
@@ -778,7 +778,7 @@ at load 1.35; longest jobs `batteries` at 335 s of 3 600 s and `sensitivity` at 
 | the string | `10 job(s) and 96 step(s) from run 51498764055; the history holds 89 reading(s)` |
 | the assertion | 89 readings in the ledger; `lane-drift` eligible 40; 16 entries open; 129 acceptance clauses indexed; all gates green |
 | `core` test suite | **277 files, 7,519 tests passed** (at v3.202) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.202) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.202) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.202) |
 | repo test suite | **281 files, 7,739 tests passed** (at v3.202) |
 | new tests | **7,512 -> 7,519 core (+7)**, **220 cli (+0)** |
@@ -841,7 +841,7 @@ the widest multiple under its bound at 52.7x. `lane-drift` eligible 40 -> **41**
 | the string | `10 job(s) and 96 step(s) from run 51507238771; the history holds 90 reading(s)` |
 | the assertion | 90 readings in the ledger; `lane-drift` eligible 41; 12 entries open; 133 acceptance clauses indexed; all gates green |
 | `core` test suite | **277 files, 7,519 tests passed** (at v3.203) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.203) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.203) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.203) |
 | repo test suite | **281 files, 7,739 tests passed** (at v3.203) |
 | new tests | **7,519 core (+0)**, **220 cli (+0)** |
@@ -911,7 +911,7 @@ longest jobs `sensitivity` 302 s of 3 240 s and `sensitivity-shard` 312 s of 2 4
 | the string | `10 job(s) and 96 step(s) from run 51511467613; the history holds 91 reading(s)` |
 | the assertion | 91 readings in the ledger; `lane-drift` eligible 42; 10 entries open; 136 acceptance clauses indexed; all gates green |
 | `core` test suite | **277 files, 7,526 tests passed** (at v3.204) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.204) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.204) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.204) |
 | repo test suite | **281 files, 7,746 tests passed** (at v3.204) |
 | new tests | **7,519 -> 7,526 core (+7)**, **220 cli (+0)** |
@@ -970,7 +970,7 @@ eligible 42 -> **43**. The live list still reads **10** entries open and **138**
 | the string | `10 job(s) and 96 step(s) from run 51531477605; the history holds 92 reading(s)` |
 | the assertion | 92 readings in the ledger; `lane-drift` eligible 43; 10 entries open; 140 acceptance clauses indexed; all gates green |
 | `core` test suite | **279 files, 7,553 tests passed** (at v3.205) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.205) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.205) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.205) |
 | repo test suite | **283 files, 7,773 tests passed** (at v3.205) |
 | new tests | **7,526 -> 7,553 core (+27)**, **220 cli (+0)** |
@@ -1038,7 +1038,7 @@ and **138** closures (149 = 11 + 138).
 | the string | `10 job(s) and 96 step(s) from run 51545818799; the history holds 93 reading(s)` |
 | the assertion | 93 readings in the ledger; `lane-drift` eligible 44; 11 entries open; 145 acceptance clauses indexed; all gates green |
 | `core` test suite | **279 files, 7,557 tests passed** (at v3.206) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.206) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.206) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.206) |
 | repo test suite | **283 files, 7,777 tests passed** (at v3.206) |
 | new tests | **7,553 -> 7,557 core (+4)**, **220 cli (+0)** |
@@ -1104,7 +1104,7 @@ window and writes the row to each; the test written first expects two cases, two
 | the string | `10 job(s) and 96 step(s) from run 51557676841; the history holds 94 reading(s)` |
 | the assertion | 94 readings in the ledger; `lane-drift` eligible 45; 11 entries open; 150 acceptance clauses indexed; all gates green |
 | `core` test suite | **279 files, 7,562 tests passed** (at v3.207) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.207) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.207) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.207) |
 | repo test suite | **283 files, 7,782 tests passed** (at v3.207) |
 | new tests | **7,557 -> 7,562 core (+5)** |
@@ -1173,7 +1173,7 @@ the L4 row carry the new totals.
 | the string | `10 job(s) and 96 step(s) from run 51620943595; the history holds 95 reading(s)` |
 | the assertion | 95 readings in the ledger; `lane-drift` eligible 46; 10 entries open; 155 acceptance clauses indexed; all gates green |
 | `core` test suite | **279 files, 7,566 tests passed** (at v3.208) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.208) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.208) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.208) |
 | repo test suite | **283 files, 7,786 tests passed** (at v3.208) |
 | new tests | **7,562 -> 7,566 core (+4)** |
@@ -1266,7 +1266,7 @@ the five remaining targets stay open.
 | the assertion | 96 readings in the ledger; `lane-drift` eligible 47; 10 entries open; 161 acceptance clauses indexed; all gates green |
 | runner dispatch | run `51768653496`: `openrca-1.0` / `openrca-telecom-dates-early`, **success** in 8 m 04 s; 22 of 22 at `oracle=1.00`, 18,139,951 signals, 131 files, 6,063 MB peak heap; artefact `openrca-telecom-dates-early-round-trip` 4,410 bytes |
 | `core` test suite | **281 files, 7,589 tests passed** (at v3.209) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.209) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.209) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.209) |
 | repo test suite | **285 files, 7,809 tests passed** (at v3.209) |
 | new tests | **7,566 -> 7,589 core (+23)** |
@@ -1340,7 +1340,7 @@ within the observation window; no result is claimed for them.
 | the assertion | 97 readings in the ledger; `lane-drift` eligible 48; 10 entries open; 166 acceptance clauses indexed; all gates green |
 | real tree fetch | `openrca-2.0`: **6,374 files / 2,872,924,770 bytes** verified in 12 m 09 s; 455 case directories and `manifest.jsonl` |
 | `core` test suite | **282 files, 7,609 tests passed** (at v3.210) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.210) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.210) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.210) |
 | repo test suite | **286 files, 7,829 tests passed** (at v3.210) |
 | new tests | **7,589 -> 7,609 core (+20)** |
@@ -1409,7 +1409,7 @@ zero exits 22); throws stay at 122 (22 fatal, 89 unguarded, 1 guarded, 10 rethro
 | real descriptor corpus | `anon-ops/ops-lite`: 455 instances, **473 required-fault descriptors**, 0 refused; 258 injection lists cross-checked, 197 uncheckable; 29 empty chains, 18 `process_applicable=false` |
 | real round trip | four instances / five descriptors: **5 of 5 at `oracle=1.00`**, 81,394 / 81,394 / 90,847 / 95,888 / 574,028 signals, 14 of 14 steps with measured evidence, 31,448 dropped rows, 5,585 missing values, 794 MB peak heap |
 | `core` test suite | **284 files, 7,639 tests passed** (at v3.211) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.211) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.211) |
 | `cli` test suite | **4 files, 220 tests passed** (at v3.211) |
 | repo test suite | **288 files, 7,859 tests passed** (at v3.211) |
 | new tests | **7,609 -> 7,639 core (+30)** |
@@ -1479,10 +1479,10 @@ length for a single metric body.
 | the assertion | 99 readings in the ledger; `lane-drift` eligible 50; 10 entries open; 173 acceptance clauses indexed; all gates green |
 | real descriptor corpus | `anon-ops/ops-lite`: 455 instances, **473 required-fault descriptors**, 0 refused; 258 injection lists cross-checked, 197 uncheckable; 29 empty chains, 18 `process_applicable=false` |
 | real round trip | **192 of 192** at `oracle=1.00`: 180 instances (`hs` 160 + `otel-demo` 32), 17,409,239 signals, 243 of 243 steps with measured evidence, 639,651 dropped rows, 0 missing values, **408 MB peak heap** of 2,096 MB; `ts` 281 descriptors (430,050,644 estimated readings) unread as a whole |
-| `core` test suite | **284 files, 7,641 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **288 files, 7,861 tests passed** (as of this commit) |
+| `core` test suite | **284 files, 7,641 tests passed** (at v3.212) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.212) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.212) |
+| repo test suite | **288 files, 7,861 tests passed** (at v3.212) |
 | new tests | **7,639 -> 7,641 core (+2)** |
 | test lines | **132,787 -> 132,847 core** |
 | `Source lines` | **38,082**; `Tracked files` **735** |
@@ -1496,3 +1496,53 @@ six-GB individual scores of two large cases are not a sweep. That a 6.1-million-
 instance is ingestible as one file: it is not, under V8's maximum string length. That
 the 197 string-shaped `engine_config` records are cross-checked. That an empty chain is
 a verified absence of propagation. No LLM call is made and the cost is zero.
+
+## v3.213 — the file body arrives in chunks, the whole OpenRCA 2.0 corpus round-trips, and reading 100 lands (findings 791-793)
+
+Run `51802136647` (the `CI` run of the commit that shipped finding 790 on master) is recorded as
+the 100th reading; `lane-drift` moves from 50 to 51 eligible readings (finding 791). A JSONL body
+that does not fit in one string can now be handed to the ingest as consecutive chunks: `FileBody`
+is `string | readonly string[]`, `scanJsonlChunks` carries the unfinished tail of a line across a
+seam, and `normalizeText`/`resolveFileOptions` in `ingest/prime.ts` take the same union. Six tests
+cover seams mid-record and mid-CRLF, a whitespace-only carried line and tail, batch joining, and
+prime's BOM-led CSV and chunked JSONL paths (finding 792).
+
+With that contract in place `openrca2-roundtrip.mjs` collects each instance's JSONL bodies into
+100,000-line chunks instead of joining them, and the `ts` system -- 281 descriptors over 275
+instances, whose largest joined body is ~550 MB, past V8's string ceiling -- scored **281 of 281 at
+`oracle=1.00`** in 60 m 01 s wall under a 6,144 MB heap budget: 443,801,750 signals, 1,035 of
+1,035 chain steps with measured evidence, 5,537,048 dropped rows, 347,017 missing values, 5,230 MB
+peak heap; the 6,055,037-reading instance that raised `RangeError` in the previous round passes at
+4,595 MB. `hs` and `otel-demo` re-ran on the default 2,096 MB heap at 192 of 192 with a 366 MB peak
+(down from 408 MB) in 90 s (finding 793). The whole corpus is 473 of 473 at `oracle=1.00`:
+455 instances, 461,210,989 signals, 1,278 of 1,278 steps evidenced, 6,176,699 dropped rows, 347,017
+missing values -- as two runs under different heap budgets, not one default-heap sweep.
+
+### Readings
+
+> Ledger for `v3.213`.
+
+| item | value |
+| --- | --- |
+| the subject | chunked JSONL file bodies, the whole OpenRCA 2.0 round trip, and reading 100 (findings 791-793) |
+| the string | `node scripts/measure-ci-baseline.mjs 51802136647` recorded `10 job(s) and 96 step(s) from run 51802136647; the history holds 100 reading(s)` |
+| the assertion | 100 readings in the ledger; `lane-drift` eligible 51; 10 entries open; 176 acceptance clauses indexed; all gates green |
+| real descriptor corpus | `anon-ops/ops-lite`: 455 instances, **473 required-fault descriptors**, 0 refused; 258 injection lists cross-checked, 197 uncheckable; 29 empty chains, 18 `process_applicable=false` |
+| real round trip | **473 of 473** at `oracle=1.00` in two runs: `ts` 281 of 281 under a 6,144 MB budget (275 instances, 443,801,750 signals, 1,035 of 1,035 steps evidenced, 5,537,048 dropped, 347,017 missing, 5,230 MB peak, 60 m 01 s) and `hs` + `otel-demo` 192 of 192 on the default 2,096 MB heap (17,409,239 signals, 243 of 243 steps, 639,651 dropped, 0 missing, 366 MB peak, 90 s) |
+| `core` test suite | **284 files, 7,647 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.45 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **288 files, 7,867 tests passed** (as of this commit) |
+| new tests | **7,641 -> 7,647 core (+6)** |
+| test lines | **132,847 -> 132,975 core** |
+| `Source lines` | **38,137**; `Tracked files` **735** |
+| CI | run `51802136647`: **10 of 10 jobs success** -- recorded as the 100th reading; `lane-drift` eligible 50 -> **51**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 791-793 added under three clauses; 173 -> 176 clauses |
+
+### What is not claimed
+
+That the 473 descriptors round-trip in one process: they ran as two sweeps, 192 on the default
+2,096 MB heap and 281 under a 6,144 MB budget, and the largest single instance needed 5,230 MB. That
+`oracle=1.00` is a solver's accuracy: it is the published metric's ceiling. That the 29 empty-chain
+descriptors carry propagation evidence: an empty chain is a descriptor fact. No LLM call is made and
+the cost is zero.

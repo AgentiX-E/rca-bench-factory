@@ -45,16 +45,17 @@
  *
  * A `ts` instance of the full tree holds up to 1.5 million parquet rows and
  * expands to several million readings, so every copy of it was a measured
- * budget. Four things keep a single process inside its heap: each table is
+ * budget. Five things keep a single process inside its heap: each table is
  * decoded with only the columns the adapter reads (`attr.*` columns are dropped
- * at read time), a JSONL body is consumed line by line by the ingest rather than
- * parsed into one array, trace durations are folded into per-service sums as
+ * at read time), a JSONL body is collected into chunks of whole lines rather
+ * than joined into one string (the largest `ts` body exceeds the engine's
+ * string ceiling), the ingest scans those chunks line by line rather than
+ * parsing into one array, trace durations are folded into per-service sums as
  * they are read rather than kept as points, and the per-instance and per-case
  * work sit in their own functions so the previous case's texts and bundle are
  * unreachable before the next begins. The 192 descriptors of `hs` and
  * `otel-demo` round-trip in 408 MB of a 2,096 MB budget; the largest `ts`
- * instance (4,512,799 readings) needs a 6 GB heap, which is why the whole
- * corpus is not a single default-heap run:
+ * instance (4,512,799 readings) needs a 6 GB heap:
  *
  *   NODE_OPTIONS=--max-old-space-size=6144 node scripts/openrca2-roundtrip.mjs ...
  */
@@ -212,6 +213,46 @@ const STATUS = new Map([
   ['UNSET', 'UNSET'],
 ]);
 
+/**
+ * How many JSONL lines one chunk carries.
+ *
+ * A `ts` instance of the full tree expands past six million readings, and the
+ * joined JSONL would be ~550 MB -- beyond the 512-million-character ceiling on
+ * a JS string, which is why `body.join('\n')` raised `RangeError: Invalid
+ * string length` on the first whole-`ts` attempt. Chunks end at a line boundary
+ * and are consumed as one stream by `ingestPrimeDataset`, so the largest
+ * string built here is a hundred thousand lines (~9 MB), and the buffer of
+ * pending lines is the same size.
+ */
+const SHARD_LINES = 100_000;
+
+/**
+ * Collect JSONL lines into chunks of whole lines.
+ *
+ * The writer never holds more than one chunk's worth of lines, so an instance's
+ * readings are streamed from the parquet loop into chunk strings instead of
+ * accumulating in a multi-million-element array first.
+ */
+function shardWriter() {
+  const shards = [];
+  let buffer = [];
+  return {
+    push(line) {
+      buffer.push(line);
+      if (buffer.length === SHARD_LINES) {
+        shards.push(`${buffer.join('\n')}\n`);
+        buffer = [];
+      }
+    },
+    done() {
+      if (buffer.length > 0) shards.push(`${buffer.join('\n')}\n`);
+      // An empty file used to be joined to '\n'; keep that shape so a case
+      // whose only signal is a missing-value row still routes the same way.
+      return shards.length === 0 ? ['\n'] : shards;
+    },
+  };
+}
+
 async function readParquet(path, columns) {
   const buffer = readFileSync(path);
   return parquetReadObjects({
@@ -237,7 +278,7 @@ async function adaptInstance(instance, system, injectMs) {
     fail(`case directory '${dir}' does not exist; is --tree the ops-lite root?`);
   }
   const tables = {};
-  const lines = { [METRIC_FILE]: [], [TRACE_FILE]: [], [LOG_FILE]: [] };
+  const lines = { [METRIC_FILE]: shardWriter(), [TRACE_FILE]: shardWriter(), [LOG_FILE]: shardWriter() };
   // Trace durations are folded into per-service sums as they are read rather
   // than kept as points: the evidence needs two means per service, and a large
   // instance's 260,000 spans are a third of its heap if they survive the loop.
@@ -318,7 +359,7 @@ async function adaptInstance(instance, system, injectMs) {
   }
 
   return {
-    files: Object.fromEntries(Object.entries(lines).map(([name, body]) => [name, body.join('\n') + '\n'])),
+    files: Object.fromEntries(Object.entries(lines).map(([name, body]) => [name, body.done()])),
     tables,
     expectedSignals,
     droppedRows,

@@ -77,7 +77,7 @@ function -- which is why the sentence names the instrument instead of saying "co
 | Dimension | Result | Gate |
 | --- | --- | --- |
 | Statements | 99.96% | ≥ 95% |
-| Branches | 99.44% | ≥ 95% |
+| Branches | 99.45% | ≥ 95% |
 | Functions | 100% | ≥ 95% |
 | Lines | 99.97% | ≥ 95% |
 
@@ -446,10 +446,10 @@ document that described it as downloading the data was describing an intention.
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
-| Source lines | 38,082 |
+| Source lines | 38,137 |
 | Test files | 284 core + 4 cli |
-| Test lines | 132,847 core + 4,089 cli |
-| Tests | 7,641 core + 220 cli |
+| Test lines | 132,975 core + 4,089 cli |
+| Tests | 7,647 core + 220 cli |
 | Tracked files | 735 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.212: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.213: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -626,17 +626,17 @@ is a row about rather than paraphrase one that no `grep` will find.
   downloaded file's own digest. OpenRCA 2.0's labels now yield **473 required-fault
   descriptors** from the tree's 455 instances with 0 refused
   (`gen-openrca2-cases.mjs`, finding 785), and `openrca2-roundtrip.mjs` reads an
-  instance's ten parquet tables and scores **192 of those 473 at `oracle=1.00`** on the
-  default heap of 2,096 MB at v3.212: every `hs` and `otel-demo` descriptor (180 instances,
-  17,409,239 signals, 243 of 243 steps with measured evidence, 408 MB at v3.212 peak heap,
-  finding 790). The 281 `ts` descriptors (430,050,644 estimated readings) are not yet
-  round-tripped as a whole. No round trip
+  instance's ten parquet tables and has scored all **473 of 473 at `oracle=1.00`** at v3.213:
+  the 281 `ts` descriptors (275 instances, 443,801,750 signals, 1,035 of 1,035 steps with
+  measured evidence, 5,230 MB at v3.213 peak heap under a 6,144 MB at v3.213 heap budget,
+  finding 793) and the 192 `hs` and `otel-demo` descriptors on the default heap of 2,096 MB
+  at v3.213 (180 instances, 17,409,239 signals, 243 of 243 steps, 366 MB at v3.213 peak heap). No round trip
   reads Cloud-OpsBench or ITBench yet, and the last two targets — RCA100 and
   AIOps2025 — have verified endpoints (finding 753) and no fetch mode at all, so for
   the remaining trees and those two the fourth anchor still rests on the synthetic
   path in `anchor-roundtrip.yml` and nothing more. That is a smaller claim than "the
   fourth anchor is closed" and it is the accurate one.
-  `[open: OpenRCA 2.0 has 473 derived descriptors and 192 round-tripped (all hs and otel-demo), leaving the 281 ts descriptors unread as a whole; Cloud-OpsBench and ITBench are pinned trees with a fetch mode and no round trip; RCA100 and AIOps2025 have verified endpoints and no fetch mode; for those the fourth anchor rests on the synthetic path alone]`
+  `[open: OpenRCA 2.0's 473 derived descriptors all round-trip (192 on the default heap, 281 at a 6 GB budget); Cloud-OpsBench and ITBench are pinned trees with a fetch mode and no round trip; RCA100 and AIOps2025 have verified endpoints and no fetch mode; for those the fourth anchor rests on the synthetic path alone]`
 
 - O-007 · **`glm-embedding-3` benchmark scheduling** is out of scope for this package;
   the LLM-dependent paths here are behind a provider-agnostic abstraction.
@@ -813,7 +813,7 @@ and this table.
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
 | [volume-24.md](progress/volume-24.md) | 25 | v3.164 | v3.188 |
-| [volume-25.md](progress/volume-25.md) | 24 | v3.189 | v3.212 |
+| [volume-25.md](progress/volume-25.md) | 25 | v3.189 | v3.213 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round
