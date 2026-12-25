@@ -40,6 +40,23 @@
  *
  *   node scripts/openrca2-roundtrip.mjs --tree /tmp/ops-lite --cases /tmp/openrca2-cases.json \
  *     --report /tmp/openrca2-scores.json
+ *
+ * ## Memory
+ *
+ * A `ts` instance of the full tree holds up to 1.5 million parquet rows and
+ * expands to several million readings, so every copy of it was a measured
+ * budget. Four things keep a single process inside its heap: each table is
+ * decoded with only the columns the adapter reads (`attr.*` columns are dropped
+ * at read time), a JSONL body is consumed line by line by the ingest rather than
+ * parsed into one array, trace durations are folded into per-service sums as
+ * they are read rather than kept as points, and the per-instance and per-case
+ * work sit in their own functions so the previous case's texts and bundle are
+ * unreachable before the next begins. The 192 descriptors of `hs` and
+ * `otel-demo` round-trip in 408 MB of a 2,096 MB budget; the largest `ts`
+ * instance (4,512,799 readings) needs a 6 GB heap, which is why the whole
+ * corpus is not a single default-heap run:
+ *
+ *   NODE_OPTIONS=--max-old-space-size=6144 node scripts/openrca2-roundtrip.mjs ...
  */
 
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
@@ -110,18 +127,48 @@ if (descriptors.length === 0) fail(`'${casesPath}' lists no cases, so the round 
 const workDir = argValue('--work') ?? mkdtempSync(join(tmpdir(), 'rca-bench-openrca2-'));
 mkdirSync(workDir, { recursive: true });
 
-/** Each parquet table, the signal kind it carries and how its rows are read. */
+/**
+ * Each parquet table, the signal kind it carries, how its rows are read and the
+ * columns the adapter needs.
+ *
+ * The projection is not an optimisation detail: a table carries a dozen
+ * `attr.*` columns beside the four the IR reads, and reading every column of
+ * every row of a large instance -- 1.5 million rows across its ten tables --
+ * exhausted a 2 GB heap before the first reading was ingested. Only the named
+ * columns are decoded, and the row objects therefore hold nothing the adapter
+ * does not use.
+ */
 const TABLES = [
-  ['normal_metrics.parquet', 'metric', 'gauge'],
-  ['abnormal_metrics.parquet', 'metric', 'gauge'],
-  ['normal_metrics_sum.parquet', 'metric', 'gauge'],
-  ['abnormal_metrics_sum.parquet', 'metric', 'gauge'],
-  ['normal_metrics_histogram.parquet', 'metric', 'histogram'],
-  ['abnormal_metrics_histogram.parquet', 'metric', 'histogram'],
-  ['normal_traces.parquet', 'trace', 'row'],
-  ['abnormal_traces.parquet', 'trace', 'row'],
-  ['normal_logs.parquet', 'log', 'row'],
-  ['abnormal_logs.parquet', 'log', 'row'],
+  ['normal_metrics.parquet', 'metric', 'gauge', ['time', 'service_name', 'metric', 'value']],
+  ['abnormal_metrics.parquet', 'metric', 'gauge', ['time', 'service_name', 'metric', 'value']],
+  ['normal_metrics_sum.parquet', 'metric', 'gauge', ['time', 'service_name', 'metric', 'value']],
+  ['abnormal_metrics_sum.parquet', 'metric', 'gauge', ['time', 'service_name', 'metric', 'value']],
+  [
+    'normal_metrics_histogram.parquet',
+    'metric',
+    'histogram',
+    ['time', 'service_name', 'metric', 'count', 'sum', 'min', 'max'],
+  ],
+  [
+    'abnormal_metrics_histogram.parquet',
+    'metric',
+    'histogram',
+    ['time', 'service_name', 'metric', 'count', 'sum', 'min', 'max'],
+  ],
+  [
+    'normal_traces.parquet',
+    'trace',
+    'row',
+    ['time', 'service_name', 'duration', 'trace_id', 'span_id', 'parent_span_id', 'span_name', 'attr.status_code'],
+  ],
+  [
+    'abnormal_traces.parquet',
+    'trace',
+    'row',
+    ['time', 'service_name', 'duration', 'trace_id', 'span_id', 'parent_span_id', 'span_name', 'attr.status_code'],
+  ],
+  ['normal_logs.parquet', 'log', 'row', ['time', 'service_name', 'message', 'level']],
+  ['abnormal_logs.parquet', 'log', 'row', ['time', 'service_name', 'message', 'level']],
 ];
 
 const METRIC_FILE = 'metric/metrics.jsonl';
@@ -165,10 +212,11 @@ const STATUS = new Map([
   ['UNSET', 'UNSET'],
 ]);
 
-async function readParquet(path) {
+async function readParquet(path, columns) {
   const buffer = readFileSync(path);
   return parquetReadObjects({
     file: buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength),
+    columns,
     compressors,
   });
 }
@@ -183,22 +231,25 @@ function isoOf(value) {
  * The tables are shared by every descriptor of an instance (a two-fault
  * campaign has two), so the caller caches the result per instance.
  */
-async function adaptInstance(instance, system) {
+async function adaptInstance(instance, system, injectMs) {
   const dir = join(treeDir, 'cases', instance);
   if (!existsSync(dir) || !statSync(dir).isDirectory()) {
     fail(`case directory '${dir}' does not exist; is --tree the ops-lite root?`);
   }
   const tables = {};
   const lines = { [METRIC_FILE]: [], [TRACE_FILE]: [], [LOG_FILE]: [] };
-  const traces = [];
+  // Trace durations are folded into per-service sums as they are read rather
+  // than kept as points: the evidence needs two means per service, and a large
+  // instance's 260,000 spans are a third of its heap if they survive the loop.
+  const traceStats = new Map();
   let expectedSignals = 0;
   let droppedRows = 0;
   let missingRows = 0;
 
-  for (const [file, kind, shape] of TABLES) {
+  for (const [file, kind, shape, columns] of TABLES) {
     const path = join(dir, file);
     if (!existsSync(path)) fail(`'${path}' does not exist; the instance is incomplete`);
-    const rows = await readParquet(path);
+    const rows = await readParquet(path, columns);
     const counts = { total: rows.length, kept: 0, dropped: 0, signals: 0, missing: 0 };
     for (const row of rows) {
       const time = isoOf(row.time);
@@ -243,7 +294,11 @@ async function adaptInstance(instance, system) {
           status: STATUS.get(String(row['attr.status_code'] ?? '').toUpperCase()) ?? '',
         };
         lines[TRACE_FILE].push(JSON.stringify(point));
-        traces.push(point);
+        const bucket = traceStats.get(service) ?? { normal: [0, 0], abnormal: [0, 0] };
+        const side = Date.parse(time) < injectMs ? 'normal' : 'abnormal';
+        bucket[side][0] += point.duration_ms;
+        bucket[side][1] += 1;
+        traceStats.set(service, bucket);
       } else {
         lines[LOG_FILE].push(
           JSON.stringify({
@@ -268,7 +323,7 @@ async function adaptInstance(instance, system) {
     expectedSignals,
     droppedRows,
     missingRows,
-    traces,
+    traceStats,
     system,
   };
 }
@@ -285,17 +340,7 @@ const roundOf = (value) => Math.round(value * 1000) / 1000;
  * no spans on one side yields no checkpoint: there is no comparison to state,
  * and the export then marks the step unverified rather than inventing one.
  */
-function evidenceFor(chain, traces, injectMs, system) {
-  const stats = new Map();
-  for (const point of traces) {
-    const at = Date.parse(point.time);
-    const bucket = stats.get(point.service) ?? { normal: [0, 0], abnormal: [0, 0] };
-    const side = at < injectMs ? 'normal' : 'abnormal';
-    bucket[side][0] += point.duration_ms;
-    bucket[side][1] += 1;
-    stats.set(point.service, bucket);
-  }
-
+function evidenceFor(chain, stats, system) {
   const checkpoints = [];
   const summary = [];
   let annotated = 0;
@@ -401,141 +446,163 @@ console.log(
     `heap=${heapLimitMb}MB budget=${heapBudgetMb}MB`,
 );
 
-for (const [instance, group] of [...byInstance.entries()].sort(([a], [b]) => (a < b ? -1 : 1))) {
-  const adapted = await adaptInstance(instance, group[0].system);
-  droppedRows += adapted.droppedRows;
-  missingRows += adapted.missingRows;
-  for (const entry of group) {
-    const started = performance.now();
-    const injectMs = Date.parse(entry.injectTime);
-    const evidence = evidenceFor(entry.chain ?? [], adapted.traces, injectMs, entry.system);
-    const causalChain = (entry.chain ?? []).map((step) => ({
-      step: step.step,
-      fromEntityId: `service:${entry.system}/${step.from}`,
-      toEntityId: `service:${entry.system}/${step.to}`,
-      mechanism: `service-level edge ${step.from} -> ${step.to} of the verified causal graph`,
-      evidenceRefs: evidence.refsByStep.get(step.step) ?? [],
-    }));
-    stepsTotal += causalChain.length;
-    stepsWithEvidence += evidence.annotated;
+/**
+ * Score one descriptor against its instance's already adapted tables.
+ *
+ * A function of its own so that the large per-case values -- the ingest result
+ * and its bundle -- go out of scope when it returns. Left inline, the loop frame
+ * kept the previous case's bundle reachable across the next await long enough
+ * that a full-corpus run died on the case after the largest one: the garbage was
+ * collectable only after the next instance had already allocated. A return makes
+ * it unreachable immediately.
+ */
+function roundTripCase(entry, adapted) {
+  const started = performance.now();
+  const evidence = evidenceFor(entry.chain ?? [], adapted.traceStats, entry.system);
+  const causalChain = (entry.chain ?? []).map((step) => ({
+    step: step.step,
+    fromEntityId: `service:${entry.system}/${step.from}`,
+    toEntityId: `service:${entry.system}/${step.to}`,
+    mechanism: `service-level edge ${step.from} -> ${step.to} of the verified causal graph`,
+    evidenceRefs: evidence.refsByStep.get(step.step) ?? [],
+  }));
+  stepsTotal += causalChain.length;
+  stepsWithEvidence += evidence.annotated;
 
-    const names = new Set([entry.component]);
-    for (const step of entry.chain ?? []) {
-      names.add(step.from);
-      names.add(step.to);
-    }
-    const extraEntities = [...names].sort().map((name) => ({
-      entityId: `service:${entry.system}/${name}`,
-      kind: 'service',
-      name,
-      system: entry.system,
-      aliases: [],
-    }));
+  const names = new Set([entry.component]);
+  for (const step of entry.chain ?? []) {
+    names.add(step.from);
+    names.add(step.to);
+  }
+  const extraEntities = [...names].sort().map((name) => ({
+    entityId: `service:${entry.system}/${name}`,
+    kind: 'service',
+    name,
+    system: entry.system,
+    aliases: [],
+  }));
 
-    const ingested = ingestPrimeDataset(adapted.files, {
-      dataset: TARGET,
-      system: entry.system,
-      cases: [
-        {
-          caseId: entry.caseId,
-          component: entry.component,
-          faultType: entry.faultType,
-          injectTime: entry.injectTime,
-          window: entry.window,
-          files: FILE_SPECS,
-          causalChain,
-          ...(evidence.checkpoints.length > 0 ? { evidenceCheckpoints: evidence.checkpoints } : {}),
-        },
-      ],
-      extraEntities,
-    });
-    if (!ingested.ok) {
-      results.push({ caseId: entry.caseId, status: 'failed', reason: `ingest refused the case: ${ingested.error}` });
-      emitReport();
-      continue;
-    }
-    const caseReport = ingested.report[0];
-    const signals = caseReport === undefined ? 0 : caseReport.signals;
-    const quarantine = caseReport === undefined ? [] : caseReport.quarantine;
-    if (quarantine.length > 0) {
-      results.push({
+  const ingested = ingestPrimeDataset(adapted.files, {
+    dataset: TARGET,
+    system: entry.system,
+    cases: [
+      {
         caseId: entry.caseId,
-        status: 'failed',
-        signals,
-        reason: `${quarantine.length} row(s) quarantined, first at ${quarantine[0].file} line ${quarantine[0].line}: ${quarantine[0].reason}`,
-      });
-      emitReport();
-      continue;
-    }
-    if (signals !== adapted.expectedSignals) {
-      results.push({
-        caseId: entry.caseId,
-        status: 'failed',
-        signals,
-        reason: `the ingest read ${signals} signal(s) and the adapter emitted ${adapted.expectedSignals} reading(s)`,
-      });
-      emitReport();
-      continue;
-    }
-
-    const exported = exportForScoreTarget(ingested.bundle, TARGET);
-    if (exported.skipped.length > 0) {
-      results.push({
-        caseId: entry.caseId,
-        status: 'failed',
-        signals,
-        reason: `the exporter skipped the case: ${exported.skipped[0].reason}`,
-      });
-      emitReport();
-      continue;
-    }
-    const shape = scoreExport(TARGET, exported.files);
-    if (!shape.passed) {
-      const failing = shape.checks.filter((check) => !check.passed).map((check) => `${check.id} (${check.detail})`);
-      results.push({
-        caseId: entry.caseId,
-        status: 'failed',
-        signals,
-        reason: `the export does not match openrca-2.0's field contract - ${failing.join('; ')}`,
-      });
-      emitReport();
-      continue;
-    }
-    const report = runAllOfficialRegressions(
-      Object.fromEntries(SCORE_TARGET_IDS.map((target) => [target, target === TARGET ? exported.files : {}])),
-    ).find((one) => one.target === TARGET);
-    const caseScore = report === undefined || report.cases.length === 0 ? undefined : report.cases[0].oracleScore;
-    if (caseScore !== 1) {
-      results.push({
-        caseId: entry.caseId,
-        status: 'failed',
-        signals,
-        ...(caseScore === undefined ? {} : { score: caseScore }),
-        reason: `the export does not score 1.00 under openrca-2.0's published rule (got ${String(caseScore)})`,
-      });
-      emitReport();
-      continue;
-    }
-
-    const elapsedMs = performance.now() - started;
-    const heapMb = process.memoryUsage().heapUsed / 1048576;
-    if (heapMb > peakMb) peakMb = heapMb;
-    totalMs += elapsedMs;
+        component: entry.component,
+        faultType: entry.faultType,
+        injectTime: entry.injectTime,
+        window: entry.window,
+        files: FILE_SPECS,
+        causalChain,
+        ...(evidence.checkpoints.length > 0 ? { evidenceCheckpoints: evidence.checkpoints } : {}),
+      },
+    ],
+    extraEntities,
+  });
+  if (!ingested.ok) {
+    results.push({ caseId: entry.caseId, status: 'failed', reason: `ingest refused the case: ${ingested.error}` });
+    emitReport();
+    return;
+  }
+  const caseReport = ingested.report[0];
+  const signals = caseReport === undefined ? 0 : caseReport.signals;
+  const quarantine = caseReport === undefined ? [] : caseReport.quarantine;
+  if (quarantine.length > 0) {
     results.push({
       caseId: entry.caseId,
-      status: 'scored',
-      score: caseScore,
+      status: 'failed',
       signals,
-      steps: causalChain.length,
-      stepsWithEvidence: evidence.annotated,
-      evidence: evidence.summary,
+      reason: `${quarantine.length} row(s) quarantined, first at ${quarantine[0].file} line ${quarantine[0].line}: ${quarantine[0].reason}`,
     });
-    console.log(
-      `OPENRCA2 PASS ${entry.caseId} signals=${signals} steps=${causalChain.length} ` +
-        `evidence=${evidence.annotated} oracle=1.00 heap=${Math.round(heapMb)}MB ms=${Math.round(elapsedMs)}`,
-    );
     emitReport();
+    return;
   }
+  if (signals !== adapted.expectedSignals) {
+    results.push({
+      caseId: entry.caseId,
+      status: 'failed',
+      signals,
+      reason: `the ingest read ${signals} signal(s) and the adapter emitted ${adapted.expectedSignals} reading(s)`,
+    });
+    emitReport();
+    return;
+  }
+
+  const exported = exportForScoreTarget(ingested.bundle, TARGET);
+  if (exported.skipped.length > 0) {
+    results.push({
+      caseId: entry.caseId,
+      status: 'failed',
+      signals,
+      reason: `the exporter skipped the case: ${exported.skipped[0].reason}`,
+    });
+    emitReport();
+    return;
+  }
+  const shape = scoreExport(TARGET, exported.files);
+  if (!shape.passed) {
+    const failing = shape.checks.filter((check) => !check.passed).map((check) => `${check.id} (${check.detail})`);
+    results.push({
+      caseId: entry.caseId,
+      status: 'failed',
+      signals,
+      reason: `the export does not match openrca-2.0's field contract - ${failing.join('; ')}`,
+    });
+    emitReport();
+    return;
+  }
+  const report = runAllOfficialRegressions(
+    Object.fromEntries(SCORE_TARGET_IDS.map((target) => [target, target === TARGET ? exported.files : {}])),
+  ).find((one) => one.target === TARGET);
+  const caseScore = report === undefined || report.cases.length === 0 ? undefined : report.cases[0].oracleScore;
+  if (caseScore !== 1) {
+    results.push({
+      caseId: entry.caseId,
+      status: 'failed',
+      signals,
+      ...(caseScore === undefined ? {} : { score: caseScore }),
+      reason: `the export does not score 1.00 under openrca-2.0's published rule (got ${String(caseScore)})`,
+    });
+    emitReport();
+    return;
+  }
+
+  const elapsedMs = performance.now() - started;
+  const heapMb = process.memoryUsage().heapUsed / 1048576;
+  if (heapMb > peakMb) peakMb = heapMb;
+  totalMs += elapsedMs;
+  results.push({
+    caseId: entry.caseId,
+    status: 'scored',
+    score: caseScore,
+    signals,
+    steps: causalChain.length,
+    stepsWithEvidence: evidence.annotated,
+    evidence: evidence.summary,
+  });
+  console.log(
+    `OPENRCA2 PASS ${entry.caseId} signals=${signals} steps=${causalChain.length} ` +
+      `evidence=${evidence.annotated} oracle=1.00 heap=${Math.round(heapMb)}MB ms=${Math.round(elapsedMs)}`,
+  );
+  emitReport();
+}
+
+/**
+ * Adapt one instance's tables once and score every descriptor that names it.
+ *
+ * Its own function for the same reason as `roundTripCase`: the adapted texts are
+ * hundreds of megabytes on a large instance and must not outlive the instance.
+ */
+async function roundTripInstance(instance, group) {
+  const injectMs = Date.parse(group[0].injectTime);
+  const adapted = await adaptInstance(instance, group[0].system, injectMs);
+  droppedRows += adapted.droppedRows;
+  missingRows += adapted.missingRows;
+  for (const entry of group) roundTripCase(entry, adapted);
+}
+
+for (const [instance, group] of [...byInstance.entries()].sort(([a], [b]) => (a < b ? -1 : 1))) {
+  await roundTripInstance(instance, group);
 }
 
 const scored = results.filter((one) => one.status === 'scored');

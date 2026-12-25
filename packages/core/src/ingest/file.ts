@@ -325,26 +325,60 @@ export function* delimitedRows(text: string, delimiter: string): Generator<strin
   return errors;
 }
 
+/**
+ * One scanned JSONL line: either the parsed object or the reason the line was refused.
+ */
+type ScannedJsonLine =
+  | { line: number; data: Record<string, unknown> }
+  | { line: number; reason: string };
+
+/**
+ * Scan a JSONL body one line at a time.
+ *
+ * This is a generator so that reading a body never needs every parsed record at
+ * once. The previous form split the whole text into lines and held every parsed
+ * object in an array before converting any of them to a signal: a three-million
+ * line OpenRCA 2.0 metric table then carried the text, the line slices, the
+ * record array and the signals together and exhausted a 2 GB heap before the
+ * first reading was built. Streaming keeps one record alive at a time, and the
+ * caller may still collect the whole result when it wants to (as `parseJsonl`
+ * does).
+ */
+function* scanJsonlLines(text: string): Generator<ScannedJsonLine> {
+  let start = 0;
+  let line = 0;
+  while (start <= text.length) {
+    const next = text.indexOf('\n', start);
+    const end = next === -1 ? text.length : next;
+    const raw = text.slice(start, end).trim();
+    line += 1;
+    if (raw !== '') {
+      let value: unknown;
+      try {
+        value = JSON.parse(raw);
+      } catch {
+        yield { line, reason: 'malformed JSON line' };
+        value = undefined;
+      }
+      if (value !== undefined) {
+        if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+          yield { line, reason: 'JSONL line is not an object' };
+        } else {
+          yield { line, data: value as Record<string, unknown> };
+        }
+      }
+    }
+    if (next === -1) break;
+    start = next + 1;
+  }
+}
+
 function parseJsonlLines(text: string): { records: ParsedRecord[]; errors: FileParseError[] } {
   const records: ParsedRecord[] = [];
   const errors: FileParseError[] = [];
-  let line = 0;
-  for (const rawLine of text.split('\n')) {
-    line += 1;
-    const raw = rawLine.trim();
-    if (raw === '') continue;
-    let value: unknown;
-    try {
-      value = JSON.parse(raw);
-    } catch {
-      errors.push({ line, reason: 'malformed JSON line' });
-      continue;
-    }
-    if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-      errors.push({ line, reason: 'JSONL line is not an object' });
-      continue;
-    }
-    records.push({ line, data: value as Record<string, unknown> });
+  for (const scanned of scanJsonlLines(text)) {
+    if ('reason' in scanned) errors.push({ line: scanned.line, reason: scanned.reason });
+    else records.push({ line: scanned.line, data: scanned.data });
   }
   return { records, errors };
 }
@@ -482,9 +516,16 @@ function zip(headers: string[], row: string[]): Record<string, unknown> {
   return out;
 }
 
+/**
+ * The formats read as one in-memory batch. `jsonl` is not one of them: it is
+ * scanned line by line by `scanJsonlLines` inside `ingestFile`, and leaving a
+ * `jsonl` arm here would be a branch nothing can reach.
+ */
+type BatchFileFormat = Exclude<FileFormat, 'jsonl'>;
+
 function parseByFormat(
   text: string,
-  options: FileIngestOptions,
+  options: FileIngestOptions & { format: BatchFileFormat },
 ): { records: ParsedRecord[]; errors: FileParseError[] } {
   switch (options.format) {
     case 'csv':
@@ -505,8 +546,6 @@ function parseByFormat(
       const records = rows.map((row, i) => ({ line: i + 1, data: zip(headers, row) }));
       return { records, errors };
     }
-    case 'jsonl':
-      return parseJsonlLines(text);
     case 'json':
       return parseJsonArrayLines(text);
     default: {
@@ -730,7 +769,33 @@ function buildSignal(record: Record<string, unknown>, options: FileIngestOptions
 
 /** Ingest a flat file into IR signals with zero silent loss. */
 export function ingestFile(text: string, options: FileIngestOptions): FileIngestResult {
-  const { records, errors } = parseByFormat(text, options);
+  const { format } = options;
+  if (format === 'jsonl') {
+    // Parsed lines become signals as they are scanned. Parse errors are kept
+    // apart until the end so the quarantine order does not change: every parse
+    // error first, then every rejected record, both in line order.
+    const signals: TelemetrySignal[] = [];
+    const parseErrors: FileQuarantineRecord[] = [];
+    const rejected: FileQuarantineRecord[] = [];
+    let missing = 0;
+    for (const scanned of scanJsonlLines(text)) {
+      if ('reason' in scanned) {
+        parseErrors.push({ line: scanned.line, reason: scanned.reason, record: '' });
+        continue;
+      }
+      const result = buildSignal(scanned.data, options);
+      if (result.ok) {
+        signals.push(result.signal);
+      } else if (result.kind === 'missing') {
+        missing += 1;
+      } else {
+        rejected.push({ line: scanned.line, reason: result.reason, record: summarize(scanned.data) });
+      }
+    }
+    return { signals, quarantine: [...parseErrors, ...rejected], missing };
+  }
+
+  const { records, errors } = parseByFormat(text, { ...options, format });
   const signals: TelemetrySignal[] = [];
   const quarantine: FileQuarantineRecord[] = [];
   let missing = 0;

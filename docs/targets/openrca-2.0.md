@@ -194,13 +194,20 @@ unverifiable rather than guessed at. Twenty-nine chains are empty and 18 instanc
 `process_applicable=false`; both are descriptor facts.
 
 `scripts/openrca2-roundtrip.mjs` reads the ten parquet tables of an instance (`normal` and
-`abnormal` metrics, sum, histogram, traces and logs) through `hyparquet`, derives each
-step's evidence from normal-versus-abnormal span durations, ingests the descriptor and
-scores the export. On four real instances (five descriptors, 14 chain steps) it scored
-**5 of 5 at `oracle=1.00`**, every step carrying measured evidence, with
-81,394 / 81,394 / 90,847 / 95,888 / 574,028 signals, 31,448 empty-service rows dropped,
-5,585 null/NaN metric values written as the `'NaN'` marker, and a 794 MB peak heap. The
-remaining 468 descriptors have not been round-tripped yet.
+`abnormal` metrics, sum, histogram, traces and logs) through `hyparquet` with only the
+columns the adapter uses, folds trace durations into per-service sums for the evidence, and
+ingests each JSONL body through the streaming reader. On the whole of the two small
+systems -- `hs` (160 descriptors) and `otel-demo` (32) -- it scored **192 of 192 at
+`oracle=1.00`** on the default 2,096 MB heap: 17,409,239 signals (13,810,630 `hs`,
+3,598,609 `otel-demo`), **243 of 243 chain steps with measured evidence**, 639,651
+empty-service rows dropped, 0 missing values, and a 408 MB peak heap (finding 790).
+
+The `ts` system's 281 descriptors over 275 instances are not yet round-tripped as a whole:
+they carry an estimated 430,050,644 readings (74 instances at one million or more, largest
+7,153,740). Two large `ts` cases (3,051,627 and 4,512,799 readings) were measured
+individually at `oracle=1.00` under a 6 GB heap, and one instance of about 6.1 million
+readings exceeds V8's maximum string length for a single metric body, so the whole corpus
+is a larger-heap or adapter decision recorded in finding 790 rather than a finished run.
 
 ## Failure modes
 

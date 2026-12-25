@@ -179,6 +179,9 @@ before the layer above it is meaningful.
 | OpenRCA 2.0's required faults are described from the tree's own labels | v3.211 |
 | The OpenRCA 2.0 round trip reads the tree's parquet and scores 5 of 473 descriptors | v3.211 |
 | The site inventory moves to 165 sites, 75 scripts and 187 calls | v3.211 |
+| The 99th reading moves `lane-drift` to 50 | v3.212 |
+| The JSONL ingest streams records instead of holding every parsed one | v3.212 |
+| The OpenRCA 2.0 round trip scores both small systems whole | v3.212 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4576,3 +4579,28 @@ claim.
 - **Three `fail()` sites in two new gate scripts.** `gate-sites.json` moves from 162 sites across
   73 of 112 scripts / 184 calls to 165 sites across 75 of 114 scripts / 187 calls, throws stay at
   122, and the tally and proof gates hold the new counts. (`v3.211`, finding 787)
+
+### The 99th reading moves `lane-drift` to 50 (v3.212)
+
+- **Reading 99 is recorded.** Run `51790763383` (commit `f1a8358…`, 10 of 10 jobs, 96 steps, 2 of
+  10 machine lines; `sensitivity` load 0.79 / 16,366,600 kB, `batteries` load 1.57 / 16,366,596 kB)
+  is the 99th entry in `golden-master/ci-readings.json`, and `lane-drift` prices 50 eligible
+  readings. (`v3.212`, finding 788)
+
+### The JSONL ingest streams records instead of holding every parsed one (v3.212)
+
+- **300,000 rows under a 192 MB heap.** `ingestFile`'s JSONL branch scans lines through a generator
+  and builds signals as it scans, keeping the quarantine order (parse errors before rejections);
+  the child-process regression test in `ingest.test.ts` fails with `heap out of memory` on the
+  array form and passes with 300,000 signals on the streaming form. (`v3.212`, finding 789)
+
+### The OpenRCA 2.0 round trip scores both small systems whole (v3.212)
+
+- **192 of 192 at `oracle=1.00` on the default 2,096 MB heap.** The full 2.87 GB tree was fetched
+  and verified, all 473 descriptors re-derived with 0 refusals, and the `hs` (160) and `otel-demo`
+  (32) descriptors scored 192 of 192 with 17,409,239 signals, 243 of 243 steps with measured
+  evidence, 639,651 empty-service rows dropped, 0 missing values and a 408 MB peak heap, after
+  column projection, folded trace sums and per-case function scoping were added to the adapter.
+  The 281 `ts` descriptors (430,050,644 estimated readings; largest 7,153,740) remain unread as a
+  whole, with two large cases individually at `oracle=1.00` under a 6 GB heap. (`v3.212`,
+  finding 790)

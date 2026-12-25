@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import {
   delimitedRows,
@@ -438,6 +439,29 @@ describe('ingestFile - JSONL and JSON', () => {
     expect(signals).toHaveLength(1);
     expect(quarantine).toHaveLength(1);
     expect(quarantine[0]).toMatchObject({ line: 2 });
+  });
+
+  it('streams a missing value, a rejection and two parse errors through the JSONL path in quarantine order', () => {
+    // The streaming branch has to keep three outcomes apart while scanning: a
+    // success becomes a signal, a declared-absent cell is counted as missing
+    // rather than quarantined, and a rejected record joins the quarantine after
+    // every parse error, both lists in line order.
+    const src = [
+      '{"timestamp":"2026-09-06T00:00:00Z","service":"order","metric":"cpu_usage","value":20}',
+      'not-json',
+      '{"timestamp":"2026-09-06T00:01:00Z","service":"order","metric":"cpu_usage","value":"high"}',
+      '[1,2]',
+      '{"timestamp":"2026-09-06T00:02:00Z","service":"order","metric":"cpu_usage","value":"NaN"}',
+    ].join('\n');
+    const layout: FileLayout = { timestamp: 'timestamp', service: 'service', metricName: 'metric', metricValue: 'value' };
+    const { signals, quarantine, missing } = ingestFile(src, { format: 'jsonl', signalKind: 'metric', layout });
+    expect(signals).toHaveLength(1);
+    expect(missing).toBe(1);
+    expect(quarantine).toEqual([
+      { line: 2, reason: 'malformed JSON line', record: '' },
+      { line: 4, reason: 'JSONL line is not an object', record: '' },
+      expect.objectContaining({ line: 3, reason: expect.stringContaining("metric value 'high'") }),
+    ]);
   });
 });
 
@@ -977,5 +1001,40 @@ describe('ingestFile - one service written two ways', () => {
     });
     const names = [...spans.signals, ...lines.signals].map((s) => s.resource['service.name']);
     expect(names).toEqual(['frontend', 'frontend']);
+  });
+});
+
+
+// The probe below spends 1,906 ms standalone building and ingesting 300,000 rows
+// in a child process, above the 1,000 ms floor under which vitest's 5,000 ms
+// default decides nothing. The stated budget is 60,000 ms: 31x the measured cost,
+// and the child's heap is capped independently of this process.
+describe('a JSONL body larger than the heap that used to hold its records', { timeout: 60_000 }, () => {
+  it('streams records into signals under a 192 MB heap where the array form ran out', () => {
+    // The probe builds 300,000 metric rows -- about the size of an OpenRCA 2.0
+    // `ts` metrics table -- and ingests them in a child process capped at 192 MB.
+    // Holding every parsed record before converting any of them, as the reader
+    // did, exhausted that cap on the measured revision; streaming one record at
+    // a time passes with the same rows and the same validation. The child runs
+    // the built entry point, as the script tests do, and the assertion is the
+    // child's own exit and count rather than a heap reading taken in-process.
+    const entry = new URL('../dist/index.js', import.meta.url).href;
+    const probe = [
+      `import { ingestFile } from ${JSON.stringify(entry)};`,
+      "let parts = [];",
+      'for (let i = 0; i < 300000; i += 1) {',
+      "  parts.push(JSON.stringify({ time: new Date(1700000000000 + i * 1000).toISOString(), service: 'svc', metric: 'm', value: i }));",
+      '}',
+      "const text = parts.join('\\n');",
+      "const result = ingestFile(text, { format: 'jsonl', signalKind: 'metric', layout: { timestamp: 'time', service: 'service', metricName: 'metric', metricValue: 'value' } });",
+      "if (result.signals.length !== 300000 || result.quarantine.length !== 0) process.exit(2);",
+      "console.log('streamed ' + result.signals.length);",
+    ].join('\n');
+    const outcome = spawnSync(process.execPath, ['--max-old-space-size=192', '--input-type=module', '-e', probe], {
+      encoding: 'utf8',
+    });
+    expect(outcome.stderr).not.toContain('heap out of memory');
+    expect(outcome.status).toBe(0);
+    expect(outcome.stdout.trim()).toBe('streamed 300000');
   });
 });

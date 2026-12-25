@@ -1408,10 +1408,10 @@ zero exits 22); throws stay at 122 (22 fatal, 89 unguarded, 1 guarded, 10 rethro
 | the assertion | 98 readings in the ledger; `lane-drift` eligible 49; 10 entries open; 170 acceptance clauses indexed; all gates green |
 | real descriptor corpus | `anon-ops/ops-lite`: 455 instances, **473 required-fault descriptors**, 0 refused; 258 injection lists cross-checked, 197 uncheckable; 29 empty chains, 18 `process_applicable=false` |
 | real round trip | four instances / five descriptors: **5 of 5 at `oracle=1.00`**, 81,394 / 81,394 / 90,847 / 95,888 / 574,028 signals, 14 of 14 steps with measured evidence, 31,448 dropped rows, 5,585 missing values, 794 MB peak heap |
-| `core` test suite | **284 files, 7,639 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **288 files, 7,859 tests passed** (as of this commit) |
+| `core` test suite | **284 files, 7,639 tests passed** (at v3.211) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.211) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.211) |
+| repo test suite | **288 files, 7,859 tests passed** (at v3.211) |
 | new tests | **7,609 -> 7,639 core (+30)** |
 | test lines | **131,814 -> 132,787 core** |
 | `Source lines` | **38,017**; `Tracked files` **735** |
@@ -1425,3 +1425,74 @@ not been read. That the 197 string-shaped `engine_config` records are cross-chec
 an empty chain is a verified absence of propagation. That Cloud-OpsBench or ITBench is read
 by any round trip. That `oracle=1.00` says anything about a solver. No LLM call is made and
 the cost is zero.
+
+## v3.212 — the JSONL ingest streams, the round trip fits its memory, and both small systems score whole (findings 788-790)
+
+The full OpenRCA 2.0 tree was fetched and verified, and driving it through the
+round trip exposed three memory defects that had stayed below the five-descriptor
+sample: a JSONL reader that held every parsed record, a parquet reader that decoded
+every column, and a loop frame that kept the previous instance alive. All three are
+fixed, and the two small systems now score whole on the default heap.
+
+**Finding 788 — the 99th reading.** Run `51790763383` (commit
+`f1a83582bdd904265b060cd60d4a268aab04b59e`, 10 of 10 jobs, 96 steps, 2 of 10 machine
+lines; `sensitivity` load 0.79 / 16,366,600 kB, `batteries` load 1.57 / 16,366,596 kB)
+is recorded in `golden-master/ci-readings.json`, and `lane-drift` now prices **50**
+eligible readings (50..99).
+
+**Finding 789 — the JSONL ingest streams.** `ingestFile` split a JSONL body into lines,
+parsed all of them into a `records` array, and only then built signals. A 300,000-row
+probe exhausted a 192 MB heap on that form. The scan is a generator now and the JSONL
+branch builds signals as it scans, keeping the quarantine order (parse errors before
+rejections); `parseJsonl` still returns the whole result for its callers. The regression
+test spawns a child capped at `--max-old-space-size=192` over 300,000 metric rows and
+asserts 300,000 signals and exit 0; the array form fails the same probe with `heap out
+of memory`.
+
+**Finding 790 — the round trip fits its memory and both small systems score whole.**
+The 2.87 GB tree fetched cleanly (6,374 files, 2,872,924,770 bytes, every digest
+verified) and still yields 473 descriptors with 0 refusals. Each table is now decoded
+with only the columns the adapter reads (the `attr.*` columns are dropped at read
+time), trace durations are folded into per-service sums instead of a points array, and
+each case and each instance runs in its own function so the previous large values are
+unreachable before the next begins. The sweep of the two small systems -- `hs` (160
+descriptors, 148 instances) and `otel-demo` (32 descriptors, 32 instances) on the
+default 2,096 MB heap -- scored **192 of 192 at `oracle=1.00`** in 117 s wall with
+**17,409,239 signals** (13,810,630 `hs`, 3,598,609 `otel-demo`), **243 of 243 chain
+steps with measured evidence** (171 `hs`, 72 `otel-demo`), **639,651 empty-service
+rows dropped**, 0 missing values, and a **408 MB peak heap** of the 2,096 MB budget.
+Twenty descriptors have an empty chain. The `ts` system's 281 descriptors (275
+instances) carry an estimated **430,050,644 readings** (74 instances at one million or
+more, largest 7,153,740) and are not yet round-tripped as a whole; two large cases
+(3,051,627 and 4,512,799 readings) were measured individually at `oracle=1.00` under a
+6 GB heap, and one instance of about 6.1 million readings exceeds V8's maximum string
+length for a single metric body.
+
+### Readings
+
+> Ledger for `v3.212`.
+
+| item | value |
+| --- | --- |
+| the subject | a streaming JSONL ingest, the round trip's memory fixes, and the whole `hs` and `otel-demo` sweep (findings 788-790) |
+| the string | `node scripts/measure-ci-baseline.mjs 51790763383` recorded `10 job(s) and 96 step(s) from run 51790763383; the history holds 99 reading(s)` |
+| the assertion | 99 readings in the ledger; `lane-drift` eligible 50; 10 entries open; 173 acceptance clauses indexed; all gates green |
+| real descriptor corpus | `anon-ops/ops-lite`: 455 instances, **473 required-fault descriptors**, 0 refused; 258 injection lists cross-checked, 197 uncheckable; 29 empty chains, 18 `process_applicable=false` |
+| real round trip | **192 of 192** at `oracle=1.00`: 180 instances (`hs` 160 + `otel-demo` 32), 17,409,239 signals, 243 of 243 steps with measured evidence, 639,651 dropped rows, 0 missing values, **408 MB peak heap** of 2,096 MB; `ts` 281 descriptors (430,050,644 estimated readings) unread as a whole |
+| `core` test suite | **284 files, 7,641 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **288 files, 7,861 tests passed** (as of this commit) |
+| new tests | **7,639 -> 7,641 core (+2)** |
+| test lines | **132,787 -> 132,847 core** |
+| `Source lines` | **38,082**; `Tracked files` **735** |
+| CI | run `51790763383`: **10 of 10 jobs success** -- recorded as the 99th reading; `lane-drift` eligible 49 -> **50**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 788-790 added under three clauses; 170 -> 173 clauses |
+
+### What is not claimed
+
+That the 281 `ts` descriptors were round-tripped as a whole: they were not, and the
+six-GB individual scores of two large cases are not a sweep. That a 6.1-million-reading
+instance is ingestible as one file: it is not, under V8's maximum string length. That
+the 197 string-shaped `engine_config` records are cross-checked. That an empty chain is
+a verified absence of propagation. No LLM call is made and the cost is zero.

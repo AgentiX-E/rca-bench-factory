@@ -1,6 +1,6 @@
 # Audit · volume 16
 
-Findings 781–787, from the rounds recorded in `progress/volume-25.md` as `v3.210` and `v3.211`.
+Findings 781–790, from the rounds recorded in `progress/volume-25.md` as `v3.210`, `v3.211` and `v3.212`.
 
 ## Finding 781 — three Hugging Face trees are pinned by listing digest, and `fetch-hf-tree.mjs` verifies every byte
 
@@ -119,3 +119,58 @@ Registering the two scripts as `gate` and deriving their rows moves `gate-sites.
 unguarded, 1 guarded, 10 rethrow). All three new sites are `fail()` calls proved by
 `gen-openrca2-cases.test.ts` (one) and `openrca2-roundtrip.test.ts` (two), so every refusal
 still passes through one exit per script.
+
+
+## Finding 788 — the 99th reading moves `lane-drift` to 50
+
+Run `51790763383` (commit `f1a83582bdd904265b060cd60d4a268aab04b59e`, the run of the commit that
+ships the OpenRCA 2.0 descriptors and round trip, 10 of 10 jobs, 96 steps, 2 of 10 machine lines;
+`sensitivity` load 0.79 / 16,366,600 kB, `batteries` load 1.57 / 16,366,596 kB) is recorded as the
+99th entry in `golden-master/ci-readings.json`, and `lane-drift` prices **50** eligible readings
+(50..99).
+
+## Finding 789 — the JSONL ingest streams records instead of holding every parsed one
+
+`ingestFile` in `packages/core/src/ingest/file.ts` split a JSONL body into lines, parsed every line
+into a `records` array and only then converted them to signals. On a three-million-line body -- an
+OpenRCA 2.0 `ts` instance's metric table -- the text, the line slices, the parsed records and the
+signals were all live at once, and a 300,000-row probe measured here exhausted a 192 MB heap before
+the first reading was converted. The scan is now a generator (`scanJsonlLines`) and the JSONL branch
+of `ingestFile` builds signals as it scans; parse errors are collected and placed before rejections
+in the quarantine, which is the order the array form produced. `parseJsonl` still returns the whole
+parsed result for its callers and reads through the same scan.
+
+`ingest.test.ts` holds the regression: a child process capped at `--max-old-space-size=192`
+ingests 300,000 metric rows through the built entry point and exits 0 with 300,000 signals. On the
+revision before this change the same probe died with `heap out of memory`; on this one it passes.
+The core suite is now **284 files, 7,641 tests**.
+
+## Finding 790 — the OpenRCA 2.0 round trip fits large instances in memory and scores both small systems whole
+
+The 2.87 GB tree was fetched (6,374 files, 2,872,924,770 bytes, all digests verified) and its 455
+instances yield the same 473 required-fault descriptors and 0 refusals. Reading the full tree
+exposed three memory defects in the round-trip adapter, each fixed and measured:
+
+- `parquetReadObjects` decoded every column of every row, a dozen `attr.*` columns beside the four
+  the IR reads; each table is now decoded with only the columns the adapter uses.
+- the adapter kept all trace points for the evidence pass; durations and counts are now folded into
+  per-service normal/abnormal sums as the trace tables are read, and `evidenceFor` reads those sums.
+- the main loop held the previous case's adapted texts and ingest bundle in its own frame; each
+  case and each instance is now processed in its own function so the large values are unreachable
+  before the next begins.
+
+The sweep of both small systems -- `hs` (160 descriptors, 148 instances) and `otel-demo` (32
+descriptors, 32 instances), run on the default 2,096 MB heap -- scored **192 of 192 descriptors at
+`oracle=1.00`** in 117 s wall (93,364 ms summed case time) with **17,409,239 signals** (13,810,630
+`hs`, 3,598,609 `otel-demo`; per case 59,105 to 174,363), **243 of 243 chain steps with measured
+evidence** (171 `hs`, 72 `otel-demo`), **639,651 empty-service rows dropped**, 0 missing values,
+and a **408 MB peak heap** of the 2,096 MB budget. Twenty of the 192 descriptors have an empty chain.
+
+The `ts` system is not yet round-tripped: its 281 descriptors over 275 instances carry an estimated
+**430,050,644 readings** (74 instances at one million or more, largest 7,153,740), and the largest
+ones exceed what a single default-heap process holds. Two were measured individually at a 6 GB
+heap: 3,051,627 readings (`batch-01KQJ23RSSQ3W1ESP1DJDHDFE2-f1`) and 4,512,799 readings
+(`batch-01KQJ24CAJ4D1KH8T37QBKFD7V-f1`), each at `oracle=1.00` with all its steps evidenced. A
+third, estimated at 6,078,166 readings, writes a metric body longer than V8's maximum string
+length, so it cannot be ingested as one file without a change to the adapter or the ingest
+contract. These limits are recorded rather than worked around.
