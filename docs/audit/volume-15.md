@@ -3681,3 +3681,81 @@ Across the six shard slices: **335 of 335 at `oracle=1.00`**, 0 failed -- **474,
 contribute **76,257,319** rows read / **43,571,546** kept / **0** dropped. `O-150` is closed; the
 live list reads **10** entries open and **140** closures (150 = 10 + 140); O-001 and the L4 row
 carry the new totals.
+
+## Finding 773 — the 96th reading, and `lane-drift` eligible 46 -> 47
+
+Run `51760863943` (commit `687dc7a117824e2f7fba2b06b36495e0110d2642`, **10 of 10 jobs
+success**, 96 steps, 2 of 10 jobs carrying a machine line) is the **96th** entry in
+`golden-master/ci-readings.json`. Both machine lines report 4 CPUs: `sensitivity` at
+load 1.68 with 16,366,600 kB of memory and `batteries` at load 1.63 with 16,365,588 kB.
+`lane-drift` now prices 47 eligible readings (50..96), and `lane-drift.test.ts` asserts 47.
+
+## Finding 774 — the eight OpenRCA 1.0 label tables are pinned assets
+
+The six slices shipped telemetry only. Their labels are eight CSV tables upstream keeps
+beside the telemetry: `query.csv` and `record.csv` for Telecom, Bank, Market cloudbed-1
+and Market cloudbed-2. They are now assets of the `openrca-1.0` anchor in
+`golden-master/official-assets.json`, each pinned at the same Hugging Face mirror revision
+the slices were cut from (`cdreetz/OpenRCA`, `7a29a7c3600cc07b7760a6c5097d36ac8573f039`),
+with measured bytes and sha256: Telecom 20,356 / 3,030, Bank 56,803 / 8,668, Market 1
+33,649 / 5,356, Market 2 36,012 / 6,027. `extractsTo` is null because a CSV is not an
+archive, the licence and source match the slices, and the registry holds 25 fetchable
+assets in 15,579 bytes -- still under the metadata ceiling of 20,000 bytes. The registry
+check prints `25 asset(s): 25 pinned, 6 declared unfetchable`.
+
+## Finding 775 — `fetch-openrca-labels.mjs` resolves the name the fetcher cannot know
+
+`fetch-official.mjs` saves a verified download under its asset id; `gen-openrca-cases.mjs`
+reads the labels as `query.csv` and `record.csv` in one directory. Neither should learn
+the other's naming rule. `scripts/fetch-openrca-labels.mjs` owns the mapping: six slice
+ids to four systems (early and late slices of one system share its labels; the two Market
+clusters do not), two label asset ids per slice, and two renames after the fetcher
+returns. It spawns `fetch-official.mjs` with the registry pins (forwarding `--registry`
+for tests), so the digest check, retries and the 8 MiB-chunk hash stay in one script.
+`--plan` prints the two ids and exits 0, which makes the mapping assertable against the
+committed registry without the network.
+
+All refusals go through one `fail()`, so `gate-sites.json` moves from 160 to **161 sites
+across 72 of 111 scripts** (`excluded.zero` 20 -> 21, calls 180 -> 182, the plan exit
+being the literal zero). `fetch-openrca-labels.mjs` is classified `gate` in the register;
+`gate-costs.json` re-measured **72 of 72 gates caught** (was 71). Ten tests in
+`fetch-openrca-labels.test.ts` cover: six slices and two registry-held ids each, the
+pinned URLs and their common directory, early/late pairing, the two distinct Market
+clusters, missing `--slice`, an unknown slice, a flag without a value, missing `--out`,
+a loopback download renamed to the two names, and a 404 on `record.csv` failing by asset
+name. A real fetch through the registry pins reported `VERIFIED` 20,356 bytes and 3,030
+bytes and wrote both names.
+
+## Finding 776 — `official-data.yml` dispatches one OpenRCA 1.0 slice
+
+`workflow_dispatch` now offers `openrca-1.0` among the anchors and a `slice` choice whose
+six options are the registry's slice ids (default `openrca-telecom-dates-early`). The
+fetch step branches: the OpenRCA arm adds `--asset "$SLICE"`, and the step exports `tag`
+(the slice id for OpenRCA, the anchor otherwise) so the uploaded artefact is named
+`<slice>-round-trip` instead of six slices sharing `openrca-1.0`. A guarded step fetches
+the labels into `$LABELS` (`$RUNNER_TEMP/labels`, outside the report directory the
+artefact uploads); guarded steps derive descriptors from `$OFFICIAL_DIR` and `$LABELS`
+and run `openrca-roundtrip.mjs` under `--max-old-space-size=12288` and a 240-minute
+bound. The three RCAEval-only steps carry the inverse guard. The six slices share one
+concurrency group because they share one anchor, and the header says so.
+
+`official-data-openrca.test.ts` holds five rules with six mutation controls (12 tests):
+dispatch coverage against the registry, the OpenRCA steps' guards/flags/bounds, the
+inverse guards, the artefact tag, and the labels directory outside `REPORTS`.
+`official-data-destination.test.ts` grows from 17 to 19 tests: the path rule now reads
+every `fetch-official.mjs` invocation (each `--out` must be `$OFFICIAL_DIR` or `$LABELS`,
+the corpus arm reports `$PINS`), a mutation moves the label fetch to a literal path, and
+the executed naming step asserts `OPENRCA_CASES`, `OPENRCA_SCORES` and `LABELS` under the
+runner's temp root.
+
+## Finding 777 — the workflow header and O-001 no longer say the runner cannot run OpenRCA
+
+The header's section titled "What this workflow does not fetch" said the six shard
+releases' round trip was not run here (true when finding 751 recorded it) and pointed
+only at the unfetchable five. It now says what a scheduled run fetches and what a
+dispatch fetches, keeps the unfetchable five pointed at the registry, and adds the
+labels-outside-the-artefact fact. `workflow-claims.test.ts` was rewritten to assert the
+dispatch sentence and the round trip rather than the absence; the old "does not claim a
+nonexistent workflow handles OpenRCA" assertions remain. `O-001` moves from 17 to 25
+fetchable assets and names `fetch-openrca-labels.mjs`; still five remaining score
+targets, so O-001 stays open.

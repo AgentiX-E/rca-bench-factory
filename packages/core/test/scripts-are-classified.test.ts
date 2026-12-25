@@ -650,6 +650,7 @@ const REGISTER: Record<string, Entry> = {
   // enumerable; what does not exist is a CI job that could supply the bytes.
   'derive-openrca-archive.mjs': { class: 'gate' },
   'fetch-official.mjs': { class: 'gate' },
+  'fetch-openrca-labels.mjs': { class: 'gate' },
   'gen-examples.mjs': { class: 'gate' },
   'gen-openrca-cases.mjs': { class: 'gate' },
   'gen-rcaeval-cases.mjs': { class: 'gate' },

@@ -403,8 +403,12 @@ describe('the two baskets are a partition of the calls, not a remainder', { time
     // is a site because its argument is not the literal zero. The three calls and three sites
     // are a line through the origin again, and the reason is the same one as v3.157's: both
     // scripts put every refusal through one `fail()` rather than giving each guard its own exit.
-    expect(calls).toBe(180);
-    expect(sites).toBe(160);
+    // 180/160 -> 182/161 in v3.209: `fetch-openrca-labels.mjs` maps a slice to its two
+    // label assets and renames what `fetch-official.mjs` verified. Every refusal goes
+    // through one `fail()`, so one site; its `--plan` exit is the literal zero and lands
+    // in `excluded.zero` (20 -> 21). Two calls, one of each, so the pair moves by two.
+    expect(calls).toBe(182);
+    expect(sites).toBe(161);
     // Both were filed as `indirect` before v3.44: a real exit whose statement it is
     // not, and the one that carries `main()`'s verdict.
     expect(continuationSites).toEqual([

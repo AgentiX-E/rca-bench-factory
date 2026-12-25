@@ -1,8 +1,8 @@
 {
   "rule": "a process.exit(...) call whose argument is not a known zero -- no argument at all is zero; sites and zero partition every process.exit call, whatever position the call sits in; a reference to the exit family that is not a call is refused rather than counted; see scripts/derive-gate-sites.mjs",
-  "scanned": 110,
+  "scanned": 111,
   "excluded": {
-    "zero": 20
+    "zero": 21
   },
   "sites": [
     {
@@ -600,6 +600,13 @@
       "diagnostic": "\\n${unreachable.length} of ${results.length} asset(s) could not be reached.",
       "status": "proved",
       "provedBy": "packages/core/test/fetch-official.test.ts"
+    },
+    {
+      "script": "scripts/fetch-openrca-labels.mjs",
+      "line": 71,
+      "diagnostic": "error: ${message}",
+      "status": "proved",
+      "provedBy": "packages/core/test/fetch-openrca-labels.test.ts"
     },
     {
       "script": "scripts/gen-examples.mjs",

@@ -149,13 +149,18 @@ function checkNoHardcodedTempPath(text: string): string[] {
     .map(({ line, number }) => `line ${number} names /tmp in executable text: ${line.trim()}`);
 }
 
-/** Every path handed to a script is one of the four declared variables. */
+/** Every path handed to a script is one of the declared variables. */
 function checkPathsAreVariables(text: string): string[] {
   const expected: [string, string[]][] = [
-    ['scripts/fetch-official.mjs', ['--out "$OFFICIAL_DIR"', '--report-pins "$PINS"']],
     ['scripts/gen-rcaeval-cases.mjs', ['--official-dir "$OFFICIAL_DIR"', '--out "$CASES"']],
     ['scripts/check-official.mjs', ['--official-dir "$OFFICIAL_DIR"', '--cases "$CASES"', '--report "$SCORES"']],
     ['scripts/apply-pins.mjs', ['--report "$PINS"']],
+    ['scripts/fetch-openrca-labels.mjs', ['--slice "$SLICE"', '--out "$LABELS"']],
+    ['scripts/gen-openrca-cases.mjs', ['--slice "$OFFICIAL_DIR"', '--labels "$LABELS"', '--out "$OPENRCA_CASES"']],
+    [
+      'scripts/openrca-roundtrip.mjs',
+      ['--slice "$OFFICIAL_DIR"', '--cases "$OPENRCA_CASES"', '--report "$OPENRCA_SCORES"'],
+    ],
   ];
   const violations: string[] = [];
   for (const [script, flags] of expected) {
@@ -168,6 +173,26 @@ function checkPathsAreVariables(text: string): string[] {
       if (!command.includes(flag)) {
         violations.push(`${script} is not given ${flag}: ${command}`);
       }
+    }
+  }
+  // `fetch-official.mjs` runs once per corpus and once per label table, so the
+  // rule is per invocation: every one writes to a declared destination, and the
+  // corpus fetch (the one naming no single `--asset`) reports the digests it
+  // measured. Checking only the first invocation left a second one free to write
+  // to any path a hand edit named.
+  const fetches = commands(text).filter(
+    (candidate) =>
+      candidate.includes('node scripts/fetch-official.mjs ') && candidate.includes('--anchor '),
+  );
+  if (fetches.length === 0) {
+    violations.push('scripts/fetch-official.mjs is never invoked');
+  }
+  for (const command of fetches) {
+    if (!/--out "\$(?:OFFICIAL_DIR|LABELS)"/.test(command)) {
+      violations.push(`fetch-official writes somewhere other than a declared destination: ${command}`);
+    }
+    if (!command.includes('--asset ') && !command.includes('--report-pins "$PINS"')) {
+      violations.push(`the corpus fetch does not report its pins: ${command}`);
     }
   }
   return violations;
@@ -310,6 +335,11 @@ describe('official-data.yml · the rules can fail', () => {
       '--anchor "$ANCHOR" --out /scratch/official',
     ],
     [
+      'the label fetch handed a literal path',
+      '--slice "$SLICE" --out "$LABELS"',
+      '--slice "$SLICE" --out /scratch/labels',
+    ],
+    [
       'the status-3 case deleted',
       '              3)\n',
       '',
@@ -435,7 +465,16 @@ describe('official-data.yml · the naming step, executed', () => {
     try {
       const run = runBlockIn(tmp, runBlockOf(text, 'Name the destination once'));
       expect(run.status, run.stderr).toBe(0);
-      for (const name of ['OFFICIAL_DIR', 'REPORTS', 'PINS', 'CASES', 'SCORES']) {
+      for (const name of [
+        'OFFICIAL_DIR',
+        'REPORTS',
+        'PINS',
+        'CASES',
+        'SCORES',
+        'OPENRCA_CASES',
+        'OPENRCA_SCORES',
+        'LABELS',
+      ]) {
         expect(run.exported).toMatch(new RegExp(`^${name}=${tmp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/`, 'm'));
       }
       // Every report is inside the directory the upload publishes, which is the
@@ -443,6 +482,12 @@ describe('official-data.yml · the naming step, executed', () => {
       expect(run.exported).toMatch(/^PINS=.*\/reports\/pins\.json$/m);
       expect(run.exported).toMatch(/^CASES=.*\/reports\/rcaeval-cases\.json$/m);
       expect(run.exported).toMatch(/^SCORES=.*\/reports\/rcaeval-scores\.json$/m);
+      expect(run.exported).toMatch(/^OPENRCA_CASES=.*\/reports\/openrca-cases\.json$/m);
+      expect(run.exported).toMatch(/^OPENRCA_SCORES=.*\/reports\/openrca-scores\.json$/m);
+      // The labels live outside the report directory the artefact uploads, so the
+      // answer key never reaches the artefact.
+      expect(run.exported).toMatch(/^LABELS=.*\/labels$/m);
+      expect(run.exported).not.toMatch(/^LABELS=.*\/reports\//m);
       expect(existsSync(join(tmp, 'official'))).toBe(true);
       expect(existsSync(join(tmp, 'reports'))).toBe(true);
     } finally {

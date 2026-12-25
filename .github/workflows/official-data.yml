@@ -23,17 +23,18 @@ name: Official data
 # which is a plain HTTPS host; nothing about this needs a licensed download or an
 # interactive step.
 #
-# ## What this workflow does not fetch, and what that costs
+# ## What this workflow fetches
 #
-# Three anchors, `rcaeval-re1|re2|re3`, of nine score targets. The registry also
-# carries six fetchable OpenRCA 1.0 shard releases, which
-# `scripts/fetch-official.mjs` verifies and unpacks but whose round trip this
-# workflow does not run (finding 751), and five score targets that are declared
-# unfetchable in `golden-master/official-assets.json`, and that file is the
-# authority on each one's reason and its alternative -- this comment does not
-# restate them, because a second copy of a fact is a second thing to drift.
-# Finding 753 verified the five targets' public endpoints; reading them needs a
-# fetch mode this tree does not have yet (O-001).
+# Three anchors, `rcaeval-re1|re2|re3`, of nine score targets are what the
+# schedule and the default dispatch fetch. The registry also carries six fetchable OpenRCA 1.0 shard releases on the `openrca-1.0` anchor, and each is
+# a slice of one system's dates: a dispatch may name that anchor and one slice,
+# and the workflow then fetches the slice, its two upstream label tables (through
+# the registry pins, with `scripts/fetch-openrca-labels.mjs`), derives the
+# descriptors with `scripts/gen-openrca-cases.mjs`, and round-trips it with
+# `scripts/openrca-roundtrip.mjs`. One slice per dispatch because the six total
+# 7.8 GB compressed and about 34 GB extracted, which no runner holds.
+#
+# The remaining five score targets are declared unfetchable in `golden-master/official-assets.json`, and that file is the authority on each one's reason and its alternative -- this comment does not restate them, because a second copy of a fact is a second thing to drift. Finding 753 verified the five targets' public endpoints; reading them needs a fetch mode this tree does not have yet (O-001).
 #
 # The OpenRCA entries are worth one line here, because this header used to get
 # them wrong. It said the OpenRCA corpora "are handled by the
@@ -63,7 +64,9 @@ name: Official data
 # discarded with the runner. `scripts/fetch-official.mjs` refuses a destination
 # inside the repository, and `scripts/check-no-vendored-data.mjs` fails the build
 # if any of it ever reaches git. Nothing here is committed except the reported
-# outcome.
+# outcome. The OpenRCA label tables are fetched into `$RUNNER_TEMP/labels`, on
+# the same filesystem and outside both the working tree and the report directory,
+# so the answer key is never uploaded as an artefact.
 #
 # ## Why `runner.temp` and not `/tmp`
 #
@@ -103,6 +106,19 @@ on:
           - rcaeval-re1
           - rcaeval-re2
           - rcaeval-re3
+          - openrca-1.0
+      slice:
+        description: Which OpenRCA 1.0 slice to round-trip when anchor is openrca-1.0
+        required: false
+        default: openrca-telecom-dates-early
+        type: choice
+        options:
+          - openrca-telecom-dates-early
+          - openrca-telecom-dates-late
+          - openrca-market-cloudbed-1
+          - openrca-market-cloudbed-2
+          - openrca-bank-dates-early
+          - openrca-bank-dates-late
   schedule:
     # Mondays at 04:17 UTC. Off the hour so it does not queue behind the
     # top-of-hour jobs every other repository also schedules.
@@ -130,7 +146,10 @@ permissions:
 # produced anything.
 #
 # Keyed on the anchor so a run of `rcaeval-re1` does not block `rcaeval-re3`;
-# they fetch different assets and do not contend.
+# they fetch different assets and do not contend. The six OpenRCA slices share
+# one anchor and therefore one group: two dispatches of different slices
+# serialize, which costs one run queued behind another and keeps concurrent
+# transfers off a host that rate-limits.
 concurrency:
   group: official-data-${{ github.event.inputs.anchor || 'rcaeval-re2' }}
   cancel-in-progress: false
@@ -183,6 +202,9 @@ jobs:
             echo "PINS=$REPORTS/pins.json"
             echo "CASES=$REPORTS/rcaeval-cases.json"
             echo "SCORES=$REPORTS/rcaeval-scores.json"
+            echo "OPENRCA_CASES=$REPORTS/openrca-cases.json"
+            echo "OPENRCA_SCORES=$REPORTS/openrca-scores.json"
+            echo "LABELS=$RUNNER_TEMP/labels"
           } >> "$GITHUB_ENV"
           mkdir -p "$OFFICIAL_DIR" "$REPORTS"
 
@@ -252,9 +274,16 @@ jobs:
         id: fetch
         env:
           ANCHOR: ${{ github.event.inputs.anchor || 'rcaeval-re2' }}
+          SLICE: ${{ github.event.inputs.slice || 'openrca-telecom-dates-early' }}
         run: |
           set -eu
           echo "anchor=${ANCHOR}" >> "$GITHUB_OUTPUT"
+          # One tag per run: the anchor for an RCAEval run, the slice id for an
+          # OpenRCA run, because six slice assets share one anchor and an artefact
+          # named only `openrca-1.0` would not say which slice produced it.
+          tag="$ANCHOR"
+          if [ "$ANCHOR" = "openrca-1.0" ]; then tag="$SLICE"; fi
+          echo "tag=${tag}" >> "$GITHUB_OUTPUT"
           # A wrapper timeout, because the script's own bound is per attempt and an
           # anchor has several assets: three assets x three attempts x 900s is 2h15m
           # of curl, which fits inside the job's 90 minutes only because the job
@@ -269,8 +298,13 @@ jobs:
           # verified and unpacked two of them (finding 262). 70 minutes leaves the
           # build (~3) and the round trip (~10) inside the job's 90.
           status=0
-          timeout 4200 node scripts/fetch-official.mjs \
-            --anchor "$ANCHOR" --out "$OFFICIAL_DIR" --report-pins "$PINS" || status=$?
+          if [ "$ANCHOR" = "openrca-1.0" ]; then
+            timeout 4200 node scripts/fetch-official.mjs \
+              --anchor "$ANCHOR" --asset "$SLICE" --out "$OFFICIAL_DIR" --report-pins "$PINS" || status=$?
+          else
+            timeout 4200 node scripts/fetch-official.mjs \
+              --anchor "$ANCHOR" --out "$OFFICIAL_DIR" --report-pins "$PINS" || status=$?
+          fi
           {
             echo "### Fetch outcome"
             echo
@@ -364,11 +398,36 @@ jobs:
       # to avoid. Deriving them here means the labels and the injection instants
       # come from the same bytes the round trip scores.
       - name: Derive the case descriptors from what was downloaded
+        if: github.event.inputs.anchor != 'openrca-1.0'
         run: |
           set -eu
           node scripts/gen-rcaeval-cases.mjs --official-dir "$OFFICIAL_DIR" --out "$CASES"
 
+      # OpenRCA 1.0's labels are two CSV tables upstream keeps beside the
+      # telemetry: the join needs them as `query.csv` and `record.csv` in one
+      # directory, and `fetch-openrca-labels.mjs` fetches them through the
+      # registry pins and renames them. They land in `$LABELS`, outside both the
+      # working tree and the report directory, so the answer key never reaches an
+      # artefact. The registry holds two label assets per system, pinned at the
+      # same upstream revision the slices were cut from.
+      - name: Fetch the OpenRCA label tables for the slice
+        if: github.event.inputs.anchor == 'openrca-1.0'
+        timeout-minutes: 15
+        env:
+          SLICE: ${{ github.event.inputs.slice || 'openrca-telecom-dates-early' }}
+        run: |
+          set -eu
+          node scripts/fetch-openrca-labels.mjs --slice "$SLICE" --out "$LABELS"
+
+      - name: Derive the OpenRCA case descriptors from the slice and its labels
+        if: github.event.inputs.anchor == 'openrca-1.0'
+        timeout-minutes: 10
+        run: |
+          set -eu
+          node scripts/gen-openrca-cases.mjs --slice "$OFFICIAL_DIR" --labels "$LABELS" --out "$OPENRCA_CASES"
+
       - name: Round-trip the corpus and score it with the official rule
+        if: github.event.inputs.anchor != 'openrca-1.0'
         timeout-minutes: 240
         run: |
           set -eu
@@ -419,7 +478,22 @@ jobs:
       # `traces.csv` were tried against `tracets_lat.csv` and every one missed all
       # 1649 cells. RE3 ships none of the three, so this step checks whatever the
       # fetched anchor happens to hold and refuses an anchor that holds nothing.
+      # The OpenRCA round trip reads one date's tables per case in one pass and
+      # scores each case with the pinned OpenRCA metric. The heap and the bound
+      # are the same measured pair as the RCAEval arm: the largest slice case
+      # reached 4.4 GB locally, so 12288 MB leaves room for the process beside
+      # the slice's tables, and the 240-minute step bound holds the 50-minute
+      # wall clock of the slowest slice with room for a slower runner.
+      - name: Round-trip the OpenRCA slice and score it with the official rule
+        if: github.event.inputs.anchor == 'openrca-1.0'
+        timeout-minutes: 240
+        run: |
+          set -eu
+          NODE_OPTIONS="--max-old-space-size=12288" \
+            node scripts/openrca-roundtrip.mjs --slice "$OFFICIAL_DIR" --cases "$OPENRCA_CASES" --report "$OPENRCA_SCORES"
+
       - name: Every aggregate table the corpus ships is either reproduced or refused
+        if: github.event.inputs.anchor != 'openrca-1.0'
         run: |
           set -eu
           node scripts/check-aggregate-tables.mjs --official-dir "$OFFICIAL_DIR"
@@ -439,7 +513,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: rcaeval-${{ steps.fetch.outputs.anchor || 'rcaeval-re2' }}-round-trip
+          name: ${{ steps.fetch.outputs.tag || 'rcaeval-re2' }}-round-trip
           # `with:` is evaluated before the step runs, so it cannot read the
           # variables the naming step exported at run time. The directory is
           # named again here as an expression -- and a test holds this path's

@@ -170,14 +170,16 @@ describe('workflows · the OpenRCA route is described as measured, not as handle
     expect(Math.abs(emptyCache - scoping)).toBeLessThan(400);
   });
 
-  it('does not present the three anchors as the whole set', () => {
-    // "Three anchors" must not read as "all anchors". The workflow fetches three
-    // RCAEval anchors of nine score targets, and the comment has to name the other
-    // six: the OpenRCA 1.0 shard releases that are fetchable but not round-tripped
-    // here (finding 751), and five targets declared unfetchable in the registry
-    // whose endpoints were verified by finding 753.
+  it('does not present the three anchors as the whole set, and states the OpenRCA dispatch as a round trip', () => {
+    // "Three anchors" must not read as "all anchors". The workflow's schedule and
+    // default dispatch fetch three RCAEval anchors of nine score targets; a dispatch
+    // may also name the OpenRCA 1.0 anchor and one of the six fetchable slices, which
+    // the workflow round-trips; and five targets are declared unfetchable in the
+    // registry, whose endpoints finding 753 verified.
     expect(body).toMatch(/Three anchors/);
     expect(body).toMatch(/six fetchable OpenRCA 1\.0 shard releases/);
+    expect(body).toMatch(/dispatch may name that anchor and one slice/);
+    expect(body).toMatch(/round-trips it with/);
     expect(body).toMatch(/five score targets/);
   });
 });

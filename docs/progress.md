@@ -447,10 +447,10 @@ document that described it as downloading the data was describing an intention.
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
 | Source lines | 37,984 |
-| Test files | 279 core + 4 cli |
-| Test lines | 130,722 core + 4,089 cli |
-| Tests | 7,566 core + 220 cli |
-| Tracked files | 723 |
+| Test files | 281 core + 4 cli |
+| Test lines | 131,335 core + 4,089 cli |
+| Tests | 7,589 core + 220 cli |
+| Tracked files | 726 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
 drifted, when a label is one it cannot derive, and when a row has gone missing. That is
@@ -557,7 +557,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.208: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.209: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -603,10 +603,13 @@ which is why this list is longer rather than shorter, and the newest round's rec
 is a row about rather than paraphrase one that no `grep` will find.
 
 - O-001 · **Anchor 4 is closed for the three RCAEval anchors and for OpenRCA 1.0's
-  Telecom system, and only once a real-corpus run has been recorded.** The 17
-  fetchable assets cover `rcaeval-re1`, `rcaeval-re2`, `rcaeval-re3` and the six
-  OpenRCA 1.0 shard releases, which `fetch-official.mjs` verifies and unpacks
-  (finding 751). `gen-openrca-cases.mjs` joins upstream's label tables to a slice
+  Telecom system, and only once a real-corpus run has been recorded.** The 25
+  fetchable assets cover `rcaeval-re1`, `rcaeval-re2`, `rcaeval-re3`, the six
+  OpenRCA 1.0 shard releases and their eight upstream label tables (two per
+  system); `fetch-official.mjs` verifies and unpacks the slices (finding 751),
+  and `fetch-openrca-labels.mjs` fetches the label tables through the same
+  registry pins and writes them as `query.csv` and `record.csv` for the join.
+  `gen-openrca-cases.mjs` joins upstream's label tables to a slice
   and `openrca-roundtrip.mjs` slices, ingests, exports and scores it: the two
   Telecom slices round-tripped **all 51 cases at `oracle=1.00`** (22 early, finding
   756; 29 late, finding 761), and the four Market and Bank slices round-tripped
@@ -795,7 +798,7 @@ and this table.
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
 | [volume-24.md](progress/volume-24.md) | 25 | v3.164 | v3.188 |
-| [volume-25.md](progress/volume-25.md) | 20 | v3.189 | v3.208 |
+| [volume-25.md](progress/volume-25.md) | 21 | v3.189 | v3.209 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

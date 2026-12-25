@@ -164,6 +164,11 @@ before the layer above it is meaningful.
 | The slicer writes a MiB at a time instead of a row at a time | v3.208 |
 | Market round-trips both slices with the log tables | v3.208 |
 | All six OpenRCA 1.0 slices round-trip at 335 of 335 with the log tables | v3.208 |
+| The 96th reading moves `lane-drift` to 47 | v3.209 |
+| OpenRCA 1.0's eight label tables are pinned registry assets | v3.209 |
+| A slice's label tables are fetched through the existing pins | v3.209 |
+| `official-data.yml` dispatches one OpenRCA 1.0 slice | v3.209 |
+| The workflow header and O-001 describe the runner's OpenRCA round trip | v3.209 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -254,7 +259,7 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   the `sensitivity` job runs `verify-sites-are-sensitive.mjs`, which asks whether that
   file **notices** the exit's absence -- one run per claim with that site's code
   replaced by success, and a baseline run per file so a red claimant cannot be
-  credited with catching anything. Measured at **267 of 267** claim(s) across 71 file(s) -- two more
+  credited with catching anything. Measured at **268 of 268** claim(s) across 72 file(s) -- two more
   than v3.140's 232, because an attempt that does not exist and an attempt with no job in it are two
   refusals `measure-ci-baseline.mjs` did not have before, and each carries a proof; two more again
   at v3.144, because a recording that cannot say which measurement is the newest and a measurement
@@ -284,6 +289,8 @@ when the caller supplies it, and is **absent** from CLI output otherwise.
   `assignShards`' two do.
   One more at v3.208, because the streaming RFC 4180 log parser refuses an unterminated quoted
   field.
+  One more at v3.209, because the label fetch for an OpenRCA slice refuses a slice id it does not
+  know rather than guessing which system's label tables it means.
   The figure was 105 of 105 in both halves at v3.41, and it drifted for twenty-four rounds
   because nothing read the sentence -- an external reviewer quoted the 105 as the current
   state, which is what a number with no reader costs. `check-doc-counts` reads it now:
@@ -4442,3 +4449,38 @@ claim.
   474,220,065 rows read / 200,387,579 kept / 197 dropped, 226,993,539 signals, 2,027 case files; the log
   tables contribute 76,257,319 read / 43,571,546 kept. O-150 is closed; 10 entries stay open.
   (`v3.208`, finding 772)
+
+### The 96th reading moves `lane-drift` to 47 (v3.209)
+
+- **Reading 96 is recorded.** Run `51760863943` (commit `687dc7a11782…`, 10 of 10 jobs, 96 steps,
+  2 of 10 machine lines) is the 96th entry in `golden-master/ci-readings.json`, and `lane-drift`
+  prices 47 eligible readings. (`v3.209`, finding 773)
+
+### OpenRCA 1.0's eight label tables are pinned registry assets (v3.209)
+
+- **25 fetchable assets, all pinned.** `query.csv` and `record.csv` for Telecom, Bank and the two
+  Market clusters are assets of `openrca-1.0` at the pinned Hugging Face revision, with measured
+  bytes and sha256; the registry is 15,579 bytes and the metadata check stays under its ceiling.
+  (`v3.209`, finding 774)
+
+### A slice's label tables are fetched through the existing pins (v3.209)
+
+- **`fetch-openrca-labels.mjs` maps six slices to four systems and renames the verified files.**
+  Both label assets go through `fetch-official.mjs` (digest, retry and chunked hash stay in one
+  script); `--plan` prints the two ids; ten tests drive the plan, the refusals and two loopback
+  fetches; a real fetch verified 20,356 and 3,030 bytes. (`v3.209`, finding 775)
+
+### `official-data.yml` dispatches one OpenRCA 1.0 slice (v3.209)
+
+- **`openrca-1.0` anchor plus one of six slices; labels outside the artefact.** Guarded steps
+  fetch labels into `$RUNNER_TEMP/labels`, derive descriptors and round-trip the slice with a
+  12288 MB heap and a 240-minute bound; RCAEval-only steps carry the inverse guard; the artefact
+  is named by the slice tag. Twelve tests hold five rules with six mutation controls, and the
+  destination test grew to 19 tests. (`v3.209`, finding 776)
+
+### The workflow header and O-001 describe the runner's OpenRCA round trip (v3.209)
+
+- **"Does not run" is gone; the dispatch is stated.** The header names the dispatch, the
+  labels-outside-the-artefact rule and the unfetchable five; `workflow-claims.test.ts` asserts
+  the new wording; O-001 moves to 25 fetchable assets and stays open for the five remaining
+  targets. (`v3.209`, finding 777)

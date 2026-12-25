@@ -191,9 +191,10 @@ describe('the shipped drift, read from the readings ledger', () => {
     // the OpenRCA 1.0 round trip and the phrase-rule repair (v3.205), 94 is the run
     // of the commit that ships the full Telecom round trip and the schema divergence
     // (v3.206), and 95 is the run of the commit that ships the three-system adapter
-    // and the six-slice round trip (v3.207).
+    // and the six-slice round trip (v3.207), and 96 is the run of the commit that
+    // ships the streaming log parser and the six-slice log round trip (v3.208).
     // The table quotes reading 65, so that observation is the prediction and its drift zero.
-    expect(drift.eligible).toBe(46);
+    expect(drift.eligible).toBe(47);
     expect(drift.predicted).not.toBeNull();
     expect(drift.predicted!.reading).toBe(65);
     expect(drift.predicted!.run).toBe(shipped.run);

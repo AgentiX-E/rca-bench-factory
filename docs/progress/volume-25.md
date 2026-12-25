@@ -1172,10 +1172,10 @@ the L4 row carry the new totals.
 | the subject | OpenRCA 1.0's log tables through a streaming RFC 4180 parser, buffered slicer writes, and six slices at 335 of 335 (findings 768-772) |
 | the string | `10 job(s) and 96 step(s) from run 51620943595; the history holds 95 reading(s)` |
 | the assertion | 95 readings in the ledger; `lane-drift` eligible 46; 10 entries open; 155 acceptance clauses indexed; all gates green |
-| `core` test suite | **279 files, 7,566 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **283 files, 7,786 tests passed** (as of this commit) |
+| `core` test suite | **279 files, 7,566 tests passed** (at v3.208) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.208) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.208) |
+| repo test suite | **283 files, 7,786 tests passed** (at v3.208) |
 | new tests | **7,562 -> 7,566 core (+4)** |
 | test lines | **130,468 -> 130,722 core** |
 | `Source lines` | **37,984**; `Tracked files` **723** |
@@ -1190,3 +1190,87 @@ quotes and CR/LF inside quotes are exercised). That the five remaining score tar
 (O-001 stays open), or that the workflow fetches the labels or runs this round trip on a runner yet.
 That a green `docs:check` on a dirty tree proves the numbers equal the eventual commit. No LLM call is
 made and the cost is zero.
+
+## v3.209 — OpenRCA 1.0's label tables become pinned assets, and a dispatched slice round-trips on the runner
+
+The six shard slices round-tripped locally at 335 of 335, but the workflow that runs the
+fourth anchor could not run them: it had no label fetch and no OpenRCA branch. This round
+pins the eight label tables as registry assets, adds the slice-to-label fetch script, and
+teaches `official-data.yml` to round-trip one slice per dispatch.
+
+**Finding 773 — the 96th reading.** Run `51760863943` (commit `687dc7a11782…`, 10 of 10
+jobs, 96 steps, 2 of 10 machine lines; `sensitivity` load 1.68, `batteries` load 1.63,
+16,366,600 kB) is recorded in `golden-master/ci-readings.json`, and `lane-drift` now
+prices **47** eligible readings (50..96).
+
+**Finding 774 — the eight label tables are registry assets at the pinned upstream
+revision.** `golden-master/official-assets.json` carries 25 fetchable assets now: the six
+`openrca-1.0` slices plus `openrca-labels-{telecom,bank,market-cloudbed-1,market-cloudbed-2}-{query,record}`,
+all eight pointing at `huggingface.co/datasets/cdreetz/OpenRCA/resolve/7a29a7c3600c…`
+with measured bytes and sha256 (Telecom 20,356/3,030; Bank 56,803/8,668; Market 1
+33,649/5,356; Market 2 36,012/6,027), `extractsTo: null`, the same upstream licence as
+the slices. The file is 15,579 bytes, still metadata-only.
+
+**Finding 775 — a slice names its label tables through one mapping and the existing
+pins.** `scripts/fetch-openrca-labels.mjs` maps the six slice ids onto four systems,
+asks `scripts/fetch-official.mjs` for each of the two label assets (forwarding
+`--registry` when given, so the digest check is the fetcher's own), and renames the saved
+file to `query.csv`/`record.csv` for the join. `--plan` prints the two asset ids without
+fetching. Every refusal goes through one `fail()`, so the inventory moves to **161 sites
+across 72 of 111 scripts** (`excluded.zero` 20 → 21, calls 180 → 182). Ten tests cover
+the plan against the committed registry, both early/late pairings, both Market clusters,
+four refusals and two loopback fetches; a real fetch through the registry pins verified
+20,356 bytes (`query.csv`) and 3,030 bytes (`record.csv`) for the early Telecom slice.
+`fetch-openrca-labels.mjs` is registered `gate`; `gate-costs.json` re-measured **72 of 72
+gates caught**.
+
+**Finding 776 — `official-data.yml` dispatches one OpenRCA slice.** `workflow_dispatch`
+offers `openrca-1.0` beside the three RCAEval anchors and a `slice` choice listing all
+six registry slices (default `openrca-telecom-dates-early`). The fetch step adds
+`--asset "$SLICE"`, exports a `tag` (the slice id for OpenRCA, the anchor otherwise), and
+the artefact is named by that tag. A guarded label step runs
+`fetch-openrca-labels.mjs --slice "$SLICE" --out "$LABELS"`, with `LABELS=$RUNNER_TEMP/labels`
+outside both the working tree and the report directory, so the answer key is never
+uploaded. Guarded steps derive descriptors (`gen-openrca-cases.mjs --slice "$OFFICIAL_DIR"
+--labels "$LABELS"`) and round-trip (`openrca-roundtrip.mjs`, 12288 MB heap, 240-minute
+step bound); the three RCAEval-only steps carry the inverse guard. `official-data-openrca.test.ts`
+holds five text rules with six mutation controls (12 tests), and
+`official-data-destination.test.ts` grows from 17 to 19 tests: its path rule now checks
+every `fetch-official.mjs` invocation writes to a declared destination, and its executed
+naming step asserts the three new variables.
+
+**Finding 777 — the header and O-001 stop saying the runner does not run OpenRCA.**
+The workflow header's "What this workflow does not fetch" said the shard releases' round
+trip was not run here (finding 751's statement, true then); it now says what a dispatch
+fetches, keeps the five unfetchable targets pointed at the registry, and the
+`workflow-claims.test.ts` assertion was rewritten to require the dispatch sentence and
+the round trip. `O-001` moves from 17 to 25 fetchable assets and names the label fetch;
+the five remaining targets stay open.
+
+### Readings
+
+> Ledger for `v3.209`.
+
+| item | value |
+| --- | --- |
+| the subject | OpenRCA 1.0 label tables as pinned assets, `fetch-openrca-labels.mjs`, and the dispatched slice round trip in `official-data.yml` (findings 773-777) |
+| the string | `node scripts/measure-ci-baseline.mjs 51760863943` recorded `10 job(s) and 96 step(s) from run 51760863943; the history holds 96 reading(s)` |
+| the assertion | 96 readings in the ledger; `lane-drift` eligible 47; 10 entries open; 160 acceptance clauses indexed; all gates green |
+| `core` test suite | **281 files, 7,589 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.44 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **285 files, 7,809 tests passed** (as of this commit) |
+| new tests | **7,566 -> 7,589 core (+23)** |
+| test lines | **130,722 -> 131,335 core** |
+| `Source lines` | **37,984**; `Tracked files` **726** |
+| CI | run `51760863943`: **10 of 10 jobs success** -- recorded as the 96th reading; `lane-drift` eligible 46 -> **47**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 773-777 added under five clauses; 155 -> 160 clauses |
+
+### What is not claimed
+
+That a runner has yet executed the OpenRCA branch: the workflow is tested as text with
+mutation controls and the label fetch and round trip are tested locally, but no dispatch
+of `openrca-1.0` has been observed. That the five remaining score targets are fetchable
+here (O-001 stays open). That the labels are re-published: the registry pins the upstream
+files and the workflow downloads them to the runner. No LLM call is made and the cost is
+zero.
