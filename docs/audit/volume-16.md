@@ -531,3 +531,20 @@ and a glossary. One executable `rca-bench version` block joins the nine `bash` b
 user-guide gate runs; `README.md`, `packages/core/README.md` and `packages/cli/README.md`
 link the guide and state the `1.0.0` install version. No test count, line count or
 coverage figure changes.
+
+## Finding 814 — the publish step hands npm an explicit relative tarball path
+
+The first `Release` run (run `51902625578`, event `release`, tag `v1.0.0`) passed the whole
+`verify and pack` job — build, type-check, lint, test, pack and artifact upload — and failed
+at `Publish @agentix-e/rca-bench-factory-core`: `npm publish "tarballs/agentix-e-rca-bench-
+factory-core-1.0.0.tgz"` was read by npm as a GitHub `owner/repo` shorthand, so npm ran
+`git ls-remote ssh://git@github.com/tarballs/agentix-e-rca-bench-factory-core-1.0.0.tgz.git`
+and exited 128 (`Permission denied (publickey)`). A slash-separated spec is only a file path
+to npm when it starts with a path prefix, so both publish steps now pass `./tarballs/...`,
+and `publish-readiness.test.ts` and `docs/release.md` carry the same path and the reason.
+The `v1.0.0` tag was moved to the fix commit `f284ea8` and `Release` dispatched on `master`
+(run `51903769363`, verify and publish jobs success): core and CLI `1.0.0` published with
+SLSA provenance statements (log indices 4591749512 and 4591749610), `latest` moved to
+`1.0.0` on both packages, the CLI tarball declares `@agentix-e/rca-bench-factory-core`
+`1.0.0`, and `npm install @agentix-e/rca-bench-factory-cli@1.0.0` followed by `rca-bench
+version` prints `1.0.0`. No test count, test line, source line or coverage figure changes.

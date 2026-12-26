@@ -1713,7 +1713,7 @@ That every branch arm left in the suite is reachable: the residual is enumerated
 `never` backstop and the CLI's documented `isSafeInteger` exemption stay. No LLM call is made and
 the cost is zero.
 
-## v3.217 — the npm publish surface, release workflow and version 1.0.0, reading 104 and the `@agentix-e` scope (findings 807-813)
+## v3.217 — the npm publish surface, release workflow and version 1.0.0, reading 104 and the `@agentix-e` scope (findings 807-814)
 
 The publishable packages were packed and installed outside the workspace for the first
 time. `@agentix-e/rca-bench-factory-core` imported `zod` in seven modules while only the root
@@ -1748,7 +1748,14 @@ release guide, READMEs, CONTRIBUTING and tests following (finding 812). The user
 completed with CLI and library installation, a mental model, a task-based quick start,
 command map, export-target table, live-pull and official round-trip recipes, review
 workbenches, exit codes, expanded troubleshooting, documentation map and a glossary (finding
-813).
+813). The first `Release` run (run `51902625578`, tag `v1.0.0`) passed the `verify and pack`
+job and failed at `npm publish "tarballs/agentix-e-rca-bench-factory-core-1.0.0.tgz"`: npm
+read the slash-separated spec as a GitHub `owner/repo` shorthand and ran `git ls-remote`
+(exit 128), so both publish steps now pass `./tarballs/...` and the test and release guide
+carry that path. Tag `v1.0.0` moved to the fix commit `f284ea8`; the dispatched `Release`
+run `51903769363` published core and CLI `1.0.0` with SLSA provenance, `latest` moved to
+`1.0.0` on both packages, and `npm install @agentix-e/rca-bench-factory-cli@1.0.0` runs
+`rca-bench version` as `1.0.0` (finding 814).
 
 ### Readings
 
@@ -1756,9 +1763,9 @@ workbenches, exit codes, expanded troubleshooting, documentation map and a gloss
 
 | item | value |
 | --- | --- |
-| the subject | the npm publish surface, the undeclared `zod` dependency, the `release.yml` OIDC workflow, version 1.0.0, the user guide, reading 104 and the `@agentix-e` scope (findings 807-813) |
+| the subject | the npm publish surface, the undeclared `zod` dependency, the `release.yml` OIDC workflow, version 1.0.0, the user guide, the explicit relative tarball path, reading 104 and the `@agentix-e` scope (findings 807-814) |
 | the string | `node scripts/measure-ci-baseline.mjs 51875824816` recorded `10 job(s) and 96 step(s) from run 51875824816; the history holds 104 reading(s)` |
-| the assertion | 104 readings in the ledger; `lane-drift` eligible 55; 10 entries open; 196 acceptance clauses indexed; all gates green |
+| the assertion | 104 readings in the ledger; `lane-drift` eligible 55; 10 entries open; 197 acceptance clauses indexed; all gates green |
 | `core` test suite | **287 files, 7,718 tests passed** (as of this commit) |
 | coverage | core **99.96 / 99.96 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
 | `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
@@ -1767,10 +1774,11 @@ workbenches, exit codes, expanded troubleshooting, documentation map and a gloss
 | test lines | **134,235 -> 134,523 core** |
 | `Source lines` | **38,191**; `Tracked files` **746** |
 | CI | run `51875824816`: **10 of 10 jobs success** -- recorded as the 104th reading; `lane-drift` eligible 54 -> **55**; the run of the commit that ships this round is recorded next |
-| acceptance | findings 807-813 added under seven clauses; 189 -> 196 clauses |
+| acceptance | findings 807-814 added under eight clauses; 189 -> 197 clauses |
 
 ### What is not claimed
 
-That `release.yml` has published a real version: the `0.0.0` placeholders use the
-bootstrap token out of band, and the first OIDC publish happens only after the trusted
-publisher is configured on npmjs.com. No LLM call is made and the cost is zero.
+That `release.yml` published a version before the trusted publisher was configured: the
+`0.0.0` placeholders use a bootstrap token out of band, and the first OIDC publish happens
+only after the trusted publisher is configured on npmjs.com -- `Release` run `51903769363`
+published `1.0.0` after that configuration. No LLM call is made and the cost is zero.

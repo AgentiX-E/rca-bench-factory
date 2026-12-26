@@ -205,6 +205,7 @@ before the layer above it is meaningful.
 | The packages publish under the existing `@agentix-e` npm organization | v3.217 |
 | The trusted-publishing workflow is `release.yml` and the first release is `1.0.0` | v3.217 |
 | The user guide covers installation, concepts, walkthrough, task recipes and troubleshooting | v3.217 |
+| The publish step hands npm an explicit relative tarball path | v3.217 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4838,3 +4839,13 @@ claim.
   table, live-pull and official-data round-trip recipes, review workbenches, exit codes
   and troubleshooting, a documentation map and a glossary; its ten `bash` blocks are
   executed by `check-user-guide.mjs`. (`v3.217`, finding 813)
+
+### The publish step hands npm an explicit relative tarball path (v3.217)
+
+- **The `Release` workflow publishes both tarballs by path.** The first `Release` run
+  (`51902625578`) passed `verify and pack` and failed at `npm publish "tarballs/...tgz"`
+  because npm read the slash-separated spec as a GitHub `owner/repo` shorthand and ran
+  `git ls-remote` (exit 128). Both publish steps now pass `./tarballs/...`;
+  `publish-readiness.test.ts` and `docs/release.md` agree. Tag `v1.0.0` moved to the fix
+  commit `f284ea8`, whose dispatched `Release` run (`51903769363`) published core then CLI
+  `1.0.0` with SLSA provenance and `latest` moved to `1.0.0`. (`v3.217`, finding 814)
