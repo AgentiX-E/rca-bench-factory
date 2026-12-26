@@ -3,6 +3,25 @@
   "version": "0.1.0",
   "description": "rca-bench command-line interface for turning enterprise telemetry into RCA benchmark field contracts.",
   "license": "Apache-2.0",
+  "homepage": "https://agentix-e.github.io/rca-bench-factory/",
+  "bugs": {
+    "url": "https://github.com/AgentiX-E/rca-bench-factory/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AgentiX-E/rca-bench-factory.git",
+    "directory": "packages/cli"
+  },
+  "keywords": [
+    "rca",
+    "root-cause-analysis",
+    "benchmark",
+    "cli",
+    "observability"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "type": "module",
   "bin": {
     "rca-bench": "./dist/main.js"
@@ -15,9 +34,17 @@
       "import": "./dist/run.js"
     }
   },
-  "files": ["dist"],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm -w run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=node_modules/.cache/vitest-report.json"

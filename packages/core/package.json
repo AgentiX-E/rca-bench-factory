@@ -3,15 +3,51 @@
   "version": "0.1.0",
   "description": "Core IR, deterministic transform engine, quality gates and target-format exporters.",
   "license": "Apache-2.0",
+  "homepage": "https://agentix-e.github.io/rca-bench-factory/",
+  "bugs": {
+    "url": "https://github.com/AgentiX-E/rca-bench-factory/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AgentiX-E/rca-bench-factory.git",
+    "directory": "packages/core"
+  },
+  "keywords": [
+    "rca",
+    "root-cause-analysis",
+    "benchmark",
+    "telemetry",
+    "opentelemetry",
+    "observability"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
-  "files": ["dist", "README.md"],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "prepack": "pnpm -w run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage --reporter=default --reporter=json --outputFile.json=node_modules/.cache/vitest-report.json"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

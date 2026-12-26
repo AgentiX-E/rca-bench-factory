@@ -199,9 +199,10 @@ describe('the shipped drift, read from the readings ledger', () => {
     // and 100 is the run of that commit once it reached master, and 101 is the run of the
     // commit that ships the Cloud-OpsBench corpus fetch (v3.214), and 102 is the run of the
     // commit that re-aims the Cloud-OpsBench type-miss battery (v3.214), and 103 is the run of
-    // the commit that ships the ITBench-Lite corpus round trip (v3.215).
+    // the commit that ships the ITBench-Lite corpus round trip (v3.215), and 104 is the run of
+    // the commit that ships the branch residual repair (v3.216).
     // The table quotes reading 65, so that observation is the prediction and its drift zero.
-    expect(drift.eligible).toBe(54);
+    expect(drift.eligible).toBe(55);
     expect(drift.predicted).not.toBeNull();
     expect(drift.predicted!.reading).toBe(65);
     expect(drift.predicted!.run).toBe(shipped.run);

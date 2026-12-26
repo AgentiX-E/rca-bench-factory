@@ -89,6 +89,22 @@ rca-bench-factory/
 └── .github/workflows/pages.yml            # publishes site/ to GitHub Pages
 ```
 
+## Packages
+
+The workspace publishes two packages to npm; the root package is private and is
+not published. Releases go through GitHub Actions trusted publishing (OIDC) and
+carry automatic provenance — see [docs/release.md](docs/release.md) for the
+package settings and release procedure.
+
+| Package | What it is | Entry |
+| --- | --- | --- |
+| `@rca-bench-factory/core` | IR, transform engine, quality gates, exporters and scorers | `dist/index.js` |
+| `@rca-bench-factory/cli` | the runnable `rca-bench` binary | `dist/main.js` |
+
+The initial `0.0.0` versions on npm are placeholders that reserve both names for
+trusted-publisher configuration; they contain no code, and the first real release
+is `0.1.0`.
+
 ## Quick start
 
 ```bash
@@ -217,6 +233,7 @@ digest printed on the site is worth verifying against your download.
 | [Progress](docs/progress.md) | Per-layer status with the evidence for each line, including the state of the fourth acceptance anchor |
 | [Audit](docs/audit.md) | Per-pass findings, each with the measurement that reproduced it, plus the claims this project retracted |
 | [CLI reference](docs/cli-reference.md) | `rca-bench` command surface (`source` / `transform` / `case` / `gate` / `export` / `score` / `report` / `dashboard` / `mapping` / `annotation` / `evolve`) |
+| [Release](docs/release.md) | npm packages, trusted publishing (OIDC), release workflow and version policy |
 | [Contributing](CONTRIBUTING.md) | Workflow, TDD, coverage rules, commit conventions |
 
 ## Supported target formats (v0.1)

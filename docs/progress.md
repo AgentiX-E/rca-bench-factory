@@ -81,7 +81,7 @@ function -- which is why the sentence names the instrument instead of saying "co
 | Functions | 100% | ≥ 95% |
 | Lines | 99.97% | ≥ 95% |
 
-The residual is three statements and two branch positions as of v3.216: the
+The residual is three statements and two branch positions as of v3.217: the
 branch count rose from three when vitest 4 replaced v8-to-istanbul with
 ast-v8-to-istanbul (finding 706), which counts each conditional and logical arm
 individually. The positions are enumerated by the position the tool counts and
@@ -451,10 +451,10 @@ document that described it as downloading the data was describing an intention.
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
 | Source lines | 38,191 |
-| Test files | 286 core + 4 cli |
-| Test lines | 134,235 core + 4,089 cli |
-| Tests | 7,706 core + 220 cli |
-| Tracked files | 739 |
+| Test files | 287 core + 4 cli |
+| Test lines | 134,523 core + 4,089 cli |
+| Tests | 7,718 core + 220 cli |
+| Tracked files | 746 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
 drifted, when a label is one it cannot derive, and when a row has gone missing. That is
@@ -561,7 +561,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.216: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.217: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -824,7 +824,7 @@ and this table.
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
 | [volume-24.md](progress/volume-24.md) | 25 | v3.164 | v3.188 |
-| [volume-25.md](progress/volume-25.md) | 28 | v3.189 | v3.216 |
+| [volume-25.md](progress/volume-25.md) | 29 | v3.189 | v3.217 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

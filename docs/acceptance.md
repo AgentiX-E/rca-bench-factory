@@ -198,6 +198,10 @@ before the layer above it is meaningful.
 | Twenty-five tests reach branch arms the suite had never driven | v3.216 |
 | Five arms no input could reach are narrowed instead of tested | v3.216 |
 | The branch residual falls from 34 positions to two | v3.216 |
+| The 104th reading moves `lane-drift` to 55 | v3.217 |
+| Every runtime import in a published package is a declared dependency | v3.217 |
+| Both packages carry the metadata and contents npm provenance requires | v3.217 |
+| Releases publish through OIDC with verified checksummed tarballs | v3.217 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4771,3 +4775,35 @@ claim.
   6,367 -- the `?? 0` fallback on `evidenceHits` and the `asNonBlank` non-string guard, both
   documented in `docs/progress.md` -- and three uncovered statements (the same guard and the
   `never` backstop at `src/score/official.ts:2070`). (`v3.216`, finding 806)
+
+### The 104th reading moves `lane-drift` to 55 (v3.217)
+
+- **Reading 104 is recorded.** Run `51875824816` (10 of 10 jobs, 96 steps, 2 of 10 machine
+  lines; `sensitivity` load 0.74 / 16,366,604 kB, `batteries` load 1.26 / 16,077,504 kB)
+  is the 104th entry in `golden-master/ci-readings.json`, and `lane-drift` prices 55
+  eligible readings (50..104). The slowest job was `gates-audit` at 332 s. (`v3.217`,
+  finding 810)
+
+### Every runtime import in a published package is a declared dependency (v3.217)
+
+- **The core manifest declares `zod`.** Seven core modules imported `zod` while only the
+  root workspace manifest declared it, so the packed tarball failed outside hoisting with
+  `ERR_MODULE_NOT_FOUND`. `zod` 4.6.7 moved into `packages/core/package.json` dependencies,
+  and `publish-readiness.test.ts` holds every bare import in both packages to the declared
+  runtime dependencies. (`v3.217`, finding 807)
+
+### Both packages carry the metadata and contents npm provenance requires (v3.217)
+
+- **Manifests, README, LICENSE and `prepack` are complete.** Both packages declare
+  `repository`, `homepage`, `bugs`, `keywords`, `engines` and
+  `publishConfig.access: "public"`, ship their own README and Apache-2.0 LICENSE, and pack
+  through `pnpm pack` with `prepack` building the tree, which rewrites the CLI's
+  `workspace:*` core dependency to the exact version. (`v3.217`, finding 808)
+
+### Releases publish through OIDC with verified checksummed tarballs (v3.217)
+
+- **`publish.yml` splits verification from publishing.** The `verify` job runs without an
+  OIDC token and uploads checksummed tarballs; the `publish` job alone requests
+  `id-token: write`, verifies `SHA256SUMS.txt`, and publishes core then CLI on Node 24
+  (npm >= 11.5.1). No npm token exists in the repository, and `docs/release.md` records
+  the trusted-publisher fields and the four-place version rule. (`v3.217`, finding 809)

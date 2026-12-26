@@ -425,3 +425,64 @@ reading (run `51845295161`, 10 of 10 jobs) is recorded, `lane-drift` prices 54 e
 and the corpus index, audit index, acceptance clauses and progress ledger carry the round. No LLM
 call is made and the cost is zero.
 
+## Finding 807 — the core package imported `zod` without declaring it
+
+`packages/core/src` imports `zod` in seven modules (`cli/args.ts`, `report/annotation.ts`,
+`report/mapping.ts`, `report/dashboard.ts`, `ir/schema.ts`, `ir/schema-errors.ts`,
+`evolution/hitl-budget.ts`), while only the root `package.json` declared `zod`. The
+workspace resolved it through hoisting, so `pnpm test`, `pnpm typecheck` and `pnpm build`
+were green while the published artifact was not: a consumer installing the packed tarball
+outside the monorepo fails with `ERR_MODULE_NOT_FOUND: Cannot find package 'zod'`. Found
+while exercising the packed artifacts in a scratch consumer directory. `zod` 4.6.7 moved
+from the root manifest to `packages/core/package.json` dependencies, and `pnpm-lock.yaml`
+records the core importer. `packages/core/test/publish-readiness.test.ts` scans every bare
+`import` / `from` specifier in both packages' sources (comments stripped) and requires the
+set to equal the declared runtime dependencies, with the CLI's core dependency held to the
+workspace protocol; a source import added without a manifest entry fails the test.
+
+## Finding 808 — the publishable manifests lacked npm's metadata and `npm pack` left the workspace protocol
+
+Before this round neither package manifest carried `homepage`, `bugs`, `repository`,
+`keywords`, `engines` or `publishConfig.access`, and neither shipped a package README or a
+copy of the LICENSE, with `files` listing only `dist`. npm provenance compares the
+package's `repository` URL with the OIDC claim and rejects a mismatch with HTTP 422 after
+authentication; a scoped package without public access would publish restricted; and `npm
+pack` does not rewrite the CLI's `"@rca-bench-factory/core": "workspace:*"` dependency while
+`pnpm pack` does. Both packages now declare the metadata, `files: ["dist", "README.md",
+"LICENSE"]`, `publishConfig: {"access":"public"}`, their own English README and Apache-2.0
+LICENSE copy, and a `prepack` script (`pnpm -w run build`) so packing a cold tree produces a
+complete tarball. `publish-readiness.test.ts` checks the required fields, that packaged
+files exist and that both LICENSE copies match the root, that `main`/`types`/`exports`/`bin`
+map to real sources, and that each bare import is declared. `pnpm --filter ... pack` from a
+cold tree emits `rca-bench-factory-core-0.1.0.tgz` declaring `zod` 4.6.7 and
+`rca-bench-factory-cli-0.1.0.tgz` with its workspace dependency rewritten to `0.1.0`; the
+extracted CLI prints `version` as `0.1.0`.
+
+## Finding 809 — a two-job OIDC publishing workflow and a version held in four places
+
+`.github/workflows/publish.yml` runs on `release: published` and `workflow_dispatch` with a
+`verify` job and a `publish` job. `verify` has read-only contents permission and no OIDC
+token: on a tag it requires `github.ref_name` to equal `v<version>` from core's manifest,
+installs with `--frozen-lockfile`, runs build, typecheck, lint and test, packs both
+tarballs with `pnpm pack`, records `SHA256SUMS.txt` and uploads the artifact. `publish`
+needs `verify`, grants `id-token: write`, runs on Node 24 (npm >= 11.5.1, the first with
+trusted publishing), downloads the artifact, verifies the checksums and runs `npm publish
+<core tarball> --access public` then the CLI. No `NPM_TOKEN`, `NODE_AUTH_TOKEN` or
+`secrets.` reference exists in the workflow. `docs/release.md` records the npm trusted
+publisher fields (organization `AgentiX-E`, repository `rca-bench-factory`, workflow
+`publish.yml`, empty environment, `npm publish` allowed), the `0.0.0` placeholder step that
+reserves both names, and the four places a version must agree (`package.json`,
+`packages/core/package.json`, `packages/cli/package.json`, `CLI_VERSION`). The new test
+file holds the workflow split, the absence of stored tokens, the checksum/artifact order and
+the four-way version equality; `check-workflow-language.test.ts` counts eight workflows.
+
+## Finding 810 — reading 104 moves `lane-drift` to 55
+
+Run `51875824816` (the CI run of the commit that shipped findings 803-806, 10 of 10 jobs,
+96 steps, 2 of 10 jobs with machine lines, `sensitivity` load 0.74 / 16,366,604 kB and
+`batteries` load 1.26 / 16,077,504 kB) was measured with `measure-ci-baseline.mjs`: it is
+the 104th reading in `golden-master/ci-readings.json`, `lane-drift.test.ts` prices 55
+eligible readings (50..104), and the slowest job was `gates-audit` at 332 s (the slowest
+step was `pnpm lint` at 244 s inside `verify`). The core suite is 287 files / 7,718 tests
+after `publish-readiness.test.ts` joins it; `docs/progress.md` records the counts and the
+release surface. No LLM call is made and the cost is zero.

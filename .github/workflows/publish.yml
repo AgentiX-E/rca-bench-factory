@@ -1,0 +1,142 @@
+name: Publish
+
+# Publish `@rca-bench-factory/core` and `@rca-bench-factory/cli` to npm with
+# trusted publishing (OIDC). No long-lived npm token is stored in this
+# repository: the publish job exchanges GitHub's short-lived OIDC token for a
+# publish token, and npm attaches a provenance attestation automatically.
+#
+# Each package's trusted publisher on npmjs.com must name this workflow file
+# (`publish.yml`), the repository `AgentiX-E/rca-bench-factory`, and allow the
+# direct `npm publish` action. The setup is written down in `docs/release.md`.
+#
+# Why two jobs: the verify job runs the repository's build and tests without an
+# OIDC token, packs the tarballs with `pnpm pack` (which rewrites the workspace
+# dependency protocol) and uploads those exact bytes with their checksums. The
+# publish job has `id-token: write` and does nothing but verify the checksums
+# and hand those tarballs to `npm publish`, so code executed during verification
+# cannot request the publishing credential.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify and pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install the shells the suite cross-checks against
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+
+      - name: Require a release tag to name the package version
+        if: github.ref_type == 'tag'
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="$(node -p 'require("./packages/core/package.json").version')"
+          if [ "$RELEASE_TAG" != "v$VERSION" ]; then
+            echo "release tag $RELEASE_TAG does not match package version $VERSION" >&2
+            exit 1
+          fi
+
+      - name: Build
+        run: pnpm build
+
+      - name: Type-check
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      - name: Pack the publishable tarballs
+        run: |
+          mkdir -p tarballs
+          pnpm --filter @rca-bench-factory/core pack --pack-destination "$PWD/tarballs"
+          pnpm --filter @rca-bench-factory/cli pack --pack-destination "$PWD/tarballs"
+          cd tarballs
+          sha256sum ./*.tgz > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload the tarballs
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-tarballs
+          path: tarballs/
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: publish to npm
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      # Node 24 ships npm 11.5.1 or newer, the first npm CLI with trusted
+      # publishing support. The build in `verify` stays on Node 22 so it matches
+      # the CI the package was tested on.
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Download the tarballs
+        uses: actions/download-artifact@v4
+        with:
+          name: npm-tarballs
+          path: tarballs
+
+      - name: Verify the tarball checksums
+        working-directory: tarballs
+        run: sha256sum -c SHA256SUMS.txt
+
+      - name: Resolve the package versions
+        id: versions
+        run: |
+          CORE_VERSION="$(node -p 'require("./packages/core/package.json").version')"
+          CLI_VERSION="$(node -p 'require("./packages/cli/package.json").version')"
+          echo "core=$CORE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "cli=$CLI_VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Publish @rca-bench-factory/core
+        env:
+          CORE_VERSION: ${{ steps.versions.outputs.core }}
+        run: npm publish "tarballs/rca-bench-factory-core-${CORE_VERSION}.tgz" --access public
+
+      - name: Publish @rca-bench-factory/cli
+        env:
+          CLI_VERSION: ${{ steps.versions.outputs.cli }}
+        run: npm publish "tarballs/rca-bench-factory-cli-${CLI_VERSION}.tgz" --access public

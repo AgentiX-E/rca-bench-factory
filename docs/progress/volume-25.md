@@ -1697,10 +1697,10 @@ member returned -- is a `switch` case that narrows `target` to `never` without a
 | the subject | reading 103, the branch residual walked position by position, and five dead arms narrowed (findings 803-806) |
 | the string | `node scripts/measure-ci-baseline.mjs 51845295161` recorded `10 job(s) and 96 step(s) from run 51845295161; the history holds 103 reading(s)` |
 | the assertion | 103 readings in the ledger; `lane-drift` eligible 54; 10 entries open; 189 acceptance clauses indexed; all gates green |
-| `core` test suite | **286 files, 7,706 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.96 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **290 files, 7,926 tests passed** (as of this commit) |
+| `core` test suite | **286 files, 7,706 tests passed** (at v3.216) |
+| coverage | core **99.96 / 99.96 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.216) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.216) |
+| repo test suite | **290 files, 7,926 tests passed** (at v3.216) |
 | new tests | **7,681 -> 7,706 core (+25)** |
 | test lines | **133,893 -> 134,235 core** |
 | `Source lines` | **38,191**; `Tracked files` **739** |
@@ -1712,3 +1712,54 @@ member returned -- is a `switch` case that narrows `target` to `never` without a
 That every branch arm left in the suite is reachable: the residual is enumerated in `docs/progress.md`, and the
 `never` backstop and the CLI's documented `isSafeInteger` exemption stay. No LLM call is made and
 the cost is zero.
+
+## v3.217 — the npm publish surface, a missing core dependency, and reading 104 (findings 807-810)
+
+The publishable packages were packed and installed outside the workspace for the first
+time. `@rca-bench-factory/core` imported `zod` in seven modules while only the root
+manifest declared it, so a tarball installed where hoisting does not reach failed with
+`ERR_MODULE_NOT_FOUND`; `zod` 4.6.7 moved into the core manifest and
+`publish-readiness.test.ts` holds every bare import in both packages to their declared
+runtime dependencies (finding 807). Both manifests gained the metadata npm and provenance
+check (`repository`, `homepage`, `bugs`, `keywords`, `engines`, `publishConfig.access`),
+package READMEs, Apache-2.0 LICENSE copies, `files` entries and a `prepack` build hook;
+`pnpm pack` rewrites the CLI's `workspace:*` core dependency to the exact version while
+`npm pack` leaves it, and the packed CLI runs `version` as `0.1.0` from a scratch consumer
+(finding 808). `.github/workflows/publish.yml` runs `verify` without an OIDC token and
+`publish` with `id-token: write`, checksummed tarballs and Node 24 (`npm publish --access
+public`, core then CLI), with no stored token; `docs/release.md`, `README.md` and
+`CONTRIBUTING.md` record the trusted-publisher fields and the four-place version rule
+(finding 809). The workflow count rises from 7 to 8 and eleven tests hold the release
+surface.
+
+Reading 104 (run `51875824816`, the CI run of the commit that shipped findings 803-806) is
+recorded: 10 of 10 jobs, 96 steps, 2 of 10 machine lines (`sensitivity` load 0.74 /
+16,366,604 kB, `batteries` load 1.26 / 16,077,504 kB), slowest job `gates-audit` at 332 s;
+`lane-drift` moves from 54 to 55 eligible readings (finding 810). The `0.0.0` placeholder
+releases that reserve both names on npm are published out of band with a bootstrap token
+that is never stored in the repository.
+
+### Readings
+
+> Ledger for `v3.217`.
+
+| item | value |
+| --- | --- |
+| the subject | the npm publish surface, the undeclared `zod` dependency, the OIDC workflow and reading 104 (findings 807-810) |
+| the string | `node scripts/measure-ci-baseline.mjs 51875824816` recorded `10 job(s) and 96 step(s) from run 51875824816; the history holds 104 reading(s)` |
+| the assertion | 104 readings in the ledger; `lane-drift` eligible 55; 10 entries open; 193 acceptance clauses indexed; all gates green |
+| `core` test suite | **287 files, 7,718 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.96 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **291 files, 7,938 tests passed** (as of this commit) |
+| new tests | **7,706 -> 7,718 core (+12)** |
+| test lines | **134,235 -> 134,523 core** |
+| `Source lines` | **38,191**; `Tracked files` **746** |
+| CI | run `51875824816`: **10 of 10 jobs success** -- recorded as the 104th reading; `lane-drift` eligible 54 -> **55**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 807-810 added under four clauses; 189 -> 193 clauses |
+
+### What is not claimed
+
+That `publish.yml` has published a real version: the `0.0.0` placeholders use the
+bootstrap token out of band, and the first OIDC publish happens only after the trusted
+publisher is configured on npmjs.com. No LLM call is made and the cost is zero.

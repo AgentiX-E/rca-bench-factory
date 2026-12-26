@@ -55,6 +55,14 @@ run `pnpm hooks:install`; git ignores a hook it cannot execute, prints one `hint
   and let the type system carry the invariant instead.
 - Comments and identifiers are English.
 
+## Releasing
+
+Publishable packages are released only through `.github/workflows/publish.yml`,
+using npm trusted publishing (OIDC) with no stored npm token. Bump the version in
+all four places listed in [`docs/release.md`](docs/release.md), tag the commit
+`v<version>`, and publish the GitHub Release or dispatch the `Publish` workflow
+from `master`.
+
 ## Definition of Done
 
 A change is done only when every item is true:
