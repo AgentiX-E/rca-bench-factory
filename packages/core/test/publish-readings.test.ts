@@ -627,8 +627,8 @@ describe('what the transport hands the recorder', () => {
 });
 
 /* ----------------------------------------------------------------------- the CLI */
-
-describe('the command line that keeps the reading', () => {
+// Spawns the CLI and git: a full run measured one case at 3,472 ms, so the suite states 30 s.
+describe('the command line that keeps the reading', { timeout: 30_000 }, () => {
   const CLI = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'scripts', 'publish-cli.mjs');
 
   /**

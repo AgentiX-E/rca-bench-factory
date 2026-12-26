@@ -967,7 +967,7 @@ INJECTIONS: list[tuple[str, str, str, Callable[[str], str], str]] = [
         "check-readme-sample.test.ts",
         lambda t: rename(
             t,
-            "    if (body.includes(\"from '@rca-bench-factory/core'\")) blocks.push(body);",
+            "    if (body.includes(\"from '@agentix-e/rca-bench-factory-core'\")) blocks.push(body);",
             "    if (body.includes(\"from 'no-such-package'\")) blocks.push(body);",
         ),
         "the test that a good sample is executed and the test that the marker is what selects it",
@@ -978,8 +978,8 @@ INJECTIONS: list[tuple[str, str, str, Callable[[str], str], str]] = [
         "check-readme-sample.test.ts",
         lambda t: rename(
             t,
-            "    /from '@rca-bench-factory\\/core'/,",
-            "    /from \"@rca-bench-factory\\/core\"/,",
+            "    /from '@agentix-e\\/rca-bench-factory-core'/,",
+            "    /from \"@agentix-e\\/rca-bench-factory-core\"/,",
         ),
         "the dead-branch test's equivalence half: the two literals stop being the same string",
     ),

@@ -202,12 +202,13 @@ before the layer above it is meaningful.
 | Every runtime import in a published package is a declared dependency | v3.217 |
 | Both packages carry the metadata and contents npm provenance requires | v3.217 |
 | Releases publish through OIDC with verified checksummed tarballs | v3.217 |
+| The packages publish under the existing `@agentix-e` npm organization | v3.217 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
 
 - `pnpm typecheck` clean under strict TypeScript, **from a cold check-out**.
-  `packages/cli` reads `@rca-bench-factory/core` through core's published entry
+  `packages/cli` reads `@agentix-e/rca-bench-factory-core` through core's published entry
   points, so the root script carries a `pretypecheck` hook that builds core
   first. Without it the script passed only on a tree where a build had already
   run, and failed on a fresh clone with errors in a file the operator had not
@@ -4807,3 +4808,12 @@ claim.
   `id-token: write`, verifies `SHA256SUMS.txt`, and publishes core then CLI on Node 24
   (npm >= 11.5.1). No npm token exists in the repository, and `docs/release.md` records
   the trusted-publisher fields and the four-place version rule. (`v3.217`, finding 809)
+
+### The packages publish under the existing `@agentix-e` npm organization (v3.217)
+
+- **The npm scope exists and the names follow it.** The first placeholder attempt returned 404
+  `Scope not found` because `lambertyan` owns `agentix-e` and not `rca-bench-factory`. Both
+  packages were renamed to `@agentix-e/rca-bench-factory-core` and
+  `@agentix-e/rca-bench-factory-cli` with manifests, imports, workflow tarball names, release
+  guide and tests updated, and the `0.0.0` placeholders were published under those names.
+  (`v3.217`, finding 811)

@@ -46,7 +46,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build core (the example generator imports its dist)
-        run: pnpm --filter @rca-bench-factory/core build
+        run: pnpm --filter @agentix-e/rca-bench-factory-core build
 
       - name: Regenerate the site data from the real exporters
         run: pnpm examples:gen

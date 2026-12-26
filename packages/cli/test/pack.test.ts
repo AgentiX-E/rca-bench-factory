@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { gunzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it } from 'vitest';
 import { run } from '../src/run.js';
-import { readTar, verifyPackManifest } from '@rca-bench-factory/core';
+import { readTar, verifyPackManifest } from '@agentix-e/rca-bench-factory-core';
 
 /**
  * `rca-bench pack` tests.

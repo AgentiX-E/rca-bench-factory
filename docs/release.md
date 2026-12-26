@@ -4,8 +4,8 @@ The workspace publishes two packages to the public npm registry:
 
 | Package | Contents | Entry |
 | --- | --- | --- |
-| [`@rca-bench-factory/core`](../packages/core/README.md) | IR, transform engine, gates, exporters and scorers | `dist/index.js` |
-| [`@rca-bench-factory/cli`](../packages/cli/README.md) | the `rca-bench` command-line interface | `dist/main.js` (`bin: rca-bench`) |
+| [`@agentix-e/rca-bench-factory-core`](../packages/core/README.md) | IR, transform engine, gates, exporters and scorers | `dist/index.js` |
+| [`@agentix-e/rca-bench-factory-cli`](../packages/cli/README.md) | the `rca-bench` command-line interface | `dist/main.js` (`bin: rca-bench`) |
 
 The root `rca-bench-factory` package is `private: true` and is never published.
 
@@ -25,8 +25,8 @@ real release (`0.1.0`) replaces `latest`; a consumer must install `0.1.0` or lat
 
 Configure a GitHub Actions trusted publisher for **each** package at:
 
-- `https://www.npmjs.com/package/@rca-bench-factory/core/access`
-- `https://www.npmjs.com/package/@rca-bench-factory/cli/access`
+- `https://www.npmjs.com/package/@agentix-e/rca-bench-factory-core/access`
+- `https://www.npmjs.com/package/@agentix-e/rca-bench-factory-cli/access`
 
 | Field | Value |
 | --- | --- |
@@ -92,13 +92,13 @@ From the repository root:
 ```bash
 pnpm build
 mkdir -p /tmp/npm-pack-check
-pnpm --filter @rca-bench-factory/core pack --pack-destination /tmp/npm-pack-check
-pnpm --filter @rca-bench-factory/cli pack --pack-destination /tmp/npm-pack-check
-tar -xOf /tmp/npm-pack-check/rca-bench-factory-cli-0.1.0.tgz package/package.json
+pnpm --filter @agentix-e/rca-bench-factory-core pack --pack-destination /tmp/npm-pack-check
+pnpm --filter @agentix-e/rca-bench-factory-cli pack --pack-destination /tmp/npm-pack-check
+tar -xOf /tmp/npm-pack-check/agentix-e-rca-bench-factory-cli-0.1.0.tgz package/package.json
 ```
 
 Check that the extracted manifest carries the resolved dependency
-(`"@rca-bench-factory/core": "0.1.0"`, not `workspace:*`), the `dist/`, `README.md`
+(`"@agentix-e/rca-bench-factory-core": "0.1.0"`, not `workspace:*`), the `dist/`, `README.md`
 and `LICENSE` files, and the repository metadata npm provenance validates. Packing
 runs the package's `prepack` hook (`pnpm -w run build`), so a cold tree produces a
 complete tarball.

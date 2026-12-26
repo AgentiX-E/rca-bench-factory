@@ -68,8 +68,8 @@ function makeTree(name: string, overrides: { table?: (rev: string) => string; co
   mkdirSync(join(root, 'golden-master'), { recursive: true });
   mkdirSync(join(root, 'docs'), { recursive: true });
 
-  writeFileSync(join(root, 'packages/core/package.json'), JSON.stringify({ name: '@rca-bench-factory/core' }));
-  writeFileSync(join(root, 'packages/cli/package.json'), JSON.stringify({ name: '@rca-bench-factory/cli' }));
+  writeFileSync(join(root, 'packages/core/package.json'), JSON.stringify({ name: '@agentix-e/rca-bench-factory-core' }));
+  writeFileSync(join(root, 'packages/cli/package.json'), JSON.stringify({ name: '@agentix-e/rca-bench-factory-cli' }));
   // Three lines in one source file and two in the other, so `Source lines` is a sum that a
   // row can get wrong by taking one file instead of both.
   writeFileSync(join(root, 'packages/core/src/a.ts'), 'export const a = 1;\nexport const b = 2;\nexport const c = 3;\n');
@@ -119,7 +119,7 @@ function defaultTable(rev: string): string {
     '| Metric | Value |',
     '| --- | --- |',
     `| Commits (at \`${rev}\`) | 1 |`,
-    '| Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |',
+    '| Packages | `@agentix-e/rca-bench-factory-cli`, `@agentix-e/rca-bench-factory-core` |',
     '| Source files | 2 |',
     '| Source lines | 5 |',
     '| Test files | 1 core + 1 cli |',

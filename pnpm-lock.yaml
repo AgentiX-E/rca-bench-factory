@@ -29,7 +29,7 @@ importers:
 
   packages/cli:
     dependencies:
-      '@rca-bench-factory/core':
+      '@agentix-e/rca-bench-factory-core':
         specifier: workspace:*
         version: link:../core
 

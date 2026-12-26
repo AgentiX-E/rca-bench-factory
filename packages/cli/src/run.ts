@@ -56,7 +56,7 @@ import {
   TARGET_REQUIREMENTS,
   sha256Bytes,
   transformBatch,
-} from '@rca-bench-factory/core';
+} from '@agentix-e/rca-bench-factory-core';
 import type {
   BuildProposalInput,
   CliCommand,
@@ -82,7 +82,7 @@ import type {
   TelemetrySignal,
   TransformResult,
   TransformRule,
-} from '@rca-bench-factory/core';
+} from '@agentix-e/rca-bench-factory-core';
 
 /**
  * `rca-bench` command runner.

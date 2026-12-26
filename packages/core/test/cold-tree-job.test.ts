@@ -253,7 +253,7 @@ const COLD_SAFE_FILES: ReadonlySet<string> = new Set([
  *
  * and against this repository, on a tree with the build output removed:
  * `pnpm --ignore-scripts typecheck` printed `pretypecheck`, then
- * `pnpm --filter @rca-bench-factory/core build`, then `tsc -p tsconfig.json`, and
+ * `pnpm --filter @agentix-e/rca-bench-factory-core build`, then `tsc -p tsconfig.json`, and
  * left **18 files** in `packages/core/dist`. `--ignore-scripts` suppresses
  * `install` and `prepare` scripts; the `pre`/`post` hooks are not in that class.
  *

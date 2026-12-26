@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
-import { T2_IMPLEMENTED_BACKEND_IDS, type T2BackendId } from '@rca-bench-factory/core';
+import { T2_IMPLEMENTED_BACKEND_IDS, type T2BackendId } from '@agentix-e/rca-bench-factory-core';
 import { run } from '../src/run.js';
 
 /**

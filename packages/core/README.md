@@ -1,4 +1,4 @@
-# @rca-bench-factory/core
+# @agentix-e/rca-bench-factory-core
 
 Core library of `rca-bench-factory`: the four-layer IR, the deterministic
 seven-strategy transform engine, entity normalization, the G1–G5 quality gates,
@@ -6,7 +6,7 @@ the exporters for the seven supported RCA benchmarks, and the official-metric
 scorers.
 
 - **Runtime**: Node.js `>= 20`, ESM only (`"type": "module"`).
-- **Entry point**: `import { … } from '@rca-bench-factory/core'` (`dist/index.js`,
+- **Entry point**: `import { … } from '@agentix-e/rca-bench-factory-core'` (`dist/index.js`,
   types in `dist/index.d.ts`).
 - **Deterministic core**: transforms, gates, exporters and scorers are pure
   functions over explicit inputs; provider adapters are constructed explicitly.

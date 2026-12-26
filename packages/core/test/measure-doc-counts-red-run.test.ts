@@ -14,7 +14,7 @@ import { diagnoseRedRun } from '../../../scripts/doc-counts-rows.mjs';
  * `execFileSync` was called without a `catch`. A non-zero exit became an
  * uncaught exception, and Node printed
  *
- *     Error: Command failed: pnpm --filter @rca-bench-factory/core test
+ *     Error: Command failed: pnpm --filter @agentix-e/rca-bench-factory-core test
  *     <the entire captured stdout>
  *     at checkChildProcessResult (node:internal/child_process:…)
  *

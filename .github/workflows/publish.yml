@@ -1,6 +1,6 @@
 name: Publish
 
-# Publish `@rca-bench-factory/core` and `@rca-bench-factory/cli` to npm with
+# Publish `@agentix-e/rca-bench-factory-core` and `@agentix-e/rca-bench-factory-cli` to npm with
 # trusted publishing (OIDC). No long-lived npm token is stored in this
 # repository: the publish job exchanges GitHub's short-lived OIDC token for a
 # publish token, and npm attaches a provenance attestation automatically.
@@ -77,8 +77,8 @@ jobs:
       - name: Pack the publishable tarballs
         run: |
           mkdir -p tarballs
-          pnpm --filter @rca-bench-factory/core pack --pack-destination "$PWD/tarballs"
-          pnpm --filter @rca-bench-factory/cli pack --pack-destination "$PWD/tarballs"
+          pnpm --filter @agentix-e/rca-bench-factory-core pack --pack-destination "$PWD/tarballs"
+          pnpm --filter @agentix-e/rca-bench-factory-cli pack --pack-destination "$PWD/tarballs"
           cd tarballs
           sha256sum ./*.tgz > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -131,12 +131,12 @@ jobs:
           echo "core=$CORE_VERSION" >> "$GITHUB_OUTPUT"
           echo "cli=$CLI_VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Publish @rca-bench-factory/core
+      - name: Publish @agentix-e/rca-bench-factory-core
         env:
           CORE_VERSION: ${{ steps.versions.outputs.core }}
-        run: npm publish "tarballs/rca-bench-factory-core-${CORE_VERSION}.tgz" --access public
+        run: npm publish "tarballs/agentix-e-rca-bench-factory-core-${CORE_VERSION}.tgz" --access public
 
-      - name: Publish @rca-bench-factory/cli
+      - name: Publish @agentix-e/rca-bench-factory-cli
         env:
           CLI_VERSION: ${{ steps.versions.outputs.cli }}
-        run: npm publish "tarballs/rca-bench-factory-cli-${CLI_VERSION}.tgz" --access public
+        run: npm publish "tarballs/agentix-e-rca-bench-factory-cli-${CLI_VERSION}.tgz" --access public

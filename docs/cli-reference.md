@@ -1,6 +1,6 @@
 # CLI reference
 
-`rca-bench` is the runnable command-line entrypoint in `@rca-bench-factory/cli`.
+`rca-bench` is the runnable command-line entrypoint in `@agentix-e/rca-bench-factory-cli`.
 It orchestrates the core library over real files: ingest a flat source, apply
 transform rules, run the quality gates, export an IR bundle to a target contract,
 and score an exported dataset.

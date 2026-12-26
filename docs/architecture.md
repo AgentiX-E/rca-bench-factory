@@ -42,7 +42,7 @@ Its job is to close the gap between two things that almost never match:
  └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-Layers 1–6 are the **deterministic core** and are what `@rca-bench-factory/core`
+Layers 1–6 are the **deterministic core** and are what `@agentix-e/rca-bench-factory-core`
 implements today. Layers 7–8 wrap the core with verification and adaptation.
 
 ## 3. The four-layer IR

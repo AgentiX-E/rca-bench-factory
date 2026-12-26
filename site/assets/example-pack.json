@@ -1,8 +1,8 @@
 {
   "generatedBy": "scripts/build-example-bundle.mjs",
   "file": "rca-bench-factory-examples.tar.gz",
-  "bytes": 5949,
-  "sha256": "29ff674cc28ed9a9c5a5d4b0ed05b986c8bca5f558f55986d6942d020bd0b3ef",
+  "bytes": 5960,
+  "sha256": "d42bf7aa17bf5a38c0f7ac07402eacac3bda8dc6acc81e3276813617e9a99fe3",
   "fileCount": 9,
   "treeFileCount": 6,
   "paths": [

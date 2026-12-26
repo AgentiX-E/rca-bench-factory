@@ -447,15 +447,15 @@ Before this round neither package manifest carried `homepage`, `bugs`, `reposito
 copy of the LICENSE, with `files` listing only `dist`. npm provenance compares the
 package's `repository` URL with the OIDC claim and rejects a mismatch with HTTP 422 after
 authentication; a scoped package without public access would publish restricted; and `npm
-pack` does not rewrite the CLI's `"@rca-bench-factory/core": "workspace:*"` dependency while
+pack` does not rewrite the CLI's `"@agentix-e/rca-bench-factory-core": "workspace:*"` dependency while
 `pnpm pack` does. Both packages now declare the metadata, `files: ["dist", "README.md",
 "LICENSE"]`, `publishConfig: {"access":"public"}`, their own English README and Apache-2.0
 LICENSE copy, and a `prepack` script (`pnpm -w run build`) so packing a cold tree produces a
 complete tarball. `publish-readiness.test.ts` checks the required fields, that packaged
 files exist and that both LICENSE copies match the root, that `main`/`types`/`exports`/`bin`
 map to real sources, and that each bare import is declared. `pnpm --filter ... pack` from a
-cold tree emits `rca-bench-factory-core-0.1.0.tgz` declaring `zod` 4.6.7 and
-`rca-bench-factory-cli-0.1.0.tgz` with its workspace dependency rewritten to `0.1.0`; the
+cold tree emits `agentix-e-rca-bench-factory-core-0.1.0.tgz` declaring `zod` 4.6.7 and
+`agentix-e-rca-bench-factory-cli-0.1.0.tgz` with its workspace dependency rewritten to `0.1.0`; the
 extracted CLI prints `version` as `0.1.0`.
 
 ## Finding 809 — a two-job OIDC publishing workflow and a version held in four places
@@ -486,3 +486,17 @@ eligible readings (50..104), and the slowest job was `gates-audit` at 332 s (the
 step was `pnpm lint` at 244 s inside `verify`). The core suite is 287 files / 7,718 tests
 after `publish-readiness.test.ts` joins it; `docs/progress.md` records the counts and the
 release surface. No LLM call is made and the cost is zero.
+
+## Finding 811 — the npm scope did not exist, and the packages move to the `@agentix-e` organization
+
+The `0.0.0` placeholder publish for `@rca-bench-factory/core` failed with HTTP 404
+`Scope not found` on `PUT /@rca-bench-factory%2fcore`: the account `lambertyan` owns the npm
+organization `agentix-e` but no `rca-bench-factory` organization, and npm requires a user or
+organization scope to exist before the first scoped package can be published. The package
+names moved to the existing organization: `@agentix-e/rca-bench-factory-core` and
+`@agentix-e/rca-bench-factory-cli` across both manifests, the CLI's workspace dependency,
+imports, scripts, workflows, tests, package READMEs, release guide and current docs. The two
+`0.0.0` placeholders were accepted by the registry under the new names. `pnpm pack` derives
+the tarball names from the scoped name (`agentix-e-rca-bench-factory-core-0.1.0.tgz` and
+`agentix-e-rca-bench-factory-cli-0.1.0.tgz`), and the publish workflow names those paths. No
+code logic changed.

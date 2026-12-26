@@ -443,7 +443,7 @@ describe('what --from refuses', () => {
     const outcome = run(['--check', '--from', report('core')]);
     expect(outcome.status, outcome.stderr).not.toBe(0);
     expect(outcome.stderr).toContain('contributed no test file');
-    expect(outcome.stderr).toContain('@rca-bench-factory/cli');
+    expect(outcome.stderr).toContain('@agentix-e/rca-bench-factory-cli');
   });
 
   it('names a report that is missing rather than measuring around it', () => {

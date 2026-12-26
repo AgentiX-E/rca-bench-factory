@@ -34,7 +34,7 @@ function sampleBlocks(markdown) {
   const fence = /^```ts\n([\s\S]*?)^```$/gm;
   for (const match of markdown.matchAll(fence)) {
     const body = match[1];
-    if (body.includes("from '@rca-bench-factory/core'")) blocks.push(body);
+    if (body.includes("from '@agentix-e/rca-bench-factory-core'")) blocks.push(body);
   }
   return blocks;
 }
@@ -43,7 +43,7 @@ const markdown = readFileSync(README, 'utf8');
 const blocks = sampleBlocks(markdown);
 
 if (blocks.length === 0) {
-  console.error('README sample check FAILED: no @rca-bench-factory/core sample found in README.md');
+  console.error('README sample check FAILED: no @agentix-e/rca-bench-factory-core sample found in README.md');
   console.error('If the sample was removed on purpose, delete this guard in the same change.');
   process.exit(1);
 }
@@ -56,7 +56,7 @@ if (blocks.length === 0) {
 let failures = 0;
 for (const [index, body] of blocks.entries()) {
   const rewritten = body.replace(
-    /from '@rca-bench-factory\/core'/,
+    /from '@agentix-e\/rca-bench-factory-core'/,
     `from ${JSON.stringify(pathToFileURL(DIST).href)}`,
   );
   if (rewritten === body) {

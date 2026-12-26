@@ -85,7 +85,7 @@ function parseArgs(argv) {
  * Load the core package's built entry point.
  *
  * The path is resolved from the repository root rather than through a bare
- * `@rca-bench-factory/core` specifier. The workspace links that package into
+ * `@agentix-e/rca-bench-factory-core` specifier. The workspace links that package into
  * each package's own node_modules directory, not into the root's, so a bare
  * specifier works from a package script and fails from `scripts/`. Resolving the
  * file directly makes the script behave the same however it is invoked -- and it

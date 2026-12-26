@@ -72,7 +72,7 @@ describe('npm manifests', () => {
       ['packages/core', core],
       ['packages/cli', cli],
     ] as const) {
-      expect(manifest.name.startsWith('@rca-bench-factory/'), `${dir} name`).toBe(true);
+      expect(manifest.name.startsWith('@agentix-e/rca-bench-factory-'), `${dir} name`).toBe(true);
       expect(manifest.version, `${dir} version`).toMatch(/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/);
       expect(manifest.description.length, `${dir} description`).toBeGreaterThan(10);
       expect(manifest.license, `${dir} license`).toBe('Apache-2.0');
@@ -134,8 +134,8 @@ describe('npm manifests', () => {
       // owns the core-before-cli order; the hook calls it rather than repeating it.
       expect(manifest.scripts['prepack'], `${dir} prepack`).toBe('pnpm -w run build');
     }
-    expect(root.scripts['build']).toContain('@rca-bench-factory/core build');
-    expect(root.scripts['build']).toContain('@rca-bench-factory/cli build');
+    expect(root.scripts['build']).toContain('@agentix-e/rca-bench-factory-core build');
+    expect(root.scripts['build']).toContain('@agentix-e/rca-bench-factory-cli build');
   });
 
   it('the CLI prints the same version the packages publish', () => {
@@ -156,8 +156,8 @@ describe('npm manifests', () => {
     // version. The release workflow therefore packs with pnpm and publishes the
     // resulting tarballs with npm; this assertion keeps the manifests in the shape
     // that pipeline expects, and the workflow test below keeps the pipeline honest.
-    expect(cli.dependencies?.['@rca-bench-factory/core']).toBe('workspace:*');
-    expect(Object.keys(cli.dependencies ?? {})).toEqual(['@rca-bench-factory/core']);
+    expect(cli.dependencies?.['@agentix-e/rca-bench-factory-core']).toBe('workspace:*');
+    expect(Object.keys(cli.dependencies ?? {})).toEqual(['@agentix-e/rca-bench-factory-core']);
   });
 
   it('every bare import in the sources is a declared runtime dependency', () => {
@@ -197,7 +197,7 @@ describe('npm manifests', () => {
 
     for (const [dir, manifest, expected] of [
       ['packages/core', core, ['zod']],
-      ['packages/cli', cli, ['@rca-bench-factory/core']],
+      ['packages/cli', cli, ['@agentix-e/rca-bench-factory-core']],
     ] as const) {
       const imported = collect(join(ROOT, dir, 'src'));
       expect(imported, `${dir} bare imports`).toEqual(expected);
@@ -259,10 +259,10 @@ describe('the publish workflow', () => {
   });
 
   it('packs with pnpm and publishes those tarballs through npm publish', () => {
-    const corePack = workflow.indexOf('pnpm --filter @rca-bench-factory/core pack');
-    const cliPack = workflow.indexOf('pnpm --filter @rca-bench-factory/cli pack');
-    const corePublish = workflow.indexOf('npm publish "tarballs/rca-bench-factory-core-');
-    const cliPublish = workflow.indexOf('npm publish "tarballs/rca-bench-factory-cli-');
+    const corePack = workflow.indexOf('pnpm --filter @agentix-e/rca-bench-factory-core pack');
+    const cliPack = workflow.indexOf('pnpm --filter @agentix-e/rca-bench-factory-cli pack');
+    const corePublish = workflow.indexOf('npm publish "tarballs/agentix-e-rca-bench-factory-core-');
+    const cliPublish = workflow.indexOf('npm publish "tarballs/agentix-e-rca-bench-factory-cli-');
     expect(corePack).toBeGreaterThan(-1);
     expect(cliPack).toBeGreaterThan(corePack);
     expect(corePublish).toBeGreaterThan(-1);
@@ -279,8 +279,8 @@ describe('the publish workflow', () => {
     expect(guide).toContain('`AgentiX-E`');
     expect(guide).toContain('`rca-bench-factory`');
     expect(guide).toContain('npm publish');
-    expect(guide).toContain('@rca-bench-factory/core');
-    expect(guide).toContain('@rca-bench-factory/cli');
+    expect(guide).toContain('@agentix-e/rca-bench-factory-core');
+    expect(guide).toContain('@agentix-e/rca-bench-factory-cli');
     // The README points at the guide so a maintainer does not have to find it.
     expect(readFileSync(join(ROOT, 'README.md'), 'utf8')).toContain('docs/release.md');
   });

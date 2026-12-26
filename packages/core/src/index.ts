@@ -1,5 +1,5 @@
 /**
- * @rca-bench-factory/core
+ * @agentix-e/rca-bench-factory-core
  *
  * Public surface of the core package: IR types and schemas, the deterministic
  * transform engine, entity normalization, quality gates, exporters and the

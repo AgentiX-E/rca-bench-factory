@@ -5,8 +5,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { run } from '../src/run.js';
-import { exportOpenRca } from '@rca-bench-factory/core';
-import type { IrBundle } from '@rca-bench-factory/core';
+import { exportOpenRca } from '@agentix-e/rca-bench-factory-core';
+import type { IrBundle } from '@agentix-e/rca-bench-factory-core';
 
 /**
  * `rca-bench` runner tests.

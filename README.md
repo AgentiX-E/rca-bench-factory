@@ -55,7 +55,7 @@ silently re-licenses or corrupts upstream data.
 ```
 rca-bench-factory/
 ├── packages/
-│   ├── core/                  # @rca-bench-factory/core — IR, transform, gates, exporters
+│   ├── core/                  # @agentix-e/rca-bench-factory-core — IR, transform, gates, exporters
 │   │   ├── src/
 │   │   │   ├── ir/            # Layer model: types, zod schemas, type guards, bundle assembler
 │   │   │   ├── ingest/        # file (CSV/TSV/JSONL/JSON) + OTLP JSON → IR signals
@@ -72,7 +72,7 @@ rca-bench-factory/
 │   │   │   ├── evolution/     # self-evolution governance: HITL checkpoints + red lines
 │   │   │   └── util/          # strict time parsing, UCUM-inspired rational units, SHA-256
 │   │   └── test/              # vitest + v8 coverage, no mocks, no skips
-│   └── cli/                   # @rca-bench-factory/cli — the runnable `rca-bench` binary
+│   └── cli/                   # @agentix-e/rca-bench-factory-cli — the runnable `rca-bench` binary
 │       ├── src/run.ts         # command orchestration over real file IO
 │       ├── src/main.ts        # bin entry
 │       └── test/              # real-temp-dir end-to-end tests, no mocks
@@ -98,8 +98,8 @@ package settings and release procedure.
 
 | Package | What it is | Entry |
 | --- | --- | --- |
-| `@rca-bench-factory/core` | IR, transform engine, quality gates, exporters and scorers | `dist/index.js` |
-| `@rca-bench-factory/cli` | the runnable `rca-bench` binary | `dist/main.js` |
+| `@agentix-e/rca-bench-factory-core` | IR, transform engine, quality gates, exporters and scorers | `dist/index.js` |
+| `@agentix-e/rca-bench-factory-cli` | the runnable `rca-bench` binary | `dist/main.js` |
 
 The initial `0.0.0` versions on npm are placeholders that reserve both names for
 trusted-publisher configuration; they contain no code, and the first real release
@@ -126,7 +126,7 @@ Coverage is gated at **≥ 95%** statements / lines / branches and **100%** func
 with **no mocks and no skipped tests** (enforced by `scripts/check-no-mock.mjs`).
 
 ```ts
-import { assembleBundle, runAllGates, exportOpenRca, scoreExport } from '@rca-bench-factory/core';
+import { assembleBundle, runAllGates, exportOpenRca, scoreExport } from '@agentix-e/rca-bench-factory-core';
 
 // The draft is untrusted input: a loose shape that has not been validated yet.
 const draft = {

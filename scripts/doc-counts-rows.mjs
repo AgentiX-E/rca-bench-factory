@@ -36,8 +36,8 @@ const ROOT = resolve(import.meta.dirname, '..');
  * `pnpm undefined` and report on a run it never made.
  */
 const MEASUREMENTS = {
-  core: { filter: '@rca-bench-factory/core', args: ['--filter', '@rca-bench-factory/core', 'test'] },
-  cli: { filter: '@rca-bench-factory/cli', args: ['--filter', '@rca-bench-factory/cli', 'test'] },
+  core: { filter: '@agentix-e/rca-bench-factory-core', args: ['--filter', '@agentix-e/rca-bench-factory-core', 'test'] },
+  cli: { filter: '@agentix-e/rca-bench-factory-cli', args: ['--filter', '@agentix-e/rca-bench-factory-cli', 'test'] },
   repo: { filter: null, args: ['test'] },
 };
 
@@ -69,7 +69,7 @@ export const COUNT_UNAVAILABLE = 'A count is what passed; a failed run has no nu
  * Nothing. `execFileSync` was called without a `catch`, so a non-zero exit
  * became an uncaught exception, and Node printed
  *
- *     Error: Command failed: pnpm --filter @rca-bench-factory/core test
+ *     Error: Command failed: pnpm --filter @agentix-e/rca-bench-factory-core test
  *     <the whole captured stdout>
  *     at checkChildProcessResult …
  *

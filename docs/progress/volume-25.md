@@ -1713,10 +1713,10 @@ That every branch arm left in the suite is reachable: the residual is enumerated
 `never` backstop and the CLI's documented `isSafeInteger` exemption stay. No LLM call is made and
 the cost is zero.
 
-## v3.217 — the npm publish surface, a missing core dependency, and reading 104 (findings 807-810)
+## v3.217 — the npm publish surface, a missing core dependency, reading 104 and the `@agentix-e` scope (findings 807-811)
 
 The publishable packages were packed and installed outside the workspace for the first
-time. `@rca-bench-factory/core` imported `zod` in seven modules while only the root
+time. `@agentix-e/rca-bench-factory-core` imported `zod` in seven modules while only the root
 manifest declared it, so a tarball installed where hoisting does not reach failed with
 `ERR_MODULE_NOT_FOUND`; `zod` 4.6.7 moved into the core manifest and
 `publish-readiness.test.ts` holds every bare import in both packages to their declared
@@ -1735,9 +1735,13 @@ surface.
 Reading 104 (run `51875824816`, the CI run of the commit that shipped findings 803-806) is
 recorded: 10 of 10 jobs, 96 steps, 2 of 10 machine lines (`sensitivity` load 0.74 /
 16,366,604 kB, `batteries` load 1.26 / 16,077,504 kB), slowest job `gates-audit` at 332 s;
-`lane-drift` moves from 54 to 55 eligible readings (finding 810). The `0.0.0` placeholder
-releases that reserve both names on npm are published out of band with a bootstrap token
-that is never stored in the repository.
+`lane-drift` moves from 54 to 55 eligible readings (finding 810). The first placeholder
+publish for `@rca-bench-factory/core` returned 404 `Scope not found`: `lambertyan` owns the
+npm organization `agentix-e` and not `rca-bench-factory`. Both packages moved to
+`@agentix-e/rca-bench-factory-core` and `@agentix-e/rca-bench-factory-cli` (manifests,
+imports, workflow tarball names, release guide, tests and current docs), and the `0.0.0`
+placeholders were accepted under the new names with a bootstrap token that is never
+stored in the repository (finding 811).
 
 ### Readings
 
@@ -1745,9 +1749,9 @@ that is never stored in the repository.
 
 | item | value |
 | --- | --- |
-| the subject | the npm publish surface, the undeclared `zod` dependency, the OIDC workflow and reading 104 (findings 807-810) |
+| the subject | the npm publish surface, the undeclared `zod` dependency, the OIDC workflow, reading 104 and the `@agentix-e` scope (findings 807-811) |
 | the string | `node scripts/measure-ci-baseline.mjs 51875824816` recorded `10 job(s) and 96 step(s) from run 51875824816; the history holds 104 reading(s)` |
-| the assertion | 104 readings in the ledger; `lane-drift` eligible 55; 10 entries open; 193 acceptance clauses indexed; all gates green |
+| the assertion | 104 readings in the ledger; `lane-drift` eligible 55; 10 entries open; 194 acceptance clauses indexed; all gates green |
 | `core` test suite | **287 files, 7,718 tests passed** (as of this commit) |
 | coverage | core **99.96 / 99.96 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
 | `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
@@ -1756,7 +1760,7 @@ that is never stored in the repository.
 | test lines | **134,235 -> 134,523 core** |
 | `Source lines` | **38,191**; `Tracked files` **746** |
 | CI | run `51875824816`: **10 of 10 jobs success** -- recorded as the 104th reading; `lane-drift` eligible 54 -> **55**; the run of the commit that ships this round is recorded next |
-| acceptance | findings 807-810 added under four clauses; 189 -> 193 clauses |
+| acceptance | findings 807-811 added under five clauses; 189 -> 194 clauses |
 
 ### What is not claimed
 

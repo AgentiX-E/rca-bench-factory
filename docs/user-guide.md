@@ -332,7 +332,7 @@ import {
   runAllGates,
   scoreExport,
   transformBatch,
-} from '@rca-bench-factory/core';
+} from '@agentix-e/rca-bench-factory-core';
 
 const assembled = assembleBundle(draft);              // { ok: true, bundle } | { ok: false, error }
 if (!assembled.ok) throw new Error(assembled.error);

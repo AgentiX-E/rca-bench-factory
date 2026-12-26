@@ -23,8 +23,8 @@
  * the guard refuses a published count that does not name one of them, so the
  * label can no longer be ambiguous:
  *
- *   core  `pnpm --filter @rca-bench-factory/core test`
- *   cli   `pnpm --filter @rca-bench-factory/cli  test`
+ *   core  `pnpm --filter @agentix-e/rca-bench-factory-core test`
+ *   cli   `pnpm --filter @agentix-e/rca-bench-factory-cli  test`
  *   repo  `pnpm test` -- every workspace
  *
  * The suite is run once per scope. The three runs overlap, and running all

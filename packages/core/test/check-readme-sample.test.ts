@@ -125,7 +125,7 @@ function readmeWithSample(body: string): string {
  * it called `runAllGates(case, bundle)` and nobody noticed.
  */
 const GOOD_SAMPLE = [
-  "import { assembleBundle, runAllGates } from '@rca-bench-factory/core';",
+  "import { assembleBundle, runAllGates } from '@agentix-e/rca-bench-factory-core';",
   '',
   'const assembled = assembleBundle({',
   "  graph: { entities: [], edges: [] },",
@@ -221,7 +221,7 @@ describe('scripts/check-readme-sample.mjs · the three ways a README can be wron
     const result = run(treeWith('# Title\n\nProse with no TypeScript block at all.\n'));
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('no @rca-bench-factory/core sample found');
+    expect(result.stderr).toContain('no @agentix-e/rca-bench-factory-core sample found');
     expect(result.stderr).toContain('delete this guard in the same change');
   });
 
@@ -231,12 +231,12 @@ describe('scripts/check-readme-sample.mjs · the three ways a README can be wron
     // keyed on the fence or on a substring would accept this, execute nothing,
     // and report `PASSED (1 sample executed)` -- the false green this whole
     // file is built to rule out.
-    const readme = readmeWithSample('// see @rca-bench-factory/core for the API');
+    const readme = readmeWithSample('// see @agentix-e/rca-bench-factory-core for the API');
 
     const result = run(treeWith(readme));
 
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain('no @rca-bench-factory/core sample found');
+    expect(result.stderr).toContain('no @agentix-e/rca-bench-factory-core sample found');
   });
 
   it('fails the sample when the call does not match the real signature', () => {
@@ -276,13 +276,13 @@ describe('scripts/check-readme-sample.mjs · the three ways a README can be wron
     // **A dead branch, found by trying to exercise it.**
     //
     // `check-readme-sample.mjs` has two exits. The second one fires when
-    // `body.replace(/from '@rca-bench-factory\/core'/, …)` leaves the body
+    // `body.replace(/from '@agentix-e\/rca-bench-factory-core'/, …)` leaves the body
     // unchanged, and its comment explains that this "is asserted so a change to
     // the import specifier surfaces here instead of producing a confusing
     // module-resolution error".
     //
     // The block reaches the loop only if `body.includes("from
-    // '@rca-bench-factory/core'")` was true. That predicate and the rewrite's
+    // '@agentix-e/rca-bench-factory-core'")` was true. That predicate and the rewrite's
     // regex are **the same literal string**: `includes` is true exactly when the
     // literal occurs, and `replace` changes the text exactly when the regex
     // matches, which is exactly when the literal occurs. They cannot disagree on
@@ -305,17 +305,17 @@ describe('scripts/check-readme-sample.mjs · the three ways a README can be wron
     // none, so a reader would take a guarantee from it that the code does not
     // provide. The assertions below pin the equivalence, so the branch is
     // recorded as dead rather than left looking merely untested.
-    const MARKER = "from '@rca-bench-factory/core'";
-    const REWRITE = /from '@rca-bench-factory\/core'/;
+    const MARKER = "from '@agentix-e/rca-bench-factory-core'";
+    const REWRITE = /from '@agentix-e\/rca-bench-factory-core'/;
 
     // The two predicates, over the inputs that could plausibly separate them.
     const probes = [
       MARKER,
       `x ${MARKER} y`,
-      'from "@rca-bench-factory/core"',
-      "from '@rca-bench-factory/core2'",
-      "import { a }\n  from '@rca-bench-factory/core';",
-      "import { a } from '@rca-bench-factory/core';",
+      'from "@agentix-e/rca-bench-factory-core"',
+      "from '@agentix-e/rca-bench-factory-core2'",
+      "import { a }\n  from '@agentix-e/rca-bench-factory-core';",
+      "import { a } from '@agentix-e/rca-bench-factory-core';",
       '',
     ];
     for (const probe of probes) {
@@ -344,11 +344,11 @@ describe('scripts/check-readme-sample.mjs · the three ways a README can be wron
     // rather than a gap.
     const source = readFileSync(resolve(ROOT, 'scripts', SCRIPT), 'utf8');
     expect(source).toContain(`body.includes("${MARKER}")`);
-    expect(source).toContain('/from \'@rca-bench-factory\\/core\'/');
+    expect(source).toContain('/from \'@agentix-e\\/rca-bench-factory-core\'/');
     // The two must remain *the same string*, so neither can drift to a form the
     // other would not match. The pattern's source is the marker with the
     // metacharacter escaped and no other difference.
-    const patternSource = "/from '@rca-bench-factory\\/core'/"
+    const patternSource = "/from '@agentix-e\\/rca-bench-factory-core'/"
       .slice(1, -1)
       .replace(/\\\//g, '/');
     expect(patternSource).toBe(MARKER);
@@ -375,7 +375,7 @@ describe('scripts/check-readme-sample.mjs · the repository it is shipped agains
     // an absolute path, every `treeWith` case above would pass by testing the
     // real README twice, and the negatives would be measuring nothing.
     const readme = readFileSync(README, 'utf8');
-    expect(readme).toContain("from '@rca-bench-factory/core'");
+    expect(readme).toContain("from '@agentix-e/rca-bench-factory-core'");
     // Same text, same tree: the script's constant is what makes the copy work.
     expect(readFileSync(resolve(ROOT, 'scripts', SCRIPT), 'utf8')).toContain(
       "const README = resolve(ROOT, 'README.md');",

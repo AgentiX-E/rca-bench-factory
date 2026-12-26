@@ -37,7 +37,7 @@ The blob hostname has now been different on all three occasions it has been reco
 redirect rather than pin it.
 
 The L0 row used to read `pnpm typecheck` clean with no qualifier, and on a cold
-check-out that was false. `packages/cli` resolves `@rca-bench-factory/core`
+check-out that was false. `packages/cli` resolves `@agentix-e/rca-bench-factory-core`
 through core's published entry points (`dist/index.js`, `dist/index.d.ts`), which
 exist only after a build; running the script on a fresh clone failed with fifteen
 type errors in `cli/src/run.ts` that named a symptom and not the cause. CI never
@@ -448,7 +448,7 @@ document that described it as downloading the data was describing an intention.
 | Metric | Value |
 | --- | --- |
 | Commits (at `e22e2de`) | 536 |
-| Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
+| Packages | `@agentix-e/rca-bench-factory-cli`, `@agentix-e/rca-bench-factory-core` |
 | Source files | 104 |
 | Source lines | 38,191 |
 | Test files | 287 core + 4 cli |
