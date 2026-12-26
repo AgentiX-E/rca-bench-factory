@@ -1,6 +1,6 @@
 # Audit · volume 16
 
-Findings 781–802, from the rounds recorded in `progress/volume-25.md` as `v3.210`, `v3.211`, `v3.212`, `v3.213`, `v3.214` and `v3.215`.
+Findings 781–806, from the rounds recorded in `progress/volume-25.md` as `v3.210`, `v3.211`, `v3.212`, `v3.213`, `v3.214`, `v3.215` and `v3.216`.
 
 ## Finding 781 — three Hugging Face trees are pinned by listing digest, and `fetch-hf-tree.mjs` verifies every byte
 
@@ -374,4 +374,54 @@ What is not claimed: that the 35 scenarios round-trip inside the default 2,096 M
 needed a 6,912 MB limit; that `oracle=1.00` is a solver's accuracy, which it is not; or that the
 scenario window is the injected fault window -- the SRE answer key stamps no onset and only the
 metrics extent is observed. No LLM call is made and the cost is zero.
+
+## Finding 803 — the 103rd CI reading moves `lane-drift` to 54
+
+Run `51845295161` (the `CI` run of the commit that shipped findings 798-802) reported 10 of 10 jobs
+and 96 steps; two of the ten jobs carried a machine line (`sensitivity` load 1.31 / 16,366,600 kB,
+`batteries` load 1.59 / 16,366,596 kB). `node scripts/measure-ci-baseline.mjs 51845295161` wrote the
+103rd entry to `golden-master/ci-readings.json`, `lane-drift.test.ts` prices 54 eligible readings
+(50..103), and the slowest job was `sensitivity` at 373 s.
+
+## Finding 804 — twenty-five tests reach branch arms that no earlier case had driven
+
+Each uncovered arm in `packages/core/coverage/coverage-final.json` was read and matched with a real
+input, written as a test before the arm was touched: the duplicate `same_as` edge merges once; the
+unknown fault category is not counted as loosely reachable; a case with no level and no note says
+nothing; a third repeat of a case id is listed once; a rank outside the top three is not tallied;
+a non-canonical inject time skips the window check; the longest sustained burst is counted across a
+reset; a later anomalous sample does not reopen a finished burst; a trailing blank line ends a
+delimited file; a log without a message or severity and a trace without trace or span ids keep
+their fields undefined; non-string Jaeger warnings and tags and non-string Loki label values are
+dropped instead of stringified; an OTLP resource without an attributes array, with a
+`service.name` after another attribute, and with an empty `stringValue` falls back to the service
+name; an empty endpoint in a chain token is not counted; a transform that names no template field
+omits the template id; and a third repeated id is reported once. The core suite is 7,706 tests.
+
+## Finding 805 — five arms that no input could reach are narrowed instead of tested
+
+`score/modalities.ts` carried one signature function whose export-side `undefined` arm was dead;
+it is now `corpusSignature` (which may report a refusal) and `exportSignature` (which always
+returns a string). `score/score.ts` checks the RCA100 topology shape in one guard instead of a
+second `else if` over `Array.isArray(entities) && Array.isArray(edges)` that the first branch had
+already excluded. `transform/strategies.ts` reads a template capture group without an `undefined`
+check because `templateToRegExp` emits one named group per placeholder, `score/official.ts` does
+the same for `matchAll`'s single required capture group, and the last target's
+`if (target === 'itbench')` -- whose false arm no input could reach once every other union member
+had returned -- becomes a `switch` case, which narrows `target` to `never` after it without
+inventing an arm. Each narrowing preserves the behaviour on every input while removing an arm no
+input could reach.
+
+## Finding 806 — the branch residual falls from 34 positions to two, and the suite is green
+
+`pnpm test:coverage` passed: **286 core files / 7,706 tests** and **4 cli files / 220 tests**, with
+coverage at **99.96 / 99.96 / 100 / 99.97** (statements, branches, functions, lines) for core and
+**100 / 100 / 100 / 100** for cli. Branches rose from 99.46% to 99.96%, leaving 2 uncovered
+positions out of 6,367: the `?? 0` fallback on `evidenceHits` in the pooled AIOps2025 aggregate
+(`src/score/official.ts:1980`) and the non-string guard in `asNonBlank`
+(`src/cli/args.ts:245`), both documented in `docs/progress.md`. The three uncovered statements are
+the `never` backstop at `src/score/official.ts:2070` (two) and that guard (one). The 103rd CI
+reading (run `51845295161`, 10 of 10 jobs) is recorded, `lane-drift` prices 54 eligible readings,
+and the corpus index, audit index, acceptance clauses and progress ledger carry the round. No LLM
+call is made and the cost is zero.
 

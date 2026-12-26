@@ -350,6 +350,56 @@ describe('checkRca100Structure', () => {
     expect(report.checks.find((c) => c.id === 'topology-shape')?.passed).toBe(false);
   });
 
+  it('fails when the topology carries no entities field', () => {
+    const files = rca100Files();
+    const topo = JSON.parse(files['cases/case-001/topology.json']!);
+    delete topo.entities;
+    files['cases/case-001/topology.json'] = JSON.stringify(topo);
+    const report = checkRca100Structure(files);
+    expect(report.checks.find((c) => c.id === 'topology-shape')?.passed).toBe(false);
+  });
+
+  it('fails when the topology carries no edges field', () => {
+    const files = rca100Files();
+    const topo = JSON.parse(files['cases/case-001/topology.json']!);
+    delete topo.edges;
+    files['cases/case-001/topology.json'] = JSON.stringify(topo);
+    const report = checkRca100Structure(files);
+    expect(report.checks.find((c) => c.id === 'topology-shape')?.passed).toBe(false);
+  });
+
+  it('skips a non-object entity entry and lets its references fail to resolve', () => {
+    const files = rca100Files();
+    const topo = JSON.parse(files['cases/case-001/topology.json']!);
+    topo.entities = ['not-an-entity'];
+    topo.stats.entities_total = 1;
+    files['cases/case-001/topology.json'] = JSON.stringify(topo);
+    const report = checkRca100Structure(files);
+    expect(report.checks.find((c) => c.id === 'topology-shape')?.passed).toBe(true);
+    expect(report.checks.find((c) => c.id === 'entity-refs-resolve')?.passed).toBe(false);
+  });
+
+  it('skips an entity without a string id so its modality references dangle', () => {
+    const files = rca100Files();
+    const topo = JSON.parse(files['cases/case-001/topology.json']!);
+    delete topo.entities[0].id;
+    files['cases/case-001/topology.json'] = JSON.stringify(topo);
+    const report = checkRca100Structure(files);
+    expect(report.checks.find((c) => c.id === 'topology-shape')?.passed).toBe(true);
+    expect(report.checks.find((c) => c.id === 'root-cause-resolves')?.passed).toBe(true);
+    expect(report.checks.find((c) => c.id === 'entity-refs-resolve')?.passed).toBe(false);
+  });
+
+  it('skips an entity without a string name so the root cause no longer resolves', () => {
+    const files = rca100Files();
+    const topo = JSON.parse(files['cases/case-001/topology.json']!);
+    delete topo.entities[0].name;
+    files['cases/case-001/topology.json'] = JSON.stringify(topo);
+    const report = checkRca100Structure(files);
+    expect(report.checks.find((c) => c.id === 'topology-shape')?.passed).toBe(true);
+    expect(report.checks.find((c) => c.id === 'root-cause-resolves')?.passed).toBe(false);
+  });
+
   it('fails on a dangling entity_id in a modality table', () => {
     const files = rca100Files();
     files['cases/case-001/metrics.json'] = JSON.stringify([{ entity_id: 'ghost' }]);

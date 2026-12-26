@@ -184,6 +184,14 @@ describe('template strategy', () => {
   it('quarantines a missing field', () => {
     expect(applyTemplate(rule, {})).toMatchObject({ ok: false, code: 'MISSING_INPUT' });
   });
+
+  it('omits the template id when the rule names no field for it', () => {
+    const { toTemplateId: _drop, ...withoutId } = rule;
+    const r = applyTemplate(withoutId, { body: 'Connection to db-1:5432 timed out after 3000ms' });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.fields).toEqual({ params: { host: 'db-1', port: '5432', ms: '3000' } });
+  });
 });
 
 describe('lookup strategy', () => {

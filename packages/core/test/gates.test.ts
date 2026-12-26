@@ -332,6 +332,17 @@ describe('G2 semantic', () => {
     );
   });
 
+  it('does not read the window when a boundary is not canonical UTC', () => {
+    // G1 refuses a non-ISO injectTime as BAD_INJECT_TIME. The semantic rules compare
+    // instants only between ISO strings: reading a malformed one as NaN would either
+    // invent an out-of-window violation or hide an inverted window behind it.
+    const b = validBundle({ cases: [validCase({ injectTime: 'yesterday' })] });
+    expect(checkG1Structural(b, G1_OPENRCA).violations.map((v) => v.code)).toContain('BAD_INJECT_TIME');
+    const codes = checkG2Semantic(b).violations.map((v) => v.code);
+    expect(codes).not.toContain('INJECT_TIME_OUT_OF_WINDOW');
+    expect(codes).not.toContain('INVERTED_WINDOW');
+  });
+
   it('flags timestamps that go backwards for one metric', () => {
     const b = validBundle();
     const sigs = b.signals['case-001'] as NonNullable<IrBundle['signals'][string]>;
@@ -424,6 +435,28 @@ describe('G3 signal validity', () => {
     if (last && last.payload.kind === 'metric') last.payload.value = 20;
     expect(checkG3Validity(b, { minSustainedSamples: 5 }).violations).toContainEqual(
       expect.objectContaining({ code: 'WEAK_ANOMALY_SIGNAL' }),
+    );
+  });
+
+  it('counts the longest run across a reset, not the last one', () => {
+    // Post-onset values become [95, 96, 97, 20, 99]: one run of three, a quiet sample that
+    // resets the streak, then one strong sample. The longest run is three; the second burst
+    // is where the running maximum does not move, which is the arm no single-burst fixture hits.
+    const b = validBundle();
+    const sigs = b.signals['case-001'] as NonNullable<IrBundle['signals'][string]>;
+    const post = sigs.filter(
+      (s) => s.payload.kind === 'metric' && Date.parse(s.timestamp) >= Date.parse(INJECT),
+    );
+    expect(post).toHaveLength(5);
+    const values = [95, 96, 97, 20, 99];
+    post.forEach((s, i) => {
+      if (s.payload.kind === 'metric') s.payload.value = values[i] as number;
+    });
+    expect(checkG3Validity(b, { minSustainedSamples: 3 }).violations.map((v) => v.code)).not.toContain(
+      'WEAK_ANOMALY_SIGNAL',
+    );
+    expect(checkG3Validity(b, { minSustainedSamples: 4 }).violations.map((v) => v.code)).toContain(
+      'WEAK_ANOMALY_SIGNAL',
     );
   });
 

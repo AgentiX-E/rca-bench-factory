@@ -204,6 +204,54 @@ describe('ingestOtlpMetrics', () => {
     expect(quarantine).toHaveLength(1);
     expect(quarantine[0]?.reason).toMatch(/service/i);
   });
+
+  it('falls back to options.serviceName when the resource carries no attribute list', () => {
+    const input = {
+      resourceMetrics: [
+        {
+          resource: {},
+          scopeMetrics: [{ metrics: [{ name: 'cpu_usage', sum: { dataPoints: [{ timeUnixNano: T0_NS, asDouble: 20 }] } }] }],
+        },
+      ],
+    };
+    const { signals, quarantine } = ingestOtlpMetrics(input, { serviceName: 'order' });
+    expect(quarantine).toEqual([]);
+    expect(signals[0]?.resource['service.name']).toBe('order');
+  });
+
+  it('finds service.name behind an attribute that is not service.name', () => {
+    const input = {
+      resourceMetrics: [
+        {
+          resource: {
+            attributes: [
+              { key: 'k8s.pod.name', value: { stringValue: 'order-pod-1' } },
+              { key: 'service.name', value: { stringValue: 'order' } },
+            ],
+          },
+          scopeMetrics: [{ metrics: [{ name: 'cpu_usage', sum: { dataPoints: [{ timeUnixNano: T0_NS, asDouble: 20 }] } }] }],
+        },
+      ],
+    };
+    const { signals } = ingestOtlpMetrics(input);
+    expect(signals[0]?.resource['service.name']).toBe('order');
+  });
+
+  it('does not treat an empty service.name attribute as a name', () => {
+    const input = {
+      resourceMetrics: [
+        {
+          resource: { attributes: [{ key: 'service.name', value: { stringValue: '' } }] },
+          scopeMetrics: [{ metrics: [{ name: 'cpu_usage', sum: { dataPoints: [{ timeUnixNano: T0_NS, asDouble: 20 }] } }] }],
+        },
+      ],
+    };
+    const { signals: bare, quarantine } = ingestOtlpMetrics(input);
+    expect(bare).toEqual([]);
+    expect(quarantine).toHaveLength(1);
+    const { signals } = ingestOtlpMetrics(input, { serviceName: 'order' });
+    expect(signals[0]?.resource['service.name']).toBe('order');
+  });
 });
 
 describe('ingestOtlpLogs', () => {

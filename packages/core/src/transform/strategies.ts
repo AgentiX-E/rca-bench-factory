@@ -274,8 +274,9 @@ export function applyTemplate(rule: TemplateRule, record: SourceRecord): Strateg
       const names = templateParamNames(template);
       const params: Record<string, string> = {};
       names.forEach((name, idx) => {
-        const v = m.groups?.[`p${idx}`];
-        if (v !== undefined) params[name] = v;
+        // `templateToRegExp` compiles every `{name}` into a mandatory named group
+        // `p<idx>`, so a template that matched has filled every group it names.
+        params[name] = m.groups?.[`p${idx}`]!;
       });
       fields[rule.toParams] = params;
     }

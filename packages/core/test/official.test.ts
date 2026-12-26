@@ -1063,6 +1063,16 @@ describe('OpenRCA 2.0 outcome layer and graph F1', () => {
     expect(report.accuracy).toBe(1);
     expect(report.breakdown).toEqual({ em: 1, anySvc: 1, pr: 1, nodeF1: 1, edgeF1: 1 });
   });
+
+  it('does not count an empty endpoint a submission writes in a chain token', () => {
+    // A submitted chain token `->cart` has an empty source. The node set names only
+    // non-empty endpoints, so the prediction holds one node against the key's two.
+    const oracle = oracleFor('openrca-2.0', files())[0]!;
+    const report = scoreWith('openrca-2.0', files(), [{ ...oracle, chain: ['->cart'] }]);
+    expect(report.breakdown.em).toBe(1);
+    expect(report.breakdown.nodeF1).toBe(0.67);
+    expect(report.breakdown.edgeF1).toBe(0);
+  });
 });
 
 // ---------------------------------------------------------------------------

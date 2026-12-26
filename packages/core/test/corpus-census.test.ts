@@ -96,6 +96,14 @@ describe('censusCorpus', () => {
     expect(census.duplicates).toEqual(['RE1-OB/a_cpu/1']);
   });
 
+  it('names a case repeated three times once in the duplicate list', () => {
+    const census = censusCorpus({
+      cases: [one('RE1-OB/a_cpu/1', 'cpu'), one('RE1-OB/a_cpu/1', 'cpu'), one('RE1-OB/a_cpu/1', 'cpu')],
+    });
+    expect(census.cases).toBe(1);
+    expect(census.duplicates).toEqual(['RE1-OB/a_cpu/1']);
+  });
+
   it('carries the directories that are not cases, rather than dropping them', () => {
     const census = censusCorpus({
       cases: [one('RE1-OB/a_cpu/1', 'cpu')],

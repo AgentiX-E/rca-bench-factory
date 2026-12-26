@@ -194,6 +194,10 @@ before the layer above it is meaningful.
 | The ITBench-Lite answer keys meet a subset YAML reader | v3.215 |
 | A repeated token in a key does not halve the oracle | v3.215 |
 | The ITBench-Lite corpus round-trips, 35 of 35 | v3.215 |
+| The 103rd reading moves `lane-drift` to 54 | v3.216 |
+| Twenty-five tests reach branch arms the suite had never driven | v3.216 |
+| Five arms no input could reach are narrowed instead of tested | v3.216 |
+| The branch residual falls from 34 positions to two | v3.216 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4729,3 +4733,41 @@ claim.
   per-scenario refusal. (`v3.215`, finding 802)
 
 
+
+### The 103rd reading moves `lane-drift` to 54 (v3.216)
+
+- **Reading 103 is recorded.** Run `51845295161` (10 of 10 jobs, 96 steps, 2 of 10 machine lines;
+  `sensitivity` load 1.31 / 16,366,600 kB, `batteries` load 1.59 / 16,366,596 kB) is the 103rd
+  entry in `golden-master/ci-readings.json`, and `lane-drift` prices 54 eligible readings
+  (50..103). The slowest job was `sensitivity` at 373 s. (`v3.216`, finding 803)
+
+### Twenty-five tests reach branch arms the suite had never driven (v3.216)
+
+- **Every arm left in the report got a real input first.** Twenty-five new core tests cover the
+  duplicate `same_as` edge, the unknown fault category that is not loosely reachable, the case
+  with no level and no note, the third repeated case id, the rank outside the top three, the
+  non-canonical inject time, the longest burst across a reset, the later anomalous sample that
+  does not reopen a finished burst, the trailing blank line of a delimited file, the log without
+  a message or severity and the trace without trace or span ids, the non-string Jaeger warnings
+  and tags and non-string Loki label values, the OTLP resource without an attributes array or
+  with a later `service.name` or an empty `stringValue`, the empty endpoint in a chain token,
+  the transform without a template id and the third repeated transform id.
+  (`v3.216`, finding 804)
+
+### Five arms no input could reach are narrowed instead of tested (v3.216)
+
+- **Five dead arms become unreachable by construction.** `score/modalities.ts` splits the
+  corpus and export signatures so only the corpus side may report a refusal;
+  `score/score.ts` checks the RCA100 topology shape in one guard; `transform/strategies.ts`
+  and `score/official.ts` read a required capture group without an `undefined` check; and the
+  last score target's `if (target === 'itbench')` false arm becomes a `switch` case that narrows
+  `target` to `never` without inventing an arm. Behaviour is unchanged on every input.
+  (`v3.216`, finding 805)
+
+### The branch residual falls from 34 positions to two (v3.216)
+
+- **Core coverage is 99.96 / 99.96 / 100 / 99.97.** `pnpm test:coverage` passed with 286 core
+  files / 7,706 tests and 4 cli files / 220 tests. Two uncovered branch positions remain out of
+  6,367 -- the `?? 0` fallback on `evidenceHits` and the `asNonBlank` non-string guard, both
+  documented in `docs/progress.md` -- and three uncovered statements (the same guard and the
+  `never` backstop at `src/score/official.ts:2070`). (`v3.216`, finding 806)

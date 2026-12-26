@@ -247,4 +247,24 @@ describe('normalizeAliases', () => {
       graph.entities.map((e) => e.entityId).sort(),
     );
   });
+
+  it('merges once when the same same_as edge is stated twice', () => {
+    // The union step finds both endpoints already under one root on the second
+    // statement. Without the `a !== b` guard a redundant edge would re-parent the
+    // root onto itself and split the group it is supposed to hold together.
+    const g: EntityGraph = {
+      entities: [
+        { entityId: 'a', kind: 'service', name: 'a', aliases: [] },
+        { entityId: 'b', kind: 'service', name: 'b', aliases: [] },
+      ],
+      edges: [
+        { from: 'a', to: 'b', relation: 'same_as' },
+        { from: 'a', to: 'b', relation: 'same_as' },
+      ],
+    };
+    const merged = normalizeAliases(g);
+    expect(merged.entities).toHaveLength(1);
+    expect(merged.entities[0]?.entityId).toBe('a');
+    expect(merged.entities[0]?.aliases).toEqual(['b']);
+  });
 });

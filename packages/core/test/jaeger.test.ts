@@ -309,6 +309,27 @@ describe('ingest/jaeger · the query API reader', () => {
     expect(result.signals).toHaveLength(1);
   });
 
+  it('keeps only the string warnings a trace carries', async () => {
+    const stub = await serve(() => ({
+      status: 200,
+      body: JSON.stringify({
+        data: [
+          {
+            traceID: 't1',
+            spans: [SPAN],
+            processes: { p1: { serviceName: 'checkout' } },
+            warnings: ['clock skew', 7, null],
+          },
+        ],
+        errors: null,
+      }),
+    }));
+    const result = await pullJaegerTraces({ baseUrl: stub.baseUrl, ...WINDOW });
+    if (!result.ok) throw new Error('expected success');
+    expect(result.warnings).toEqual(['clock skew']);
+    expect(result.signals).toHaveLength(1);
+  });
+
   it('quarantines a trace with no spans array', async () => {
     const stub = await serve(() => ({ status: 200, body: envelope({ traceID: 't1' }) }));
     const result = await pullJaegerTraces({ baseUrl: stub.baseUrl, ...WINDOW });
@@ -451,6 +472,30 @@ describe('ingest/jaeger · the query API reader', () => {
     expect(result.signals).toHaveLength(1);
     expect(result.signals[0]?.payload).not.toHaveProperty('status');
     expect(result.signals[0]?.payload).not.toHaveProperty('attributes');
+  });
+
+  it('ignores a tag whose key is not a non-empty string', async () => {
+    const stub = await serve(() => ({
+      status: 200,
+      body: envelope({
+        traceID: 't1',
+        spans: [
+          {
+            ...SPAN,
+            tags: [
+              { key: '', type: 'string', value: 'empty key' },
+              { key: 7, type: 'string', value: 'numeric key' },
+              { key: 'http.route', type: 'string', value: '/checkout' },
+            ],
+          },
+        ],
+        processes: { p1: { serviceName: 'checkout' } },
+      }),
+    }));
+    const result = await pullJaegerTraces({ baseUrl: stub.baseUrl, ...WINDOW });
+    if (!result.ok) throw new Error('expected success');
+    expect(result.signals).toHaveLength(1);
+    expect(result.signals[0]?.payload).toMatchObject({ attributes: { 'http.route': '/checkout' } });
   });
 
   it('summarises a structured entry in `errors` instead of dropping it', async () => {

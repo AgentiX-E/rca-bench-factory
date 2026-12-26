@@ -575,13 +575,13 @@ export function checkRca100Structure(files: Record<string, string>): StructureRe
     const entities = topo.entities;
     const edges = topo.edges;
     const stats = topo.stats;
-    const entitiesOk = Array.isArray(entities) && entities.length > 0;
-    const edgesOk = Array.isArray(edges);
     const statsOk = isRecord(stats) && typeof stats.entities_total === 'number' && typeof stats.edges_total === 'number';
-    if (!entitiesOk || !edgesOk || !statsOk) topologyOk = false;
-    else if (Array.isArray(entities) && Array.isArray(edges)) {
-      const statsRec = stats as Record<string, unknown>;
-      if (statsRec.entities_total !== entities.length || statsRec.edges_total !== edges.length) topologyOk = false;
+    if (!Array.isArray(entities) || entities.length === 0 || !Array.isArray(edges) || !statsOk) {
+      topologyOk = false;
+    } else if (stats.entities_total !== entities.length || stats.edges_total !== edges.length) {
+      // The narrowings above prove both sides are arrays and the stats are a record
+      // with numeric totals, so the count comparison needs no second shape test.
+      topologyOk = false;
     }
 
     const ids = new Set<string>();

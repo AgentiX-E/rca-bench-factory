@@ -171,7 +171,7 @@ describe('the shipped drift, read from the readings ledger', () => {
   const drift = observeDrift(shipped, ledger);
 
   it('prices every eligible reading and names the one the table quotes as the prediction', () => {
-    // Fifty-three readings (50..102) run every command the table prices. Reading 68 is
+    // Fifty-four readings (50..103) run every command the table prices. Reading 68 is
     // the run that shipped this instrument; 69 through 79 are the recordings that followed
     // (79 is the run that shipped v3.189), 80 is the run of the commit that ships the
     // suite budget (v3.191), 81 is the run that shipped the Chaos Mesh CRD schema check
@@ -198,9 +198,10 @@ describe('the shipped drift, read from the readings ledger', () => {
     // is the run of the commit that ships the full-corpus OpenRCA 2.0 round trip (v3.212),
     // and 100 is the run of that commit once it reached master, and 101 is the run of the
     // commit that ships the Cloud-OpsBench corpus fetch (v3.214), and 102 is the run of the
-    // commit that re-aims the Cloud-OpsBench type-miss battery (v3.214).
+    // commit that re-aims the Cloud-OpsBench type-miss battery (v3.214), and 103 is the run of
+    // the commit that ships the ITBench-Lite corpus round trip (v3.215).
     // The table quotes reading 65, so that observation is the prediction and its drift zero.
-    expect(drift.eligible).toBe(53);
+    expect(drift.eligible).toBe(54);
     expect(drift.predicted).not.toBeNull();
     expect(drift.predicted!.reading).toBe(65);
     expect(drift.predicted!.run).toBe(shipped.run);

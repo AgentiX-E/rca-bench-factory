@@ -100,6 +100,29 @@ describe('assessPoolNarrowing', () => {
     expect(reading.lost).toEqual([]);
   });
 
+  it('does not count an answer ranked below the top three in either tally', () => {
+    // The top-3 tally has two arms: rank <= 3 and rank > 3. Only the upper one had a fixture,
+    // so a case whose answer is present but fifth had never been read.
+    const reading = assessPoolNarrowing([
+      poolCase({
+        answer: 'checkout-api',
+        kind: 'service',
+        candidates: [
+          ['a-service', 'service'],
+          ['b-service', 'service'],
+          ['c-service', 'service'],
+          ['d-service', 'service'],
+          ['checkout-api', 'service'],
+        ],
+      }),
+    ]);
+    expect(reading.before).toEqual({ rank1: 0, top3: 0, absent: 0 });
+    expect(reading.after).toEqual({ rank1: 0, top3: 0, absent: 0 });
+    expect(reading.runs).toEqual([
+      { caseId: 'c1', method: 'peak-z-by-service', before: 5, after: 5 },
+    ]);
+  });
+
   it('keeps the two baselines apart, because a per-method reading is what the guard publishes', () => {
     const reading = assessPoolNarrowing([
       {

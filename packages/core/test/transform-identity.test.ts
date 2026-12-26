@@ -143,6 +143,15 @@ describe('transform · a duplicated id no longer identifies a record', () => {
     expect(res.duplicateIds).toEqual(['dup']);
   });
 
+  it('reports an id that occurs three times once, not once per repeat', () => {
+    const res = transformBatch(
+      [{ id: 'dup', level: 'W' }, { id: 'dup', level: 'I' }, { id: 'dup', level: 'W' }],
+      mapRules,
+      { idField: 'id' },
+    );
+    expect(res.duplicateIds).toEqual(['dup']);
+  });
+
   it('reports duplicates regardless of whether the records were converted', () => {
     // The ambiguity is about identity, not about success: two records may share
     // an id and both be quarantined, which still makes the id ambiguous.

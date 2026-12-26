@@ -77,11 +77,11 @@ function -- which is why the sentence names the instrument instead of saying "co
 | Dimension | Result | Gate |
 | --- | --- | --- |
 | Statements | 99.96% | ≥ 95% |
-| Branches | 99.46% | ≥ 95% |
+| Branches | 99.96% | ≥ 95% |
 | Functions | 100% | ≥ 95% |
 | Lines | 99.97% | ≥ 95% |
 
-The residual is three statements and 34 branch positions as of v3.215: the
+The residual is three statements and two branch positions as of v3.216: the
 branch count rose from three when vitest 4 replaced v8-to-istanbul with
 ast-v8-to-istanbul (finding 706), which counts each conditional and logical arm
 individually. The positions are enumerated by the position the tool counts and
@@ -89,13 +89,13 @@ not by the source line that carries it: a `||` whose left side is true on every
 input still leaves its right side unmeasured (the lesson of pass 7, below), and
 one guard can therefore be several positions.
 
-1. The `never` guard at the end of `aggregateFor` (`src/score/official.ts:2056`,
-   three statements and the position at `:2037`, which is the fall-through that
-   reaches it). Every member of `ScoreTargetId` returns from a branch above it, so
-   no input reaches it — it is a compile-time backstop, and it is the one group
-   here that a tenth score target trips at *build* time.
+1. The `never` guard at the end of `aggregateFor` (`src/score/official.ts:2070`,
+   two statements — the `never` assignment and the throw). Every member of
+   `ScoreTargetId` returns from a branch above it, so no input reaches it — it is
+   a compile-time backstop, and it is the one group here that a tenth score
+   target trips at *build* time.
 2. The `?? 0` on `evidenceHits` in the pooled AIOps2025 aggregate
-   (`src/score/official.ts:1973`). Every case of that target writes the count, so
+   (`src/score/official.ts:1980`). Every case of that target writes the count, so
    no input reaches the fallback, and it stays because its absence is worse than
    its cost: the count is **summed**, and `undefined` in a sum is `NaN` — a report
    whose Explainability tenth reads `NaN` while every other figure reads 0..100.
@@ -103,10 +103,14 @@ one guard can therefore be several positions.
    the opposite reason (finding 518). Closing this last one means a `terms` map
    typed per target rather than `Record<string, number>`, which is a structural
    change and is carried as a leftover, not as a coverage figure.
-3. The `Number.isSafeInteger` test in the CLI's `parseInteger`
-   (`src/cli/args.ts:240`), provably redundant within every range the CLI
-   declares. The measurement is in `audit.md` and the exemption is argued in
-   `acceptance.md` §2.39.
+3. The `typeof value !== 'string'` guard in `asNonBlank` (`src/cli/args.ts:245`,
+   one statement and one branch position), not coverable by any argv because
+   every flag read through it is declared `type: 'string'`; the invariant that
+   keeps it unreachable is guarded by `the two flag tables cannot route a
+   non-string into the value reader`, and the exemption is argued in
+   `acceptance.md` §2.39. The other exemption that section records,
+   `parseInteger`'s `Number.isSafeInteger` test, is exercised by the pull instant
+   case and carries no uncovered position here.
 
 Group (1) is a backstop the type system enforces, group (2) is one the type
 system cannot express, and group (3) is an exemption with an argument — three
@@ -446,10 +450,10 @@ document that described it as downloading the data was describing an intention.
 | Commits (at `e22e2de`) | 536 |
 | Packages | `@rca-bench-factory/cli`, `@rca-bench-factory/core` |
 | Source files | 104 |
-| Source lines | 38,177 |
+| Source lines | 38,191 |
 | Test files | 286 core + 4 cli |
-| Test lines | 133,893 core + 4,089 cli |
-| Tests | 7,681 core + 220 cli |
+| Test lines | 134,235 core + 4,089 cli |
+| Tests | 7,706 core + 220 cli |
 | Tracked files | 739 |
 
 `node scripts/check-repository-table.mjs` derives all eight rows and fails when one has
@@ -557,7 +561,7 @@ counted, not remembered.
 Most entries below are **limits** rather than tasks: each names something this repository
 does not do, why, and what would close it.
 
-Checked at v3.215: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
+Checked at v3.216: **10** entries open. The number is arithmetic: `check-open-list.mjs` counts the entries
 below it, refuses a number that is not that count, and refuses a round older than the newest round in this
 corpus. It cannot check that a surviving entry is still *true* -- that takes the measurement the entry is
 about -- so what it buys is that a round stood in front of every entry it counts. v3.62 is the round
@@ -820,7 +824,7 @@ and this table.
 | [volume-22.md](progress/volume-22.md) | 7 | v3.151 | v3.157 |
 | [volume-23.md](progress/volume-23.md) | 6 | v3.158 | v3.163 |
 | [volume-24.md](progress/volume-24.md) | 25 | v3.164 | v3.188 |
-| [volume-25.md](progress/volume-25.md) | 27 | v3.189 | v3.215 |
+| [volume-25.md](progress/volume-25.md) | 28 | v3.189 | v3.216 |
 
 **Where a new round goes.** Append to the last volume. When it would grow past
 200,000 bytes -- a third of a megabyte is the point at which diffing one round

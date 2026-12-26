@@ -106,6 +106,23 @@ describe('ingest/loki · the range-query reader', () => {
     expect(first?.provenance['resource.service.name']).toEqual({ source: 'direct' });
   });
 
+  it('drops a label whose value is not a string instead of stringifying it', async () => {
+    const stub = await serve(() => ({
+      status: 200,
+      body: streamsEnvelope([
+        stream(
+          { service_name: 'checkout', replicas: 3, zone: 'a' } as unknown as Record<string, string>,
+          [entry('1700000000123456789', 'line')],
+        ),
+      ]),
+    }));
+    const result = await pullLokiLogs({ baseUrl: stub.baseUrl, ...WINDOW });
+    if (!result.ok) throw new Error('expected success');
+    expect(result.signals).toHaveLength(1);
+    expect(result.signals[0]?.resource['zone']).toBe('a');
+    expect(result.signals[0]?.resource['replicas']).toBeUndefined();
+  });
+
   it('asks the range endpoint for the window, in nanoseconds, honouring the limit and direction it was given', async () => {
     const stub = await serve(() => ({ status: 200, body: streamsEnvelope([]) }));
     await pullLokiLogs({ baseUrl: `${stub.baseUrl}/`, ...WINDOW });

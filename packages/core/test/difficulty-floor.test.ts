@@ -266,6 +266,13 @@ describe('readDifficultyClaim', () => {
     expect(describeDifficultyClaimFault(claim.faults[0]!)).toContain('the note explains a claim nobody made');
   });
 
+  it('says nothing about a case that states no level and carries no note', () => {
+    // The third combination of the two fields: no label and no sentence beside it. It is
+    // the state every case was in before levels existed, and it must draw no fault.
+    const claim = read({});
+    expect(claim).toEqual({ caseId: 'case-001', declared: undefined, floor: 'L3', above: false, faults: [] });
+  });
+
   it('refuses a note that is not text, with or without a level', () => {
     // Refused as itself rather than as a short sentence: "a note is a sentence" is the weaker claim,
     // and a number in the field is a different mistake from a sentence that says nothing.

@@ -62,6 +62,17 @@ describe('parseDelimited', () => {
     ]);
   });
 
+  it('skips a whitespace-only last line that carries no trailing newline', () => {
+    // The tail of the text is flushed through its own branch: a last line of spaces
+    // with no newline still reaches the yield point, and it is blank all the same.
+    const { rows, errors } = parseDelimited('a,b\n1,2\n   ', ',');
+    expect(errors).toEqual([]);
+    expect(rows).toEqual([
+      ['a', 'b'],
+      ['1', '2'],
+    ]);
+  });
+
   it('reports an unterminated quote as a parse error with its line number', () => {
     const { rows, errors } = parseDelimited('a,b\n1,"unterminated\n', ',');
     expect(rows).toEqual([['a', 'b']]);
@@ -210,6 +221,20 @@ describe('detectFileLayout', () => {
     const layout = detectFileLayout(['timestamp', 'metric', 'value'], 'metric');
     expect(layout.service).toBeUndefined();
     expect(layout.timestamp).toBe('timestamp');
+  });
+
+  it('omits the log fields when the headers name neither a message nor a severity', () => {
+    const layout = detectFileLayout(['@timestamp'], 'log');
+    expect(layout.logBody).toBeUndefined();
+    expect(layout.severity).toBeUndefined();
+  });
+
+  it('omits the trace identifiers and span name when the headers do not carry them', () => {
+    const layout = detectFileLayout(['time', 'duration_ms', 'status'], 'trace');
+    expect(layout.traceId).toBeUndefined();
+    expect(layout.spanId).toBeUndefined();
+    expect(layout.spanName).toBeUndefined();
+    expect(layout.durationMs).toBe('duration_ms');
   });
 });
 

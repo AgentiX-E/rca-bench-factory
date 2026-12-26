@@ -659,25 +659,23 @@ export function compareModalityTables(args: {
     (planned) => planned.kind === 'exact' || planned.kind === 'truncated' || planned.kind === 'normalised',
   );
 
-  // Row signatures over the compared columns, from one side and the other. The
-  // truncation is applied to the corpus's side only, because the export already
-  // holds the truncated value.
-  const signature = (row: readonly string[], index: ReadonlyMap<string, number>, side: 'corpus' | 'export'): string | undefined => {
+  // Row signatures over the compared columns, one reader per side. The truncation
+  // and the normalisation are applied to the corpus's side only, because the export
+  // already holds the truncated and normalised values -- and reading the export
+  // never refuses a cell, so its reader returns a string with no `undefined` arm to
+  // check at the call.
+  const corpusSignature = (row: readonly string[], index: ReadonlyMap<string, number>): string | undefined => {
     const cells: string[] = [];
     for (const planned of compared) {
       const cell = cellOrEmpty(row, index.get(planned.column));
       if (planned.kind === 'truncated') {
-        if (side === 'corpus') {
-          const truncated = truncateInstant(cell, planned.unit);
-          if (truncated === undefined) {
-            problems.push(`${args.table}.${planned.column} holds '${cell}', which is not an integer instant`);
-            return undefined;
-          }
-          cells.push(truncated.text);
-        } else {
-          cells.push(cell);
+        const truncated = truncateInstant(cell, planned.unit);
+        if (truncated === undefined) {
+          problems.push(`${args.table}.${planned.column} holds '${cell}', which is not an integer instant`);
+          return undefined;
         }
-      } else if (planned.kind === 'normalised' && side === 'corpus') {
+        cells.push(truncated.text);
+      } else if (planned.kind === 'normalised') {
         // Same one-sided rule as the truncation above: the export must hold the
         // normalised spelling, so it is compared as written. Normalising both sides
         // would make an exporter that never upper-cased anything agree with a corpus
@@ -686,6 +684,13 @@ export function compareModalityTables(args: {
       } else {
         cells.push(cell);
       }
+    }
+    return cells.join(SEP);
+  };
+  const exportSignature = (row: readonly string[], index: ReadonlyMap<string, number>): string => {
+    const cells: string[] = [];
+    for (const planned of compared) {
+      cells.push(cellOrEmpty(row, index.get(planned.column)));
     }
     return cells.join(SEP);
   };
@@ -699,7 +704,7 @@ export function compareModalityTables(args: {
     corpus.walk,
     (row) => {
       corpusRows += 1;
-      const key = signature(row, corpusIndex, 'corpus');
+      const key = corpusSignature(row, corpusIndex);
       if (key !== undefined) corpusSignatures.push(key);
     },
     corpus.headErrors,
@@ -710,8 +715,7 @@ export function compareModalityTables(args: {
     exported.walk,
     (row) => {
       exportedRows += 1;
-      const key = signature(row, exportIndex, 'export');
-      if (key !== undefined) exportSignatures.push(key);
+      exportSignatures.push(exportSignature(row, exportIndex));
     },
     exported.headErrors,
   );

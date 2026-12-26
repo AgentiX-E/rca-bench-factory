@@ -819,6 +819,28 @@ describe('the branches a well-formed bundle never takes', () => {
    * so a future change that moves the onset search into the baseline fails here
    * instead of quietly reinstating a signed offset.
    */
+  it('keeps the first burst when a later anomalous sample does not reopen it', () => {
+    // Post-onset values [99, 99, 99, 20, 99, 20]: a sustained run of three, a quiet
+    // sample, then an isolated spike. The running maximum is set by the first burst and
+    // the later spike leaves it alone, which is the arm a single-burst series never takes.
+    const base = validBundle();
+    const fc = validCase({ fault: { type: 'cpu', category: 'resource' } });
+    const t0 = Date.parse(base.cases[0].window.start);
+    const at = (offsetSeconds: number, value: number): TelemetrySignal => ({
+      ...metricAt(0, 'cpu_usage', value),
+      timestamp: new Date(t0 + offsetSeconds * 1000).toISOString(),
+      payload: { kind: 'metric' as const, name: 'cpu_usage', value, unit: '%', semanticType: 'saturation' },
+    });
+    const samples: TelemetrySignal[] = [];
+    for (let i = 0; i < 10; i += 1) samples.push(at(i * 30, 20 + (i % 2)));
+    const post = [99, 99, 99, 20, 99, 20];
+    post.forEach((value, i) => samples.push(at(600 + i * 30, value)));
+    const report = verifyFaultValidity({ ...base, cases: [fc], signals: { 'case-001': samples } });
+    const duration = report.checks.find((c) => c.id === 'sustained-duration');
+    expect(duration?.passed).toBe(true);
+    expect(duration?.detail).toContain('is 3 sample(s)');
+  });
+
   it('reports an onset offset that is never negative', () => {
     const base = validBundle();
     const fc = validCase({ fault: { type: 'cpu', category: 'resource' } });

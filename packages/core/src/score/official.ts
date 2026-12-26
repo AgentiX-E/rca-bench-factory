@@ -467,8 +467,10 @@ const OPENRCA_TIME_RE = /The (?:\d+-th|only) root cause occurrence time is withi
 function matchAll(pattern: RegExp, text: string): string[] {
   const out: string[] = [];
   for (const m of text.matchAll(pattern)) {
-    const value = m[1];
-    if (value !== undefined) out.push(value.trim());
+    // Each of the three patterns carries exactly one required capture group with no
+    // alternative, so every match fills m[1]; the assertion states that instead of
+    // leaving a branch no input can take beside the line it guards.
+    out.push(m[1]!.trim());
   }
   return out;
 }
@@ -2022,23 +2024,30 @@ function aggregateFor(
     return { breakdown: { jra, ca: round2(ca), fa: round2(fa) }, headline: jra * 100 };
   }
 
-  if (target === 'itbench') {
-    // Both reported numbers are read from the case records, never recomputed.
-    // `passAt1` used to be `strictRate` -- the share of cases where all three
-    // facets matched -- under a name the paper defines as the cause alone, so a
-    // submission that named the right cause and nothing else was reported as a
-    // failure of pass@1.
-    const passAt1 = meanOfPresent(cases.map((c) => c.terms['passAt1']));
-    const strict = meanOfPresent(cases.map((c) => c.terms['allMatch']));
-    return {
-      breakdown: {
-        passAt1: round2(passAt1),
-        strict: round2(strict),
-        chainMatch: round2(meanOfPresent(cases.map((c) => c.terms['chain']))),
-        conditionMatch: round2(meanOfPresent(cases.map((c) => c.terms['conditions']))),
-      },
-      headline: round2(strict) * 100,
-    };
+  // The last target is a `case` rather than an `if`: every other member has returned by
+  // now, so an `if (target === 'itbench')` has a false arm no input can reach, and a
+  // branch that cannot be tested is a branch the coverage report carries forever.
+  // A switch over the remaining literal narrows `target` to `never` after it without
+  // inventing that arm.
+  switch (target) {
+    case 'itbench': {
+      // Both reported numbers are read from the case records, never recomputed.
+      // `passAt1` used to be `strictRate` -- the share of cases where all three
+      // facets matched -- under a name the paper defines as the cause alone, so a
+      // submission that named the right cause and nothing else was reported as a
+      // failure of pass@1.
+      const passAt1 = meanOfPresent(cases.map((c) => c.terms['passAt1']));
+      const strict = meanOfPresent(cases.map((c) => c.terms['allMatch']));
+      return {
+        breakdown: {
+          passAt1: round2(passAt1),
+          strict: round2(strict),
+          chainMatch: round2(meanOfPresent(cases.map((c) => c.terms['chain']))),
+          conditionMatch: round2(meanOfPresent(cases.map((c) => c.terms['conditions']))),
+        },
+        headline: round2(strict) * 100,
+      };
+    }
   }
 
   // Nothing above matched. Every target is named, so this is `never` -- and the

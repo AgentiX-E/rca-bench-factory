@@ -1647,10 +1647,10 @@ one in `official.test.ts` hold the new behaviour.
 | the assertion | 102 readings in the ledger; `lane-drift` eligible 53; 10 entries open; 185 acceptance clauses indexed; all gates green |
 | real answer keys | `ibm-research/ITBench-Lite@d0916b08ba42`: 35 SRE scenarios, 31 bare + 4 wrapped documents, 11 fault-category words, 0 refused |
 | real round trip | **35 of 35** at `oracle=1.00` on a 6,912 MB heap limit: 22,460,756 signals, 34,909 missing rows, 1 duplicate alert, 1 duplicate group, 3 dangling endpoints, **4,486 MB peak**, 1,549,749 ms |
-| `core` test suite | **286 files, 7,681 tests passed** (as of this commit) |
-| coverage | core **99.96 / 99.46 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
-| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
-| repo test suite | **290 files, 7,901 tests passed** (as of this commit) |
+| `core` test suite | **286 files, 7,681 tests passed** (at v3.215) |
+| coverage | core **99.96 / 99.46 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (at v3.215) |
+| `cli` test suite | **4 files, 220 tests passed** (at v3.215) |
+| repo test suite | **290 files, 7,901 tests passed** (at v3.215) |
 | new tests | **7,664 -> 7,681 core (+17)** |
 | test lines | **133,401 -> 133,893 core** |
 | `Source lines` | **38,177**; `Tracked files` **739** |
@@ -1665,3 +1665,50 @@ ceiling. That the scenario window is the injected fault window: the SRE answer k
 and only the metrics extent is observed. That the tree's logs, traces and Kubernetes tables are
 ingested: the round trip reads the 35 answer keys and metrics tables. No LLM call is made and the
 cost is zero.
+
+## v3.216 — reading 103 lands, and the branch residual is worked down one measurement at a time (findings 803-806)
+
+Run `51845295161` (the `CI` run of the commit that shipped findings 798-802 on master) is recorded
+as the 103rd reading; `lane-drift` moves from 53 to 54 eligible readings (finding 803).
+
+The coverage residual was walked position by position: each uncovered branch arm in
+`coverage-final.json` was read, a real input that reaches it was written as a test first, and every
+arm that was dead by construction was narrowed rather than left for a later round. Twenty-five new
+core tests cover the duplicate edge/entity/alert collapses, the missing-attribute fallbacks in OTLP
+and Jaeger ingest, the non-string labels and warnings dropped instead of stringified, the
+non-canonical boundary that skips the window check, the longest burst counted across a reset, the
+declared-id fallback that reads no level, the unknown category that is not loosely reachable and
+the empty endpoint that is not counted in a chain (finding 804). Five arms that no input could
+reach were narrowed in four modules: `score/modalities.ts` splits the corpus and export
+signatures so only the corpus side can report a refusal, `score/score.ts` narrows the RCA100
+topology check, `transform/strategies.ts` drops the undefined check on a template capture group the
+pattern always emits, `score/official.ts` does the same for `matchAll`'s capture group, and the
+last target's `if (target === 'itbench')` -- whose false arm no input could reach after every other
+member returned -- is a `switch` case that narrows `target` to `never` without an arm (finding
+805). Four-dimension coverage moves from 99.96 / 99.46 / 100 / 99.97 to **99.96 / 99.96 / 100 /
+99.97** (`:2070`, findings 804, 805 and 806).
+
+### Readings
+
+> Ledger for `v3.216`.
+
+| item | value |
+| --- | --- |
+| the subject | reading 103, the branch residual walked position by position, and five dead arms narrowed (findings 803-806) |
+| the string | `node scripts/measure-ci-baseline.mjs 51845295161` recorded `10 job(s) and 96 step(s) from run 51845295161; the history holds 103 reading(s)` |
+| the assertion | 103 readings in the ledger; `lane-drift` eligible 54; 10 entries open; 189 acceptance clauses indexed; all gates green |
+| `core` test suite | **286 files, 7,706 tests passed** (as of this commit) |
+| coverage | core **99.96 / 99.96 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
+| `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
+| repo test suite | **290 files, 7,926 tests passed** (as of this commit) |
+| new tests | **7,681 -> 7,706 core (+25)** |
+| test lines | **133,893 -> 134,235 core** |
+| `Source lines` | **38,191**; `Tracked files` **739** |
+| CI | run `51845295161`: **10 of 10 jobs success** -- recorded as the 103rd reading; `lane-drift` eligible 53 -> **54**; the run of the commit that ships this round is recorded next |
+| acceptance | findings 803-806 added under the round's clauses |
+
+### What is not claimed
+
+That every branch arm left in the suite is reachable: the residual is enumerated in `docs/progress.md`, and the
+`never` backstop and the CLI's documented `isSafeInteger` exemption stay. No LLM call is made and
+the cost is zero.

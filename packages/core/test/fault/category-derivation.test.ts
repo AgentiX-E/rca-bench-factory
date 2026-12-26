@@ -316,6 +316,22 @@ describe('D. the recorded misses under the honest criterion', () => {
     expect(reading.reachableLoosely).toBeGreaterThan(reading.consistent);
   });
 
+  it('does not count a category the vocabulary does not know as loosely reachable', () => {
+    // The loose criterion reads the vocabulary, so an answered category outside it is not
+    // counted -- the recorded runs answered only known words, so only this sample shows it.
+    const reading = assessMissDerivability([
+      {
+        sampleId: 'outside-the-vocabulary',
+        answeredType: 'cpu-saturation',
+        answeredCategory: 'not-a-category',
+        expectedCategory: 'resource',
+      },
+    ]);
+    expect(reading.graded).toBe(1);
+    expect(reading.reachableLoosely).toBe(0);
+    expect(reading.rows[0]?.answeredCategory).toBe('not-a-category');
+  });
+
   it('names each miss with the type that was answered and what it derives', () => {
     // The figure is checkable rather than a bare count: every row carries the slug the model
     // wrote, so a reader can recompute the verdict.
