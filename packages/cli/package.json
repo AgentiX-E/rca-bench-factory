@@ -1,6 +1,6 @@
 {
   "name": "@agentix-e/rca-bench-factory-cli",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "rca-bench command-line interface for turning enterprise telemetry into RCA benchmark field contracts.",
   "license": "Apache-2.0",
   "homepage": "https://agentix-e.github.io/rca-bench-factory/",

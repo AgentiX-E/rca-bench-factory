@@ -15,6 +15,10 @@ intermediate representation (IR), a deterministic transform engine, and five qua
 gates that *prove* the emitted benchmark is usable — before anyone runs a single
 RCA agent against it.
 
+> **New to the factory?** Start with the **[User guide](docs/user-guide.md)** — install,
+> a 60-second mental model, an executable eight-step walkthrough, task recipes for every
+> command, troubleshooting and a glossary.
+
 ---
 
 ## Why this exists
@@ -86,7 +90,8 @@ rca-bench-factory/
 ├── .github/workflows/ci.yml               # build, typecheck, lint, test+coverage, mutation, golden-master, official
 ├── .github/workflows/anchor-roundtrip.yml # anchor 4 on a synthetic corpus (runs on every push)
 ├── .github/workflows/official-data.yml    # anchor 4 on the real corpora (dispatch + weekly)
-└── .github/workflows/pages.yml            # publishes site/ to GitHub Pages
+├── .github/workflows/pages.yml            # publishes site/ to GitHub Pages
+└── .github/workflows/release.yml          # npm trusted publishing (OIDC) on release / dispatch
 ```
 
 ## Packages
@@ -103,27 +108,31 @@ package settings and release procedure.
 
 The initial `0.0.0` versions on npm are placeholders that reserve both names for
 trusted-publisher configuration; they contain no code, and the first real release
-is `0.1.0`.
+is `1.0.0`.
 
 ## Quick start
 
+### Install the CLI
+
+The command-line interface is the fastest way in. It installs the `rca-bench` binary:
+
 ```bash
-# 1. Install
-pnpm install
-
-# 2. Type-check and lint
-pnpm typecheck
-pnpm lint
-
-# 3. Run the full test suite with coverage
-pnpm test:coverage
-
-# 4. Build
-pnpm build
+npm install --global @agentix-e/rca-bench-factory-cli@1.0.0
+rca-bench version
+rca-bench --help
 ```
 
-Coverage is gated at **≥ 95%** statements / lines / branches and **100%** functions,
-with **no mocks and no skipped tests** (enforced by `scripts/check-no-mock.mjs`).
+The `0.0.0` version on npm is a name-reservation placeholder with no code; pin `@1.0.0`
+(or a later release). The CLI is a thin wrapper over the core package, which npm installs
+with it. Run the eight-step walkthrough in the [User guide](docs/user-guide.md#5-end-to-end-walkthrough)
+against the example pack, or read the [CLI reference](docs/cli-reference.md) for every
+command and flag.
+
+### Use the library
+
+```bash
+npm install @agentix-e/rca-bench-factory-core@1.0.0
+```
 
 ```ts
 import { assembleBundle, runAllGates, exportOpenRca, scoreExport } from '@agentix-e/rca-bench-factory-core';
@@ -184,6 +193,26 @@ drift from the real signatures.
 Exporters take the **bundle** — the topology and the case-level signals are both
 required to enforce reference integrity.
 
+### Work on the repository
+
+```bash
+# 1. Install
+pnpm install
+
+# 2. Type-check and lint
+pnpm typecheck
+pnpm lint
+
+# 3. Run the full test suite with coverage
+pnpm test:coverage
+
+# 4. Build
+pnpm build
+```
+
+Coverage is gated at **≥ 95%** statements / lines / branches and **100%** functions,
+with **no mocks and no skipped tests** (enforced by `scripts/check-no-mock.mjs`).
+
 ## Interactive site
 
 The product and teaching site lives in [`site/`](site/) and is published to GitHub Pages:
@@ -219,7 +248,7 @@ digest printed on the site is worth verifying against your download.
 | Document | Purpose |
 | --- | --- |
 | [Architecture](docs/architecture.md) | High-level design, 8-layer pipeline, module map, LLM rule-generation flow |
-| [User guide](docs/user-guide.md) | End-to-end walkthrough with real commands and real output |
+| [User guide](docs/user-guide.md) | Install, mental model, concepts, executable walkthrough, task recipes, troubleshooting and glossary |
 | [Data model](docs/data-model.md) | The four-layer IR and its two hard invariants |
 | [Target formats](docs/target-formats.md) | Index, modality matrix and a cross-format field comparison |
 | [OpenRCA 1.0](docs/targets/openrca-1.0.md) | `query.csv` / `record.csv` / telemetry tree (UTC+8) |
@@ -236,7 +265,7 @@ digest printed on the site is worth verifying against your download.
 | [Release](docs/release.md) | npm packages, trusted publishing (OIDC), release workflow and version policy |
 | [Contributing](CONTRIBUTING.md) | Workflow, TDD, coverage rules, commit conventions |
 
-## Supported target formats (v0.1)
+## Supported target formats
 
 - **[OpenRCA 1.0](docs/targets/openrca-1.0.md)** — `query.csv` / `record.csv` / `telemetry/{DATE}/{log,metric,trace}` with UTC+8 offset.
 - **[OpenRCA 2.0 (PAVE)](docs/targets/openrca-2.0.md)** — `causal_path.json` step-wise causal-path annotation with
@@ -264,7 +293,7 @@ digest printed on the site is worth verifying against your download.
 
 ## Status
 
-Early-stage (`v0.1.0`). The deterministic core is implemented and fully tested:
+Status (`v1.0.0`). The deterministic core is implemented and fully tested:
 flat-file ingest (CSV/TSV/JSONL/JSON), OTLP JSON ingest (metrics/logs/traces), the
 four-layer IR, the transform engine, the entity graph, the G1–G5 gates, the
 OpenRCA 1.0/2.0 (PAVE), RCAEval, RCA100, AIOps2025, Cloud-OpsBench and ITBench

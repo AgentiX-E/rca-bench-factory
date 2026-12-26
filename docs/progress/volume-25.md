@@ -1713,7 +1713,7 @@ That every branch arm left in the suite is reachable: the residual is enumerated
 `never` backstop and the CLI's documented `isSafeInteger` exemption stay. No LLM call is made and
 the cost is zero.
 
-## v3.217 — the npm publish surface, a missing core dependency, reading 104 and the `@agentix-e` scope (findings 807-811)
+## v3.217 — the npm publish surface, release workflow and version 1.0.0, reading 104 and the `@agentix-e` scope (findings 807-813)
 
 The publishable packages were packed and installed outside the workspace for the first
 time. `@agentix-e/rca-bench-factory-core` imported `zod` in seven modules while only the root
@@ -1724,8 +1724,8 @@ runtime dependencies (finding 807). Both manifests gained the metadata npm and p
 check (`repository`, `homepage`, `bugs`, `keywords`, `engines`, `publishConfig.access`),
 package READMEs, Apache-2.0 LICENSE copies, `files` entries and a `prepack` build hook;
 `pnpm pack` rewrites the CLI's `workspace:*` core dependency to the exact version while
-`npm pack` leaves it, and the packed CLI runs `version` as `0.1.0` from a scratch consumer
-(finding 808). `.github/workflows/publish.yml` runs `verify` without an OIDC token and
+`npm pack` leaves it, and the packed CLI runs `version` as `1.0.0` from a scratch consumer
+(finding 808). `.github/workflows/release.yml` runs `verify` without an OIDC token and
 `publish` with `id-token: write`, checksummed tarballs and Node 24 (`npm publish --access
 public`, core then CLI), with no stored token; `docs/release.md`, `README.md` and
 `CONTRIBUTING.md` record the trusted-publisher fields and the four-place version rule
@@ -1741,7 +1741,14 @@ npm organization `agentix-e` and not `rca-bench-factory`. Both packages moved to
 `@agentix-e/rca-bench-factory-core` and `@agentix-e/rca-bench-factory-cli` (manifests,
 imports, workflow tarball names, release guide, tests and current docs), and the `0.0.0`
 placeholders were accepted under the new names with a bootstrap token that is never
-stored in the repository (finding 811).
+stored in the repository (finding 811). The trusted-publishing workflow was then moved to
+`.github/workflows/release.yml` (display name `Release`) and the release version bumped to
+`1.0.0` in all four places, so the tag is `v1.0.0` and the tarballs carry `1.0.0`, with the
+release guide, READMEs, CONTRIBUTING and tests following (finding 812). The user guide was
+completed with CLI and library installation, a mental model, a task-based quick start,
+command map, export-target table, live-pull and official round-trip recipes, review
+workbenches, exit codes, expanded troubleshooting, documentation map and a glossary (finding
+813).
 
 ### Readings
 
@@ -1749,9 +1756,9 @@ stored in the repository (finding 811).
 
 | item | value |
 | --- | --- |
-| the subject | the npm publish surface, the undeclared `zod` dependency, the OIDC workflow, reading 104 and the `@agentix-e` scope (findings 807-811) |
+| the subject | the npm publish surface, the undeclared `zod` dependency, the `release.yml` OIDC workflow, version 1.0.0, the user guide, reading 104 and the `@agentix-e` scope (findings 807-813) |
 | the string | `node scripts/measure-ci-baseline.mjs 51875824816` recorded `10 job(s) and 96 step(s) from run 51875824816; the history holds 104 reading(s)` |
-| the assertion | 104 readings in the ledger; `lane-drift` eligible 55; 10 entries open; 194 acceptance clauses indexed; all gates green |
+| the assertion | 104 readings in the ledger; `lane-drift` eligible 55; 10 entries open; 196 acceptance clauses indexed; all gates green |
 | `core` test suite | **287 files, 7,718 tests passed** (as of this commit) |
 | coverage | core **99.96 / 99.96 / 100 / 99.97**, cli **100 / 100 / 100 / 100** -- statements, branches, functions and lines, read from `coverage/coverage-summary.json` (as of this commit) |
 | `cli` test suite | **4 files, 220 tests passed** (as of this commit) |
@@ -1760,10 +1767,10 @@ stored in the repository (finding 811).
 | test lines | **134,235 -> 134,523 core** |
 | `Source lines` | **38,191**; `Tracked files` **746** |
 | CI | run `51875824816`: **10 of 10 jobs success** -- recorded as the 104th reading; `lane-drift` eligible 54 -> **55**; the run of the commit that ships this round is recorded next |
-| acceptance | findings 807-811 added under five clauses; 189 -> 194 clauses |
+| acceptance | findings 807-813 added under seven clauses; 189 -> 196 clauses |
 
 ### What is not claimed
 
-That `publish.yml` has published a real version: the `0.0.0` placeholders use the
+That `release.yml` has published a real version: the `0.0.0` placeholders use the
 bootstrap token out of band, and the first OIDC publish happens only after the trusted
 publisher is configured on npmjs.com. No LLM call is made and the cost is zero.

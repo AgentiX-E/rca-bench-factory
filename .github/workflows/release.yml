@@ -1,4 +1,4 @@
-name: Publish
+name: Release
 
 # Publish `@agentix-e/rca-bench-factory-core` and `@agentix-e/rca-bench-factory-cli` to npm with
 # trusted publishing (OIDC). No long-lived npm token is stored in this
@@ -6,7 +6,7 @@ name: Publish
 # publish token, and npm attaches a provenance attestation automatically.
 #
 # Each package's trusted publisher on npmjs.com must name this workflow file
-# (`publish.yml`), the repository `AgentiX-E/rca-bench-factory`, and allow the
+# (`release.yml`), the repository `AgentiX-E/rca-bench-factory`, and allow the
 # direct `npm publish` action. The setup is written down in `docs/release.md`.
 #
 # Why two jobs: the verify job runs the repository's build and tests without an

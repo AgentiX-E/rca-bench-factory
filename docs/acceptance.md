@@ -203,6 +203,8 @@ before the layer above it is meaningful.
 | Both packages carry the metadata and contents npm provenance requires | v3.217 |
 | Releases publish through OIDC with verified checksummed tarballs | v3.217 |
 | The packages publish under the existing `@agentix-e` npm organization | v3.217 |
+| The trusted-publishing workflow is `release.yml` and the first release is `1.0.0` | v3.217 |
+| The user guide covers installation, concepts, walkthrough, task recipes and troubleshooting | v3.217 |
 <!-- acceptance-index: end -->
 
 ## L0 — Deterministic core correctness
@@ -4803,7 +4805,7 @@ claim.
 
 ### Releases publish through OIDC with verified checksummed tarballs (v3.217)
 
-- **`publish.yml` splits verification from publishing.** The `verify` job runs without an
+- **`release.yml` splits verification from publishing.** The `verify` job runs without an
   OIDC token and uploads checksummed tarballs; the `publish` job alone requests
   `id-token: write`, verifies `SHA256SUMS.txt`, and publishes core then CLI on Node 24
   (npm >= 11.5.1). No npm token exists in the repository, and `docs/release.md` records
@@ -4817,3 +4819,22 @@ claim.
   `@agentix-e/rca-bench-factory-cli` with manifests, imports, workflow tarball names, release
   guide and tests updated, and the `0.0.0` placeholders were published under those names.
   (`v3.217`, finding 811)
+
+### The trusted-publishing workflow is `release.yml` and the first release is `1.0.0` (v3.217)
+
+- **Workflow filename and version match what npm and the tag require.** `.github/workflows/release.yml`
+  (display name `Release`) is the trusted-publishing workflow, with trusted-publisher fields
+  organization `AgentiX-E`, repository `rca-bench-factory`, workflow `release.yml`, empty
+  environment and `npm publish` allowed. All four version places hold `1.0.0` (three
+  manifests and `CLI_VERSION`), the tag is `v1.0.0`, `pnpm pack` names the tarballs
+  `...-1.0.0.tgz`, and `docs/release.md`, `README.md`, `CONTRIBUTING.md`, both package
+  READMEs and `publish-readiness.test.ts` agree. (`v3.217`, finding 812)
+
+### The user guide covers installation, concepts, walkthrough, task recipes and troubleshooting (v3.217)
+
+- **`docs/user-guide.md` is a complete entry point.** It documents installing the CLI and
+  core library at `1.0.0`, a 60-second mental model, a task-based quick start, the
+  end-to-end walkthrough, a command map for every `rca-bench` command, an export-target
+  table, live-pull and official-data round-trip recipes, review workbenches, exit codes
+  and troubleshooting, a documentation map and a glossary; its ten `bash` blocks are
+  executed by `check-user-guide.mjs`. (`v3.217`, finding 813)

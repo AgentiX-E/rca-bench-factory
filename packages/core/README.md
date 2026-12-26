@@ -11,6 +11,50 @@ scorers.
 - **Deterministic core**: transforms, gates, exporters and scorers are pure
   functions over explicit inputs; provider adapters are constructed explicitly.
 
+## Install
+
+```bash
+npm install @agentix-e/rca-bench-factory-core@1.0.0
+```
+
+Pin `@1.0.0` (or a later release): the `0.0.0` version on npm is a name-reservation
+placeholder with no code.
+
+## Quick start
+
+```ts
+import {
+  assembleBundle,
+  describeScore,
+  exportRca100,
+  runAllGates,
+  scoreExport,
+} from '@agentix-e/rca-bench-factory-core';
+
+// A draft is loose, untrusted input: graph + case + signals.
+const assembled = assembleBundle(draft);            // { ok: true, bundle } | { ok: false, error }
+if (!assembled.ok) throw new Error(assembled.error);
+
+// G1–G5 gates; finalStatus is admitted, quarantined or rejected.
+const { report } = runAllGates(assembled.bundle, { g1: { requiresQuery: false, requiredSignals: ['metric'] } });
+
+// Exporters take the bundle (topology + case signals), never (case, signals).
+const { files, skipped } = exportRca100(assembled.bundle);
+const score = scoreExport('rca100', files);         // field-contract score + terms + per-check detail
+console.log(describeScore(score));                  // 'score 100 of 100 over 9 structure check(s)'
+```
+
+For reading telemetry files, live backends or an official corpus, the companion
+[`@agentix-e/rca-bench-factory-cli`](https://www.npmjs.com/package/@agentix-e/rca-bench-factory-cli)
+package wraps this library; the complete guide, field contracts and examples live in
+the [rca-bench-factory repository](https://github.com/AgentiX-E/rca-bench-factory):
+
+- [User guide](https://github.com/AgentiX-E/rca-bench-factory/blob/master/docs/user-guide.md)
+- [Data model](https://github.com/AgentiX-E/rca-bench-factory/blob/master/docs/data-model.md)
+- [Target formats](https://github.com/AgentiX-E/rca-bench-factory/blob/master/docs/target-formats.md)
+- [Architecture](https://github.com/AgentiX-E/rca-bench-factory/blob/master/docs/architecture.md)
+- [Interactive site](https://agentix-e.github.io/rca-bench-factory/)
+
 ## What it contains
 
 | Module | Responsibility |
@@ -27,14 +71,12 @@ scorers.
 | `pack/` | Reproducible `tar.gz` writer and manifest |
 | `report/` | Static HTML report renderers |
 
-## Documentation
+## Guarantees
 
-The full documentation lives in the repository at
-[`AgentiX-E/rca-bench-factory`](https://github.com/AgentiX-E/rca-bench-factory):
-[architecture](https://github.com/AgentiX-E/rca-bench-factory/blob/master/docs/architecture.md),
-[data model](https://github.com/AgentiX-E/rca-bench-factory/blob/master/docs/data-model.md),
-[target formats](https://github.com/AgentiX-E/rca-bench-factory/blob/master/docs/target-formats.md)
-and the [interactive site](https://agentix-e.github.io/rca-bench-factory/).
+- Every non-empty source record becomes a signal or a quarantine entry; the transform
+  engine maintains `inputCount === outputCount + quarantineCount`.
+- Exporters report skipped cases with a reason instead of repairing them silently.
+- Gates and scorers are deterministic functions over explicit inputs.
 
 ## License
 

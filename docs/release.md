@@ -19,7 +19,7 @@ published tarballs must not be produced by a path that needs one.
 The initial `0.0.0` releases of both names on npm are placeholders published only
 so a trusted publisher can be configured; npm requires the package to exist before
 its settings page accepts a trusted publisher. They contain no code. The first
-real release (`0.1.0`) replaces `latest`; a consumer must install `0.1.0` or later.
+real release (`1.0.0`) replaces `latest`; a consumer must install `1.0.0` or later.
 
 ### Package settings on npmjs.com
 
@@ -32,7 +32,7 @@ Configure a GitHub Actions trusted publisher for **each** package at:
 | --- | --- |
 | Organization or user | `AgentiX-E` |
 | Repository | `rca-bench-factory` |
-| Workflow filename | `publish.yml` |
+| Workflow filename | `release.yml` |
 | Environment name | *(leave empty)* |
 | Allowed actions | allow direct **`npm publish`** (not staged publishing only) |
 
@@ -48,7 +48,7 @@ any bootstrap token used for the placeholder step.
 
 ## Release workflow
 
-`.github/workflows/publish.yml` has two jobs, and the split is deliberate:
+`.github/workflows/release.yml` has two jobs, and the split is deliberate:
 
 1. **`verify`** runs without an OIDC token. On a release tag it requires the tag
    to equal `v<version>` from `packages/core/package.json`. It installs with
@@ -65,7 +65,7 @@ any bootstrap token used for the placeholder step.
 
 The workflow runs on `release: published` and on manual `workflow_dispatch`. For a
 tag-triggered release the tag must be `v` followed by the package version, for
-example `v0.1.0`. A manual dispatch publishes the version currently on the
+example `v1.0.0`. A manual dispatch publishes the version currently on the
 selected branch; dispatch it from `master`.
 
 The manual path exists because the first publish after configuring OIDC follows
@@ -94,11 +94,11 @@ pnpm build
 mkdir -p /tmp/npm-pack-check
 pnpm --filter @agentix-e/rca-bench-factory-core pack --pack-destination /tmp/npm-pack-check
 pnpm --filter @agentix-e/rca-bench-factory-cli pack --pack-destination /tmp/npm-pack-check
-tar -xOf /tmp/npm-pack-check/agentix-e-rca-bench-factory-cli-0.1.0.tgz package/package.json
+tar -xOf /tmp/npm-pack-check/agentix-e-rca-bench-factory-cli-1.0.0.tgz package/package.json
 ```
 
 Check that the extracted manifest carries the resolved dependency
-(`"@agentix-e/rca-bench-factory-core": "0.1.0"`, not `workspace:*`), the `dist/`, `README.md`
+(`"@agentix-e/rca-bench-factory-core": "1.0.0"`, not `workspace:*`), the `dist/`, `README.md`
 and `LICENSE` files, and the repository metadata npm provenance validates. Packing
 runs the package's `prepack` hook (`pnpm -w run build`), so a cold tree produces a
 complete tarball.

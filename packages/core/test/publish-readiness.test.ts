@@ -209,12 +209,12 @@ describe('npm manifests', () => {
 });
 
 describe('the publish workflow', () => {
-  const workflow = readFileSync(join(ROOT, '.github/workflows/publish.yml'), 'utf8');
+  const workflow = readFileSync(join(ROOT, '.github/workflows/release.yml'), 'utf8');
   const lines = workflow.split('\n').map((line) => line.trim());
 
   it('runs on published releases and manually, on GitHub-hosted runners only', () => {
     expect(workflow).toMatch(/^on:\n  release:\n    types: \[published\]\n  workflow_dispatch:$/m);
-    expect(workflow).toMatch(/^name: Publish$/m);
+    expect(workflow).toMatch(/^name: Release$/m);
     // npm trusted publishing supports GitHub-hosted runners only.
     expect(lines.filter((line) => line === 'runs-on: ubuntu-latest')).toHaveLength(2);
     expect(workflow).not.toMatch(/runs-on:\s*self-hosted/);
@@ -275,7 +275,7 @@ describe('the publish workflow', () => {
 
   it('the release guide names the same workflow and repository the package settings require', () => {
     const guide = readFileSync(join(ROOT, 'docs/release.md'), 'utf8');
-    expect(guide).toContain('`publish.yml`');
+    expect(guide).toContain('`release.yml`');
     expect(guide).toContain('`AgentiX-E`');
     expect(guide).toContain('`rca-bench-factory`');
     expect(guide).toContain('npm publish');

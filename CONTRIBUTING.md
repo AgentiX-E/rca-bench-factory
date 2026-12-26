@@ -57,10 +57,10 @@ run `pnpm hooks:install`; git ignores a hook it cannot execute, prints one `hint
 
 ## Releasing
 
-Publishable packages are released only through `.github/workflows/publish.yml`,
+Publishable packages are released only through `.github/workflows/release.yml`,
 using npm trusted publishing (OIDC) with no stored npm token. Bump the version in
 all four places listed in [`docs/release.md`](docs/release.md), tag the commit
-`v<version>`, and publish the GitHub Release or dispatch the `Publish` workflow
+`v<version>`, and publish the GitHub Release or dispatch the `Release` workflow
 from `master`.
 
 ## Definition of Done

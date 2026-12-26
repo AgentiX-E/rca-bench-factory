@@ -1,6 +1,6 @@
 {
   "name": "@agentix-e/rca-bench-factory-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Core IR, deterministic transform engine, quality gates and target-format exporters.",
   "license": "Apache-2.0",
   "homepage": "https://agentix-e.github.io/rca-bench-factory/",

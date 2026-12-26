@@ -454,13 +454,13 @@ LICENSE copy, and a `prepack` script (`pnpm -w run build`) so packing a cold tre
 complete tarball. `publish-readiness.test.ts` checks the required fields, that packaged
 files exist and that both LICENSE copies match the root, that `main`/`types`/`exports`/`bin`
 map to real sources, and that each bare import is declared. `pnpm --filter ... pack` from a
-cold tree emits `agentix-e-rca-bench-factory-core-0.1.0.tgz` declaring `zod` 4.6.7 and
-`agentix-e-rca-bench-factory-cli-0.1.0.tgz` with its workspace dependency rewritten to `0.1.0`; the
-extracted CLI prints `version` as `0.1.0`.
+cold tree emits `agentix-e-rca-bench-factory-core-1.0.0.tgz` declaring `zod` 4.6.7 and
+`agentix-e-rca-bench-factory-cli-1.0.0.tgz` with its workspace dependency rewritten to `1.0.0`; the
+extracted CLI prints `version` as `1.0.0`.
 
 ## Finding 809 — a two-job OIDC publishing workflow and a version held in four places
 
-`.github/workflows/publish.yml` runs on `release: published` and `workflow_dispatch` with a
+`.github/workflows/release.yml` runs on `release: published` and `workflow_dispatch` with a
 `verify` job and a `publish` job. `verify` has read-only contents permission and no OIDC
 token: on a tag it requires `github.ref_name` to equal `v<version>` from core's manifest,
 installs with `--frozen-lockfile`, runs build, typecheck, lint and test, packs both
@@ -470,7 +470,7 @@ trusted publishing), downloads the artifact, verifies the checksums and runs `np
 <core tarball> --access public` then the CLI. No `NPM_TOKEN`, `NODE_AUTH_TOKEN` or
 `secrets.` reference exists in the workflow. `docs/release.md` records the npm trusted
 publisher fields (organization `AgentiX-E`, repository `rca-bench-factory`, workflow
-`publish.yml`, empty environment, `npm publish` allowed), the `0.0.0` placeholder step that
+`release.yml`, empty environment, `npm publish` allowed), the `0.0.0` placeholder step that
 reserves both names, and the four places a version must agree (`package.json`,
 `packages/core/package.json`, `packages/cli/package.json`, `CLI_VERSION`). The new test
 file holds the workflow split, the absence of stored tokens, the checksum/artifact order and
@@ -497,6 +497,37 @@ names moved to the existing organization: `@agentix-e/rca-bench-factory-core` an
 `@agentix-e/rca-bench-factory-cli` across both manifests, the CLI's workspace dependency,
 imports, scripts, workflows, tests, package READMEs, release guide and current docs. The two
 `0.0.0` placeholders were accepted by the registry under the new names. `pnpm pack` derives
-the tarball names from the scoped name (`agentix-e-rca-bench-factory-core-0.1.0.tgz` and
-`agentix-e-rca-bench-factory-cli-0.1.0.tgz`), and the publish workflow names those paths. No
+the tarball names from the scoped name (`agentix-e-rca-bench-factory-core-1.0.0.tgz` and
+`agentix-e-rca-bench-factory-cli-1.0.0.tgz`), and the publish workflow names those paths. No
 code logic changed.
+
+## Finding 812 — the trusted-publishing workflow is `release.yml` and the first release is `1.0.0`
+
+The npm trusted-publisher settings name the workflow file, so `.github/workflows/publish.yml`
+was moved to `.github/workflows/release.yml` (display name `Release`; the trusted-publisher
+fields remain organization `AgentiX-E`, repository `rca-bench-factory`, workflow
+`release.yml`, empty environment, `npm publish` allowed). The release version is `1.0.0` in
+all four places (`package.json`, `packages/core/package.json`, `packages/cli/package.json`
+and `CLI_VERSION` in `packages/core/src/cli/args.ts`), so a release tag is `v1.0.0` and
+`pnpm pack` emits `agentix-e-rca-bench-factory-core-1.0.0.tgz` and
+`agentix-e-rca-bench-factory-cli-1.0.0.tgz`. `docs/release.md`, `README.md`,
+`CONTRIBUTING.md`, both package READMEs and `publish-readiness.test.ts` follow the new
+path, name and version; the `0.0.0` placeholders stay on npm, the four-way version
+equality and the CLI's `workspace:*` rewrite remain asserted. No runtime logic changed,
+the workflow count stays eight, and every test count, line count and coverage figure is
+unchanged.
+
+## Finding 813 — the user guide covers installation through troubleshooting
+
+`docs/user-guide.md` was a walkthrough with no installation path, no concept or command
+map, no task recipes and no glossary, so a reader arriving from the package page had to
+infer how to obtain `rca-bench` or the core library and which of the eighteen commands to
+use. The guide now opens with install commands for the CLI and the core library, a
+60-second mental model of the pipeline, a task-based quick start, a command map linking
+every command to `docs/cli-reference.md` and an export-target table, recipes for live
+`pull`, official-data round trips, and the report/dashboard/mapping/annotation/hitl-budget/pack
+workbenches, expanded exit-code and error semantics, troubleshooting, a documentation map
+and a glossary. One executable `rca-bench version` block joins the nine `bash` blocks the
+user-guide gate runs; `README.md`, `packages/core/README.md` and `packages/cli/README.md`
+link the guide and state the `1.0.0` install version. No test count, line count or
+coverage figure changes.
