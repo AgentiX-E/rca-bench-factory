@@ -261,8 +261,8 @@ describe('the publish workflow', () => {
   it('packs with pnpm and publishes those tarballs through npm publish', () => {
     const corePack = workflow.indexOf('pnpm --filter @agentix-e/rca-bench-factory-core pack');
     const cliPack = workflow.indexOf('pnpm --filter @agentix-e/rca-bench-factory-cli pack');
-    const corePublish = workflow.indexOf('npm publish "tarballs/agentix-e-rca-bench-factory-core-');
-    const cliPublish = workflow.indexOf('npm publish "tarballs/agentix-e-rca-bench-factory-cli-');
+    const corePublish = workflow.indexOf('npm publish "./tarballs/agentix-e-rca-bench-factory-core-');
+    const cliPublish = workflow.indexOf('npm publish "./tarballs/agentix-e-rca-bench-factory-cli-');
     expect(corePack).toBeGreaterThan(-1);
     expect(cliPack).toBeGreaterThan(corePack);
     expect(corePublish).toBeGreaterThan(-1);

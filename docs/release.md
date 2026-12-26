@@ -60,8 +60,11 @@ any bootstrap token used for the placeholder step.
 2. **`publish`** requests `id-token: write`, downloads that artifact, verifies the
    checksums, and runs `npm publish` on the two tarballs — core first, then CLI —
    on Node 24, whose npm CLI is at least 11.5.1 (the first version with trusted
-   publishing). It never runs the test suite, install scripts or a build, so code
-   executed during verification cannot request the publishing credential.
+   publishing). The path carries a leading `./` (`npm publish "./tarballs/...tgz"`):
+   a slash-separated spec without it is read by npm as a GitHub `owner/repo`
+   shorthand instead of a file. The job never runs the test suite, install scripts
+   or a build, so code executed during verification cannot request the publishing
+   credential.
 
 The workflow runs on `release: published` and on manual `workflow_dispatch`. For a
 tag-triggered release the tag must be `v` followed by the package version, for

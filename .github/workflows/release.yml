@@ -134,9 +134,9 @@ jobs:
       - name: Publish @agentix-e/rca-bench-factory-core
         env:
           CORE_VERSION: ${{ steps.versions.outputs.core }}
-        run: npm publish "tarballs/agentix-e-rca-bench-factory-core-${CORE_VERSION}.tgz" --access public
+        run: npm publish "./tarballs/agentix-e-rca-bench-factory-core-${CORE_VERSION}.tgz" --access public
 
       - name: Publish @agentix-e/rca-bench-factory-cli
         env:
           CLI_VERSION: ${{ steps.versions.outputs.cli }}
-        run: npm publish "tarballs/agentix-e-rca-bench-factory-cli-${CLI_VERSION}.tgz" --access public
+        run: npm publish "./tarballs/agentix-e-rca-bench-factory-cli-${CLI_VERSION}.tgz" --access public
